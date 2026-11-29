@@ -89,6 +89,13 @@ export type MembershipRequest = {
   users?: MembershipRequestUser | null;
   roles?: MembershipRequestRole | null;
   consent?: MembershipRequestConsent | null;
+  /** Completed years the person declared at sign-up; the birthday is never sent. */
+  declared_age?: number | null;
+  /**
+   * true for an adult who registered on their own: approving needs an explicit
+   * confirmation. Absent on old servers (treat as false).
+   */
+  age_confirmation_required?: boolean;
 };
 
 /**
@@ -181,6 +188,7 @@ export const CONSENT_ERROR_CODES = [
   "GUARDIANSHIP_NOT_FOUND",
   "MR_CONSENT_CONFIRMATION_REQUIRED",
   "MR_CONSENT_NOT_VERIFIED",
+  "MR_DECLARED_AGE_CONFIRMATION_REQUIRED",
   "MR_APPROVE_PERMISSION_REQUIRED",
   "MR_NOT_FOUND",
   "MR_ALREADY_PENDING",
@@ -326,15 +334,20 @@ export async function listCoordinatorConsentPendingFromClient(params: {
 /**
  * POST /api/v1/club-sections/:clubSectionId/membership-requests/:assignmentId/approve
  * Approve a pending membership request.
+ * `declaredAgeConfirmed` sends `{ declared_age_confirmed: true }` (needed when
+ * the item has `age_confirmation_required`); otherwise no body is sent.
  * Client-side only (mutation).
  */
 export async function approveMembershipRequest(
   clubSectionId: number,
   assignmentId: string,
+  declaredAgeConfirmed?: boolean,
 ): Promise<unknown> {
   return apiRequestFromClient<unknown>(
     `/club-sections/${clubSectionId}/membership-requests/${assignmentId}/approve`,
-    { method: "POST" },
+    declaredAgeConfirmed === true
+      ? { method: "POST", body: { declared_age_confirmed: true } }
+      : { method: "POST" },
   );
 }
 

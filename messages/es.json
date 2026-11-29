@@ -2769,7 +2769,15 @@
           "role": "Rol",
           "expires": "Expira",
           "guardianForm": "Ficha del tutor",
-          "guardianFormVerified": "Verificada"
+          "guardianFormVerified": "Verificada",
+          "ageConfirm": {
+            "title": "Confirma la edad declarada",
+            "description": "{name} declaró tener {age, plural, one {# año} other {# años}} al registrarse. Aprueba solo si corresponde con la persona que conoces.",
+            "descriptionNoAge": "{name} declaró su edad al registrarse. Aprueba solo si corresponde con la persona que conoces.",
+            "checkbox": "Confirmo que la edad declarada corresponde con esta persona",
+            "cancel": "Cancelar",
+            "confirm": "Aprobar"
+          }
         },
         "verify": {
           "title": "Ficha del tutor de {userName}",
@@ -10831,7 +10839,8 @@
       "aria_approve": "Aprobar membresía",
       "aria_reject": "Rechazar membresía",
       "tooltip_approve": "Aprobar",
-      "tooltip_reject": "Rechazar"
+      "tooltip_reject": "Rechazar",
+      "declared_age": "{count, plural, one {Declara # año} other {Declara # años}}"
     },
     "dialogs": {
       "reject": {
@@ -10900,6 +10909,7 @@
         "MR_APPROVE_PERMISSION_REQUIRED": "No tienes permiso para aprobar membresías. Desmarca «Aprobar» para solo verificar el consentimiento; un director aprobará después.",
         "MR_CONSENT_CONFIRMATION_REQUIRED": "Debes confirmar que revisaste la ficha firmada.",
         "MR_CONSENT_NOT_VERIFIED": "El consentimiento del tutor aún no está verificado. Verifícalo antes de aprobar.",
+        "MR_DECLARED_AGE_CONFIRMATION_REQUIRED": "Confirma la edad declarada antes de aprobar esta solicitud.",
         "MR_NOT_FOUND": "La solicitud ya no existe o no pertenece a esta sección.",
         "MR_ALREADY_PENDING": "La solicitud ya fue procesada. Actualiza la lista.",
         "MR_ALREADY_PROCESSED": "La solicitud ya fue procesada. Actualiza la lista.",

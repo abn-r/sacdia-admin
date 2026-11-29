@@ -244,6 +244,126 @@ describe("PendingMembersTable", () => {
     await waitFor(() => expect(mockList).toHaveBeenCalledWith(42));
   });
 
+  describe("declared age confirmation", () => {
+    const ageMsg = messages.queues.requests.membership.sheet.ageConfirm;
+
+    function selfRegisteredAdult(extra: Partial<MembershipRequest> = {}): MembershipRequest {
+      return { ...adult(), declared_age: 35, age_confirmation_required: true, ...extra };
+    }
+
+    async function openSheet(user: ReturnType<typeof userEvent.setup>) {
+      await user.click(screen.getByRole("button", { name: /Revisar: Luis Gómez/ }));
+      return screen.findByRole("dialog");
+    }
+
+    it("renders the declared age (singular and plural) and nothing when null", () => {
+      renderTable([
+        selfRegisteredAdult(),
+        { ...adult(), assignment_id: "a2", users: { user_id: "u2", name: "Ana", email: "a@x.com" }, declared_age: 1 },
+        { ...adult(), assignment_id: "a3", users: { user_id: "u3", name: "Bea", email: "b@x.com" }, declared_age: null },
+      ]);
+      expect(screen.getByText("Declara 35 años")).toBeInTheDocument();
+      expect(screen.getByText("Declara 1 año")).toBeInTheDocument();
+      expect(screen.queryAllByText(/Declara/)).toHaveLength(2);
+    });
+
+    it("opens the confirmation dialog; Aprobar stays disabled until the checkbox is checked", async () => {
+      const user = userEvent.setup();
+      renderTable([selfRegisteredAdult()]);
+      const sheet = await openSheet(user);
+      await user.click(within(sheet).getByRole("button", { name: tq.sheet.approve }));
+
+      const alert = await screen.findByRole("alertdialog");
+      expect(within(alert).getByText(ageMsg.title)).toBeInTheDocument();
+      expect(within(alert).getByText(/Luis Gómez declaró tener 35 años/)).toBeInTheDocument();
+      const confirm = within(alert).getByRole("button", { name: ageMsg.confirm });
+      expect(confirm).toBeDisabled();
+      expect(mockApprove).not.toHaveBeenCalled();
+
+      await user.click(within(alert).getByLabelText(ageMsg.checkbox));
+      expect(confirm).toBeEnabled();
+    });
+
+    it("omits the age sentence when declared_age is null", async () => {
+      const user = userEvent.setup();
+      renderTable([selfRegisteredAdult({ declared_age: null })]);
+      const sheet = await openSheet(user);
+      await user.click(within(sheet).getByRole("button", { name: tq.sheet.approve }));
+      const alert = await screen.findByRole("alertdialog");
+      expect(within(alert).queryByText(/años/)).toBeNull();
+      expect(within(alert).getByText(/declaró su edad/)).toBeInTheDocument();
+    });
+
+    it("confirming approves with the flag and re-syncs", async () => {
+      const user = userEvent.setup();
+      renderTable([selfRegisteredAdult()]);
+      const sheet = await openSheet(user);
+      await user.click(within(sheet).getByRole("button", { name: tq.sheet.approve }));
+      const alert = await screen.findByRole("alertdialog");
+      await user.click(within(alert).getByLabelText(ageMsg.checkbox));
+      await user.click(within(alert).getByRole("button", { name: ageMsg.confirm }));
+
+      await waitFor(() => expect(mockApprove).toHaveBeenCalledWith(42, "asg-adult", true));
+      expect(mockToastSuccess).toHaveBeenCalled();
+      await waitFor(() => expect(mockList).toHaveBeenCalledWith(42));
+    });
+
+    it("cancel does not approve", async () => {
+      const user = userEvent.setup();
+      renderTable([selfRegisteredAdult()]);
+      const sheet = await openSheet(user);
+      await user.click(within(sheet).getByRole("button", { name: tq.sheet.approve }));
+      const alert = await screen.findByRole("alertdialog");
+      await user.click(within(alert).getByRole("button", { name: ageMsg.cancel }));
+      await waitFor(() => expect(screen.queryByRole("alertdialog")).toBeNull());
+      expect(mockApprove).not.toHaveBeenCalled();
+    });
+
+    it("no dialog when confirmation is not required (false or absent)", async () => {
+      const user = userEvent.setup();
+      renderTable([{ ...adult(), declared_age: 20, age_confirmation_required: false }]);
+      const sheet = await openSheet(user);
+      await user.click(within(sheet).getByRole("button", { name: tq.sheet.approve }));
+      expect(screen.queryByRole("alertdialog")).toBeNull();
+      await waitFor(() => expect(mockApprove).toHaveBeenCalledWith(42, "asg-adult"));
+    });
+
+    it("409 MR_DECLARED_AGE_CONFIRMATION_REQUIRED from a stale item: toast, re-sync, no success", async () => {
+      const user = userEvent.setup();
+      mockApprove.mockRejectedValue(
+        new ApiError("age", 409, { code: "MR_DECLARED_AGE_CONFIRMATION_REQUIRED" }),
+      );
+      renderTable([adult()]);
+      const sheet = await openSheet(user);
+      await user.click(within(sheet).getByRole("button", { name: tq.sheet.approve }));
+
+      await waitFor(() =>
+        expect(mockToastError).toHaveBeenCalledWith(
+          messages.membership.consent.errors.MR_DECLARED_AGE_CONFIRMATION_REQUIRED,
+        ),
+      );
+      await waitFor(() => expect(mockList).toHaveBeenCalledWith(42));
+      expect(mockToastSuccess).not.toHaveBeenCalled();
+    });
+
+    it("409 inside the confirmation dialog: toast, re-sync, no success", async () => {
+      const user = userEvent.setup();
+      mockApprove.mockRejectedValue(
+        new ApiError("age", 409, { code: "MR_DECLARED_AGE_CONFIRMATION_REQUIRED" }),
+      );
+      renderTable([selfRegisteredAdult()]);
+      const sheet = await openSheet(user);
+      await user.click(within(sheet).getByRole("button", { name: tq.sheet.approve }));
+      const alert = await screen.findByRole("alertdialog");
+      await user.click(within(alert).getByLabelText(ageMsg.checkbox));
+      await user.click(within(alert).getByRole("button", { name: ageMsg.confirm }));
+
+      await waitFor(() => expect(mockToastError).toHaveBeenCalled());
+      await waitFor(() => expect(mockList).toHaveBeenCalledWith(42));
+      expect(mockToastSuccess).not.toHaveBeenCalled();
+    });
+  });
+
   it("shows the effective expiry and falls back to the base one", () => {
     const BASE = "2026-10-09T12:00:00.000Z";
     const EFFECTIVE = "2026-10-31T12:00:00.000Z";

@@ -2769,7 +2769,15 @@
           "role": "Papel",
           "expires": "Expira",
           "guardianForm": "Ficha do responsável",
-          "guardianFormVerified": "Verificada"
+          "guardianFormVerified": "Verificada",
+          "ageConfirm": {
+            "title": "Confirme a idade declarada",
+            "description": "{name} declarou ter {age, plural, one {# ano} other {# anos}} ao se cadastrar. Aprove somente se corresponder à pessoa que você conhece.",
+            "descriptionNoAge": "{name} declarou a idade ao se cadastrar. Aprove somente se corresponder à pessoa que você conhece.",
+            "checkbox": "Confirmo que a idade declarada corresponde a esta pessoa",
+            "cancel": "Cancelar",
+            "confirm": "Aprovar"
+          }
         },
         "verify": {
           "title": "Ficha do responsável de {userName}",
@@ -10831,7 +10839,8 @@
       "aria_approve": "Aprovar adesão",
       "aria_reject": "Rejeitar adesão",
       "tooltip_approve": "Aprovar",
-      "tooltip_reject": "Rejeitar"
+      "tooltip_reject": "Rejeitar",
+      "declared_age": "{count, plural, one {Declara # ano} other {Declara # anos}}"
     },
     "dialogs": {
       "reject": {
@@ -10900,6 +10909,7 @@
         "MR_APPROVE_PERMISSION_REQUIRED": "Você não tem permissão para aprovar associações. Desmarque \"Aprovar\" para apenas verificar o consentimento; um diretor aprovará depois.",
         "MR_CONSENT_CONFIRMATION_REQUIRED": "Você deve confirmar que revisou a ficha assinada.",
         "MR_CONSENT_NOT_VERIFIED": "O consentimento do responsável ainda não foi verificado. Verifique antes de aprovar.",
+        "MR_DECLARED_AGE_CONFIRMATION_REQUIRED": "Confirme a idade declarada antes de aprovar esta solicitação.",
         "MR_NOT_FOUND": "A solicitação não existe mais ou não pertence a esta seção.",
         "MR_ALREADY_PENDING": "A solicitação já foi processada. Atualize a lista.",
         "MR_ALREADY_PROCESSED": "A solicitação já foi processada. Atualize a lista.",

@@ -1,7 +1,21 @@
 "use client";
 
+import { useState } from "react";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
+import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Label } from "@/components/ui/label";
 import { ReviewSheet } from "@/components/requests/review-sheet";
 import { useConsentErrorMessage } from "@/components/membership/use-consent-error-message";
 import {
@@ -53,6 +67,42 @@ export function MembershipRequestSheet({
   const consentErrorMessage = useConsentErrorMessage();
   const name = membershipUserName(request.users);
   const expiry = request.effective_expires_at ?? request.expires_at ?? null;
+  const tAge = useTranslations("queues.requests.membership.sheet.ageConfirm");
+  const needsAgeConfirmation = request.age_confirmation_required === true;
+  const declaredAge = request.declared_age ?? null;
+  const [ageDialogOpen, setAgeDialogOpen] = useState(false);
+  const [ageChecked, setAgeChecked] = useState(false);
+  const [ageBusy, setAgeBusy] = useState(false);
+  const [ageError, setAgeError] = useState<string | null>(null);
+
+  /** Stale list: the server wants the age confirmed. Re-sync, say so, close. */
+  function handleAgeConfirmationRequired() {
+    toast.error(consentErrorMessage("MR_DECLARED_AGE_CONFIRMATION_REQUIRED"));
+    onDone();
+    onOpenChange(false);
+  }
+
+  async function confirmWithAge() {
+    setAgeBusy(true);
+    setAgeError(null);
+    try {
+      await approveMembershipRequest(clubSectionId, request.assignment_id, true);
+      toast.success(t("toasts.approved", { name }));
+      setAgeDialogOpen(false);
+      onDone();
+      onOpenChange(false);
+    } catch (error) {
+      setAgeDialogOpen(false);
+      if (getConsentErrorCode(error) === "MR_DECLARED_AGE_CONFIRMATION_REQUIRED") {
+        handleAgeConfirmationRequired();
+      } else {
+        if (getConsentErrorCode(error)) onDone();
+        setAgeError(messageOf(error));
+      }
+    } finally {
+      setAgeBusy(false);
+    }
+  }
 
   function messageOf(error: unknown): string {
     if (getConsentErrorCode(error)) return consentErrorMessage(error, "approve");
@@ -67,14 +117,37 @@ export function MembershipRequestSheet({
       description={tq("description", { date: request.created_at ? formatDate(request.created_at) : "—" })}
       startRejecting={startRejecting}
       errorMessage={messageOf}
+      error={ageError}
+      busy={ageBusy}
       {...(canReview
         ? {
+            ...(needsAgeConfirmation
+              ? {
+                  primary: (
+                    <Button
+                      type="button"
+                      disabled={ageBusy}
+                      onClick={() => {
+                        setAgeChecked(false);
+                        setAgeError(null);
+                        setAgeDialogOpen(true);
+                      }}
+                    >
+                      {tq("approve")}
+                    </Button>
+                  ),
+                }
+              : {}),
             approve: {
               label: tq("approve"),
               onConfirm: async () => {
                 try {
                   await approveMembershipRequest(clubSectionId, request.assignment_id);
                 } catch (error) {
+                  if (getConsentErrorCode(error) === "MR_DECLARED_AGE_CONFIRMATION_REQUIRED") {
+                    handleAgeConfirmationRequired();
+                    return;
+                  }
                   // A stale list (e.g. consent not verified yet): re-sync, then explain.
                   if (getConsentErrorCode(error)) onDone();
                   throw error;
@@ -119,6 +192,47 @@ export function MembershipRequestSheet({
           </div>
         ) : null}
       </dl>
+      <AlertDialog
+        open={ageDialogOpen}
+        onOpenChange={(next) => {
+          if (!ageBusy) setAgeDialogOpen(next);
+        }}
+      >
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>{tAge("title")}</AlertDialogTitle>
+            <AlertDialogDescription>
+              {declaredAge !== null
+                ? tAge("description", { name, age: declaredAge })
+                : tAge("descriptionNoAge", { name })}
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <div className="flex items-start gap-2">
+            <Checkbox
+              id="declared-age-confirmed"
+              checked={ageChecked}
+              disabled={ageBusy}
+              onCheckedChange={(checked) => setAgeChecked(checked === true)}
+              className="mt-0.5"
+            />
+            <Label htmlFor="declared-age-confirmed" className="text-sm leading-snug">
+              {tAge("checkbox")}
+            </Label>
+          </div>
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={ageBusy}>{tAge("cancel")}</AlertDialogCancel>
+            <AlertDialogAction
+              disabled={!ageChecked || ageBusy}
+              onClick={(event) => {
+                event.preventDefault();
+                void confirmWithAge();
+              }}
+            >
+              {tAge("confirm")}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </ReviewSheet>
   );
 }

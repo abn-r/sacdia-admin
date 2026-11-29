@@ -11,6 +11,7 @@ vi.mock("@/lib/api/client", async (importOriginal) => {
 
 import { ApiError, apiRequestFromClient } from "@/lib/api/client";
 import {
+  approveMembershipRequest,
   CONSENT_ERROR_CODES,
   getConsentErrorCode,
   getConsentEvidence,
@@ -94,7 +95,37 @@ describe("membership-requests consent API", () => {
     expect(result.approve_error).toBe("MR_NOT_FOUND");
   });
 
+  describe("approveMembershipRequest", () => {
+    const url = "/club-sections/7/membership-requests/asg-1/approve";
+
+    it("sends no body by default", async () => {
+      mockRequest.mockResolvedValue({});
+      await approveMembershipRequest(7, "asg-1");
+      expect(mockRequest).toHaveBeenCalledWith(url, { method: "POST" });
+    });
+
+    it("sends no body when the flag is false", async () => {
+      mockRequest.mockResolvedValue({});
+      await approveMembershipRequest(7, "asg-1", false);
+      expect(mockRequest).toHaveBeenCalledWith(url, { method: "POST" });
+    });
+
+    it("sends declared_age_confirmed only when confirmed", async () => {
+      mockRequest.mockResolvedValue({});
+      await approveMembershipRequest(7, "asg-1", true);
+      expect(mockRequest).toHaveBeenCalledWith(url, {
+        method: "POST",
+        body: { declared_age_confirmed: true },
+      });
+    });
+  });
+
   describe("error codes", () => {
+    it("recognises the declared-age confirmation code", () => {
+      const error = new ApiError("x", 409, { code: "MR_DECLARED_AGE_CONFIRMATION_REQUIRED" });
+      expect(getConsentErrorCode(error)).toBe("MR_DECLARED_AGE_CONFIRMATION_REQUIRED");
+    });
+
     it("reads the top-level `code` only and ignores details", () => {
       const error = new ApiError("x", 409, {
         code: "MR_CONSENT_NOT_VERIFIED",

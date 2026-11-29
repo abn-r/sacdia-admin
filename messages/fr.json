@@ -2769,7 +2769,15 @@
           "role": "Rôle",
           "expires": "Expire",
           "guardianForm": "Fiche du tuteur",
-          "guardianFormVerified": "Vérifiée"
+          "guardianFormVerified": "Vérifiée",
+          "ageConfirm": {
+            "title": "Confirmez l'âge déclaré",
+            "description": "{name} a déclaré avoir {age, plural, one {# an} other {# ans}} lors de son inscription. N'approuvez que si cela correspond à la personne que vous connaissez.",
+            "descriptionNoAge": "{name} a déclaré son âge lors de son inscription. N'approuvez que si cela correspond à la personne que vous connaissez.",
+            "checkbox": "Je confirme que l'âge déclaré correspond à cette personne",
+            "cancel": "Annuler",
+            "confirm": "Approuver"
+          }
         },
         "verify": {
           "title": "Fiche du tuteur de {userName}",
@@ -10831,7 +10839,8 @@
       "aria_approve": "Approuver l’adhésion",
       "aria_reject": "Refuser l’adhésion",
       "tooltip_approve": "Approuver",
-      "tooltip_reject": "Refuser"
+      "tooltip_reject": "Refuser",
+      "declared_age": "{count, plural, one {Déclare # an} other {Déclare # ans}}"
     },
     "dialogs": {
       "reject": {
@@ -10900,6 +10909,7 @@
         "MR_APPROVE_PERMISSION_REQUIRED": "Vous n'avez pas la permission d'approuver les adhésions. Décochez « Approuver » pour vérifier uniquement le consentement ; un directeur approuvera ensuite.",
         "MR_CONSENT_CONFIRMATION_REQUIRED": "Vous devez confirmer que vous avez examiné la fiche signée.",
         "MR_CONSENT_NOT_VERIFIED": "Le consentement du tuteur n'est pas encore vérifié. Vérifiez-le avant d'approuver.",
+        "MR_DECLARED_AGE_CONFIRMATION_REQUIRED": "Confirmez l'âge déclaré avant d'approuver cette demande.",
         "MR_NOT_FOUND": "La demande n'existe plus ou n'appartient pas à cette section.",
         "MR_ALREADY_PENDING": "La demande a déjà été traitée. Actualisez la liste.",
         "MR_ALREADY_PROCESSED": "La demande a déjà été traitée. Actualisez la liste.",
