@@ -29,6 +29,7 @@ Element.prototype.scrollIntoView = Element.prototype.scrollIntoView ?? (() => {}
 /* eslint-disable @typescript-eslint/no-explicit-any */
 const mockList = vi.fn<(...args: any[]) => Promise<MembershipRequest[]>>();
 const mockGetEvidence = vi.fn<(...args: any[]) => Promise<unknown>>();
+const mockApprove = vi.fn<(...args: any[]) => Promise<unknown>>();
 const mockQueue = vi.fn<(...args: any[]) => Promise<CoordinatorConsentPendingPage>>();
 /* eslint-enable @typescript-eslint/no-explicit-any */
 
@@ -47,6 +48,7 @@ vi.mock("@/lib/api/membership-requests", async (importOriginal) => {
     ...original,
     listMembershipRequestsFromClient: (...args: unknown[]) => mockList(...args),
     getConsentEvidence: (...args: unknown[]) => mockGetEvidence(...args),
+    approveMembershipRequest: (...args: unknown[]) => mockApprove(...args),
     listCoordinatorConsentPendingFromClient: (...args: unknown[]) => mockQueue(...args),
   };
 });
@@ -125,6 +127,39 @@ describe("MembershipRequestsClientPage", () => {
   });
 
   afterEach(() => cleanup());
+
+  it("self-registered adult: shows the declared age and approves only after confirming it", async () => {
+    const user = userEvent.setup();
+    const ageMsg = messages.queues.requests.membership.sheet.ageConfirm;
+    mockApprove.mockResolvedValue({});
+    mockList.mockResolvedValue([
+      {
+        assignment_id: "asg-adult",
+        club_section_id: 7,
+        status: "pending",
+        created_at: "2026-10-01T00:00:00.000Z",
+        users: { user_id: "u-a", name: "Luis", paternal_last_name: "Gómez", email: "luis@example.com" },
+        roles: { role_id: "r", role_name: "member" },
+        consent: null,
+        declared_age: 35,
+        age_confirmation_required: true,
+      },
+    ]);
+    renderPage("approve");
+
+    expect(await screen.findByText("Declara 35 años")).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: /Revisar: Luis Gómez/ }));
+    const sheet = await screen.findByRole("dialog");
+    await user.click(
+      within(sheet).getByRole("button", { name: messages.queues.requests.membership.sheet.approve }),
+    );
+    const alert = await screen.findByRole("alertdialog");
+    expect(within(alert).getByRole("button", { name: ageMsg.confirm })).toBeDisabled();
+    expect(mockApprove).not.toHaveBeenCalled();
+    await user.click(within(alert).getByLabelText(ageMsg.checkbox));
+    await user.click(within(alert).getByRole("button", { name: ageMsg.confirm }));
+    await waitFor(() => expect(mockApprove).toHaveBeenCalledWith(7, "asg-adult", true));
+  });
 
   it("loads only the first section on mount (lazy per section)", async () => {
     renderPage("verify-only");

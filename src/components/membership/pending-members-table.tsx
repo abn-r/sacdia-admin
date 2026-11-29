@@ -224,6 +224,11 @@ export function PendingMembersTable({
                   <TableCell className="px-3 py-2.5 align-middle max-md:order-1 max-md:min-w-0 max-md:flex-1 max-md:p-0 max-md:whitespace-normal">
                     <p className="text-sm font-medium leading-none">{membershipUserName(req.users)}</p>
                     <p className="mt-1 text-xs text-muted-foreground">{req.users?.email ?? "—"}</p>
+                    {typeof req.declared_age === "number" ? (
+                      <p className="mt-0.5 text-xs text-muted-foreground">
+                        {t("table.declared_age", { count: req.declared_age })}
+                      </p>
+                    ) : null}
                   </TableCell>
                   <TableCell className="px-3 py-2.5 align-middle text-sm max-md:order-4 max-md:p-0 max-md:text-[13px] max-md:text-muted-foreground">
                     {roleName(req.roles)}

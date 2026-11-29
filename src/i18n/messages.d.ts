@@ -2799,6 +2799,14 @@ export interface IntlMessages {
           expires: string;
           guardianForm: string;
           guardianFormVerified: string;
+          ageConfirm: {
+            title: string;
+            description: string;
+            descriptionNoAge: string;
+            checkbox: string;
+            cancel: string;
+            confirm: string;
+          };
         };
         verify: {
           title: string;
@@ -10864,6 +10872,7 @@ export interface IntlMessages {
       aria_reject: string;
       tooltip_approve: string;
       tooltip_reject: string;
+      declared_age: string;
     };
     dialogs: {
       reject: {
@@ -10932,6 +10941,7 @@ export interface IntlMessages {
         MR_APPROVE_PERMISSION_REQUIRED: string;
         MR_CONSENT_CONFIRMATION_REQUIRED: string;
         MR_CONSENT_NOT_VERIFIED: string;
+        MR_DECLARED_AGE_CONFIRMATION_REQUIRED: string;
         MR_NOT_FOUND: string;
         MR_ALREADY_PENDING: string;
         MR_ALREADY_PROCESSED: string;

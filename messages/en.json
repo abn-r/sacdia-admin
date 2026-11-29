@@ -2769,7 +2769,15 @@
           "role": "Role",
           "expires": "Expires",
           "guardianForm": "Guardian form",
-          "guardianFormVerified": "Verified"
+          "guardianFormVerified": "Verified",
+          "ageConfirm": {
+            "title": "Confirm the declared age",
+            "description": "{name} declared being {age, plural, one {# year old} other {# years old}} when registering. Approve only if it matches the person you know.",
+            "descriptionNoAge": "{name} declared an age when registering. Approve only if it matches the person you know.",
+            "checkbox": "I confirm the declared age matches this person",
+            "cancel": "Cancel",
+            "confirm": "Approve"
+          }
         },
         "verify": {
           "title": "Guardian form of {userName}",
@@ -10831,7 +10839,8 @@
       "aria_approve": "Approve membership",
       "aria_reject": "Reject membership",
       "tooltip_approve": "Approve",
-      "tooltip_reject": "Reject"
+      "tooltip_reject": "Reject",
+      "declared_age": "{count, plural, one {Declares # year old} other {Declares # years old}}"
     },
     "dialogs": {
       "reject": {
@@ -10900,6 +10909,7 @@
         "MR_APPROVE_PERMISSION_REQUIRED": "You do not have permission to approve memberships. Untick \"Approve\" to only verify the consent; a director will approve afterwards.",
         "MR_CONSENT_CONFIRMATION_REQUIRED": "You must confirm that you reviewed the signed form.",
         "MR_CONSENT_NOT_VERIFIED": "The guardian's consent is not verified yet. Verify it before approving.",
+        "MR_DECLARED_AGE_CONFIRMATION_REQUIRED": "Confirm the declared age before approving this request.",
         "MR_NOT_FOUND": "The request no longer exists or does not belong to this section.",
         "MR_ALREADY_PENDING": "The request was already processed. Refresh the list.",
         "MR_ALREADY_PROCESSED": "The request was already processed. Refresh the list.",
