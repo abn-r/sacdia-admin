@@ -10,6 +10,12 @@ describe("buildClubsListParams", () => {
     expect(params.get("page")).toBe("2");
   });
 
+  it("asks for the managed list, never the post-registration directory", () => {
+    const params = buildClubsListParams({ page: 1, limit: 20 });
+
+    expect(params.get("scope")).toBe("managed");
+  });
+
   it("omits a blank search", () => {
     const params = buildClubsListParams({ page: 1, limit: 20, search: "   " });
 

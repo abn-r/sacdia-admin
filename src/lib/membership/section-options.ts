@@ -1,4 +1,5 @@
 import { ApiError, apiRequest } from "@/lib/api/client";
+import { MANAGED_CLUBS_PATH } from "@/lib/api/clubs";
 import {
   getMyCoordinatorScope,
   type CoordinatorScopeSection,
@@ -52,13 +53,13 @@ function errorMessage(error: unknown): string {
 }
 
 /**
- * Active sections of `GET /clubs`. That endpoint is NOT permission-scoped for
- * open-territory users (it pages the first clubs of the whole system), so it is
- * only a fallback for approvers who hold club_members:approve through a global
- * role or a direct grant, never for club-role holders or coordinators.
+ * Active sections of the managed `GET /clubs` list. It pages only the first
+ * clubs, so it is only a fallback for approvers who hold club_members:approve
+ * through a global role or a direct grant, never for club-role holders or
+ * coordinators (they use their own grant or coordinator scope sections).
  */
 async function fetchClubSectionOptions(): Promise<ReviewSectionOption[]> {
-  const payload = await apiRequest<unknown>("/clubs");
+  const payload = await apiRequest<unknown>(MANAGED_CLUBS_PATH);
 
   let clubs: Club[] = [];
   if (Array.isArray(payload)) {

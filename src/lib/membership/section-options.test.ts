@@ -7,6 +7,7 @@ vi.mock("@/lib/api/client", async (importOriginal) => {
 });
 
 import { ApiError } from "@/lib/api/client";
+import { MANAGED_CLUBS_PATH } from "@/lib/api/clubs";
 import {
   coordinatorScopeToSectionOptions,
   loadReviewSectionOptions,
@@ -233,7 +234,7 @@ describe("loadReviewSectionOptions", () => {
   });
 
   it("global approver (admin, no club grants): keeps the /clubs list in approve mode", async () => {
-    route({ "/clubs": () => clubsPayload });
+    route({ [MANAGED_CLUBS_PATH]: () => clubsPayload });
     const clubGrants = resolveClubGrantSections(
       userWith({ global_roles: [{ role_name: "admin", permissions: [APPROVE] }] }),
     );
@@ -249,7 +250,7 @@ describe("loadReviewSectionOptions", () => {
 
   it("global approver whose /clubs fails is unavailable", async () => {
     route({
-      "/clubs": () => {
+      [MANAGED_CLUBS_PATH]: () => {
         throw new ApiError("nope", 500, null);
       },
     });
@@ -268,7 +269,7 @@ describe("loadReviewSectionOptions", () => {
           scopeSection(7, "Club Águilas", "Conquistadores"),
           scopeSection(9, "Club Pumas", "Aventureros"),
         ]),
-      "/clubs": () => clubsPayload,
+      [MANAGED_CLUBS_PATH]: () => clubsPayload,
     });
 
     const result = await loadReviewSectionOptions("approve", {
@@ -282,14 +283,14 @@ describe("loadReviewSectionOptions", () => {
       { club_section_id: 7, label: "Club Águilas · Conquistadores", mode: "verify-only" },
       { club_section_id: 9, label: "Club Pumas · Aventureros", mode: "verify-only" },
     ]);
-    expect(mockApiRequest).not.toHaveBeenCalledWith("/clubs");
+    expect(mockApiRequest).not.toHaveBeenCalledWith(MANAGED_CLUBS_PATH);
   });
 
   it("a section covered by the scope but NOT in the viewer's club grants stays verify-only even if /clubs lists it", async () => {
     route({
       "/coordination/me/scope": () =>
         scopePayload([scopeSection(20, "Club Halcones", "Aventureros")]),
-      "/clubs": () => clubsPayload,
+      [MANAGED_CLUBS_PATH]: () => clubsPayload,
     });
     const clubGrants = resolveClubGrantSections(
       userWith({ club_assignments: [clubGrant(50, "Club Otro", "Guías", [APPROVE, VERIFY])] }),
@@ -361,7 +362,7 @@ describe("loadReviewSectionOptions", () => {
           scopeSection(7, "Club Águilas", "Conquistadores"),
           scopeSection(9, "Club Pumas", "Aventureros"),
         ]),
-      "/clubs": () => clubsPayload,
+      [MANAGED_CLUBS_PATH]: () => clubsPayload,
     });
 
     const result = await loadReviewSectionOptions("verify-only", {
@@ -371,7 +372,7 @@ describe("loadReviewSectionOptions", () => {
     expect(result.available).toBe(true);
     expect(result.sections.map((s) => s.club_section_id)).toEqual([7, 9]);
     expect(result.sections.every((s) => s.mode === "verify-only")).toBe(true);
-    expect(mockApiRequest).not.toHaveBeenCalledWith("/clubs");
+    expect(mockApiRequest).not.toHaveBeenCalledWith(MANAGED_CLUBS_PATH);
   });
 
   it("verify-only: adds sections where a club role carries consent:verify, scope wins the duplicate", async () => {
@@ -393,7 +394,7 @@ describe("loadReviewSectionOptions", () => {
       { club_section_id: 32, label: "Club Águilas · Guías", mode: "verify-only" },
       { club_section_id: 31, label: "Club Águilas · Aventureros", mode: "verify-only" },
     ]);
-    expect(mockApiRequest).not.toHaveBeenCalledWith("/clubs");
+    expect(mockApiRequest).not.toHaveBeenCalledWith(MANAGED_CLUBS_PATH);
   });
 
   it("verify-only: unavailable with the error when the scope fails and there are no club sections", async () => {
@@ -487,7 +488,7 @@ describe("loadReviewSectionOptions: coordinator queue flag", () => {
     route({
       "/coordination/me/scope": () =>
         scopePayload([scopeSection(7, "Club Águilas", "Conquistadores")]),
-      "/clubs": () => clubsPayload,
+      [MANAGED_CLUBS_PATH]: () => clubsPayload,
     });
 
     const result = await loadReviewSectionOptions("approve", {
@@ -533,7 +534,7 @@ describe("loadReviewSectionOptions: coordinator queue flag", () => {
     route({
       "/coordination/me/scope": () =>
         scopePayload([scopeSection(7, "Club Águilas", "Conquistadores")]),
-      "/clubs": () => clubsPayload,
+      [MANAGED_CLUBS_PATH]: () => clubsPayload,
     });
 
     const result = await loadReviewSectionOptions("approve", {
