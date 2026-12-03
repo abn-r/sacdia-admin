@@ -1,4 +1,5 @@
 import { apiRequest, ApiError } from "@/lib/api/client";
+import { MANAGED_CLUBS_SCOPE } from "@/lib/api/clubs";
 import {
   extractItems,
   extractMeta,
@@ -65,6 +66,7 @@ export function buildClubsListParams(query: ClubsListQuery): URLSearchParams {
   const params = new URLSearchParams({
     page: String(query.page),
     limit: String(query.limit),
+    scope: MANAGED_CLUBS_SCOPE,
   });
   if (query.active === true) params.set("active", "true");
   if (query.active === false) params.set("active", "false");

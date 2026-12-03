@@ -182,8 +182,19 @@ export type ClubDirectorInitialAssignmentPayload = {
   start_date?: string;
 };
 
+/**
+ * Every club list in the panel is a management list. `GET /clubs` alone is the
+ * post-registration directory (every club for an actor without territory);
+ * `scope=managed` limits coordinators, pastors and club roles to the clubs
+ * they cover. Territorial roles get their territory either way.
+ */
+export const MANAGED_CLUBS_SCOPE = "managed";
+export const MANAGED_CLUBS_PATH = `/clubs?scope=${MANAGED_CLUBS_SCOPE}`;
+
 export async function listClubs(query: ClubListQuery = {}) {
-  return apiRequest("/clubs", { params: query });
+  return apiRequest("/clubs", {
+    params: { ...query, scope: MANAGED_CLUBS_SCOPE },
+  });
 }
 
 export async function getClubById(clubId: number) {

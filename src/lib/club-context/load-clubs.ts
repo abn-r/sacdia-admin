@@ -1,4 +1,5 @@
 import { apiRequest, ApiError } from "@/lib/api/client";
+import { MANAGED_CLUBS_PATH } from "@/lib/api/clubs";
 import type { ClubType } from "@/lib/api/catalogs";
 import type { LocalField } from "@/lib/api/geography";
 import { normalizeFinanceClubSections } from "@/lib/finances/club-sections";
@@ -28,7 +29,7 @@ export async function loadClubContextClubs(
   localFields: LocalField[] = [],
 ): Promise<LoadClubsResult> {
   try {
-    const payload = await apiRequest<unknown>("/clubs");
+    const payload = await apiRequest<unknown>(MANAGED_CLUBS_PATH);
     const groupById = new Map(localFields.map((lf) => [lf.local_field_id, lf.name]));
     const clubs = extractArray(payload)
       .filter((club) => club.active !== false)
