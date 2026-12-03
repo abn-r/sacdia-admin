@@ -64,6 +64,7 @@ export function buildClubDetail(overrides: Partial<ClubDetailPayload> = {}): Clu
     canEnrollAnnualContinuations: true,
     nextYearId: 12,
     designationsBySectionId: {},
+    sectionsLimited: false,
     ...overrides,
   };
 }

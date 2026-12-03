@@ -38,6 +38,12 @@ describe("detail tabs", () => {
     expect(visibleClubDetailTabs(false)).not.toContain("reports");
     expect(visibleClubDetailTabs(true)).toContain("reports");
   });
+
+  it("hides the club-wide history in a coordinator view", () => {
+    expect(visibleClubDetailTabs(true)).toContain("history");
+    expect(visibleClubDetailTabs(false, true)).not.toContain("history");
+    expect(visibleClubDetailTabs(false, true)).toContain("sections");
+  });
 });
 
 describe("member rows", () => {

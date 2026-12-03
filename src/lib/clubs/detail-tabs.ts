@@ -17,7 +17,16 @@ export function resolveClubDetailTab(value: string | undefined | null): ClubDeta
   return "general";
 }
 
-/** Tabs the actor can see: coordinators have no periodic reports. */
-export function visibleClubDetailTabs(canViewPeriodicReports: boolean): ClubDetailTabKey[] {
-  return CLUB_DETAIL_TABS.filter((tab) => tab !== "reports" || canViewPeriodicReports);
+/**
+ * Tabs the actor can see: coordinators have no periodic reports, and a
+ * coordinator view (`sectionsLimited`) has no club-wide history.
+ */
+export function visibleClubDetailTabs(
+  canViewPeriodicReports: boolean,
+  sectionsLimited = false,
+): ClubDetailTabKey[] {
+  return CLUB_DETAIL_TABS.filter(
+    (tab) =>
+      (tab !== "reports" || canViewPeriodicReports) && (tab !== "history" || !sectionsLimited),
+  );
 }

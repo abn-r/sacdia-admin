@@ -79,7 +79,7 @@ export function ClubDetailView({
   const tActions = useTranslations("clubs.pages.v2");
 
   const requested = resolveClubDetailTab(useUrlTab("tab", defaultTab));
-  const visibleTabs = visibleClubDetailTabs(canViewPeriodicReports);
+  const visibleTabs = visibleClubDetailTabs(canViewPeriodicReports, data.sectionsLimited);
   const activeTab = visibleTabs.includes(requested) ? requested : "general";
 
   const clubName = data.club.name ?? tDetail("fallbackTitle");
@@ -182,7 +182,7 @@ export function ClubDetailView({
             canOpenReports={canOpenReports}
           />
         ) : null}
-        {activeTab === "history" ? (
+        {activeTab === "history" && !data.sectionsLimited ? (
           <HistoryTab clubId={data.clubId} sections={data.sectionMemberGroups} />
         ) : null}
       </div>

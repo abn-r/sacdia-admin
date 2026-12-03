@@ -1385,6 +1385,7 @@
         "empty": "Ce club n'a pas encore de sections.",
         "pickerLabel": "Section",
         "missingHeading": "Sections non activées",
+        "coordinatorScope": "Vous ne voyez que les sections que vous coordonnez dans ce club.",
         "disable": "Désactiver la section…",
         "enable": "Activer la section",
         "positionsHeading": "Postes {year}",

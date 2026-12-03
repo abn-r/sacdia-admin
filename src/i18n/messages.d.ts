@@ -1414,6 +1414,7 @@ export interface IntlMessages {
         empty: string;
         pickerLabel: string;
         missingHeading: string;
+        coordinatorScope: string;
         disable: string;
         enable: string;
         positionsHeading: string;

@@ -104,6 +104,9 @@ export function SectionsTab({ data, yearLabels, canRevokeRoles }: SectionsTabPro
 
   return (
     <div className="space-y-6">
+      {data.sectionsLimited ? (
+        <p className="text-muted-foreground text-sm">{t("coordinatorScope")}</p>
+      ) : null}
       {groups.length > 0 ? (
         <Segmented<number>
           label={t("pickerLabel")}
