@@ -36,6 +36,11 @@ export type ClubFull = {
   church?: ClubLocationRef;
   club_sections?: ClubSectionRaw[];
   sections?: ClubSectionRaw[];
+  /**
+   * `covered`: the reader is a coordinator and the backend returned only the
+   * sections their scope covers (GET /clubs/:id). `all` or absent: every section.
+   */
+  sections_scope?: "all" | "covered";
 };
 
 export type ClubTypeOption = {
@@ -88,6 +93,12 @@ export type ClubDetailPayload = {
   nextYearId: number | null;
   /** Map of sectionId → designation row (or null) for the next year. */
   designationsBySectionId: Record<number, ClubDirectorDesignation>;
+  /**
+   * Coordinator view: only the sections the reader's scope covers are here, so
+   * a missing club type is hidden, not "not enabled", and the club-wide
+   * history is out of reach.
+   */
+  sectionsLimited: boolean;
 };
 
 export const CLUB_SECTION_SLOT_MAX = 3;

@@ -1385,6 +1385,7 @@
         "empty": "Este clube ainda não tem seções.",
         "pickerLabel": "Seção",
         "missingHeading": "Seções não habilitadas",
+        "coordinatorScope": "Você só vê as seções que coordena neste clube.",
         "disable": "Desabilitar seção…",
         "enable": "Habilitar seção",
         "positionsHeading": "Cargos {year}",

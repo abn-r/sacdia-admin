@@ -132,10 +132,13 @@ export async function loadClubDetail(
 
   const clubId = resolveClubId(club, clubIdParam);
   const sections = getClubSections(club);
+  const sectionsLimited = club.sections_scope === "covered";
 
   const [clubTypes, leadership, clubRoles, currentYear, sectionMemberGroups, allYears] =
     await Promise.all([
-      listClubTypes().catch(() => []),
+      // A coordinator sees only their sections: the slots come from those,
+      // so the other types do not read as "not enabled".
+      sectionsLimited ? Promise.resolve([]) : listClubTypes().catch(() => []),
       getClubLeadership(clubId).catch(() => ({
         director: null,
         deputies: [],
@@ -191,5 +194,6 @@ export async function loadClubDetail(
     canEnrollAnnualContinuations: options.canEnrollAnnualContinuations ?? false,
     nextYearId,
     designationsBySectionId,
+    sectionsLimited,
   };
 }

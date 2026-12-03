@@ -1385,6 +1385,7 @@
         "empty": "This club has no sections yet.",
         "pickerLabel": "Section",
         "missingHeading": "Sections not enabled",
+        "coordinatorScope": "You only see the sections you coordinate in this club.",
         "disable": "Disable section…",
         "enable": "Enable section",
         "positionsHeading": "Positions {year}",

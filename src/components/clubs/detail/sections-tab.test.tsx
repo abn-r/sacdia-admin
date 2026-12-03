@@ -249,3 +249,21 @@ describe("SectionsTab annual enrollment", () => {
     expect(within(sheet).getByRole("checkbox", { name: /Tomás Vega/ })).toBeDisabled();
   });
 });
+
+describe("SectionsTab coordinator view", () => {
+  it("says the view is limited and never lists the hidden types as not enabled", async () => {
+    renderTab(
+      buildClubDetail({
+        sectionsLimited: true,
+        clubTypes: [{ club_type_id: 2, name: "Conquistadores" }],
+        sections: [{ club_section_id: 11, club_type_id: 2, active: true }],
+        canManageRoles: false,
+        canCreateSections: false,
+      }),
+    );
+    expect(
+      screen.getByText("Solo ves las secciones que coordinas en este club."),
+    ).toBeTruthy();
+    expect(screen.queryByText("Secciones sin habilitar")).toBeNull();
+  });
+});
