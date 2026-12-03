@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 
+import { canAccessDashboardPath } from "@/lib/auth/require-page-access";
 import { subjectFromUser } from "@/lib/auth/screen-catalog";
 import { buildAuthUser } from "@/lib/auth/testing/auth-user-fixture";
 
@@ -12,6 +13,20 @@ function checker(
   extra: Partial<SidebarAccessChecker> = {},
 ): SidebarAccessChecker {
   return { ...subjectFromUser(buildAuthUser({ roles, permissions })), ...extra };
+}
+
+function collectUrls(groups: NavGroup[]): string[] {
+  const urls = groups.flatMap((group) =>
+    group.items.flatMap((item) => {
+      if ("subItems" in item && item.subItems) {
+        return item.subItems.flatMap((sub) =>
+          sub.subItems?.length ? sub.subItems.map((leaf) => leaf.url) : [sub.url],
+        );
+      }
+      return [item.url];
+    }),
+  );
+  return urls.filter((url): url is string => typeof url === "string");
 }
 
 function collectTitles(groups: NavGroup[]): string[] {
@@ -134,6 +149,30 @@ describe("filterSidebarItems", () => {
     );
 
     expect(titles).toEqual(["Registros anuales", "Investiduras"]);
+  });
+
+  it("only shows a pastor-only user pages they can open", () => {
+    const permissions = [
+      "dashboard:read",
+      "clubs:read",
+      "service_credentials:review",
+      "club_enrollments:validate",
+    ];
+    for (const roles of [["pastor"], ["pastor", "user"]]) {
+      const user = buildAuthUser({ roles, permissions });
+      const urls = collectUrls(
+        filterSidebarItems(sidebarItems, checker(roles, permissions, { pastorOnly: true })),
+      );
+
+      expect(urls).toHaveLength(3);
+      for (const url of urls) {
+        expect([roles.join("+"), url, canAccessDashboardPath(user, url)]).toEqual([
+          roles.join("+"),
+          url,
+          true,
+        ]);
+      }
+    }
   });
 
   it("keeps the approved structure: 6 groups, daily queues first, max 2 levels", () => {

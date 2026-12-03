@@ -150,7 +150,19 @@ export function isSuperAdminUser(user: AuthUser | null | undefined): boolean {
 }
 
 /**
- * Where a pastor-only user lands and the only dashboard subtree they can open
- * (decision 2026-10-08: the pastor sees just the authorization screen for now).
+ * Where a pastor-only user lands (decision 2026-10-08: investiture
+ * authorizations are the pastor's main queue).
  */
 export const PASTOR_LANDING_PATH = "/dashboard/investiture-requests" as const;
+
+/**
+ * The only dashboard subtrees a pastor-only user can open: their three queues,
+ * investiture authorizations, counselor credential review (D7, 2026-11-10) and
+ * annual section enrollment validation. The sidebar shows exactly these items
+ * (`PASTOR_SIDEBAR_ITEM_IDS`); each page still checks its own catalog gate.
+ */
+export const PASTOR_SURFACE_PATHS = [
+  PASTOR_LANDING_PATH,
+  "/dashboard/service-credentials",
+  "/dashboard/club-enrollments",
+] as const;

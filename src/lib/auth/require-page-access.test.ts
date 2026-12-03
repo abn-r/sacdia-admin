@@ -216,11 +216,17 @@ describe("canAccessDashboardPath", () => {
 
 describe("canAccessDashboardPath for pastor-only users", () => {
   // Pastor has several read permissions in the seed; none of them may open
-  // anything besides the authorization screen (decision 2026-10-08).
-  const pastor = buildUser(
-    ["pastor"],
-    ["dashboard:read", "clubs:read", "reports:read", "catalogs:read", "classes:read"],
-  );
+  // anything besides the pastor's own queues.
+  const pastorPermissions = [
+    "dashboard:read",
+    "clubs:read",
+    "reports:read",
+    "catalogs:read",
+    "classes:read",
+    "service_credentials:review",
+    "club_enrollments:validate",
+  ];
+  const pastor = buildUser(["pastor"], pastorPermissions);
 
   it("opens the authorization list and its detail", () => {
     expect(canAccessDashboardPath(pastor, "/dashboard/investiture-requests")).toBe(true);
@@ -235,6 +241,24 @@ describe("canAccessDashboardPath for pastor-only users", () => {
     expect(canAccessDashboardPath(pastor, "/dashboard/clubs")).toBe(false);
     expect(canAccessDashboardPath(pastor, "/dashboard/reports")).toBe(false);
     expect(canAccessDashboardPath(pastor, "/dashboard/investiture-settings")).toBe(false);
+  });
+
+  it("opens the credential review and enrollment validation queues the sidebar shows", () => {
+    expect(canAccessDashboardPath(pastor, "/dashboard/service-credentials")).toBe(true);
+    expect(canAccessDashboardPath(pastor, "/dashboard/club-enrollments")).toBe(true);
+  });
+
+  it("still applies each queue's own gate", () => {
+    const authorizerOnly = buildUser(["pastor"], ["dashboard:read"]);
+    expect(canAccessDashboardPath(authorizerOnly, "/dashboard/investiture-requests")).toBe(true);
+    expect(canAccessDashboardPath(authorizerOnly, "/dashboard/service-credentials")).toBe(false);
+    expect(canAccessDashboardPath(authorizerOnly, "/dashboard/club-enrollments")).toBe(false);
+  });
+
+  it("treats a pastor who also has the base user role the same", () => {
+    const promoted = buildUser(["pastor", "user"], pastorPermissions);
+    expect(canAccessDashboardPath(promoted, "/dashboard/service-credentials")).toBe(true);
+    expect(canAccessDashboardPath(promoted, "/dashboard/clubs")).toBe(false);
   });
 
   it("does not restrict a pastor who also holds another admin role", () => {

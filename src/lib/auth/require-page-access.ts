@@ -1,5 +1,5 @@
 import { isPastorOnlyUser } from "@/lib/auth/permission-utils";
-import { PASTOR_LANDING_PATH } from "@/lib/auth/roles";
+import { PASTOR_SURFACE_PATHS } from "@/lib/auth/roles";
 import {
   evaluateAccess,
   resolveAccessForPath,
@@ -31,14 +31,19 @@ export function canAccessDashboardPath(
     return false;
   }
 
-  // A pastor-only user opens just the authorization screen. `/dashboard` stays
-  // reachable so the home page can redirect them there.
+  // A pastor-only user opens just their queues (PASTOR_SURFACE_PATHS), and
+  // each of those still passes its own gate below. `/dashboard` stays reachable
+  // so the home page can redirect them to the landing queue.
   if (isPastorOnlyUser(user)) {
-    return (
-      path === "/dashboard" ||
-      path === PASTOR_LANDING_PATH ||
-      path.startsWith(`${PASTOR_LANDING_PATH}/`)
+    if (path === "/dashboard") {
+      return true;
+    }
+    const onSurface = PASTOR_SURFACE_PATHS.some(
+      (surface) => path === surface || path.startsWith(`${surface}/`),
     );
+    if (!onSurface) {
+      return false;
+    }
   }
 
   const access = resolveNavAccessForPath(path);
