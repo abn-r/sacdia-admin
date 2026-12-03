@@ -112,11 +112,13 @@ export function deriveCapabilities(input: DeriveCapabilitiesInput): CapabilityKe
   // Persona: Unión or División role, whatever the territory.
   const supervisionAppView = anyOf(g, [...UNION, ...DIVISION]);
 
+  // Pastor and no other global role; the base `user` role does not count.
+  const pastorOnly = g.has("pastor") && [...g].every((role) => role === "pastor" || role === "user");
   grant("admin_panel.access", [...g].some((role) => role !== "user"));
-  grant("admin_panel.pastor_only", g.size > 0 && [...g].every((role) => role === "pastor"));
+  grant("admin_panel.pastor_only", pastorOnly);
   grant(
     "app.clubless_surface",
-    (g.size > 0 && [...g].every((role) => role === "pastor")) ||
+    pastorOnly ||
       platform ||
       anyOf(g, [...COORDINATORS, ...FIELD]) ||
       supervisionAppView,
