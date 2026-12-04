@@ -1297,6 +1297,8 @@ export interface IntlMessages {
         reactivateConfirm: string;
       };
       tabs: {
+        sectionsAndMembers: string;
+        clubData: string;
         general: string;
         sections: string;
         members: string;
@@ -1321,7 +1323,25 @@ export interface IntlMessages {
         noDirector: string;
         viewSection: string;
       };
+      workspace: {
+        pickerLabel: string;
+        allClub: string;
+        membersCount: string;
+        activeSections: string;
+        director: string;
+        noDirector: string;
+        readiness: string;
+        readinessValue: string;
+        noClasses: string;
+      };
       members: {
+        viewLabel: string;
+        viewAll: string;
+        viewBoard: string;
+        viewMembers: string;
+        investiture: string;
+        peopleOnly: string;
+        peopleCount: string;
         plainMember: string;
         emptyTitle: string;
         emptyDescription: string;
@@ -1420,6 +1440,8 @@ export interface IntlMessages {
         revokeConfirm: string;
       };
       sections: {
+        annualEnrollmentYear: string;
+        moreActions: string;
         enableFailed: string;
         empty: string;
         pickerLabel: string;

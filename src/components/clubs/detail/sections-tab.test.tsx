@@ -5,11 +5,12 @@ import userEvent from "@testing-library/user-event";
 import { NextIntlClientProvider } from "next-intl";
 
 const replace = vi.fn();
+let query = "tab=sections&section=11";
 const refresh = vi.fn();
 vi.mock("next/navigation", () => ({
   useRouter: () => ({ replace, refresh, push: vi.fn() }),
   usePathname: () => "/dashboard/clubs/7",
-  useSearchParams: () => new URLSearchParams("tab=sections&section=11"),
+  useSearchParams: () => new URLSearchParams(query),
 }));
 vi.mock("sonner", () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
 
@@ -60,14 +61,22 @@ function renderTab(data = buildClubDetail()) {
   );
 }
 
+/** The "Cargos" block only: the members table also names people and roles. */
+function positionsBlock() {
+  const block = screen.getByRole("heading", { name: /^Cargos/ }).closest("section");
+  if (!block) throw new Error("no positions block");
+  return block as HTMLElement;
+}
+
 function positionRow(label: string) {
-  const row = screen.getByText(label).closest("li");
+  const row = within(positionsBlock()).getByText(label).closest("li");
   if (!row) throw new Error(`no row for ${label}`);
   return row as HTMLElement;
 }
 
 beforeEach(() => {
   vi.clearAllMocks();
+  query = "tab=sections&section=11";
   listCounselors.mockResolvedValue([
     {
       assignment_id: "c-1",
@@ -111,7 +120,7 @@ describe("SectionsTab positions (decision A)", () => {
     renderTab();
 
     expect(await screen.findByRole("heading", { name: "Director 2027" })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Inscripción anual" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /^Inscripción anual 2027/ })).toBeInTheDocument();
   });
 
   it("shows the year, never the ecclesiastical year id", async () => {
@@ -129,8 +138,9 @@ describe("SectionsTab positions (decision A)", () => {
 
     expect(await screen.findByRole("heading", { name: "Director 2027" })).toBeInTheDocument();
     expect(screen.queryByText(/designado para/i)).not.toBeInTheDocument();
-    expect(screen.getByText(/Iker Montes/)).toBeInTheDocument();
-    expect(screen.getByText(/será director cuando empiece 2027/)).toBeInTheDocument();
+    const block = screen.getByRole("heading", { name: "Director 2027" }).closest("section") as HTMLElement;
+    expect(within(block).getByText(/Iker Montes/)).toBeInTheDocument();
+    expect(within(block).getByText(/será director cuando empiece 2027/)).toBeInTheDocument();
   });
 });
 
@@ -151,7 +161,10 @@ describe("SectionsTab actions", () => {
   it("asks for confirmation before removing a position, then revokes it", async () => {
     renderTab();
 
-    await userEvent.click(await screen.findByRole("button", { name: "Acciones de Paola Núñez" }));
+    await screen.findByText("Cargos 2026");
+    await userEvent.click(
+      within(positionsBlock()).getByRole("button", { name: "Acciones de Paola Núñez" }),
+    );
     await userEvent.click(await screen.findByRole("menuitem", { name: "Quitar cargo…" }));
 
     const dialog = await screen.findByRole("alertdialog");
@@ -169,7 +182,10 @@ describe("SectionsTab actions", () => {
   it("asks for confirmation before disabling a section and says what changes", async () => {
     renderTab();
 
-    await userEvent.click(await screen.findByRole("button", { name: "Deshabilitar sección…" }));
+    await userEvent.click(
+      await screen.findByRole("button", { name: "Más acciones de Conquistadores" }),
+    );
+    await userEvent.click(await screen.findByRole("menuitem", { name: "Deshabilitar sección…" }));
     const dialog = await screen.findByRole("alertdialog");
     expect(dialog).toHaveTextContent("¿Deshabilitar Conquistadores?");
     expect(dialog).toHaveTextContent("4 miembros dejan de ver las actividades");
@@ -241,7 +257,7 @@ describe("SectionsTab annual enrollment", () => {
     ]);
     renderTab();
 
-    await userEvent.click(await screen.findByRole("button", { name: "Inscripción anual" }));
+    await userEvent.click(await screen.findByRole("button", { name: /^Inscripción anual 2027/ }));
     const sheet = await screen.findByRole("dialog");
     expect(await within(sheet).findByText("Clase sugerida: Amigo")).toBeInTheDocument();
     expect(sheet).not.toHaveTextContent("Clase sugerida: 5");
@@ -265,5 +281,53 @@ describe("SectionsTab coordinator view", () => {
       screen.getByText("Solo ves las secciones que coordinas en este club."),
     ).toBeTruthy();
     expect(screen.queryByText("Secciones sin habilitar")).toBeNull();
+  });
+});
+
+describe("SectionsTab workspace (V2)", () => {
+  it("opens on the whole club, with a section column, when no section is chosen", async () => {
+    query = "tab=sections";
+    renderTab();
+
+    expect(screen.getByRole("radio", { name: /Todo el club/ })).toHaveAttribute("aria-checked", "true");
+    expect(screen.getByRole("columnheader", { name: "Sección" })).toBeInTheDocument();
+    expect(screen.queryByText("Cargos 2026")).not.toBeInTheDocument();
+  });
+
+  it("moves to a section from its summary card", async () => {
+    query = "tab=sections";
+    renderTab();
+
+    await userEvent.click(screen.getByRole("radio", { name: /^Conquistadores/ }));
+    expect(replace).toHaveBeenCalledWith(
+      "/dashboard/clubs/7?tab=sections&section=11",
+      { scroll: false },
+    );
+  });
+
+  it("hides the section switch from people who cannot manage sections", async () => {
+    renderTab(buildClubDetail({ canToggleSections: false, canSucceedDirector: false }));
+
+    await screen.findByText("Cargos 2026");
+    expect(screen.queryByRole("button", { name: /^Más acciones/ })).not.toBeInTheDocument();
+  });
+
+  it("hides the annual enrollment from people who cannot enroll", async () => {
+    renderTab(buildClubDetail({ canEnrollAnnualContinuations: false }));
+
+    await screen.findByText("Cargos 2026");
+    expect(screen.queryByRole("button", { name: /^Inscripción anual/ })).not.toBeInTheDocument();
+  });
+
+  it("hides assign and revoke from people who cannot manage positions", async () => {
+    render(
+      <NextIntlClientProvider locale="es" messages={messages}>
+        <SectionsTab data={buildClubDetail({ canManageRoles: false })} yearLabels={yearLabels} canRevokeRoles={false} />
+      </NextIntlClientProvider>,
+    );
+
+    await screen.findByText("Cargos 2026");
+    expect(within(positionsBlock()).queryByRole("button", { name: /Asignar/ })).toBeNull();
+    expect(within(positionsBlock()).queryByRole("button", { name: /^Acciones de/ })).toBeNull();
   });
 });

@@ -1268,6 +1268,8 @@
         "reactivateConfirm": "Réactiver le club"
       },
       "tabs": {
+        "sectionsAndMembers": "Sections et membres",
+        "clubData": "Données du club",
         "general": "Général",
         "sections": "Sections",
         "members": "Membres",
@@ -1292,7 +1294,25 @@
         "noDirector": "Sans directeur",
         "viewSection": "Voir la section"
       },
+      "workspace": {
+        "pickerLabel": "Section",
+        "allClub": "Tout le club",
+        "membersCount": "{count, plural, one {# membre} other {# membres}}",
+        "activeSections": "{count, plural, one {# section active} other {# sections actives}}",
+        "director": "Directeur : {name}",
+        "noDirector": "Sans directeur",
+        "readiness": "Prêts pour l’investiture",
+        "readinessValue": "{ready} sur {total}",
+        "noClasses": "Aucune classe attribuée"
+      },
       "members": {
+        "viewLabel": "Afficher",
+        "viewAll": "Tous",
+        "viewBoard": "Direction",
+        "viewMembers": "Membres",
+        "investiture": "Investiture",
+        "peopleOnly": "{people, plural, one {# personne} other {# personnes}}",
+        "peopleCount": "{rows} lignes · {people, plural, one {# personne} other {# personnes}}",
         "plainMember": "Membre",
         "emptyTitle": "Aucun membre",
         "emptyDescription": "Ce club n'a pas encore de membres dans ses sections.",
@@ -1391,6 +1411,8 @@
         "revokeConfirm": "Retirer le poste"
       },
       "sections": {
+        "annualEnrollmentYear": "Inscription annuelle {year}",
+        "moreActions": "Plus d’actions pour {section}",
         "enableFailed": "La section n'a pas pu être activée.",
         "empty": "Ce club n'a pas encore de sections.",
         "pickerLabel": "Section",

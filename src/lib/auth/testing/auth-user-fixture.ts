@@ -89,7 +89,7 @@ export type DeriveCapabilitiesInput = {
   assignableGlobalRoles: readonly string[];
 };
 
-/** The 47-key contract, derived from G (global roles), A (active club role) and T (territory). */
+/** The capability-key contract, derived from G (global roles), A (active club role) and T (territory). */
 export function deriveCapabilities(input: DeriveCapabilitiesInput): CapabilityKey[] {
   const g = new Set(input.globalRoles);
   const a = input.activeClubRole ?? null;
@@ -146,6 +146,13 @@ export function deriveCapabilities(input: DeriveCapabilitiesInput): CapabilityKe
   grant("club_roles.assign_section", anyOf(g, ["super-admin", "admin", ...FIELD]));
   grant("club_roles.designate_director", anyOf(g, ["super-admin", "admin", ...FIELD]));
   grant("club_roles.succeed_director", anyOf(g, ["super-admin", "admin", ...FIELD]));
+  // Union and division hold club_members:approve and club_sections:update but only read here.
+  grant(
+    "club_members.annual_continuations",
+    fieldOrPlatform ||
+      (a !== null && ["director", "deputy-director", "secretary", "secretary-treasurer"].includes(a)),
+  );
+  grant("club_sections.manage", fieldOrPlatform || (a !== null && BOARD.includes(a)));
   grant("club_enrollments.validate", platform || anyOf(g, [...FIELD, ...UNION, ...DIVISION, ...COORDINATORS, "pastor"]));
   grant("club_sections.create_active", a === "director");
   grant("clubs.deactivate", anyOf(g, ["super-admin", ...FIELD]));

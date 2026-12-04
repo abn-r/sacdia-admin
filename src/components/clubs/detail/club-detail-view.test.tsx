@@ -53,17 +53,17 @@ describe("ClubDetailView", () => {
     expect(screen.getByRole("link", { name: /Editar/ })).toHaveAttribute("href", "/dashboard/clubs/7/edit");
   });
 
-  it("offers general, sections, members, reports and history with counts", () => {
+  it("opens on sections and members, then club data, reports and history", () => {
     renderView();
 
     const tabs = within(screen.getByRole("tablist")).getAllByRole("tab");
     expect(tabs.map((tab) => tab.textContent)).toEqual([
-      "General",
-      "Secciones2",
-      "Miembros6",
+      "Secciones y miembros6",
+      "Datos del club",
       "Informes",
       "Historial",
     ]);
+    expect(tabs[0]).toHaveAttribute("aria-selected", "true");
   });
 
   it("hides the reports tab from people who cannot see periodic reports", () => {
@@ -72,11 +72,11 @@ describe("ClubDetailView", () => {
     expect(screen.queryByRole("tab", { name: "Informes" })).not.toBeInTheDocument();
   });
 
-  it("renders the members tab from ?tab=members", () => {
+  it("renders sections and members for the old ?tab=members link (the page also redirects it)", () => {
     query = "tab=members";
     renderView();
 
-    expect(screen.getByRole("table")).toBeInTheDocument();
-    expect(screen.getByRole("tab", { name: /Miembros/ })).toHaveAttribute("aria-selected", "true");
+    expect(screen.getByRole("radiogroup", { name: "Sección" })).toBeInTheDocument();
+    expect(screen.queryByRole("tab", { name: /^Miembros/ })).not.toBeInTheDocument();
   });
 });

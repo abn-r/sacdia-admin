@@ -9,9 +9,11 @@ import {
   DEFAULT_MEMBER_FILTERS,
   buildMemberRows,
   filterMemberRows,
+  memberClassCounts,
   memberClassOptions,
   memberRoleOptions,
   paginateRows,
+  sectionReadiness,
   summarizeClubFacts,
   uniqueMemberCount,
 } from "./detail-members";
@@ -22,16 +24,17 @@ import {
   pickInitialSectionId,
 } from "./detail-positions";
 import { resolveClubDetailTab, visibleClubDetailTabs } from "./detail-tabs";
+import type { SectionMembersGroup } from "./types";
 import { resolveYearLabel } from "./detail-year";
 
 const detail = buildClubDetail();
 
 describe("detail tabs", () => {
-  it("maps the old roles tab to sections and falls back to general", () => {
+  it("maps the old roles and members tabs to sections, the default", () => {
     expect(resolveClubDetailTab("roles")).toBe("sections");
-    expect(resolveClubDetailTab("members")).toBe("members");
-    expect(resolveClubDetailTab("nope")).toBe("general");
-    expect(resolveClubDetailTab(undefined)).toBe("general");
+    expect(resolveClubDetailTab("members")).toBe("sections");
+    expect(resolveClubDetailTab("nope")).toBe("sections");
+    expect(resolveClubDetailTab(undefined)).toBe("sections");
   });
 
   it("hides the reports tab without the periodic reports capability", () => {
@@ -201,5 +204,35 @@ describe("history filter", () => {
     const items = [event("1", "club_section", "11"), event("2", "role_assignment", "11"), event("3", "club_section", "12")];
     expect(filterHistoryItems(items, "all")).toHaveLength(3);
     expect(filterHistoryItems(items, "11").map((row) => row.audit_log_id)).toEqual(["1"]);
+  });
+});
+
+describe("members workspace helpers", () => {
+  const rows = buildMemberRows(detail.sectionMemberGroups);
+  const names = (view: "all" | "board" | "members") =>
+    filterMemberRows(rows, { ...DEFAULT_MEMBER_FILTERS, view }).map((row) => row.name);
+
+  it("splits the board (any position) from plain members", () => {
+    expect(names("board")).toContain("Mateo Herrera");
+    expect(names("board")).not.toContain("Iker Montes");
+    expect(names("members")).toContain("Iker Montes");
+    expect(names("members")).not.toContain("Mateo Herrera");
+  });
+
+  it("counts members per class for the class chips", () => {
+    expect(memberClassCounts(rows)).toContainEqual({ name: "Amigo", count: 1 });
+  });
+
+  it("counts readiness once per person with a class", () => {
+    type Member = SectionMembersGroup["members"][number];
+    const members = [
+      { user_id: "a", role: "director", current_class_name: "Guía Mayor", current_class: { investiture_status: "INVESTIDO" } },
+      { user_id: "a", role: "member", current_class_name: "Guía Mayor", current_class: { investiture_status: "INVESTIDO" } },
+      { user_id: "b", role: "member", current_class_name: "Amigo", current_class: { investiture_status: "FIELD_APPROVED" } },
+      { user_id: "c", role: "member", current_class_name: "Amigo", current_class: { investiture_status: "IN_PROGRESS" } },
+      { user_id: "d", role: "member" },
+    ] as unknown as Member[];
+
+    expect(sectionReadiness(members)).toEqual({ ready: 2, total: 3 });
   });
 });

@@ -11,13 +11,21 @@ vi.mock("next/navigation", () => ({
 }));
 
 import messages from "../../../../messages/es.json";
-import { buildClubDetail } from "./detail-test-data";
-import { MembersTab } from "./members-tab";
+import { buildClubDetail, installRadixPolyfills } from "./detail-test-data";
+import { SectionMembersTable } from "./section-members-table";
 
-function renderTab() {
+installRadixPolyfills();
+
+function renderTable(props: { canViewProfiles?: boolean; showSection?: boolean } = {}) {
+  const { canViewProfiles = true, showSection = true } = props;
   return render(
     <NextIntlClientProvider locale="es" messages={messages}>
-      <MembersTab data={buildClubDetail()} classYearLabel="2026" />
+      <SectionMembersTable
+        groups={buildClubDetail().sectionMemberGroups}
+        showSection={showSection}
+        canViewProfiles={canViewProfiles}
+        classYearLabel="2026"
+      />
     </NextIntlClientProvider>,
   );
 }
@@ -29,11 +37,12 @@ function bodyRows() {
 
 afterEach(cleanup);
 
-describe("MembersTab", () => {
-  it("lists every person once in a single table with section, role and class of the year", () => {
-    renderTab();
+describe("SectionMembersTable", () => {
+  it("lists every person once with section, role, class of the year and investiture", () => {
+    renderTable();
 
     expect(screen.getByRole("columnheader", { name: "Clase 2026" })).toBeInTheDocument();
+    expect(screen.getByRole("columnheader", { name: "Investidura" })).toBeInTheDocument();
     const rows = bodyRows();
     expect(rows).toHaveLength(6);
     const iker = rows.find((row) => row.textContent?.includes("Iker Montes"));
@@ -42,19 +51,28 @@ describe("MembersTab", () => {
   });
 
   it("writes «Miembro» in muted text so the position stands out", () => {
-    renderTab();
+    renderTable();
 
     const iker = bodyRows().find((row) => row.textContent?.includes("Iker Montes"));
     const plain = within(iker as HTMLElement).getByText("Miembro");
     expect(plain).toHaveClass("text-muted-foreground");
     const mateo = bodyRows().find((row) => row.textContent?.includes("Mateo Herrera"));
-    const role = within(mateo as HTMLElement).getByText("Director");
-    expect(role).toHaveClass("font-medium");
-    expect(role).not.toHaveClass("text-muted-foreground");
+    expect(mateo).toHaveTextContent("Director");
+  });
+
+  it("splits the board from plain members", async () => {
+    renderTable();
+
+    await userEvent.click(screen.getByRole("radio", { name: "Directiva" }));
+    expect(bodyRows().every((row) => !row.textContent?.includes("Iker Montes"))).toBe(true);
+    expect(bodyRows().some((row) => row.textContent?.includes("Mateo Herrera"))).toBe(true);
+
+    await userEvent.click(screen.getByRole("radio", { name: "Miembros" }));
+    expect(bodyRows().every((row) => !row.textContent?.includes("Mateo Herrera"))).toBe(true);
   });
 
   it("filters by name and offers to clear when nothing matches", async () => {
-    renderTab();
+    renderTable();
 
     await userEvent.type(screen.getByLabelText("Buscar miembro"), "tomás");
     expect(bodyRows()).toHaveLength(1);
@@ -68,11 +86,17 @@ describe("MembersTab", () => {
     expect(bodyRows()).toHaveLength(6);
   });
 
-  it("labels every filter", () => {
-    renderTab();
+  it("offers «Ver perfil» only to people who can open profiles", () => {
+    renderTable({ canViewProfiles: false });
 
-    for (const label of ["Buscar miembro", "Sección", "Cargo", "Clase 2026"]) {
-      expect(screen.getAllByText(label).length).toBeGreaterThan(0);
-    }
+    expect(screen.queryByRole("button", { name: /^Acciones de/ })).not.toBeInTheDocument();
+  });
+
+  it("never shows contact data", () => {
+    renderTable();
+
+    const table = screen.getByRole("table");
+    expect(table).not.toHaveTextContent("@");
+    expect(within(table).queryByRole("columnheader", { name: /Correo|Teléfono/ })).toBeNull();
   });
 });

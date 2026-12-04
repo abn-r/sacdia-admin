@@ -89,6 +89,10 @@ export type ClubDetailPayload = {
   canSucceedDirector: boolean;
   /** Whether the current user can enroll annual continuations (including type jumps). */
   canEnrollAnnualContinuations: boolean;
+  /** Capability club_sections.manage: enable or disable a section (union and division only read). */
+  canToggleSections: boolean;
+  /** users view_detail: the member rows link to the person's profile. */
+  canViewProfiles: boolean;
   /** year_id of the next (not-yet-vigente) ecclesiastical year, or null if none exists. */
   nextYearId: number | null;
   /** Map of sectionId → designation row (or null) for the next year. */
