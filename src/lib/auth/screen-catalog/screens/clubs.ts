@@ -100,16 +100,37 @@ export const clubsScreens: ScreenDefinition[] = [
         kind: "button",
         gate: { permissions: [CLUB_SECTIONS_CREATE] },
       },
-      // PATCH /clubs/:clubId/sections/:sectionId — club_sections:update
+      // PATCH /clubs/:clubId/sections/:sectionId — club_sections:update. Union
+      // and division hold the permission (copied from assistant-lf) but only
+      // read: the server capability leaves them out.
       {
         id: "sections.update",
         kind: "button",
-        gate: { permissions: [CLUB_SECTIONS_UPDATE] },
+        gate: capabilityAccess("club_sections.manage", [CLUB_SECTIONS_UPDATE]),
       },
-      // POST /clubs/:clubId/sections/:sectionId/roles* and class counselors
-      { id: "manage_roles", kind: "button", gate: { permissions: [CLUB_ROLES_ASSIGN] } },
+      // POST /clubs/:clubId/sections/:sectionId/roles* and class counselors.
+      // SectionRoleMutationPolicy admits only super-admin, admin, the local
+      // field and the section director: the capability mirrors it, so
+      // assistant-admin, union and division never see a button the API refuses.
+      {
+        id: "manage_roles",
+        kind: "button",
+        gate: capabilityAccess("club_roles.assign_section", [CLUB_ROLES_ASSIGN]),
+      },
       // DELETE /clubs/:clubId/sections/:sectionId/roles/:assignmentId
-      { id: "revoke_roles", kind: "button", gate: { permissions: [CLUB_ROLES_REVOKE] } },
+      {
+        id: "revoke_roles",
+        kind: "button",
+        gate: capabilityAccess("club_roles.assign_section", [CLUB_ROLES_REVOKE]),
+      },
+      // GET/POST /club-sections/:sectionId/annual-continuations from the club
+      // detail. Union and division hold club_members:approve for other flows
+      // (membership requests) but do not enroll: the capability leaves them out.
+      {
+        id: "annual_enroll",
+        kind: "button",
+        gate: capabilityAccess("club_members.annual_continuations", [CLUB_MEMBERS_APPROVE]),
+      },
       {
         // POST /clubs/:clubId/sections/:sectionId/director-designation
         // `ALLOWED_DESIGNATION_ROLES` (service, literal) → backend capability.

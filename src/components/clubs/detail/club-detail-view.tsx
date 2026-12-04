@@ -11,7 +11,6 @@ import { ClubActivationAction } from "@/components/clubs/detail/club-activation-
 import { clubLocationName } from "@/components/clubs/detail/location";
 import { GeneralTab } from "@/components/clubs/detail/general-tab";
 import { HistoryTab } from "@/components/clubs/detail/history-tab";
-import { MembersTab } from "@/components/clubs/detail/members-tab";
 import { ReportsTab } from "@/components/clubs/detail/reports-tab";
 import { SectionsTab } from "@/components/clubs/detail/sections-tab";
 import type { AnnualReport, QuarterlyReport } from "@/lib/api/reports";
@@ -75,7 +74,7 @@ export function ClubDetailView({
   canChangeActive = false,
   canRevokeRoles,
   yearLabels = { current: null, next: null },
-  defaultTab = "general",
+  defaultTab = "sections",
 }: ClubDetailViewProps) {
   const t = useTranslations("people.clubDetail");
   const tDetail = useTranslations("clubs.detail");
@@ -84,7 +83,7 @@ export function ClubDetailView({
 
   const requested = resolveClubDetailTab(useUrlTab("tab", defaultTab));
   const visibleTabs = visibleClubDetailTabs(canViewPeriodicReports, data.sectionsLimited);
-  const activeTab = visibleTabs.includes(requested) ? requested : "general";
+  const activeTab = visibleTabs.includes(requested) ? requested : "sections";
 
   const clubName = data.club.name ?? tDetail("fallbackTitle");
   const isActive = data.club.active !== false;
@@ -110,16 +109,14 @@ export function ClubDetailView({
   ];
 
   const tabLabels: Record<ClubDetailTabKey, string> = {
-    general: t("tabs.general"),
-    sections: t("tabs.sections"),
-    members: t("tabs.members"),
+    sections: t("tabs.sectionsAndMembers"),
+    general: t("tabs.clubData"),
     reports: t("tabs.reports"),
     history: t("tabs.history"),
   };
 
   const counts: Partial<Record<ClubDetailTabKey, number>> = {
-    sections: summary.sectionsRegistered,
-    members: summary.members,
+    sections: summary.members,
   };
 
   return (
@@ -170,7 +167,7 @@ export function ClubDetailView({
 
       <UrlTabs
         ariaLabel={t("tabsLabel")}
-        defaultValue="general"
+        defaultValue="sections"
         tabs={visibleTabs.map((tab) => ({
           value: tab,
           label: tabLabels[tab],
@@ -181,9 +178,6 @@ export function ClubDetailView({
       <div className="min-w-0">
         {activeTab === "general" ? <GeneralTab data={data} /> : null}
         {activeTab === "sections" ? <SectionsTab data={data} yearLabels={yearLabels} canRevokeRoles={canRevokeRoles} /> : null}
-        {activeTab === "members" ? (
-          <MembersTab data={data} classYearLabel={yearLabels.current} />
-        ) : null}
         {activeTab === "reports" && canViewPeriodicReports ? (
           <ReportsTab
             annualReports={annualReports}

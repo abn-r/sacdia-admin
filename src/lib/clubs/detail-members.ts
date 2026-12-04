@@ -10,7 +10,12 @@ export type ClubMemberRow = {
   /** Normalized non-member roles ("director", "counselor"…); empty = plain member. */
   roles: string[];
   className: string | null;
+  /** Investiture status of the class in force ("INVESTIDO", "REJECTED"…); null without a class. */
+  investiture: string | null;
 };
+
+/** Board (anyone with a position) or plain members. */
+export type ClubMemberView = "all" | "board" | "members";
 
 export type ClubMemberFilters = {
   search: string;
@@ -20,6 +25,8 @@ export type ClubMemberFilters = {
   role: string;
   /** "all" or a class name. */
   className: string;
+  /** Board / plain members split of the section workspace. */
+  view: ClubMemberView;
 };
 
 export const DEFAULT_MEMBER_FILTERS: ClubMemberFilters = {
@@ -27,6 +34,7 @@ export const DEFAULT_MEMBER_FILTERS: ClubMemberFilters = {
   section: "all",
   role: "all",
   className: "all",
+  view: "all",
 };
 
 export function isPlainMemberRole(role: string | null | undefined): boolean {
@@ -48,6 +56,9 @@ export function buildMemberRows(groups: SectionMembersGroup[]): ClubMemberRow[] 
           existing.className = member.current_class_name;
         }
         if (!existing.pictureUrl && member.picture_url) existing.pictureUrl = member.picture_url;
+        if (!existing.investiture && member.current_class?.investiture_status) {
+          existing.investiture = member.current_class.investiture_status;
+        }
         continue;
       }
       rows.set(key, {
@@ -59,6 +70,7 @@ export function buildMemberRows(groups: SectionMembersGroup[]): ClubMemberRow[] 
         sectionName: group.sectionName,
         roles: role ? [role] : [],
         className: member.current_class_name ?? null,
+        investiture: member.current_class?.investiture_status ?? null,
       });
     }
   }
@@ -81,6 +93,8 @@ export function filterMemberRows(
       return false;
     }
     if (filters.className !== "all" && row.className !== filters.className) return false;
+    if (filters.view === "board" && row.roles.length === 0) return false;
+    if (filters.view === "members" && row.roles.length > 0) return false;
     if (needle && !fold(row.name).includes(needle)) return false;
     return true;
   });
@@ -109,7 +123,8 @@ export function hasActiveMemberFilters(filters: ClubMemberFilters): boolean {
     filters.search.trim() !== "" ||
     filters.section !== "all" ||
     filters.role !== "all" ||
-    filters.className !== "all"
+    filters.className !== "all" ||
+    filters.view !== "all"
   );
 }
 
@@ -143,4 +158,41 @@ export function uniqueMembers<T extends { user_id: string }>(members: readonly T
     seen.add(member.user_id);
     return true;
   });
+}
+
+/** Classes present in the rows with how many people take each, by name. */
+export function memberClassCounts(rows: ClubMemberRow[]): Array<{ name: string; count: number }> {
+  const counts = new Map<string, number>();
+  for (const row of rows) {
+    if (row.className) counts.set(row.className, (counts.get(row.className) ?? 0) + 1);
+  }
+  return [...counts.entries()]
+    .map(([name, count]) => ({ name, count }))
+    .sort((a, b) => a.name.localeCompare(b.name, "es"));
+}
+
+/** Statuses that count as ready for the investiture: approved by the field or already invested. */
+export const READY_INVESTITURE_STATUSES: ReadonlySet<string> = new Set(["FIELD_APPROVED", "INVESTIDO"]);
+
+/**
+ * People of a section taking a class this year and how many are ready for the
+ * investiture. One count per person: a member with a position has several rows.
+ */
+export function sectionReadiness(
+  members: readonly SectionMembersGroup["members"][number][],
+): { ready: number; total: number } {
+  const byPerson = new Map<string, string | null>();
+  for (const member of members) {
+    const status = member.current_class?.investiture_status ?? null;
+    const hasClass = Boolean(member.current_class_name || member.current_class?.name);
+    if (!hasClass) continue;
+    if (!byPerson.has(member.user_id) || (status && !byPerson.get(member.user_id))) {
+      byPerson.set(member.user_id, status);
+    }
+  }
+  let ready = 0;
+  for (const status of byPerson.values()) {
+    if (status && READY_INVESTITURE_STATUSES.has(status)) ready += 1;
+  }
+  return { ready, total: byPerson.size };
 }

@@ -62,6 +62,8 @@ export function buildClubDetail(overrides: Partial<ClubDetailPayload> = {}): Clu
     canDesignateNextDirector: true,
     canSucceedDirector: true,
     canEnrollAnnualContinuations: true,
+    canToggleSections: true,
+    canViewProfiles: true,
     nextYearId: 12,
     designationsBySectionId: {},
     sectionsLimited: false,

@@ -1268,6 +1268,8 @@
         "reactivateConfirm": "Reactivate club"
       },
       "tabs": {
+        "sectionsAndMembers": "Sections and members",
+        "clubData": "Club data",
         "general": "General",
         "sections": "Sections",
         "members": "Members",
@@ -1292,7 +1294,25 @@
         "noDirector": "No director",
         "viewSection": "View section"
       },
+      "workspace": {
+        "pickerLabel": "Section",
+        "allClub": "Whole club",
+        "membersCount": "{count, plural, one {# member} other {# members}}",
+        "activeSections": "{count, plural, one {# active section} other {# active sections}}",
+        "director": "Director: {name}",
+        "noDirector": "No director",
+        "readiness": "Ready for investiture",
+        "readinessValue": "{ready} of {total}",
+        "noClasses": "No classes assigned"
+      },
       "members": {
+        "viewLabel": "Show",
+        "viewAll": "All",
+        "viewBoard": "Board",
+        "viewMembers": "Members",
+        "investiture": "Investiture",
+        "peopleOnly": "{people, plural, one {# person} other {# people}}",
+        "peopleCount": "{rows} rows · {people, plural, one {# person} other {# people}}",
         "plainMember": "Member",
         "emptyTitle": "No members",
         "emptyDescription": "This club has no members in its sections yet.",
@@ -1391,6 +1411,8 @@
         "revokeConfirm": "Remove position"
       },
       "sections": {
+        "annualEnrollmentYear": "Annual enrollment {year}",
+        "moreActions": "More actions for {section}",
         "enableFailed": "The section could not be enabled.",
         "empty": "This club has no sections yet.",
         "pickerLabel": "Section",

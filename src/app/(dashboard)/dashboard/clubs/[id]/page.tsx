@@ -35,8 +35,8 @@ export default async function ClubDetailPage({
   const user = await requireAdminUser();
   const { id } = await params;
   const { tab } = await searchParams;
-  // The old "Roles y clases" tab became positions inside each section.
-  if (tab === "roles") redirect(`/dashboard/clubs/${id}?tab=sections`);
+  // "Roles y clases" and "Miembros" now live inside each section.
+  if (tab === "roles" || tab === "members") redirect(`/dashboard/clubs/${id}?tab=sections`);
 
   const canManageRoles = canCapability(user, "clubs", "manage_roles");
   const canCreateSections = canCapability(user, "clubs", "sections.create");
@@ -45,17 +45,19 @@ export default async function ClubDetailPage({
   const canEdit = canCapability(user, "clubs", "update");
   const canChangeActive = canCapability(user, "clubs", "delete");
   const canRevokeRoles = canCapability(user, "clubs", "revoke_roles");
-  const canEnrollAnnualContinuations = canCapability(
-    user,
-    "annual_continuations",
-    "enroll",
-  );
+  const canEnrollAnnualContinuations = canCapability(user, "clubs", "annual_enroll");
+  const canToggleSections = canCapability(user, "clubs", "sections.update");
+  // The profile page is for user managers (admins, local field, union,
+  // division): coordinators and pastors do not get a link they cannot open.
+  const canViewProfiles = canCapability(user, "users", "view_detail");
   const detail = await loadClubDetail(id, {
     canManageRoles,
     canCreateSections,
     canDesignateNextDirector: canDesignate,
     canSucceedDirector,
     canEnrollAnnualContinuations,
+    canToggleSections,
+    canViewProfiles,
   });
   if (!detail) notFound();
 

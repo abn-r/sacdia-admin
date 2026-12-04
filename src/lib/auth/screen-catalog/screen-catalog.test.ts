@@ -347,13 +347,15 @@ describe("exactRoles gates (service-level rules)", () => {
     ).toBe(false);
   });
 
-  it("keeps manage_roles permission-only", () => {
+  it("gates manage_roles on club_roles.assign_section, not on the permission alone", () => {
+    // Union, division and coordinators hold club_roles:assign but the server refuses them.
+    for (const role of ["coordinator", "director-union", "director-dia"]) {
+      expect(
+        canCapability(buildUser([role], ["club_roles:assign"]), "clubs", "manage_roles"),
+      ).toBe(false);
+    }
     expect(
-      canCapability(
-        buildUser(["coordinator"], ["club_roles:assign"]),
-        "clubs",
-        "manage_roles",
-      ),
+      canCapability(buildUser(["director-lf"], ["club_roles:assign"]), "clubs", "manage_roles"),
     ).toBe(true);
   });
 });

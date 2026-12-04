@@ -125,6 +125,8 @@ export async function loadClubDetail(
     canDesignateNextDirector?: boolean;
     canSucceedDirector?: boolean;
     canEnrollAnnualContinuations?: boolean;
+    canToggleSections?: boolean;
+    canViewProfiles?: boolean;
   } = {},
 ): Promise<ClubDetailPayload | null> {
   const club = await fetchClubById(Number(clubIdParam));
@@ -192,6 +194,8 @@ export async function loadClubDetail(
     canDesignateNextDirector: canDesignate,
     canSucceedDirector: options.canSucceedDirector ?? false,
     canEnrollAnnualContinuations: options.canEnrollAnnualContinuations ?? false,
+    canToggleSections: options.canToggleSections ?? false,
+    canViewProfiles: options.canViewProfiles ?? false,
     nextYearId,
     designationsBySectionId,
     sectionsLimited,

@@ -1,20 +1,15 @@
-export const CLUB_DETAIL_TABS = [
-  "general",
-  "sections",
-  "members",
-  "reports",
-  "history",
-] as const;
+/** Sections and their members share one tab; the club's own data has the second. */
+export const CLUB_DETAIL_TABS = ["sections", "general", "reports", "history"] as const;
 
 export type ClubDetailTabKey = (typeof CLUB_DETAIL_TABS)[number];
 
-/** Old links (`?tab=roles`) land on the sections tab, where positions now live. */
+/** Old links (`?tab=roles`, `?tab=members`) land on the sections tab, where both now live. */
 export function resolveClubDetailTab(value: string | undefined | null): ClubDetailTabKey {
-  if (value === "roles") return "sections";
+  if (value === "roles" || value === "members") return "sections";
   if (value && (CLUB_DETAIL_TABS as readonly string[]).includes(value)) {
     return value as ClubDetailTabKey;
   }
-  return "general";
+  return "sections";
 }
 
 /**

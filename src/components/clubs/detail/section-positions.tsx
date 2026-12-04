@@ -9,6 +9,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { UserAvatar } from "@/components/users/user-avatar";
 import { useRoleLabel } from "@/lib/auth/role-labels";
 import type { PositionHolder, PositionKey, PositionRow } from "@/lib/clubs/detail-positions";
+import { cn } from "@/lib/utils";
 
 export interface SectionPositionsProps {
   rows: PositionRow[];
@@ -24,6 +25,8 @@ export interface SectionPositionsProps {
   assignable: Record<PositionKey, boolean>;
   onAssign: (key: PositionKey) => void;
   onRevoke: (key: PositionKey, holder: PositionHolder) => void;
+  /** "adaptive": a row until xl, then label above the holders (the narrow column of the workspace). */
+  layout?: "row" | "adaptive";
 }
 
 /**
@@ -41,6 +44,7 @@ export function SectionPositions({
   assignable,
   onAssign,
   onRevoke,
+  layout = "row",
 }: SectionPositionsProps) {
   const t = useTranslations("people.clubDetail.positions");
   const tSections = useTranslations("clubs.detail.sections");
@@ -59,9 +63,17 @@ export function SectionPositions({
         return (
           <li
             key={row.key}
-            className="flex flex-col gap-2 px-4 py-3 sm:flex-row sm:items-start sm:gap-6"
+            className={cn(
+              "flex flex-col gap-2 px-4 py-3 sm:flex-row sm:items-start sm:gap-6",
+              layout === "adaptive" && "xl:flex-col xl:items-stretch xl:gap-2",
+            )}
           >
-            <span className="w-40 shrink-0 pt-1 text-muted-foreground text-sm">
+            <span
+              className={cn(
+                "w-40 shrink-0 pt-1 text-muted-foreground text-sm",
+                layout === "adaptive" && "xl:w-auto xl:pt-0 xl:font-medium",
+              )}
+            >
               {labelOf(row.key)}
             </span>
             <div className="min-w-0 flex-1 space-y-2">
