@@ -1257,6 +1257,16 @@
     },
     "clubDetail": {
       "tabsLabel": "Seções do detalhe do clube",
+      "activation": {
+        "deactivate": "Desativar",
+        "reactivate": "Reativar",
+        "deactivateTitle": "Desativar {name}?",
+        "deactivateDescription": "O clube deixa de aparecer como ativo. Nada é excluído: suas seções, membros e histórico são mantidos, e você pode reativá-lo depois.",
+        "deactivateConfirm": "Desativar clube",
+        "reactivateTitle": "Reativar {name}?",
+        "reactivateDescription": "O clube volta a aparecer como ativo, com suas seções, membros e histórico.",
+        "reactivateConfirm": "Reativar clube"
+      },
       "tabs": {
         "general": "Geral",
         "sections": "Seções",
@@ -4576,7 +4586,9 @@
       "update_role_failed": "Não foi possível atualizar o papel",
       "remove_assignment_failed": "Não foi possível remover a atribuição",
       "club_created_no_id": "Clube criado, mas não foi possível resolver o ID para continuar com as seções",
-      "club_created_sections_failed": "O clube foi criado, mas uma ou mais seções falharam"
+      "club_created_sections_failed": "O clube foi criado, mas uma ou mais seções falharam",
+      "deactivate_club_failed": "Não foi possível desativar o clube",
+      "reactivate_club_failed": "Não foi possível reativar o clube"
     },
     "validation": {
       "field_required": "O campo {field} é obrigatório",
@@ -4613,7 +4625,9 @@
       "role_updated": "Papel atualizado",
       "retry_failed_sections": "Você pode continuar no detalhe do clube e tentar novamente as seções que falharam",
       "section_toggled": "Status da seção atualizado.",
-      "club_updated": "Clube atualizado"
+      "club_updated": "Clube atualizado",
+      "club_deactivated": "Clube desativado",
+      "club_reactivated": "Clube reativado"
     },
     "fields": {
       "local_field": "Campo local",

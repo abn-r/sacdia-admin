@@ -38,7 +38,7 @@ describe("updateClubAction payload", () => {
     );
   });
 
-  it("sends cleared description/address and active=false", async () => {
+  it("sends cleared description/address and never active", async () => {
     const result = await updateClubAction(
       7,
       {},
@@ -50,7 +50,6 @@ describe("updateClubAction payload", () => {
       name: "Club X",
       description: "",
       address: "",
-      active: false,
     });
   });
 
@@ -60,7 +59,6 @@ describe("updateClubAction payload", () => {
       {},
       makeFormData({
         name: "Club X",
-        active: "true",
         coordinates_lat: "19.4",
         coordinates_lng: "-99.1",
         local_field_id: "3",
@@ -70,7 +68,6 @@ describe("updateClubAction payload", () => {
 
     expect(mockUpdateClub).toHaveBeenCalledWith(7, {
       name: "Club X",
-      active: true,
       coordinates: { lat: 19.4, lng: -99.1 },
     });
   });

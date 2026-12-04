@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { DetailHeader, type DetailHeaderFact } from "@/components/shared/detail-header";
 import { ExceptionStatus } from "@/components/shared/exception-status";
 import { UrlTabs, useUrlTab } from "@/components/shared/url-tabs";
+import { ClubActivationAction } from "@/components/clubs/detail/club-activation-action";
 import { clubLocationName } from "@/components/clubs/detail/location";
 import { GeneralTab } from "@/components/clubs/detail/general-tab";
 import { HistoryTab } from "@/components/clubs/detail/history-tab";
@@ -45,6 +46,8 @@ interface ClubDetailViewProps {
   canOpenReports?: boolean;
   /** clubs:update: shows the "Editar" action in the header. */
   canEdit?: boolean;
+  /** clubs:delete (super-admin and the local field): deactivate or reactivate. */
+  canChangeActive?: boolean;
   /** clubs:revoke_roles: shows "Quitar cargo" in the sections tab. */
   canRevokeRoles?: boolean;
   yearLabels?: ClubDetailYearLabels;
@@ -69,6 +72,7 @@ export function ClubDetailView({
   canViewPeriodicReports = true,
   canOpenReports = false,
   canEdit = false,
+  canChangeActive = false,
   canRevokeRoles,
   yearLabels = { current: null, next: null },
   defaultTab = "general",
@@ -146,13 +150,20 @@ export function ClubDetailView({
         }
         facts={facts}
         actions={
-          canEdit ? (
-            <Button asChild variant="outline" size="sm">
-              <Link prefetch={false} href={`/dashboard/clubs/${data.clubId}/edit`}>
-                <Pencil aria-hidden="true" />
-                {tActions("actionEdit")}
-              </Link>
-            </Button>
+          canEdit || canChangeActive ? (
+            <>
+              {canEdit ? (
+                <Button asChild variant="outline" size="sm">
+                  <Link prefetch={false} href={`/dashboard/clubs/${data.clubId}/edit`}>
+                    <Pencil aria-hidden="true" />
+                    {tActions("actionEdit")}
+                  </Link>
+                </Button>
+              ) : null}
+              {canChangeActive ? (
+                <ClubActivationAction clubId={data.clubId} clubName={clubName} active={isActive} />
+              ) : null}
+            </>
           ) : undefined
         }
       />

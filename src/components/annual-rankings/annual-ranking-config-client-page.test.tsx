@@ -37,7 +37,16 @@ const config = (active: boolean) => ({
   components: [],
 });
 
-function renderPage(configs = [config(true)], tiers: React.ComponentProps<typeof AnnualRankingConfigClientPage>["initialTiers"] = []) {
+type PageProps = React.ComponentProps<typeof AnnualRankingConfigClientPage>;
+
+function renderPage(
+  configs = [config(true)],
+  tiers: PageProps["initialTiers"] = [],
+  access: Pick<PageProps, "canManageBudgets" | "canEditRecognitions"> = {
+    canManageBudgets: true,
+    canEditRecognitions: true,
+  },
+) {
   return render(
     <NextIntlClientProvider locale="es" messages={messages}>
       <TooltipProvider>
@@ -48,6 +57,7 @@ function renderPage(configs = [config(true)], tiers: React.ComponentProps<typeof
           localFields={localFields}
           clubTypes={clubTypes}
           ecclesiasticalYears={years}
+          {...access}
         />
       </TooltipProvider>
     </NextIntlClientProvider>,
@@ -86,5 +96,44 @@ describe("AnnualRankingConfigClientPage", () => {
 
     expect(screen.getByRole("spinbutton", { name: "Porcentaje de Excelencia" })).toHaveValue(85);
     expect(screen.getByRole("button", { name: "Guardar" })).toBeDisabled();
+  });
+
+  const excellence = {
+    ranking_tier_id: "a0000000-0000-4000-8000-000000000001",
+    name: "Excelencia",
+    slug: "x",
+    band_percentage: 85,
+    color: null,
+    icon: null,
+    sort_order: 1,
+    active: true,
+  };
+
+  it("hides budget actions without ranking_weights:write", () => {
+    renderPage([config(true)], [], { canManageBudgets: false, canEditRecognitions: false });
+
+    expect(screen.getByText("Centro Veracruz")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /Acciones/ })).toBeNull();
+    cleanup();
+
+    renderPage([], [], { canManageBudgets: false, canEditRecognitions: false });
+    expect(screen.queryByRole("link", { name: /Nuevo/ })).toBeNull();
+  });
+
+  it("shows budget actions to whoever can manage them", () => {
+    renderPage([config(true)], [], { canManageBudgets: true, canEditRecognitions: false });
+    expect(screen.getByRole("button", { name: /Acciones/ })).toBeInTheDocument();
+    cleanup();
+
+    renderPage([], [], { canManageBudgets: true, canEditRecognitions: false });
+    expect(screen.getByRole("link", { name: /Nuevo/ })).toBeInTheDocument();
+  });
+
+  it("shows the national recognitions read-only to non-admins", () => {
+    search = "tab=recognitions";
+    renderPage([], [excellence], { canManageBudgets: true, canEditRecognitions: false });
+
+    expect(screen.getByRole("spinbutton", { name: "Porcentaje de Excelencia" })).toHaveAttribute("readonly");
+    expect(screen.queryByRole("button", { name: "Guardar" })).toBeNull();
   });
 });

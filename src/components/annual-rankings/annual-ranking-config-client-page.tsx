@@ -16,6 +16,10 @@ interface AnnualRankingConfigClientPageProps {
   clubTypes: ClubType[];
   ecclesiasticalYears: EcclesiasticalYear[];
   createBlocked?: boolean;
+  /** Create, edit and delete budgets (`ranking_weights:write`). */
+  canManageBudgets?: boolean;
+  /** Edit the national recognition tiers (platform admins only). */
+  canEditRecognitions?: boolean;
 }
 
 export function AnnualRankingConfigClientPage({
@@ -26,6 +30,8 @@ export function AnnualRankingConfigClientPage({
   clubTypes,
   ecclesiasticalYears,
   createBlocked = false,
+  canManageBudgets = false,
+  canEditRecognitions = false,
 }: AnnualRankingConfigClientPageProps) {
   const t = useTranslations("evaluation.progress.annual.config");
   const tab = useUrlTab("tab", "budgets");
@@ -42,7 +48,7 @@ export function AnnualRankingConfigClientPage({
       />
 
       {tab === "recognitions" ? (
-        <RankingTiersPanel initialTiers={initialTiers} />
+        <RankingTiersPanel initialTiers={initialTiers} readOnly={!canEditRecognitions} />
       ) : (
         <AnnualBudgetConfigList
           configs={initialConfigs}
@@ -51,6 +57,7 @@ export function AnnualRankingConfigClientPage({
           clubTypes={clubTypes}
           ecclesiasticalYears={ecclesiasticalYears}
           createBlocked={createBlocked}
+          canManage={canManageBudgets}
         />
       )}
     </div>

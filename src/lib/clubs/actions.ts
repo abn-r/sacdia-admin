@@ -9,6 +9,7 @@ import {
   createClubSection,
   createClubRoleAssignment,
   deleteClub,
+  reactivateClub,
   revokeClubRoleAssignment,
   succeedClubSectionDirector,
   designateClubSectionDirector,
@@ -214,10 +215,10 @@ async function loadCreateClubTypeOptions(): Promise<SelectOption[]> {
 
 /**
  * PATCH /clubs/:clubId body (`UpdateClubDto`): name, description, address,
- * coordinates, active. Church, district and local field are not editable, so
- * they are never sent. A present text field is always sent, even when empty,
- * so an edit form can clear description/address; `active` is sent whenever the
- * form carries it, including `false`.
+ * coordinates. Church, district and local field are not editable, so they are
+ * never sent. A present text field is always sent, even when empty, so an edit
+ * form can clear description/address. `active` is not part of it: the API
+ * rejects it (deactivate and reactivate are `setClubActive`, clubs:delete).
  */
 function buildUpdatePayload(t: ClubsTranslator, formData: FormData) {
   const payload: Record<string, unknown> = {};
@@ -242,11 +243,6 @@ function buildUpdatePayload(t: ClubsTranslator, formData: FormData) {
   const coordinates = parseCoordinates(t, formData);
   if (coordinates) {
     payload.coordinates = coordinates;
-  }
-
-  if (formData.has("active")) {
-    const active = formData.get("active");
-    payload.active = active === "on" || active === "true";
   }
 
   if (Object.keys(payload).length === 0) {
@@ -479,18 +475,46 @@ export async function syncClubSectionsAction(
   }
 }
 
-export async function deleteClubAction(formData: FormData) {
+/**
+ * DELETE /clubs/:clubId and POST /clubs/:clubId/reactivate (`clubs:delete`):
+ * super-admin and the local field, inside its territory. The club board edits
+ * the club but never changes `active`.
+ */
+async function setClubActive(clubId: number, active: boolean): Promise<ClubActionState> {
   const gate = await requireCapability("clubs", "delete");
-  if (!gate.ok) return;
+  if (!gate.ok) return { error: gate.error };
+  const t = await getTranslations("clubs");
+  const failed = t(active ? "errors.reactivate_club_failed" : "errors.deactivate_club_failed");
 
-  const clubId = Number(formData.get("id"));
-  if (!Number.isFinite(clubId) || clubId <= 0) {
-    return;
+  if (!Number.isInteger(clubId) || clubId <= 0) {
+    return { error: failed };
   }
 
-  await deleteClub(clubId);
+  try {
+    if (active) {
+      await reactivateClub(clubId);
+    } else {
+      await deleteClub(clubId);
+    }
+  } catch (error) {
+    return {
+      error: getActionErrorMessage(error, failed, {
+        endpointLabel: active ? `/clubs/${clubId}/reactivate` : `/clubs/${clubId}`,
+      }),
+    };
+  }
+
   revalidatePath("/dashboard/clubs");
-  redirect("/dashboard/clubs");
+  revalidatePath(`/dashboard/clubs/${clubId}`);
+  return { success: t(active ? "success.club_reactivated" : "success.club_deactivated") };
+}
+
+export async function deactivateClubAction(clubId: number): Promise<ClubActionState> {
+  return setClubActive(clubId, false);
+}
+
+export async function reactivateClubAction(clubId: number): Promise<ClubActionState> {
+  return setClubActive(clubId, true);
 }
 
 export async function createClubSectionAction(

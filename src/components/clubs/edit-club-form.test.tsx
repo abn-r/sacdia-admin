@@ -43,7 +43,6 @@ const baseProps = {
   name: "Club Águilas",
   description: "Club de conquistadores",
   address: "Calle 1 #23",
-  active: true,
   lat: 19.43,
   lng: -99.13,
   localField: "Campo Centro",
@@ -89,9 +88,6 @@ describe("EditClubForm", () => {
       "Club de conquistadores",
     );
     expect((screen.getByLabelText("Dirección") as HTMLInputElement).value).toBe("Calle 1 #23");
-    expect(screen.getByRole("switch", { name: "Club activo" }).getAttribute("aria-checked")).toBe(
-      "true",
-    );
     expect(screen.getByText("Campo Centro")).toBeTruthy();
     expect(screen.getByText("Iglesia Central")).toBeTruthy();
     // What cannot be changed says why.
@@ -101,7 +97,7 @@ describe("EditClubForm", () => {
     expect(container.querySelector('[name="district_id"]')).toBeNull();
   });
 
-  it("submits the edited values, with active=false after toggling the switch", async () => {
+  it("submits the edited values and never an active flag", async () => {
     const user = userEvent.setup();
     const formAction = vi.fn(async () => ({}) as ClubActionState);
     renderForm(formAction);
@@ -110,7 +106,6 @@ describe("EditClubForm", () => {
     await user.clear(name);
     await user.type(name, "Club Halcones");
     await user.clear(screen.getByLabelText("Descripción"));
-    await user.click(screen.getByRole("switch", { name: "Club activo" }));
     await user.click(screen.getByRole("button", { name: "Guardar cambios" }));
 
     await waitFor(() => expect(formAction).toHaveBeenCalledTimes(1));
@@ -118,7 +113,8 @@ describe("EditClubForm", () => {
     expect(formData.get("name")).toBe("Club Halcones");
     expect(formData.get("description")).toBe("");
     expect(formData.get("address")).toBe("Calle 1 #23");
-    expect(formData.get("active")).toBe("false");
+    expect(formData.has("active")).toBe(false);
+    expect(screen.queryByRole("switch")).toBeNull();
     expect(formData.get("coordinates_lat")).toBe("19.43");
   });
 

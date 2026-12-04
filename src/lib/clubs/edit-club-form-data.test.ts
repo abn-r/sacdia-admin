@@ -47,7 +47,6 @@ describe("loadEditClubFormData", () => {
       name: "Águilas",
       description: "",
       address: "Calle 1",
-      active: false,
       lat: 19.4,
       lng: -99.1,
       localField: "Campo Centro",
