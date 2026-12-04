@@ -34,6 +34,8 @@ interface AnnualBudgetConfigListProps {
   clubTypes: ClubType[];
   ecclesiasticalYears: EcclesiasticalYear[];
   createBlocked?: boolean;
+  /** Create, edit and delete budgets; without it the list is read-only. */
+  canManage?: boolean;
 }
 
 export function AnnualBudgetConfigList({
@@ -43,6 +45,7 @@ export function AnnualBudgetConfigList({
   clubTypes,
   ecclesiasticalYears,
   createBlocked = false,
+  canManage = false,
 }: AnnualBudgetConfigListProps) {
   const t = useTranslations("evaluation.progress.annual.config.budgets");
   const router = useRouter();
@@ -56,7 +59,7 @@ export function AnnualBudgetConfigList({
     <div className="space-y-4">
       {configs.length === 0 ? (
         <EmptyState icon={Plus} title={t("emptyTitle")} description={t("emptyDescription")}>
-          {!createBlocked && (
+          {canManage && !createBlocked && (
             <Button asChild size="sm">
               <Link href={`${ROUTE_BASE}/new`}>{t("new")}</Link>
             </Button>
@@ -72,7 +75,7 @@ export function AnnualBudgetConfigList({
                 <TableHead>{t("colClubType")}</TableHead>
                 <TableHead className="text-right">{t("colMax")}</TableHead>
                 <TableHead>{t("colStatus")}</TableHead>
-                <RowActionsHead />
+                {canManage && <RowActionsHead />}
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -99,24 +102,26 @@ export function AnnualBudgetConfigList({
                         intents={{ inactive: "neutral" }}
                       />
                     </TableCell>
-                    <TableCell>
-                      <RowActions
-                        label={scopeName}
-                        actions={[
-                          {
-                            label: t("edit"),
-                            icon: Pencil,
-                            href: `${ROUTE_BASE}/${config.annual_ranking_config_id}`,
-                          },
-                          {
-                            label: t("delete"),
-                            icon: Trash2,
-                            destructive: true,
-                            onSelect: () => setDeleteTarget(config),
-                          },
-                        ]}
-                      />
-                    </TableCell>
+                    {canManage && (
+                      <TableCell>
+                        <RowActions
+                          label={scopeName}
+                          actions={[
+                            {
+                              label: t("edit"),
+                              icon: Pencil,
+                              href: `${ROUTE_BASE}/${config.annual_ranking_config_id}`,
+                            },
+                            {
+                              label: t("delete"),
+                              icon: Trash2,
+                              destructive: true,
+                              onSelect: () => setDeleteTarget(config),
+                            },
+                          ]}
+                        />
+                      </TableCell>
+                    )}
                   </TableRow>
                 );
               })}

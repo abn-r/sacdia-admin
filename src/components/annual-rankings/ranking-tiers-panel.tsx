@@ -12,10 +12,12 @@ import { useToastError } from "@/lib/feedback/toast-retry";
 
 interface RankingTiersPanelProps {
   initialTiers: RankingTier[];
+  /** The tiers are national: only platform admins edit them. */
+  readOnly?: boolean;
 }
 
 /** Recognitions as settings rows with one «Guardar»: only the changed ones are sent. */
-export function RankingTiersPanel({ initialTiers }: RankingTiersPanelProps) {
+export function RankingTiersPanel({ initialTiers, readOnly = false }: RankingTiersPanelProps) {
   const t = useTranslations("evaluation.progress.annual.config.recognitions");
   const tValidation = useTranslations("annual_folders.rankingConfigValidation");
   const toastError = useToastError();
@@ -104,6 +106,7 @@ export function RankingTiersPanel({ initialTiers }: RankingTiersPanelProps) {
                   aria-label={t("bandLabel", { tier: tier.name })}
                   min={0.01}
                   step={0.01}
+                  readOnly={readOnly}
                   value={drafts[tier.ranking_tier_id] ?? ""}
                   onChange={(event) =>
                     setDrafts((current) => ({ ...current, [tier.ranking_tier_id]: event.target.value }))
@@ -117,7 +120,9 @@ export function RankingTiersPanel({ initialTiers }: RankingTiersPanelProps) {
           />
         ))}
       </SettingsSection>
-      <SettingsSaveBar dirty={dirty} pending={pending} onSave={() => void save()} onCancel={reset} />
+      {!readOnly && (
+        <SettingsSaveBar dirty={dirty} pending={pending} onSave={() => void save()} onCancel={reset} />
+      )}
     </div>
   );
 }

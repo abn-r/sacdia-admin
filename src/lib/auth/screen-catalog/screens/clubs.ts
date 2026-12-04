@@ -24,6 +24,7 @@ import {
   MEMBER_RANKINGS_READ_UNION,
   MOM_SUPERVISE,
   RANKING_WEIGHTS_READ,
+  RANKING_WEIGHTS_WRITE,
   RANKINGS_READ,
   REPORTS_DOWNLOAD,
   REPORTS_READ,
@@ -270,9 +271,28 @@ export const clubsScreens: ScreenDefinition[] = [
     { permissions: [ANNUAL_FOLDER_TEMPLATES_READ] },
     { path: "/dashboard/annual-folders/templates" },
   ),
-  viewOnlyScreen("annual-folders-ranking-config", {
-    permissions: [RANKING_WEIGHTS_READ, MEMBER_RANKING_WEIGHTS_READ],
-  }),
+  {
+    ...viewOnlyScreen("annual-folders-ranking-config", {
+      permissions: [RANKING_WEIGHTS_READ, MEMBER_RANKING_WEIGHTS_READ],
+    }),
+    capabilities: [
+      {
+        // POST/PATCH/DELETE annual-ranking-configs: ranking_weights:write. The
+        // backend also requires the budget's union or field to be inside the
+        // actor's territory; the page only lists unions and fields in scope.
+        id: "manage_budgets",
+        kind: "button",
+        gate: { permissions: [RANKING_WEIGHTS_WRITE] },
+      },
+      {
+        // PATCH ranking-tiers: the tiers are national, so only platform
+        // admins edit them (@ExactGlobalRoles admin, assistant-admin).
+        id: "edit_recognitions",
+        kind: "button",
+        gate: capabilityAccess("annual_progress.configure_national", [RANKING_WEIGHTS_WRITE]),
+      },
+    ],
+  },
   viewOnlyScreen(
     "annual-folders-categories",
     { permissions: [AWARD_CATEGORIES_READ] },

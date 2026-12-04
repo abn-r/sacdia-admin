@@ -8,6 +8,10 @@ import { ErrorState } from "@/components/shared/error-state";
 import { PageHeader } from "@/components/shared/page-header";
 import { Button } from "@/components/ui/button";
 import { loadRankingConfigPageData } from "@/lib/annual-rankings/load-ranking-config-page-data";
+import { canCapability } from "@/lib/auth/screen-catalog";
+import { requireAdminUser } from "@/lib/auth/session";
+
+const SCREEN_ID = "annual-folders-ranking-config";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("evaluation.progress.annual.config");
@@ -17,7 +21,10 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function AnnualRankingConfigPage() {
   const t = await getTranslations("evaluation.progress.annual");
   const tCrumbs = await getTranslations("nav.breadcrumbs");
+  const user = await requireAdminUser();
   const data = await loadRankingConfigPageData();
+  const canManageBudgets = canCapability(user, SCREEN_ID, "manage_budgets");
+  const canEditRecognitions = canCapability(user, SCREEN_ID, "edit_recognitions");
 
   const breadcrumbs = [
     { label: tCrumbs("home"), href: "/dashboard" },
@@ -32,7 +39,7 @@ export default async function AnnualRankingConfigPage() {
         description={t("config.description")}
         breadcrumbs={breadcrumbs}
         actions={
-          data.createGap != null || data.loadError ? (
+          !canManageBudgets ? null : data.createGap != null || data.loadError ? (
             <Button disabled>
               <Plus aria-hidden />
               {t("config.newBudget")}
@@ -61,6 +68,8 @@ export default async function AnnualRankingConfigPage() {
             clubTypes={data.clubTypes}
             ecclesiasticalYears={data.ecclesiasticalYears}
             createBlocked={data.createGap != null}
+            canManageBudgets={canManageBudgets}
+            canEditRecognitions={canEditRecognitions}
           />
         </>
       )}

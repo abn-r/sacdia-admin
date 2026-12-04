@@ -3,7 +3,7 @@ import { getTranslations } from "next-intl/server";
 import { RouteFormModal } from "@/components/shared/form-modal";
 import { FormModalForbidden } from "@/components/shared/form-modal-forbidden";
 import { EditRankingConfigModalContent } from "@/components/annual-rankings/edit-ranking-config-modal-content";
-import { canViewScreen } from "@/lib/auth/screen-catalog";
+import { canCapability } from "@/lib/auth/screen-catalog";
 import { requireAdminUser } from "@/lib/auth/session";
 import { loadRankingConfigPageData } from "@/lib/annual-rankings/load-ranking-config-page-data";
 
@@ -17,7 +17,7 @@ export default async function EditAnnualRankingConfigModal({ params }: PageProps
   const t = await getTranslations("annual_folders.pageRankingConfig");
 
   // Same gate as the full page: the screen's viewAny.
-  if (!canViewScreen(user, "annual-folders-ranking-config")) {
+  if (!canCapability(user, "annual-folders-ranking-config", "manage_budgets")) {
     return (
       <FormModalForbidden
         title={t("editTitle")}
