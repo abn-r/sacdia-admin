@@ -103,15 +103,15 @@
   --shadow-2xl: var(--shadow-2xl);
 }
 
-/* Default = Crisp (neutros puros + acento azul del logo SACDIA). Canon: DESIGN-SYSTEM.md §2. */
+/* Default = Oficina densa (neutros fríos + azul SACDIA; oscuro grafito). Canon: DESIGN-SYSTEM.md §2. */
 :root {
   --radius: 0.5rem;
 
-  /* Brand (exact app hex) */
-  --brand-primary: #0073ea;
-  --brand-primary-light: #e0efff;
-  --brand-primary-dark: #005cc0;
-  --brand-primary-surface: #eef6ff;
+  /* Brand: #0b84f0 = app brand blue (loginBrandBlue); marks only, fills use --primary-solid */
+  --brand-primary: #0b84f0;
+  --brand-primary-light: #e6f1fd;
+  --brand-primary-dark: #0a5ba8;
+  --brand-primary-surface: #e6f1fd;
   --brand-secondary: #4fbf9f;
   --brand-secondary-light: #e0f5ef;
   --brand-secondary-dark: #2d8a70;
@@ -122,70 +122,70 @@
   --brand-info: #2ea0da;
 
   --background: #ffffff;
-  --foreground: #0a0a0a;
+  --foreground: #131316;
   --card: #ffffff;
-  --card-foreground: #0a0a0a;
+  --card-foreground: #131316;
   --popover: #ffffff;
-  --popover-foreground: #0a0a0a;
-  --primary: #0073ea;
+  --popover-foreground: #131316;
+  --primary: #0a68c2;
   /* Solid fills under white text (buttons, active steps, checked controls). */
-  --primary-solid: #0073ea;
+  --primary-solid: #0070d6;
   --primary-foreground: #ffffff;
   /*
    * Accent ladder: the full blue only on small marks (primary button, data series, active icon);
-   * its pale tints do the area work. Text on a tint uses the deep ink (#00408a, 9.2:1 on #eef6ff).
+   * its pale tints do the area work. Text on a tint uses the deep ink (#0a5ba8, 5.97:1 on #e6f1fd).
    */
-  --primary-soft: #eef6ff;
-  --primary-soft-foreground: #00408a;
-  --primary-track: #cfe3fb;
-  --secondary: #f4f4f4;
-  --secondary-foreground: #171717;
-  --muted: #f5f5f5;
-  --muted-foreground: #666666;
-  --accent: #f4f4f4;
-  --accent-foreground: #0a0a0a;
+  --primary-soft: #e6f1fd;
+  --primary-soft-foreground: #0a5ba8;
+  --primary-track: #c9e0fa;
+  --secondary: #f0f2f5;
+  --secondary-foreground: #131316;
+  --muted: #f0f2f5;
+  --muted-foreground: #535a67;
+  --accent: #eef0f3;
+  --accent-foreground: #131316;
   /*
    * Semantic hues follow the primary/primary-solid split:
    * `--x` is text-safe (>=4.5:1 on white and on its own /10 tint) and drives text, borders and tints;
    * `--x-solid` keeps the brand hex for solid fills under `--x-foreground`.
    */
   --destructive: #c81e1e;
-  --destructive-solid: #dc2626;
+  --destructive-solid: #c81e1e;
   --destructive-foreground: #ffffff;
-  --success: #1d7458;
+  --success: #1e6b55;
   --success-solid: #4fbf9f;
   --success-foreground: #0a0a0a;
   --warning: #8a5a00;
   --warning-solid: #fbbd5e;
   --warning-foreground: #0a0a0a;
-  --info: #0c6a9c;
+  --info: #0b6699;
   --info-solid: #2ea0da;
   --info-foreground: #0a0a0a;
-  --border: #ebebeb;
-  --input: #e3e3e3;
+  --border: #eceef2;
+  --input: #d5d9df;
   /* Full-strength so the focus border clears 3:1 non-text contrast; halos use ring/50. */
-  --ring: #0073ea;
-  --chart-1: #0073ea;
+  --ring: #0b84f0;
+  --chart-1: #0b84f0;
   --chart-2: #f06151;
   --chart-3: #4fbf9f;
   --chart-4: #fbbd5e;
   --chart-5: #ae69ba;
-  --sidebar: #fafafa;
-  --sidebar-foreground: #5c5c5c;
-  --sidebar-primary: #0073ea;
+  --sidebar: #fafafb;
+  --sidebar-foreground: #535a67;
+  --sidebar-primary: #0070d6;
   --sidebar-primary-foreground: #ffffff;
   /* Hover stays neutral grey; only the active item carries the blue tint. */
-  --sidebar-accent: #ededed;
-  --sidebar-accent-foreground: #0a0a0a;
-  --sidebar-active: #e6f0fd;
-  --sidebar-active-foreground: #00408a;
-  --sidebar-border: #ebebeb;
-  --sidebar-ring: #0073ea;
+  --sidebar-accent: #eef0f3;
+  --sidebar-accent-foreground: #131316;
+  --sidebar-active: #e6f1fd;
+  --sidebar-active-foreground: #0a5ba8;
+  --sidebar-border: #eceef2;
+  --sidebar-ring: #0b84f0;
 
-  /* Crisp elevation: hairline ring + soft contact shadow instead of borders */
+  /* Elevation: cards are a flat hairline ring; overlays keep a soft shadow */
   --shadow-color: oklch(0 0 0 / 0.06);
-  --shadow-card: 0 0 0 1px oklch(0 0 0 / 0.07), 0 1px 2px 0 oklch(0 0 0 / 0.04);
-  --shadow-card-hover: 0 0 0 1px oklch(0 0 0 / 0.1), 0 2px 6px -1px oklch(0 0 0 / 0.08);
+  --shadow-card: 0 0 0 1px #eceef2;
+  --shadow-card-hover: 0 0 0 1px #d5d9df, 0 2px 6px -1px oklch(0 0 0 / 0.06);
 
   --shadow-2xs: 0 1px 2px 0 oklch(0 0 0 / 0.04);
   --shadow-xs: 0 1px 2px 0 oklch(0 0 0 / 0.05);
@@ -215,8 +215,8 @@
   --section-conquistadores: oklch(0.55 0.2 260);
   /* Teal (GM emblem globe), not red: red is reserved for errors/critical state. */
   --section-guias: oklch(0.55 0.11 185);
-  --warning-soft: oklch(0.95 0.05 85);
-  --warning-soft-foreground: oklch(0.4 0.15 60);
+  --warning-soft: #fff4e0;
+  --warning-soft-foreground: #8a5a00;
 
   /* fonts */
   --font-sans: var(--font-geist);
@@ -224,62 +224,62 @@
 }
 
 .dark {
-  --background: #0a0a0a;
-  --foreground: #ededed;
-  --card: #141414;
-  --card-foreground: #ededed;
-  --popover: #171717;
-  --popover-foreground: #ededed;
-  /* Text/links/borders on dark surfaces need a lighter blue (6.5:1 on cards). */
-  --primary: #4c9aff;
+  --background: #111214;
+  --foreground: #ecedef;
+  --card: #17181b;
+  --card-foreground: #ecedef;
+  --popover: #1f2024;
+  --popover-foreground: #ecedef;
+  /* Text/links/borders on dark surfaces need a lighter blue (7.3:1 on cards). */
+  --primary: #5aacf5;
   /* Solid fills under white text (buttons, active steps, checked controls). */
-  --primary-solid: #0073ea;
+  --primary-solid: #0070d6;
   --primary-foreground: #ffffff;
-  --primary-soft: oklch(0.67 0.16 255 / 0.12);
-  --primary-soft-foreground: #b9d7ff;
-  --primary-track: oklch(0.67 0.16 255 / 0.3);
-  --secondary: #1f1f1f;
-  --secondary-foreground: #ededed;
-  --muted: #232323;
-  --muted-foreground: #a1a1a1;
+  --primary-soft: #132c47;
+  --primary-soft-foreground: #8cc4f8;
+  --primary-track: #1d4570;
+  --secondary: #24262b;
+  --secondary-foreground: #ecedef;
+  --muted: #26282d;
+  --muted-foreground: #a1a5ad;
   /* Menu highlight must read against popover #171717. */
-  --accent: #2a2a2a;
-  --accent-foreground: #ededed;
+  --accent: #2b2d33;
+  --accent-foreground: #ecedef;
   /* Brand success/warning/info already clear 4.5:1 on dark cards; red needs a lighter text tone. */
-  --destructive: #f87171;
-  --destructive-solid: #dc2626;
+  --destructive: #fca5a5;
+  --destructive-solid: #c81e1e;
   --destructive-foreground: #ffffff;
-  --success: #4fbf9f;
+  --success: #6fd3b6;
   --success-solid: #4fbf9f;
   --success-foreground: #0a0a0a;
   --warning: #fbbd5e;
   --warning-solid: #fbbd5e;
   --warning-foreground: #0a0a0a;
-  --info: #2ea0da;
+  --info: #7cc4ee;
   --info-solid: #2ea0da;
   --info-foreground: #0a0a0a;
-  --border: #262626;
-  --input: #2e2e2e;
-  --ring: #4c9aff;
-  --chart-1: #4c9aff;
+  --border: #25272b;
+  --input: #34373d;
+  --ring: #5aacf5;
+  --chart-1: #3d9df3;
   --chart-2: #f06151;
   --chart-3: #4fbf9f;
   --chart-4: #fbbd5e;
   --chart-5: #ae69ba;
-  --sidebar: #0a0a0a;
-  --sidebar-foreground: #a1a1a1;
-  --sidebar-primary: #0073ea;
+  --sidebar: #0d0e10;
+  --sidebar-foreground: #a1a5ad;
+  --sidebar-primary: #0070d6;
   --sidebar-primary-foreground: #ffffff;
-  --sidebar-accent: #1f1f1f;
-  --sidebar-accent-foreground: #ededed;
-  --sidebar-active: oklch(0.67 0.16 255 / 0.14);
-  --sidebar-active-foreground: #b9d7ff;
-  --sidebar-border: #262626;
-  --sidebar-ring: #4c9aff;
+  --sidebar-accent: #1f2024;
+  --sidebar-accent-foreground: #ecedef;
+  --sidebar-active: #132c47;
+  --sidebar-active-foreground: #8cc4f8;
+  --sidebar-border: #25272b;
+  --sidebar-ring: #5aacf5;
 
   --shadow-color: oklch(0 0 0 / 0.4);
-  --shadow-card: 0 0 0 1px oklch(1 0 0 / 0.08), 0 1px 2px 0 oklch(0 0 0 / 0.4);
-  --shadow-card-hover: 0 0 0 1px oklch(1 0 0 / 0.12), 0 2px 6px -1px oklch(0 0 0 / 0.5);
+  --shadow-card: 0 0 0 1px #25272b;
+  --shadow-card-hover: 0 0 0 1px #34373d, 0 2px 6px -1px oklch(0 0 0 / 0.5);
 
   --cat-espiritual: oklch(0.7 0.18 285);
   --cat-competencia: oklch(0.74 0.21 42);
@@ -289,8 +289,8 @@
   --section-aventureros: oklch(0.74 0.18 60);
   --section-conquistadores: oklch(0.68 0.2 260);
   --section-guias: oklch(0.72 0.11 185);
-  --warning-soft: oklch(0.35 0.05 85);
-  --warning-soft-foreground: oklch(0.9 0.08 85);
+  --warning-soft: #473b28;
+  --warning-soft-foreground: #fbbd5e;
 
   --shadow-2xs: 0 1px 2px 0 oklch(0 0 0 / 0.4);
   --shadow-xs: 0 1px 2px 0 oklch(0 0 0 / 0.4);

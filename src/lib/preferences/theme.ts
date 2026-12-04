@@ -15,8 +15,8 @@ export const THEME_PRESET_OPTIONS = [
     label: "Scout Vibrante",
     value: "default",
     primary: {
-      light: "#0073ea",
-      dark: "#0073ea",
+      light: "#0a68c2",
+      dark: "#5aacf5",
     },
   },
 ] as const;
