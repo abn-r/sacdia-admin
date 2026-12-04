@@ -1257,6 +1257,16 @@
     },
     "clubDetail": {
       "tabsLabel": "Club detail sections",
+      "activation": {
+        "deactivate": "Deactivate",
+        "reactivate": "Reactivate",
+        "deactivateTitle": "Deactivate {name}?",
+        "deactivateDescription": "The club no longer shows as active. Nothing is deleted: its sections, members and history are kept, and you can reactivate it later.",
+        "deactivateConfirm": "Deactivate club",
+        "reactivateTitle": "Reactivate {name}?",
+        "reactivateDescription": "The club shows as active again, with its sections, members and history.",
+        "reactivateConfirm": "Reactivate club"
+      },
       "tabs": {
         "general": "General",
         "sections": "Sections",
@@ -4576,7 +4586,9 @@
       "update_role_failed": "The role could not be updated",
       "remove_assignment_failed": "The assignment could not be removed",
       "club_created_no_id": "Club created, but its ID could not be resolved to continue with sections",
-      "club_created_sections_failed": "The club was created, but one or more sections failed"
+      "club_created_sections_failed": "The club was created, but one or more sections failed",
+      "deactivate_club_failed": "Could not deactivate the club",
+      "reactivate_club_failed": "Could not reactivate the club"
     },
     "validation": {
       "field_required": "The {field} field is required",
@@ -4613,7 +4625,9 @@
       "role_updated": "Role updated",
       "retry_failed_sections": "You can continue to the club detail and retry the failed sections",
       "section_toggled": "Section status updated.",
-      "club_updated": "Club updated"
+      "club_updated": "Club updated",
+      "club_deactivated": "Club deactivated",
+      "club_reactivated": "Club reactivated"
     },
     "fields": {
       "local_field": "Local field",

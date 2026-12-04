@@ -1257,6 +1257,16 @@
     },
     "clubDetail": {
       "tabsLabel": "Sections du détail du club",
+      "activation": {
+        "deactivate": "Désactiver",
+        "reactivate": "Réactiver",
+        "deactivateTitle": "Désactiver {name} ?",
+        "deactivateDescription": "Le club n'apparaît plus comme actif. Rien n'est supprimé : ses sections, ses membres et son historique sont conservés, et vous pourrez le réactiver plus tard.",
+        "deactivateConfirm": "Désactiver le club",
+        "reactivateTitle": "Réactiver {name} ?",
+        "reactivateDescription": "Le club apparaît de nouveau comme actif, avec ses sections, ses membres et son historique.",
+        "reactivateConfirm": "Réactiver le club"
+      },
       "tabs": {
         "general": "Général",
         "sections": "Sections",
@@ -4576,7 +4586,9 @@
       "update_role_failed": "Impossible de mettre à jour le rôle",
       "remove_assignment_failed": "Impossible de supprimer l'affectation",
       "club_created_no_id": "Club créé, mais son ID n'a pas pu être résolu pour continuer avec les sections",
-      "club_created_sections_failed": "Le club a été créé, mais une ou plusieurs sections ont échoué"
+      "club_created_sections_failed": "Le club a été créé, mais une ou plusieurs sections ont échoué",
+      "deactivate_club_failed": "Impossible de désactiver le club",
+      "reactivate_club_failed": "Impossible de réactiver le club"
     },
     "validation": {
       "field_required": "Le champ {field} est obligatoire",
@@ -4613,7 +4625,9 @@
       "role_updated": "Rôle mis à jour",
       "retry_failed_sections": "Vous pouvez continuer vers le détail du club et relancer les sections en échec",
       "section_toggled": "Statut de la section mis à jour.",
-      "club_updated": "Club mis à jour"
+      "club_updated": "Club mis à jour",
+      "club_deactivated": "Club désactivé",
+      "club_reactivated": "Club réactivé"
     },
     "fields": {
       "local_field": "Champ local",

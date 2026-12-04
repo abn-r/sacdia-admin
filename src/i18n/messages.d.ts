@@ -1286,6 +1286,16 @@ export interface IntlMessages {
     };
     clubDetail: {
       tabsLabel: string;
+      activation: {
+        deactivate: string;
+        reactivate: string;
+        deactivateTitle: string;
+        deactivateDescription: string;
+        deactivateConfirm: string;
+        reactivateTitle: string;
+        reactivateDescription: string;
+        reactivateConfirm: string;
+      };
       tabs: {
         general: string;
         sections: string;
@@ -4606,6 +4616,8 @@ export interface IntlMessages {
       remove_assignment_failed: string;
       club_created_no_id: string;
       club_created_sections_failed: string;
+      deactivate_club_failed: string;
+      reactivate_club_failed: string;
     };
     validation: {
       field_required: string;
@@ -4643,6 +4655,8 @@ export interface IntlMessages {
       retry_failed_sections: string;
       section_toggled: string;
       club_updated: string;
+      club_deactivated: string;
+      club_reactivated: string;
     };
     fields: {
       local_field: string;

@@ -221,6 +221,12 @@ export async function deleteClub(clubId: number) {
   });
 }
 
+export async function reactivateClub(clubId: number) {
+  return apiRequest(`/clubs/${clubId}/reactivate`, {
+    method: "POST",
+  });
+}
+
 export async function listClubSections(
   clubId: number,
   query: { includeInactive?: boolean } = {},

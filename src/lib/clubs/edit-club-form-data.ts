@@ -9,7 +9,6 @@ export type EditClubFormData = {
   name: string;
   description: string;
   address: string;
-  active: boolean;
   lat: number | null;
   lng: number | null;
   /** Read-only context: these three are not editable through PATCH /clubs/:id. */
@@ -53,7 +52,6 @@ export async function loadEditClubFormData(
     name: club.name?.trim() ?? "",
     description: club.description?.trim() ?? "",
     address: club.address?.trim() ?? "",
-    active: club.active !== false,
     lat: finiteOrNull(club.coordinates?.lat),
     lng: finiteOrNull(club.coordinates?.lng),
     localField: clubLocationName(club.local_field, club.local_fields),

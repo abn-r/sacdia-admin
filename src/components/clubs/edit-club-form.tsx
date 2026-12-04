@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useEffect, useState } from "react";
+import { useActionState, useEffect } from "react";
 import { toast } from "sonner";
 import { useTranslations } from "next-intl";
 import { Alert, AlertDescription } from "@/components/ui/alert";
@@ -20,7 +20,6 @@ import {
 } from "@/components/shared/form-modal";
 import { Input } from "@/components/ui/input";
 import { LocationPicker } from "@/components/shared/location-picker";
-import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
 import type { ClubActionState } from "@/lib/clubs/actions";
 import type { EditClubFormData } from "@/lib/clubs/edit-club-form-data";
@@ -37,7 +36,6 @@ export function EditClubForm({
   name,
   description,
   address,
-  active: initialActive,
   lat,
   lng,
   localField,
@@ -51,7 +49,6 @@ export function EditClubForm({
   const tc = useTranslations("people.clubs");
   const [state, action] = useActionState(formAction, initialState);
   const modal = useFormModal(LIST_HREF);
-  const [active, setActive] = useState(initialActive);
   const hasSavedLocation = lat !== null && lng !== null;
 
   const fieldErrors = state.fieldErrors ?? {};
@@ -136,16 +133,6 @@ export function EditClubForm({
               defaultValue={address}
               placeholder={t("create.placeholderAddress")}
             />
-          </Field>
-
-          <Field orientation="horizontal">
-            {/* The unchecked Radix switch posts nothing; the hidden input always carries the value. */}
-            <input type="hidden" name="active" value={active ? "true" : "false"} />
-            <Switch id="active" checked={active} onCheckedChange={setActive} />
-            <div className="space-y-0.5">
-              <FieldLabel htmlFor="active">{t("edit.labelActive")}</FieldLabel>
-              <FieldDescription>{tc("edit.activeHint")}</FieldDescription>
-            </div>
           </Field>
 
           <Field data-invalid={fieldErrors.coordinates ? true : undefined}>

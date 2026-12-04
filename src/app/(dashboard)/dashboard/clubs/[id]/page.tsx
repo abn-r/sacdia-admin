@@ -43,6 +43,7 @@ export default async function ClubDetailPage({
   const canDesignate = canCapability(user, "clubs", "designate_director");
   const canSucceedDirector = canCapability(user, "clubs", "succeed_director");
   const canEdit = canCapability(user, "clubs", "update");
+  const canChangeActive = canCapability(user, "clubs", "delete");
   const canRevokeRoles = canCapability(user, "clubs", "revoke_roles");
   const canEnrollAnnualContinuations = canCapability(
     user,
@@ -100,6 +101,7 @@ export default async function ClubDetailPage({
       canViewPeriodicReports={canViewPeriodicReports}
       canOpenReports={canViewPeriodicReports}
       canEdit={canEdit}
+      canChangeActive={canChangeActive}
       canRevokeRoles={canRevokeRoles}
       yearLabels={yearLabels}
       defaultTab={resolveClubDetailTab(tab)}
