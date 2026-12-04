@@ -23,7 +23,7 @@ Decisiones con razón escrita:
 
 - **Geist** en todo el panel (Geist Mono para código y valores técnicos): sans neutra, pesos reales, legible en pantallas densas.
 - **Hugeicons** como librería de iconos: decisión de identidad. El alias `lucide-react` es solo compatibilidad (§6).
-- **Neutros puros + un acento en escalera** (azul del logo `#0073EA`): el azul pleno solo en marcas pequeñas (botón principal, serie de datos, ícono activo) y sus tintes pálidos en las áreas (ítem activo del sidebar, variantes `soft`, pistas). El color de estado vive en el texto y el ícono, no en rellenos grandes.
+- **Neutros fríos + un acento en escalera** (azul de marca `#0B84F0` en marcas, `#0070D6` en rellenos; oscuro grafito `#111214`): el azul pleno solo en marcas pequeñas (botón principal, serie de datos, ícono activo) y sus tintes pálidos en las áreas (ítem activo del sidebar, variantes `soft`, pistas). El color de estado vive en el texto y el ícono, no en rellenos grandes.
 - **Elevación por sombra con anillo hairline**, no por bordes (§8).
 - **Radios por rol** (§4.1).
 
@@ -73,17 +73,17 @@ Los tokens son variables CSS en `:root` y `.dark` de `globals.css`, expuestas a 
 
 | Token | Claro | Oscuro | Uso |
 |---|---|---|---|
-| `--background` | `#FFFFFF` | `#0A0A0A` | Fondo general, inputs |
-| `--foreground` | `#0A0A0A` | `#EDEDED` | Texto principal |
-| `--card` / `--card-foreground` | `#FFFFFF` / `#0A0A0A` | `#141414` / `#EDEDED` | Cards, tablas, KPIs |
-| `--popover` / `--popover-foreground` | `#FFFFFF` / `#0A0A0A` | `#171717` / `#EDEDED` | Menús, popovers, diálogos |
-| `--muted` | `#F5F5F5` | `#232323` | Skeletons, pistas de barras, fondos neutros |
-| `--muted-foreground` | `#666666` | `#A1A1A1` | Texto secundario (5.74:1 claro, 7.13:1 oscuro sobre card) |
-| `--accent` | `#F4F4F4` | `#2A2A2A` | Hover y resaltado de menús (neutro, nunca azul) |
-| `--secondary` / `--secondary-foreground` | `#F4F4F4` / `#171717` | `#1F1F1F` / `#EDEDED` | Botón y badge secundarios (neutros) |
-| `--border` | `#EBEBEB` | `#262626` | Divisores, bordes |
-| `--input` | `#E3E3E3` | `#2E2E2E` | Borde de campos |
-| `--ring` | `#0073EA` | `#4C9AFF` | Foco: color pleno (4.53:1 / 6.47:1, supera 3:1 de no-texto); el halo usa `ring-ring/50` |
+| `--background` | `#FFFFFF` | `#111214` | Fondo general, inputs |
+| `--foreground` | `#131316` | `#ECEDEF` | Texto principal |
+| `--card` / `--card-foreground` | `#FFFFFF` / `#131316` | `#17181B` / `#ECEDEF` | Cards, tablas, KPIs |
+| `--popover` / `--popover-foreground` | `#FFFFFF` / `#131316` | `#1F2024` / `#ECEDEF` | Menús, popovers, diálogos |
+| `--muted` | `#F0F2F5` | `#26282D` | Skeletons, pistas de barras, fondos neutros |
+| `--muted-foreground` | `#535A67` | `#A1A5AD` | Texto secundario (6.94:1 claro, 7.19:1 oscuro sobre card) |
+| `--accent` | `#EEF0F3` | `#2B2D33` | Hover y resaltado de menús (neutro, nunca azul) |
+| `--secondary` / `--secondary-foreground` | `#F0F2F5` / `#131316` | `#24262B` / `#ECEDEF` | Botón y badge secundarios (neutros) |
+| `--border` | `#ECEEF2` | `#25272B` | Divisores, bordes |
+| `--input` | `#D5D9DF` | `#34373D` | Borde de campos |
+| `--ring` | `#0B84F0` | `#5AACF5` | Foco: color pleno (3.77:1 / 7.72:1, supera 3:1 de no-texto); el halo usa `ring-ring/50` |
 
 No existen `--disabled-bg` ni `--disabled-foreground`. Disabled es `opacity-50` uniforme + `pointer-events-none` / `cursor-not-allowed`.
 
@@ -91,8 +91,8 @@ No existen `--disabled-bg` ni `--disabled-foreground`. Disabled es `opacity-50` 
 
 | Token | Claro | Oscuro | Uso |
 |---|---|---|---|
-| `--primary` | `#0073EA` | `#4C9AFF` | **Texto**, enlaces, bordes, foco, tintes `bg-primary/10` |
-| `--primary-solid` | `#0073EA` | `#0073EA` | **Rellenos** bajo `--primary-foreground` (`#FFFFFF`): Button default, Badge default, checkbox/switch marcados, paso activo, barra de Progress |
+| `--primary` | `#0A68C2` | `#5AACF5` | **Texto**, enlaces, bordes, foco, tintes `bg-primary/10` |
+| `--primary-solid` | `#0070D6` | `#0070D6` | **Rellenos** bajo `--primary-foreground` (`#FFFFFF`, 4.90:1): Button default, Badge default, checkbox/switch marcados, paso activo, barra de Progress |
 
 Relleno sólido = `bg-primary-solid`, nunca `bg-primary`.
 
@@ -100,11 +100,11 @@ Relleno sólido = `bg-primary-solid`, nunca `bg-primary`.
 
 | Token | Claro | Oscuro | Uso |
 |---|---|---|---|
-| `--primary-soft` | `#EEF6FF` | `#4C9AFF` al 12% | Fondo de Button/Badge `soft`, áreas seleccionadas |
-| `--primary-soft-foreground` | `#00408A` | `#B9D7FF` | Texto e ícono sobre `--primary-soft` o `--sidebar-active` (9.2:1 en claro) |
-| `--primary-track` | `#CFE3FB` | `#4C9AFF` al 30% | Hover de `soft`, segmento claro de barras (lo pendiente junto a lo hecho) |
+| `--primary-soft` | `#E6F1FD` | `#132C47` | Fondo de Button/Badge `soft`, áreas seleccionadas |
+| `--primary-soft-foreground` | `#0A5BA8` | `#8CC4F8` | Texto e ícono sobre `--primary-soft` o `--sidebar-active` (5.97:1 claro, 7.69:1 oscuro) |
+| `--primary-track` | `#C9E0FA` | `#1D4570` | Hover de `soft`, segmento claro de barras (lo pendiente junto a lo hecho) |
 
-Texto sobre tinte = `text-primary-soft-foreground`, no `text-primary` (`text-primary` sobre `bg-primary/10` da 3.96:1 en claro).
+Texto sobre tinte = `text-primary-soft-foreground`, no `text-primary` (`text-primary` sobre `bg-primary/10` da 4.83:1 en claro: pasa, pero la tinta oscura lee mejor).
 
 ### 2.3 Semánticos: split texto / relleno
 
@@ -113,30 +113,30 @@ Texto sobre tinte = `text-primary-soft-foreground`, no `text-primary` (`text-pri
 - **`--x`** es apto para texto: ≥4.5:1 sobre blanco **y** sobre su propio tinte `/10`. Alimenta texto, íconos, bordes y tintes (`text-success`, `bg-success/10`, `border-warning/40`).
 - **`--x-solid`** conserva el hex de marca para rellenos sólidos, siempre bajo `--x-foreground`: `bg-success-solid text-success-foreground`.
 
-| Token | `--x` claro | vs blanco / vs tinte 10% | `--x` oscuro | vs card `#141414` / vs tinte | `--x-solid` (ambos temas) | `--x-foreground` |
+| Token | `--x` claro | vs blanco / vs tinte 10% | `--x` oscuro | vs card `#17181B` / vs tinte | `--x-solid` (ambos temas) | `--x-foreground` |
 |---|---|---|---|---|---|---|
-| success | `#1D7458` | 5.69 / 4.94 | `#4FBF9F` | 8.15 / 6.97 | `#4FBF9F` | `#0A0A0A` (8.75:1 sobre el solid) |
-| warning | `#8A5A00` | 5.93 / 5.16 | `#FBBD5E` | 11.00 / 9.07 | `#FBBD5E` | `#0A0A0A` (11.82:1) |
-| info | `#0C6A9C` | 5.90 / 5.11 | `#2EA0DA` | 6.28 / 5.52 | `#2EA0DA` | `#0A0A0A` (6.75:1) |
-| destructive | `#C81E1E` | 5.74 / 4.89 | `#F87171` | 6.66 / 5.86 | `#DC2626` | `#FFFFFF` (4.83:1) |
+| success | `#1E6B55` | 6.38 / 5.52 | `#6FD3B6` | 9.86 / 8.09 | `#4FBF9F` | `#0A0A0A` (8.75:1 sobre el solid) |
+| warning | `#8A5A00` | 5.93 / 5.16 | `#FBBD5E` | 10.60 / 8.61 | `#FBBD5E` | `#0A0A0A` (11.82:1) |
+| info | `#0B6699` | 6.22 / 5.39 | `#7CC4EE` | 9.29 / 7.71 | `#2EA0DA` | `#0A0A0A` (6.75:1) |
+| destructive | `#C81E1E` | 5.74 / 4.89 | `#FCA5A5` | 9.35 / 7.76 | `#C81E1E` | `#FFFFFF` (5.74:1) |
 
 Reglas:
 
 - Nunca `bg-success|warning|info|destructive` (sin `-solid`) con `text-white` ni `text-*-foreground`: la regla `semantic-text-on-solid` lo marca como error. Usa `bg-x-solid`.
 - No oscurezcas con `color-mix(in oklch, var(--x), black N%)`: el token ya es legible (`color-mix-darkening`). Excepción vigente: `StatusBadge progress-*` aplica `black 40%` a `--chart-N` (no son semánticos).
 - Fondos translúcidos: `bg-x/10` o `/15` + `text-x`, validado en ambos temas.
-- `--warning-soft` / `--warning-soft-foreground` son un par de superficie suave para avisos (oklch, con variante oscura).
+- `--warning-soft` / `--warning-soft-foreground` son un par de superficie suave para avisos: `#FFF4E0` / `#8A5A00` en claro, `#473B28` / `#FBBD5E` en oscuro.
 - `destructive` suave (`bg-destructive/10 text-destructive`) para acciones en línea; sólido (`destructive-solid`) solo para la confirmación final irreversible (§5.1).
 
 ### 2.4 Marca
 
-`--brand-primary` `#0073EA`, `-light` `#E0EFFF`, `-dark` `#005CC0`, `-surface` `#EEF6FF`; `--brand-secondary` `#4FBF9F` (`-light` `#E0F5EF`, `-dark` `#2D8A70`); `--brand-accent` `#FBBD5E` (`-light` `#FFF4E0`, `-dark` `#B8862B`); `--brand-error` `#DC2626`; `--brand-info` `#2EA0DA`. Son los hex exactos de `sacdia-app/lib/core/theme/app_colors.dart`, expuestos como `bg-brand-*`. Los `-dark` **no** cumplen AA como texto (4.22:1 y 3.24:1): no los uses para texto; para texto success/warning usa `text-success` / `text-warning`. Prefiere siempre los tokens semánticos.
+`--brand-primary` `#0B84F0` (el azul de marca de la app, `loginBrandBlue`; solo marcas: con texto blanco da 3.77:1, por eso los rellenos usan `--primary-solid` `#0070D6`), `-light` y `-surface` `#E6F1FD`, `-dark` `#0A5BA8`; `--brand-secondary` `#4FBF9F` (`-light` `#E0F5EF`, `-dark` `#2D8A70`); `--brand-accent` `#FBBD5E` (`-light` `#FFF4E0`, `-dark` `#B8862B`); `--brand-error` `#DC2626`; `--brand-info` `#2EA0DA`. Salvo el azul, son los hex exactos de `sacdia-app/lib/core/theme/app_colors.dart`, expuestos como `bg-brand-*`. Los `-dark` **no** cumplen AA como texto (4.22:1 y 3.24:1): no los uses para texto; para texto success/warning usa `text-success` / `text-warning`. Prefiere siempre los tokens semánticos.
 
 ### 2.5 Gráficos y categorías
 
 | Token | Claro | Oscuro |
 |---|---|---|
-| `--chart-1` | `#0073EA` | `#4C9AFF` |
+| `--chart-1` | `#0B84F0` | `#3D9DF3` |
 | `--chart-2` | `#F06151` | igual |
 | `--chart-3` | `#4FBF9F` | igual |
 | `--chart-4` | `#FBBD5E` | igual |
@@ -150,13 +150,13 @@ Reglas:
 
 | Token | Claro | Oscuro |
 |---|---|---|
-| `--sidebar` | `#FAFAFA` | `#0A0A0A` |
-| `--sidebar-foreground` | `#5C5C5C` (6.41:1) | `#A1A1A1` (7.66:1) |
-| `--sidebar-accent` / `-foreground` | `#EDEDED` / `#0A0A0A` | `#1F1F1F` / `#EDEDED` |
-| `--sidebar-active` / `-foreground` | `#E6F0FD` / `#00408A` | `#4C9AFF` al 14% / `#B9D7FF` |
-| `--sidebar-primary` / `-foreground` | `#0073EA` / `#FFFFFF` | igual |
-| `--sidebar-border` | `#EBEBEB` | `#262626` |
-| `--sidebar-ring` | `#0073EA` | `#4C9AFF` |
+| `--sidebar` | `#FAFAFB` | `#0D0E10` |
+| `--sidebar-foreground` | `#535A67` (6.65:1) | `#A1A5AD` (7.82:1) |
+| `--sidebar-accent` / `-foreground` | `#EEF0F3` / `#131316` | `#1F2024` / `#ECEDEF` |
+| `--sidebar-active` / `-foreground` | `#E6F1FD` / `#0A5BA8` | `#132C47` / `#8CC4F8` |
+| `--sidebar-primary` / `-foreground` | `#0070D6` / `#FFFFFF` | igual |
+| `--sidebar-border` | `#ECEEF2` | `#25272B` |
+| `--sidebar-ring` | `#0B84F0` | `#5AACF5` |
 
 El hover es gris (`--sidebar-accent`). **Solo el ítem activo** lleva el tinte azul (`--sidebar-active`, texto `--sidebar-active-foreground`, ícono `text-primary`) y lo conserva al pasar el mouse. Nunca tiñas el hover ni pongas una franja lateral. La etiqueta de grupo usa `text-sidebar-foreground` sin opacidad (contraste AA).
 
@@ -439,7 +439,7 @@ Fuente: `src/lib/animations.ts` + variables de `globals.css`. No copies duracion
 
 | Token | Uso |
 |---|---|
-| `--shadow-card` | `Card`, `DataTableShell`, `KpiStrip`, marco de `FormPageFrame`. Anillo hairline 1px + contacto suave |
+| `--shadow-card` | `Card`, `DataTableShell`, `KpiStrip`, marco de `FormPageFrame`. Solo anillo hairline 1px del color del borde, sin sombra de contacto |
 | `--shadow-card-hover` | Card que es enlace |
 | `--shadow-2xs`, `--shadow-xs` | Campos y botones (profundidad mínima) |
 | `--shadow-sm` … `--shadow-2xl` | Todos incluyen el anillo hairline (en oscuro blanco al 8%) |
@@ -837,7 +837,7 @@ Ver §2.5 para colores y §12.4 para criterio. `ui/chart.tsx` (wrapper de Rechar
 - Valores en la columna "Oscuro" de §2; el selector es `@custom-variant dark (&:is(.dark *))`.
 - Por defecto **claro**. `ThemeSwitcher` cicla `light → dark → system`. Persistencia: cookie `theme_mode` + clase `.dark` en `<html>` (`applyThemeMode`); `ThemeBootScript` evita el parpadeo. Sonner lee `resolvedThemeMode` del store de preferencias, no `useTheme()`.
 - Usa tokens semánticos (`bg-card`, `text-muted-foreground`, `border-border`, `bg-x/10`); nunca paleta fija ni `bg-white`. Un color nuevo se valida en ambos temas.
-- Particularidades oscuras: `--primary` (`#4C9AFF`) para texto y `--primary-solid` (`#0073EA`) para rellenos; `--destructive` `#F87171` para texto y `#DC2626` para relleno; `--accent` `#2A2A2A` y `--muted` `#232323` para que menús y skeletons se distingan de popover/card; los campos usan `dark:bg-input/30`; las sombras usan anillo blanco al 8%.
+- Oscuro **grafito**, no negro puro: fondo `#111214`, card `#17181B`, popover `#1F2024`; cuanto más alto el plano, más claro. `--primary` (`#5AACF5`) para texto y `--primary-solid` (`#0070D6`) para rellenos; `--destructive` `#FCA5A5` para texto y `#C81E1E` para relleno; `--accent` `#2B2D33` y `--muted` `#26282D` para que menús y skeletons se distingan de popover/card; los campos usan `dark:bg-input/30`; las cards usan anillo `#25272B` y el resto de sombras, anillo blanco al 8%.
 - Login y auth: panel de marca neutro (`bg-sidebar`), sin degradados, glows ni círculos decorativos; el azul solo en el botón de entrar. Card `rounded-2xl`. Entrada con `PAGE_ENTER_CLASSES`.
 
 ---
@@ -1009,4 +1009,5 @@ No hay regla automática para: iconos decorativos en caja, `transition-all`, `ba
 - **2026-11-25 — Clubes y miembros (fase 3)**: Clubes con «Nuevo club» e «Importar» como botones con su permiso, solo «Inactivo» marcado y error dentro de la tabla; alta en modal de 3 pasos y edición en un paso con lo no editable como texto; importar (y la carga masiva de usuarios) como asistente Archivo → Revisar (pestaña Errores, filas con tinte de selección y errores en palabras) → Resultado, hasta 500 filas y 5 MB. Detalle de club con `DetailHeader` y pestañas General (una fila por sección), Secciones (por puesto, con «Asignar» y Director del año siguiente), Miembros, Informes e Historial en líneas. Actividades con el selector de club de Operación, Mes / Semana / Lista y alta en modal de 2 pasos con lugar en el mapa. Detalle de usuario con el patrón B (datos y acciones a la izquierda) y pestaña en `?tab=`. Coordinación en pestañas Zonas / Asignaciones con hoja de zona. Notificaciones sale de Configuración: una página con Enviadas y Categorías, y redacción en modal de ruta. Nuevo `Segmented` compartido (`src/components/shared/segmented.tsx`) para elegir entre pocas opciones; nunca como indicador de pasos.
 - **2026-11-25 — Evaluación y eventos (fase 4)**: Carpetas de evidencias con cola A (Por evaluar / Por confirmar en unión / Evaluadas, paginada, sin tope oculto) y evaluación en bandeja dividida B con «Guardar y seguir»; un solo estado por apartado; rechazo de la unión con motivo. «Progreso anual» en todo el panel (nunca «ranking» ni «clasificación»): clubes ordenados por avance con lo que falta para el siguiente reconocimiento, sin posiciones; reconocimientos con un solo «Guardar». Progreso por sección con club y sección y el miembro en hoja. Miembro del mes con una fila por sección y mes (empate en la misma fila, como máximo 3 nombres y «y N más»). Reportes como una entrada con pestañas Mensual / Trimestral / Anual; el territorio ve su alcance; solo «Borrador» y «Por enviar» marcados; el imprimible de 2 páginas no cambia. Camporees: local y unión en una lista con pestañas, alta y edición como página con secciones (corrige el borrado de plazos), detalle en 5 grupos (Resumen, Inscripciones, Dinero, Programa, Puntajes) con `Segmented` dentro; eventos como página con suma de rúbricas en vivo; jueces sin barra con desenfoque. Certificaciones con Módulos / Inscritos y avance guardado junto. Cierre de año con impacto al abrir y confirmación escribiendo el año.
 - **2026-11-25 — Administración y acceso (fase 5)**: Catálogos y Configuración con lista lateral (`RailLayout`) agrupada y filtrada por permisos; el índice abre el primer ítem visible y los detalles (clase, maestría, certificación) no llevan lista. Un fallo de catálogo (incluido el 429) reemplaza la tabla y el botón de crear con `ErrorState`; solo «Inactivo» lleva marca. Traducciones como pestañas de un solo componente (`TranslationsTabsField`). Clase con pestañas Módulos / Especialidades / Prerrequisitos; maestría como página con secciones, requisitos como frase y «Guardar y recalcular». Variables como ajustes por grupo con el control de su tipo y un solo «Guardar». Roles y permisos en una entrada con pestañas (Roles, Por rol, Catálogo de permisos, Permisos directos); editar por rol junta los cambios y guarda una vez (sin matriz); desactivar dice antes cuántas personas tienen el rol; copiar permisos muestra qué gana y qué pierde. Auditoría con filtros en el enlace y detalle en hoja con los cambios en palabras. Sistema con pestañas Colas / Tareas programadas / Historial, colas en tabla con «Fallidas» en rojo solo si hay, un solo estado de ejecución y «Ejecutar ahora» que explica qué pasa. Acceso con logo nuevo, «¿Olvidaste tu contraseña?» y `/forgot-password`; requisitos de contraseña que se marcan al escribir; el login no exige el mínimo de contraseña nueva.
+- **2026-12-04 — Oficina densa (tokens)**: primer paso del rediseño elegido (C como base, oscuro grafito). Neutros fríos (`#131316`, `#535A67`, bordes `#ECEEF2`); azul de marca `#0B84F0` solo en marcas, `--primary` `#0A68C2` para texto y `--primary-solid` `#0070D6` para rellenos (el `#0073EA` anterior no estaba en la app); escalera del acento `#E6F1FD` / `#0A5BA8`; semánticos `success` `#1E6B55`, `info` `#0B6699`, `destructive-solid` `#C81E1E`; oscuro grafito con texto `#ECEDEF`. Cards planas: solo anillo hairline. Todos los pares de texto pasan 4.5:1 en claro y oscuro (§2). Las pantallas se rediseñan después, una por una, empezando por Miembros del club (V2 «Por sección»).
 - **2026-11-08 — Auditoría de diseño**: split semántico texto/relleno (`--x` / `--x-solid`) con contraste AA y destructive oscuro `#F87171`; `text-2xs` y piso de 11px; `PRESS_SCALE` único (0.97, solo botones) y overlays iguales (`bg-black/40`, sin blur, 200/150ms); `shadow-lg` en flotantes; `KpiStrip` sin tiles; listado unificado (`DataTableShell`, filas móviles, `DataTablePagination` URL/controlada); `error.tsx` y `global-error`, skip link y landmarks; sidebar con alcance, contadores y un solo ítem activo; skeletons `ListPageSkeleton`/`DetailPageSkeleton`; nuevas reglas del audit; reescritura de este documento como fuente única (cuerpo = estado actual, historial al final).
