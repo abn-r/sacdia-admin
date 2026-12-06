@@ -202,6 +202,10 @@ export function deriveCapabilities(input: DeriveCapabilitiesInput): CapabilityKe
     "reports.view_periodic",
     platform || anyOf(g, [...FIELD, ...UNION, ...DIVISION]) || a !== null,
   );
+  grant(
+    "reports.view_club_periodic",
+    platform || anyOf(g, [...FIELD, ...UNION, ...DIVISION]) || a !== null || g.has("pastor"),
+  );
   grant("reports.view_union", anyOf(g, UNION) && t === "union");
   grant("scoring_categories.manage", anyOf(g, ["super-admin", "admin"]));
   grant("service_credentials.review", platform || anyOf(g, [...FIELD, ...COORDINATORS, "pastor"]));

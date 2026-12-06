@@ -15,7 +15,7 @@ const conquistadores: SectionMembersGroup = {
   members: [
     { user_id: "u-mateo", name: "Mateo Herrera", role: "director", assignment_id: "as-1", current_class_name: "Guía Mayor" },
     { user_id: "u-paola", name: "Paola Núñez", role: "secretary", assignment_id: "as-2" },
-    { user_id: "u-iker", name: "Iker Montes", role: "member", current_class_name: "Amigo" },
+    { user_id: "u-iker", name: "Iker Montes", role: "member", current_class_name: "Amigo", age: 11 },
     { user_id: "u-valeria", name: "Valeria Ortiz", role: "member", current_class_name: "Compañero" },
     { user_id: "u-valeria", name: "Valeria Ortiz", role: "counselor", assignment_id: "as-3" },
   ],

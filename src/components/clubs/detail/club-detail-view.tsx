@@ -1,20 +1,27 @@
 "use client";
 
+import { useState } from "react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
-import { Pencil } from "lucide-react";
+import { MapPin, MoreHorizontal } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { DetailHeader, type DetailHeaderFact } from "@/components/shared/detail-header";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { DetailHeader } from "@/components/shared/detail-header";
 import { ExceptionStatus } from "@/components/shared/exception-status";
 import { UrlTabs, useUrlTab } from "@/components/shared/url-tabs";
-import { ClubActivationAction } from "@/components/clubs/detail/club-activation-action";
+import { ClubActivationDialog } from "@/components/clubs/detail/club-activation-action";
 import { clubLocationName } from "@/components/clubs/detail/location";
 import { GeneralTab } from "@/components/clubs/detail/general-tab";
 import { HistoryTab } from "@/components/clubs/detail/history-tab";
 import { ReportsTab } from "@/components/clubs/detail/reports-tab";
 import { SectionsTab } from "@/components/clubs/detail/sections-tab";
-import type { AnnualReport, QuarterlyReport } from "@/lib/api/reports";
-import { summarizeClubFacts } from "@/lib/clubs/detail-members";
+import type { AnnualReport, ClubMonthlyReports, QuarterlyReport } from "@/lib/api/reports";
+import { sectionLogoSrc, summarizeClubFacts } from "@/lib/clubs/detail-members";
 import {
   resolveClubDetailTab,
   visibleClubDetailTabs,
@@ -36,13 +43,20 @@ interface ClubDetailViewProps {
   /** The report list request failed: show an error, not "no reports". */
   annualReportsError?: boolean;
   quarterlyReportsError?: boolean;
+  /** Monthly reports of the club's sections; null when not loaded. */
+  monthlyReports?: ClubMonthlyReports | null;
+  monthlyReportsError?: boolean;
+  /** reports-list: a month of the band opens the monthly report detail. */
+  canOpenMonthly?: boolean;
   /**
-   * Capability reports.view_periodic: coordinators cannot see quarterly /
+   * Capability reports.view_club_periodic: coordinators cannot see quarterly /
    * annual reports, so the tab is hidden for them.
    */
   canViewPeriodicReports?: boolean;
-  /** reports:read: rows link to the report detail. */
+  /** The report screens: rows link to the report detail. */
   canOpenReports?: boolean;
+  /** reports:download without the report screens: rows download the PDF. */
+  canDownloadReports?: boolean;
   /** clubs:update: shows the "Editar" action in the header. */
   canEdit?: boolean;
   /** clubs:delete (super-admin and the local field): deactivate or reactivate. */
@@ -68,8 +82,12 @@ export function ClubDetailView({
   quarterlyReports,
   annualReportsError = false,
   quarterlyReportsError = false,
+  monthlyReports = null,
+  monthlyReportsError = false,
+  canOpenMonthly = false,
   canViewPeriodicReports = true,
   canOpenReports = false,
+  canDownloadReports = false,
   canEdit = false,
   canChangeActive = false,
   canRevokeRoles,
@@ -79,7 +97,8 @@ export function ClubDetailView({
   const t = useTranslations("people.clubDetail");
   const tDetail = useTranslations("clubs.detail");
   const tList = useTranslations("clubs.pages.list");
-  const tActions = useTranslations("clubs.pages.v2");
+  const tActivation = useTranslations("people.clubDetail.activation");
+  const [activationOpen, setActivationOpen] = useState(false);
 
   const requested = resolveClubDetailTab(useUrlTab("tab", defaultTab));
   const visibleTabs = visibleClubDetailTabs(canViewPeriodicReports, data.sectionsLimited);
@@ -96,17 +115,6 @@ export function ClubDetailView({
     .join(" · ");
 
   const summary = summarizeClubFacts(data.sectionMemberGroups);
-  const facts: DetailHeaderFact[] = [
-    { label: t("facts.members"), value: summary.members },
-    {
-      label: t("facts.sections"),
-      value: t("facts.sectionsOf", {
-        active: summary.sectionsActive,
-        total: data.clubTypes.length || summary.sectionsRegistered,
-      }),
-    },
-    ...(summary.souls != null ? [{ label: t("facts.souls"), value: summary.souls }] : []),
-  ];
 
   const tabLabels: Record<ClubDetailTabKey, string> = {
     sections: t("tabs.sectionsAndMembers"),
@@ -135,35 +143,62 @@ export function ClubDetailView({
         subtitle={
           place || !isActive ? (
             <span className="inline-flex flex-wrap items-center gap-x-2 gap-y-1">
-              {place ? <span>{place}</span> : null}
-              <ExceptionStatus<"active" | "inactive">
-                value={isActive ? "active" : "inactive"}
-                normal={["active"]}
-                labels={{ active: t("status.active"), inactive: t("status.inactive") }}
-                intents={{ inactive: "neutral" }}
-              />
+              {place ? (
+                <span className="inline-flex items-center gap-1">
+                  <MapPin aria-hidden="true" className="size-3.5 shrink-0" />
+                  {place}
+                </span>
+              ) : null}
+              {isActive ? null : (
+                <ExceptionStatus<"active" | "inactive">
+                  value="inactive"
+                  normal={["active"]}
+                  labels={{ active: t("status.active"), inactive: t("status.inactive") }}
+                  intents={{ inactive: "neutral" }}
+                />
+              )}
             </span>
           ) : undefined
         }
-        facts={facts}
         actions={
           canEdit || canChangeActive ? (
-            <>
-              {canEdit ? (
-                <Button asChild variant="outline" size="sm">
-                  <Link prefetch={false} href={`/dashboard/clubs/${data.clubId}/edit`}>
-                    <Pencil aria-hidden="true" />
-                    {tActions("actionEdit")}
-                  </Link>
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button variant="outline" size="icon" aria-label={t("moreActions")}>
+                  <MoreHorizontal />
                 </Button>
-              ) : null}
-              {canChangeActive ? (
-                <ClubActivationAction clubId={data.clubId} clubName={clubName} active={isActive} />
-              ) : null}
-            </>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end">
+                {canEdit ? (
+                  <DropdownMenuItem asChild>
+                    <Link prefetch={false} href={`/dashboard/clubs/${data.clubId}/edit`}>
+                      {t("editClub")}
+                    </Link>
+                  </DropdownMenuItem>
+                ) : null}
+                {canChangeActive ? (
+                  <DropdownMenuItem
+                    variant={isActive ? "destructive" : "default"}
+                    onSelect={() => setActivationOpen(true)}
+                  >
+                    {tActivation(isActive ? "deactivateMenu" : "reactivateMenu")}
+                  </DropdownMenuItem>
+                ) : null}
+              </DropdownMenuContent>
+            </DropdownMenu>
           ) : undefined
         }
       />
+
+      {canChangeActive ? (
+        <ClubActivationDialog
+          clubId={data.clubId}
+          clubName={clubName}
+          active={isActive}
+          open={activationOpen}
+          onOpenChange={setActivationOpen}
+        />
+      ) : null}
 
       <UrlTabs
         ariaLabel={t("tabsLabel")}
@@ -176,7 +211,7 @@ export function ClubDetailView({
       />
 
       <div className="min-w-0">
-        {activeTab === "general" ? <GeneralTab data={data} /> : null}
+        {activeTab === "general" ? <GeneralTab data={data} nextYear={yearLabels.next} canEdit={canEdit} /> : null}
         {activeTab === "sections" ? <SectionsTab data={data} yearLabels={yearLabels} canRevokeRoles={canRevokeRoles} /> : null}
         {activeTab === "reports" && canViewPeriodicReports ? (
           <ReportsTab
@@ -185,6 +220,17 @@ export function ClubDetailView({
             annualReportsError={annualReportsError}
             quarterlyReportsError={quarterlyReportsError}
             canOpenReports={canOpenReports}
+            canDownloadReports={canDownloadReports}
+            clubId={data.clubId}
+            registeredAt={data.club.created_at ?? null}
+            monthlyReports={monthlyReports}
+            monthlyReportsError={monthlyReportsError}
+            canOpenMonthly={canOpenMonthly}
+            sections={data.sectionMemberGroups.map((group) => ({
+              sectionId: group.sectionId,
+              name: group.sectionName,
+              logoSrc: sectionLogoSrc(group),
+            }))}
           />
         ) : null}
         {activeTab === "history" && !data.sectionsLimited ? (

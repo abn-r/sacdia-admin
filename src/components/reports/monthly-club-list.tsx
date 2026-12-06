@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
-import { Download, Eye, FileText, Pencil, Send, Zap } from "lucide-react";
+import { Download, Eye, FileText, Pencil, Zap } from "lucide-react";
 import {
   Select,
   SelectContent,
@@ -22,7 +22,6 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { ConfirmDialog } from "@/components/shared/confirm-dialog";
 import { DataTableShell } from "@/components/shared/data-table-shell";
 import { EmptyState } from "@/components/shared/empty-state";
 import { ErrorStateTableRow } from "@/components/shared/error-state";
@@ -30,7 +29,6 @@ import { RowActions, RowActionsHead, type RowAction } from "@/components/shared/
 import { MonthlyReportStatus } from "@/components/reports/monthly-report-status";
 import {
   generateReport,
-  submitReport,
   triggerMonthlyReportPdfDownload,
   waitForMonthlyReport,
   type MonthlyReport,
@@ -57,19 +55,17 @@ interface MonthlyClubListProps {
   searchParams: MonthlyClubSearchParams;
   currentYear: number;
   /** "Club Orión (Aventureros)" for the send confirmation; null when unknown. */
-  clubLabel: string | null;
 }
 
-type BusyAction = "generate" | "submit" | "pdf";
+type BusyAction = "generate" | "pdf";
 
-export function MonthlyClubList({ reports, error = null, searchParams, currentYear, clubLabel }: MonthlyClubListProps) {
+export function MonthlyClubList({ reports, error = null, searchParams, currentYear }: MonthlyClubListProps) {
   const t = useTranslations("evaluation.reports");
   const tr = useTranslations("reports");
   const router = useRouter();
   const formatDate = useFormatDate();
   const toastError = useToastError();
   const [busy, setBusy] = useState<Record<string, BusyAction>>({});
-  const [toSend, setToSend] = useState<MonthlyReport | null>(null);
 
   const year = searchParams.year ?? String(currentYear);
   const hasFilters = year !== String(currentYear) || Boolean(searchParams.status);
@@ -130,17 +126,6 @@ export function MonthlyClubList({ reports, error = null, searchParams, currentYe
     }
   }
 
-  async function send(report: MonthlyReport) {
-    track(report, "submit");
-    try {
-      await submitReport(report.report_id);
-      toast.success(tr("list.toastSent", { month: monthName(report), year: report.year }));
-      router.refresh();
-    } finally {
-      track(report, null);
-    }
-  }
-
   const actionsFor = (report: MonthlyReport): RowAction[] => {
     const submitted = report.status === "submitted";
     const generated = report.status === "generated";
@@ -159,13 +144,6 @@ export function MonthlyClubList({ reports, error = null, searchParams, currentYe
         hidden: submitted || generated,
       },
       {
-        label: t("list.actionSend"),
-        icon: Send,
-        onSelect: () => setToSend(report),
-        disabled: working,
-        hidden: !generated,
-      },
-      {
         label: tr("list.actionPdf"),
         icon: Download,
         onSelect: () => void download(report),
@@ -176,7 +154,6 @@ export function MonthlyClubList({ reports, error = null, searchParams, currentYe
   };
 
   const period = (report: MonthlyReport) => `${monthName(report)} ${report.year}`;
-  const sendPeriod = toSend ? period(toSend) : "";
 
   return (
     <div className="space-y-4">
@@ -305,23 +282,6 @@ export function MonthlyClubList({ reports, error = null, searchParams, currentYe
         </>
       )}
 
-      <ConfirmDialog
-        open={toSend !== null}
-        onOpenChange={(open) => {
-          if (!open) setToSend(null);
-        }}
-        title={tr("detail.sendConfirmTitle")}
-        description={
-          clubLabel
-            ? tr("detail.sendConfirmDescription", { period: sendPeriod, club: clubLabel })
-            : tr("detail.sendConfirmDescriptionNoClub", { period: sendPeriod })
-        }
-        confirmLabel={tr("detail.actionSendToField")}
-        cancelLabel={tr("detail.sendConfirmCancel")}
-        onConfirm={async () => {
-          if (toSend) await send(toSend);
-        }}
-      />
     </div>
   );
 }

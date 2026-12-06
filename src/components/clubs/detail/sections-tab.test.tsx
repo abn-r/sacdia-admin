@@ -63,7 +63,7 @@ function renderTab(data = buildClubDetail()) {
 
 /** The "Cargos" block only: the members table also names people and roles. */
 function positionsBlock() {
-  const block = screen.getByRole("heading", { name: /^Cargos/ }).closest("section");
+  const block = screen.getByRole("heading", { name: /^Directiva/ }).closest("section");
   if (!block) throw new Error("no positions block");
   return block as HTMLElement;
 }
@@ -98,7 +98,7 @@ describe("SectionsTab positions (decision A)", () => {
   it("shows one row per position: who holds it, or «Asignar»", async () => {
     renderTab();
 
-    expect(await screen.findByText("Cargos 2026")).toBeInTheDocument();
+    expect(await screen.findByText("Directiva 2026")).toBeInTheDocument();
     expect(within(positionRow("Director")).getByText("Mateo Herrera")).toBeInTheDocument();
     expect(within(positionRow("Secretario")).getByText("Paola Núñez")).toBeInTheDocument();
     const deputy = positionRow("Subdirector");
@@ -161,7 +161,7 @@ describe("SectionsTab actions", () => {
   it("asks for confirmation before removing a position, then revokes it", async () => {
     renderTab();
 
-    await screen.findByText("Cargos 2026");
+    await screen.findByText("Directiva 2026");
     await userEvent.click(
       within(positionsBlock()).getByRole("button", { name: "Acciones de Paola Núñez" }),
     );
@@ -291,7 +291,28 @@ describe("SectionsTab workspace (V2)", () => {
 
     expect(screen.getByRole("radio", { name: /Todo el club/ })).toHaveAttribute("aria-checked", "true");
     expect(screen.getByRole("columnheader", { name: "Sección" })).toBeInTheDocument();
-    expect(screen.queryByText("Cargos 2026")).not.toBeInTheDocument();
+    expect(screen.queryByText("Directiva 2026")).not.toBeInTheDocument();
+  });
+
+  it("titles the whole club and lists the board of each section, which opens it", async () => {
+    query = "tab=sections";
+    renderTab();
+
+    expect(screen.getByRole("heading", { level: 2, name: "Todo el club" })).toBeInTheDocument();
+    const board = screen.getByRole("region", { name: "Directiva por sección" });
+    await userEvent.click(within(board).getByRole("button", { name: /^Conquistadores\s*Mateo Herrera/ }));
+    expect(replace).toHaveBeenCalledWith(
+      "/dashboard/clubs/7?tab=sections&section=11",
+      { scroll: false },
+    );
+  });
+
+  it("shows each person's age under the name, never the birth date", async () => {
+    query = "tab=sections";
+    renderTab();
+
+    const table = screen.getByRole("table");
+    expect(within(table).getByText("11 años")).toBeInTheDocument();
   });
 
   it("moves to a section from its summary card", async () => {
@@ -308,14 +329,14 @@ describe("SectionsTab workspace (V2)", () => {
   it("hides the section switch from people who cannot manage sections", async () => {
     renderTab(buildClubDetail({ canToggleSections: false, canSucceedDirector: false }));
 
-    await screen.findByText("Cargos 2026");
+    await screen.findByText("Directiva 2026");
     expect(screen.queryByRole("button", { name: /^Más acciones/ })).not.toBeInTheDocument();
   });
 
   it("hides the annual enrollment from people who cannot enroll", async () => {
     renderTab(buildClubDetail({ canEnrollAnnualContinuations: false }));
 
-    await screen.findByText("Cargos 2026");
+    await screen.findByText("Directiva 2026");
     expect(screen.queryByRole("button", { name: /^Inscripción anual/ })).not.toBeInTheDocument();
   });
 
@@ -326,7 +347,7 @@ describe("SectionsTab workspace (V2)", () => {
       </NextIntlClientProvider>,
     );
 
-    await screen.findByText("Cargos 2026");
+    await screen.findByText("Directiva 2026");
     expect(within(positionsBlock()).queryByRole("button", { name: /Asignar/ })).toBeNull();
     expect(within(positionsBlock()).queryByRole("button", { name: /^Acciones de/ })).toBeNull();
   });

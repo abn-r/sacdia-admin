@@ -110,7 +110,7 @@ describe("filterSidebarItems", () => {
     expect(field).toContain("Usuarios");
   });
 
-  it("shows a pastor-only user just the authorization list", () => {
+  it("shows a pastor-only user the authorization list and the clubs of their districts", () => {
     const titles = collectTitles(
       filterSidebarItems(
         sidebarItems,
@@ -118,7 +118,7 @@ describe("filterSidebarItems", () => {
       ),
     );
 
-    expect(titles).toEqual(["Investiduras"]);
+    expect(titles).toEqual(["Investiduras", "Clubes"]);
   });
 
   it("shows a pastor-only reviewer the credential queue too (D7)", () => {
@@ -133,7 +133,7 @@ describe("filterSidebarItems", () => {
       ),
     );
 
-    expect(titles).toEqual(["Investiduras", "Constancias de consejería"]);
+    expect(titles).toEqual(["Investiduras", "Constancias de consejería", "Clubes"]);
   });
 
   it("shows a pastor-only validator the section enrollment queue too", () => {
@@ -148,7 +148,7 @@ describe("filterSidebarItems", () => {
       ),
     );
 
-    expect(titles).toEqual(["Registros anuales", "Investiduras"]);
+    expect(titles).toEqual(["Registros anuales", "Investiduras", "Clubes"]);
   });
 
   it("only shows a pastor-only user pages they can open", () => {
@@ -164,7 +164,7 @@ describe("filterSidebarItems", () => {
         filterSidebarItems(sidebarItems, checker(roles, permissions, { pastorOnly: true })),
       );
 
-      expect(urls).toHaveLength(3);
+      expect(urls).toHaveLength(4);
       for (const url of urls) {
         expect([roles.join("+"), url, canAccessDashboardPath(user, url)]).toEqual([
           roles.join("+"),

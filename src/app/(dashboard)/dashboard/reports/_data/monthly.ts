@@ -154,7 +154,6 @@ export type ClubMonthlyView =
       reports: MonthlyReport[] | null;
       error: ErrorStateFromError | null;
       searchParams: MonthlyClubSearchParams;
-      clubLabel: string | null;
       /** Every report of the club, before the year/status filters (drives the finding). */
       all: MonthlyReport[] | null;
     }
@@ -192,10 +191,6 @@ export async function loadClubMonthly(user: AuthUser, query: Query, currentYear:
         .filter((r) => (year === "all" ? true : r.year === Number(year)) && (status ? r.status === status : true))
         .sort((a, b) => b.year - a.year || b.month - a.month)
     : null;
-  const clubLabel =
-    context.clubName && context.clubType
-      ? `${context.clubName} (${context.clubType})`
-      : (context.clubName ?? context.clubType ?? null);
 
   return {
     kind: "ready",
@@ -203,7 +198,6 @@ export async function loadClubMonthly(user: AuthUser, query: Query, currentYear:
     reports,
     error,
     searchParams: { year, ...(status ? { status } : {}) },
-    clubLabel,
     all,
   };
 }

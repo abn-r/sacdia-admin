@@ -85,13 +85,13 @@ describe("MonthlyTerritoryList", () => {
   beforeEach(() => pushMock.mockClear());
   afterEach(cleanup);
 
-  it("marks only what is missing: Borrador and Por enviar; Enviado stays plain text", () => {
+  it("marks only what is missing: Borrador and Generado; Entregado stays plain text", () => {
     renderList();
 
     expect(within(desktopRow("Club Faro")).getByText("Borrador")).toBeInTheDocument();
-    expect(within(desktopRow("Club Cedros")).getByText("Por enviar")).toBeInTheDocument();
+    expect(within(desktopRow("Club Cedros")).getByText("Generado")).toBeInTheDocument();
 
-    const sent = within(desktopRow("Club Orión")).getByText("Enviado");
+    const sent = within(desktopRow("Club Orión")).getByText("Entregado");
     expect(sent.closest("[data-slot=badge]")).toBeNull();
     expect(within(desktopRow("Club Faro")).getByText("Borrador").closest("[data-slot=badge]")).not.toBeNull();
   });
@@ -140,7 +140,7 @@ describe("MonthlyTerritoryList", () => {
     renderList({ searchParams: { page: "3", year: "2026" } });
 
     fireEvent.click(screen.getByLabelText("Estado"));
-    fireEvent.click(screen.getByRole("option", { name: "Por enviar" }));
+    fireEvent.click(screen.getByRole("option", { name: "Generado" }));
 
     expect(pushMock).toHaveBeenCalledWith("/dashboard/reports?year=2026&status=generated");
   });

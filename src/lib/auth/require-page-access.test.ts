@@ -238,9 +238,17 @@ describe("canAccessDashboardPath for pastor-only users", () => {
   });
 
   it("blocks every other dashboard page even with the permission", () => {
-    expect(canAccessDashboardPath(pastor, "/dashboard/clubs")).toBe(false);
     expect(canAccessDashboardPath(pastor, "/dashboard/reports")).toBe(false);
     expect(canAccessDashboardPath(pastor, "/dashboard/investiture-settings")).toBe(false);
+  });
+
+  it("opens the clubs of their districts: the list and the detail, nothing else under clubs", () => {
+    expect(canAccessDashboardPath(pastor, "/dashboard/clubs")).toBe(true);
+    expect(canAccessDashboardPath(pastor, "/dashboard/clubs/42")).toBe(true);
+    expect(canAccessDashboardPath(pastor, "/dashboard/clubs/activities")).toBe(false);
+    expect(canAccessDashboardPath(pastor, "/dashboard/clubs/evidence-folders")).toBe(false);
+    expect(canAccessDashboardPath(pastor, "/dashboard/clubs/new")).toBe(false);
+    expect(canAccessDashboardPath(pastor, "/dashboard/clubs/42/edit")).toBe(false);
   });
 
   it("opens the credential review and enrollment validation queues the sidebar shows", () => {
@@ -258,7 +266,8 @@ describe("canAccessDashboardPath for pastor-only users", () => {
   it("treats a pastor who also has the base user role the same", () => {
     const promoted = buildUser(["pastor", "user"], pastorPermissions);
     expect(canAccessDashboardPath(promoted, "/dashboard/service-credentials")).toBe(true);
-    expect(canAccessDashboardPath(promoted, "/dashboard/clubs")).toBe(false);
+    expect(canAccessDashboardPath(promoted, "/dashboard/clubs")).toBe(true);
+    expect(canAccessDashboardPath(promoted, "/dashboard/reports")).toBe(false);
   });
 
   it("does not restrict a pastor who also holds another admin role", () => {

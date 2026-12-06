@@ -23,8 +23,10 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function AnnualReportDetailPage({
   params,
+  searchParams,
 }: {
   params: Promise<{ id: string }>;
+  searchParams: Promise<{ club?: string }>;
 }) {
   const user = await requireAdminUser();
   const t = await getTranslations("periodicReports");
@@ -49,16 +51,26 @@ export default async function AnnualReportDetailPage({
   const period =
     ecclesiasticalYearLabel(report.ecclesiastical_year) ?? report.computed_data?.year_label ?? "—";
 
+  // Reached from the club's Informes tab: the trail goes back there.
+  const fromClub = parsePositiveInt((await searchParams).club) === report.club_id;
+  const clubReportsHref = `/dashboard/clubs/${report.club_id}?tab=reports`;
+
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       <PageHeader
-        title={t("annual.detail.title", { period })}
-        description={report.club?.name ?? undefined}
-        breadcrumbs={[
-          { label: t("common.breadcrumbReports"), href: "/dashboard/reports" },
-          { label: t("annual.page.title"), href: "/dashboard/reports?tab=annual" },
-          { label: period },
-        ]}
+        breadcrumbs={
+          fromClub
+            ? [
+                { label: report.club?.name ?? t("common.unknownClub"), href: clubReportsHref },
+                { label: t("document.clubReports"), href: clubReportsHref },
+                { label: period },
+              ]
+            : [
+                { label: t("common.breadcrumbReports"), href: "/dashboard/reports" },
+                { label: t("annual.page.title"), href: "/dashboard/reports?tab=annual" },
+                { label: period },
+              ]
+        }
       />
 
       {/* Remounts with fresh server data after router.refresh() (e.g. after Recalcular). */}

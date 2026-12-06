@@ -35,6 +35,8 @@ export type QuarterlyReport = {
   status?: string | null;
   created_at?: string | null;
   submitted_at?: string | null;
+  /** When the daily cron (or an admin) closed it. */
+  finalized_at?: string | null;
 };
 
 export async function listClubAnnualReports(clubId: number) {
@@ -47,6 +49,41 @@ export async function listClubQuarterlyReports(clubId: number, year?: number) {
     params: year ? { year } : undefined,
   });
   return unwrapApiData<QuarterlyReport[]>(payload);
+}
+
+/** A club section as the club monthly list sends it. */
+export type ClubMonthlySection = {
+  club_section_id: number;
+  active: boolean;
+  /** ISO timestamp: months before it say the section did not exist yet. */
+  created_at: string;
+};
+
+/**
+ * One monthly report of a club section. `submitted` is delivered: closing the
+ * month delivers it on the club's behalf, nobody sends it by hand.
+ */
+export type ClubMonthlyReport = {
+  monthly_report_id: string;
+  club_section_id: number;
+  month: number;
+  year: number;
+  status: "draft" | "generated" | "submitted" | string;
+  generated_at: string | null;
+  submitted_at: string | null;
+  /** The club saved data in the app; false = closed with blank fields. */
+  has_club_data: boolean;
+};
+
+export type ClubMonthlyReports = {
+  sections: ClubMonthlySection[];
+  reports: ClubMonthlyReport[];
+};
+
+/** GET /clubs/:clubId/monthly-reports */
+export async function listClubMonthlyReports(clubId: number) {
+  const payload = await apiRequest<unknown>(`/clubs/${clubId}/monthly-reports`);
+  return unwrapApiData<ClubMonthlyReports>(payload);
 }
 
 // ─── Admin quarterly / annual reports ─────────────────────────────────────────
@@ -411,5 +448,35 @@ export function triggerAnnualReportPdfDownload(id: number): Promise<void> {
   return downloadAdminReportPdf(
     `/admin/annual-reports/${id}/pdf`,
     `informe-anual-${id}.pdf`,
+  );
+}
+
+/**
+ * GET /clubs/:clubId/{annual,quarterly}-reports/:id/pdf — the club route, for
+ * actors who read a club's reports without the global report screens (the
+ * district pastor).
+ */
+export function triggerClubReportPdfDownload(
+  clubId: number,
+  kind: "annual" | "quarterly",
+  id: number,
+): Promise<void> {
+  return downloadAdminReportPdf(
+    `/clubs/${clubId}/${kind}-reports/${id}/pdf`,
+    `informe-${kind === "annual" ? "anual" : "trimestral"}-${id}.pdf`,
+  );
+}
+
+/**
+ * GET /clubs/:clubId/monthly-reports/:id/pdf — the club route for the
+ * district pastor, who reads the club's reports without the report screens.
+ */
+export function triggerClubMonthlyReportPdfDownload(
+  clubId: number,
+  reportId: string,
+): Promise<void> {
+  return downloadAdminReportPdf(
+    `/clubs/${clubId}/monthly-reports/${encodeURIComponent(reportId)}/pdf`,
+    `informe-mensual-${reportId}.pdf`,
   );
 }

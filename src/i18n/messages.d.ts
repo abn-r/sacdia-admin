@@ -1295,6 +1295,8 @@ export interface IntlMessages {
         reactivateTitle: string;
         reactivateDescription: string;
         reactivateConfirm: string;
+        deactivateMenu: string;
+        reactivateMenu: string;
       };
       tabs: {
         sectionsAndMembers: string;
@@ -1317,11 +1319,22 @@ export interface IntlMessages {
       };
       general: {
         sectionsHeading: string;
+        sectionsHint: string;
+        noDescription: string;
         sectionActive: string;
         sectionInactive: string;
         director: string;
         noDirector: string;
         viewSection: string;
+        edit: string;
+        registered: string;
+        section: string;
+        meeting: string;
+        actions: string;
+        sectionActions: string;
+        enableShort: string;
+        mapLabel: string;
+        openInMaps: string;
       };
       workspace: {
         pickerLabel: string;
@@ -1333,6 +1346,13 @@ export interface IntlMessages {
         readiness: string;
         readinessValue: string;
         noClasses: string;
+        peopleUnit: string;
+        membersUnit: string;
+        allClubHint: string;
+        boardBySection: string;
+        toEnroll: string;
+        toEnrollNoYear: string;
+        activeSectionsOf: string;
       };
       members: {
         viewLabel: string;
@@ -1360,6 +1380,12 @@ export interface IntlMessages {
         clearFilters: string;
         person: string;
         viewProfile: string;
+        age: string;
+        allShort: string;
+        filterBySection: string;
+        filterByClass: string;
+        openProfile: string;
+        peopleInSections: string;
       };
       reports: {
         annualName: string;
@@ -1371,13 +1397,98 @@ export interface IntlMessages {
         created: string;
         open: string;
         openReport: string;
+        downloadReport: string;
+        downloadError: string;
         loadError: string;
+        quarterShort: string;
+        quarterShortName: string;
+        annualShort: string;
+        ecclesiasticalYear: string;
+        closedOn: string;
+        closedNoDate: string;
+        updatesDaily: string;
+        beforeClub: string;
+        notStarted: string;
+        noReport: string;
+        openLead: string;
+        openLeadHint: string;
+        currentYear: string;
+        registeredOn: string;
+        pastorNote: string;
+        monthly: {
+          summaryTitle: string;
+          bandLabel: string;
+          legendLabel: string;
+          chipLabel: string;
+          openChip: string;
+          downloadChip: string;
+          unknownSection: string;
+          deliveredCount: string;
+          noneClosed: string;
+          missingDetail: string;
+          blankDetail: string;
+          capturingDetail: string;
+          missingItem: string;
+          missingLead: string;
+          missingLeadMany: string;
+          loadError: string;
+          state: {
+            delivered: string;
+            deliveredBlank: string;
+            capturing: string;
+            current: string;
+            missing: string;
+            future: string;
+            none: string;
+          };
+          legend: {
+            delivered: string;
+            deliveredBlank: string;
+            capturing: string;
+            current: string;
+            missing: string;
+            future: string;
+          };
+        };
       };
       history: {
         filteringLoaded: string;
         noResultsTitle: string;
         noResultsDescription: string;
         system: string;
+        someone: string;
+        aRole: string;
+        events: {
+          roleAssigned: string;
+          roleUpdated: string;
+          roleRevoked: string;
+          directorSucceeded: string;
+          directorScheduled: string;
+          directorReplaced: string;
+          directorCancelled: string;
+          sectionCreated: string;
+          feeChanged: string;
+          soulsChanged: string;
+          sectionUpdated: string;
+          sectionEnabled: string;
+          sectionDisabled: string;
+          clubUpdated: string;
+          clubDeactivated: string;
+          clubReactivated: string;
+          clubCreated: string;
+        };
+        today: string;
+        yesterday: string;
+        allChanges: string;
+        filterType: string;
+        chipAll: string;
+        chipClub: string;
+        changedTo: string;
+        types: {
+          role: string;
+          section: string;
+          club: string;
+        };
       };
       assign: {
         title: string;
@@ -1467,7 +1578,10 @@ export interface IntlMessages {
         disableDescription: string;
         disableConfirm: string;
         yearFallback: string;
+        offNotice: string;
       };
+      moreActions: string;
+      editClub: string;
     };
     activities: {
       page: {
@@ -8970,7 +9084,6 @@ export interface IntlMessages {
       report_generating: string;
       report_regenerating: string;
       report_regenerated: string;
-      report_sent: string;
       data_updated: string;
     };
     errors: {
@@ -9029,7 +9142,6 @@ export interface IntlMessages {
       ariaEditReport: string;
       toastCreated: string;
       toastGenerated: string;
-      toastSent: string;
     };
     detail: {
       labelStatus: string;
@@ -9038,11 +9150,6 @@ export interface IntlMessages {
       labelSubmitted: string;
       actionRegenerate: string;
       actionGenerate: string;
-      actionSendToField: string;
-      sendConfirmTitle: string;
-      sendConfirmDescription: string;
-      sendConfirmDescriptionNoClub: string;
-      sendConfirmCancel: string;
       actionDownloadPdf: string;
       actionViewPdf: string;
       tabAutoData: string;
@@ -13465,6 +13572,8 @@ export interface IntlMessages {
         regenerate: string;
         downloadPdf: string;
         view: string;
+        more: string;
+        regenerateNow: string;
       };
       toasts: {
         regenerated: string;
@@ -13610,6 +13719,78 @@ export interface IntlMessages {
         allInvestituresCompleted: string;
         achievements: string;
         communityService: string;
+      };
+    };
+    document: {
+      periodRange: string;
+      periodRangeYears: string;
+      quarterlyTitle: string;
+      annualTitle: string;
+      quarterlyCrumb: string;
+      clubReports: string;
+      month: {
+        label: string;
+        sent: string;
+        missing: string;
+        running: string;
+        future: string;
+      };
+      finding: {
+        label: string;
+        closedTitle: string;
+        closedText: string;
+        missingTitle: string;
+        missingManyTitle: string;
+        missingText: string;
+        openTitle: string;
+        openText: string;
+        calculatedAt: string;
+      };
+      kpi: {
+        label: string;
+        members: string;
+        activities: string;
+        baptized: string;
+        baptizedYear: string;
+        ofTarget: string;
+        honors: string;
+        ofStarted: string;
+        result: string;
+      };
+      finances: {
+        title: string;
+        income: string;
+        expenses: string;
+        result: string;
+        totalBalance: string;
+        transactions: string;
+      };
+      meetings: {
+        title: string;
+        planning: string;
+        parents: string;
+        youthCouncil: string;
+        churchBoard: string;
+        camporees: string;
+        certificates: string;
+        totalBaptized: string;
+      };
+      directiva: {
+        title: string;
+        hint: string;
+      };
+      top: {
+        title: string;
+        hint: string;
+      };
+      narrative: {
+        title: string;
+        hint: string;
+        hintShort: string;
+        empty: string;
+        churchParticipation: string;
+        communityService: string;
+        achievements: string;
       };
     };
   };

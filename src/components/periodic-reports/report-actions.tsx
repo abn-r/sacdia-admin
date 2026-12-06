@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useTranslations } from "next-intl";
-import { AlertTriangle, Download, RefreshCw } from "lucide-react";
+import { AlertTriangle, Download, MoreHorizontal } from "lucide-react";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -15,6 +15,12 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 
 interface PeriodicReportActionsProps {
   /**
@@ -60,18 +66,6 @@ export function PeriodicReportActions({
   return (
     <>
       <div className="flex flex-wrap items-center gap-2">
-        {isClosed && canRegenerate ? (
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            loading={regenerating}
-            onClick={() => setConfirmOpen(true)}
-          >
-            <RefreshCw className="size-4" />
-            {t("actions.regenerate")}
-          </Button>
-        ) : null}
         {canDownload ? (
           <Button
             type="button"
@@ -83,6 +77,26 @@ export function PeriodicReportActions({
             <Download className="size-4" />
             {t("actions.downloadPdf")}
           </Button>
+        ) : null}
+        {isClosed && canRegenerate ? (
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button
+                type="button"
+                variant="outline"
+                size="icon-sm"
+                loading={regenerating}
+                aria-label={t("actions.more")}
+              >
+                <MoreHorizontal className="size-4" />
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end">
+              <DropdownMenuItem onSelect={() => setConfirmOpen(true)}>
+                {t("actions.regenerateNow")}
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
         ) : null}
       </div>
 

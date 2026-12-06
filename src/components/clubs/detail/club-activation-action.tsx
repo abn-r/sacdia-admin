@@ -21,8 +21,39 @@ interface ClubActivationActionProps {
  */
 export function ClubActivationAction({ clubId, clubName, active }: ClubActivationActionProps) {
   const t = useTranslations("people.clubDetail.activation");
-  const router = useRouter();
   const [open, setOpen] = useState(false);
+
+  return (
+    <>
+      <Button
+        type="button"
+        size="sm"
+        variant={active ? "destructive" : "outline"}
+        onClick={() => setOpen(true)}
+      >
+        {t(active ? "deactivate" : "reactivate")}
+      </Button>
+      <ClubActivationDialog
+        clubId={clubId}
+        clubName={clubName}
+        active={active}
+        open={open}
+        onOpenChange={setOpen}
+      />
+    </>
+  );
+}
+
+/** The confirmation alone, for a trigger that lives elsewhere (the header menu). */
+export function ClubActivationDialog({
+  clubId,
+  clubName,
+  active,
+  open,
+  onOpenChange,
+}: ClubActivationActionProps & { open: boolean; onOpenChange: (open: boolean) => void }) {
+  const t = useTranslations("people.clubDetail.activation");
+  const router = useRouter();
   const [pending, setPending] = useState(false);
 
   const copy = active ? "deactivate" : "reactivate";
@@ -46,25 +77,15 @@ export function ClubActivationAction({ clubId, clubName, active }: ClubActivatio
   }
 
   return (
-    <>
-      <Button
-        type="button"
-        size="sm"
-        variant={active ? "destructive" : "outline"}
-        onClick={() => setOpen(true)}
-      >
-        {t(copy)}
-      </Button>
-      <ConfirmDialog
-        open={open}
-        onOpenChange={setOpen}
-        title={t(`${copy}Title`, { name: clubName })}
-        description={t(`${copy}Description`)}
-        confirmLabel={t(`${copy}Confirm`)}
-        tone={active ? "destructive" : "default"}
-        pending={pending}
-        onConfirm={apply}
-      />
-    </>
+    <ConfirmDialog
+      open={open}
+      onOpenChange={onOpenChange}
+      title={t(`${copy}Title`, { name: clubName })}
+      description={t(`${copy}Description`)}
+      confirmLabel={t(`${copy}Confirm`)}
+      tone={active ? "destructive" : "default"}
+      pending={pending}
+      onConfirm={apply}
+    />
   );
 }

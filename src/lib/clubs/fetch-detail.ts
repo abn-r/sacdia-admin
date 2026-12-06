@@ -78,7 +78,7 @@ async function loadSectionMembers(
   if (!sections?.length) return [];
 
   const groups = await Promise.all(
-    sections.map(async (section) => {
+    sections.map(async (section): Promise<SectionMembersGroup | null> => {
       const sectionId = section.club_section_id;
       if (!sectionId) return null;
 
@@ -94,6 +94,7 @@ async function loadSectionMembers(
         sectionName: clubTypeName,
         clubTypeId: section.club_type_id ?? section.club_types?.club_type_id ?? 0,
         clubTypeName,
+        clubTypeSlug: section.club_type?.slug ?? null,
         fee: section.fee ?? null,
         soulsTarget: section.souls_target ?? null,
         active: isClubSectionActive(section),

@@ -4,6 +4,7 @@ import { getTranslations } from "next-intl/server";
 import { ClubDetailView } from "@/components/clubs/detail/club-detail-view";
 import {
   listClubAnnualReports,
+  listClubMonthlyReports,
   listClubQuarterlyReports,
 } from "@/lib/api/reports";
 import { canCapability, canViewScreen } from "@/lib/auth/screen-catalog";
@@ -62,24 +63,35 @@ export default async function ClubDetailPage({
   if (!detail) notFound();
 
   // A failed fetch must not read as "this club has no reports": the tab shows an error instead.
-  // Coordinators cannot see quarterly / annual reports (capability reports.view_periodic):
-  // skip the requests (they would answer 403) and hide those sections.
-  const canViewPeriodicReports =
+  // Coordinators cannot see quarterly / annual reports (capability
+  // reports.view_club_periodic): skip the requests (they would answer 403) and
+  // hide the tab. The district pastor sees it but has no report screens, so
+  // their rows download the PDF instead of opening the report.
+  const canViewPeriodicReports = canCapability(user, "clubs", "reports");
+  const canOpenReports =
     canViewScreen(user, "reports-annual") && canViewScreen(user, "reports-quarterly");
-  const [annualResult, quarterlyResult] = canViewPeriodicReports
+  const canDownloadReports = canCapability(user, "clubs", "reports_download");
+  // The monthly band opens the monthly report detail with the report list screen.
+  const canOpenMonthly = canViewScreen(user, "reports-list");
+  const [annualResult, quarterlyResult, monthlyResult] = canViewPeriodicReports
     ? await Promise.allSettled([
         listClubAnnualReports(detail.clubId),
         listClubQuarterlyReports(detail.clubId),
+        listClubMonthlyReports(detail.clubId),
       ])
     : [
         { status: "fulfilled" as const, value: [] },
         { status: "fulfilled" as const, value: [] },
+        { status: "fulfilled" as const, value: null },
       ];
   if (annualResult.status === "rejected") {
     console.error("[ClubDetailPage] Failed to load annual reports:", annualResult.reason);
   }
   if (quarterlyResult.status === "rejected") {
     console.error("[ClubDetailPage] Failed to load quarterly reports:", quarterlyResult.reason);
+  }
+  if (monthlyResult.status === "rejected") {
+    console.error("[ClubDetailPage] Failed to load monthly reports:", monthlyResult.reason);
   }
 
   // People read years ("2027"), never ids: the director designation and the
@@ -100,8 +112,12 @@ export default async function ClubDetailPage({
       quarterlyReports={quarterlyResult.status === "fulfilled" ? quarterlyResult.value : []}
       annualReportsError={annualResult.status === "rejected"}
       quarterlyReportsError={quarterlyResult.status === "rejected"}
+      monthlyReports={monthlyResult.status === "fulfilled" ? monthlyResult.value : null}
+      monthlyReportsError={monthlyResult.status === "rejected"}
+      canOpenMonthly={canOpenMonthly}
       canViewPeriodicReports={canViewPeriodicReports}
-      canOpenReports={canViewPeriodicReports}
+      canOpenReports={canOpenReports}
+      canDownloadReports={canDownloadReports}
       canEdit={canEdit}
       canChangeActive={canChangeActive}
       canRevokeRoles={canRevokeRoles}

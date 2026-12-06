@@ -4,9 +4,8 @@ import { useCallback, useEffect, useRef, useState, type ReactNode } from "react"
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
-import { Download, Inbox, RefreshCw, Send, Zap } from "lucide-react";
+import { Download, Inbox, RefreshCw, Zap } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { ConfirmDialog } from "@/components/shared/confirm-dialog";
 import { DetailHeader } from "@/components/shared/detail-header";
 import { EmptyState } from "@/components/shared/empty-state";
 import { ErrorState } from "@/components/shared/error-state";
@@ -17,7 +16,6 @@ import { MonthlyReportStatus } from "@/components/reports/monthly-report-status"
 import {
   generateReport,
   regenerateReport,
-  submitReport,
   triggerMonthlyReportPdfDownload,
   waitForMonthlyReport,
   type MonthlyReport,
@@ -106,7 +104,6 @@ export function ReportDetailClient({ report: initialReport, previewFailed = fals
   const [report, setReport] = useState<MonthlyReport>(initialReport);
   const [generating, setGenerating] = useState(false);
   const [downloadingPdf, setDownloadingPdf] = useState(false);
-  const [confirmSendOpen, setConfirmSendOpen] = useState(false);
   const mountedRef = useRef(true);
 
   useEffect(() => {
@@ -122,7 +119,6 @@ export function ReportDetailClient({ report: initialReport, previewFailed = fals
   const monthName = tr(`months.${report.month}` as Parameters<typeof tr>[0]);
   const period = `${monthName} ${report.year}`;
   const { club, type } = monthlyReportClubParts(report);
-  const clubLabel = club && type ? `${club} (${type})` : (club ?? type);
   const title = [period, club, type].filter(Boolean).join(" · ");
 
   const handleGenerate = useCallback(async () => {
@@ -176,14 +172,6 @@ export function ReportDetailClient({ report: initialReport, previewFailed = fals
       if (mountedRef.current) setGenerating(false);
     }
   }, [isGenerated, report.report_id, report.pdf_generated_at, router, tr, toastError]);
-
-  const handleSubmit = useCallback(async () => {
-    // A failure rejects: the confirmation stays open and says why.
-    const updated = await submitReport(report.report_id);
-    setReport(updated);
-    toast.success(tr("toasts.report_sent"));
-    router.refresh();
-  }, [report.report_id, router, tr]);
 
   const handleDownloadPdf = useCallback(async () => {
     setDownloadingPdf(true);
@@ -265,12 +253,6 @@ export function ReportDetailClient({ report: initialReport, previewFailed = fals
         >
           <Download aria-hidden="true" />
           {tr("detail.actionDownloadPdf")}
-        </Button>
-      )}
-      {isGenerated && (
-        <Button size="sm" disabled={generating} onClick={() => setConfirmSendOpen(true)}>
-          <Send aria-hidden="true" />
-          {t("detail.actionSend")}
         </Button>
       )}
       {isGenerated && (
@@ -369,19 +351,6 @@ export function ReportDetailClient({ report: initialReport, previewFailed = fals
         systemTab
       )}
 
-      <ConfirmDialog
-        open={confirmSendOpen}
-        onOpenChange={setConfirmSendOpen}
-        title={tr("detail.sendConfirmTitle")}
-        description={
-          clubLabel
-            ? tr("detail.sendConfirmDescription", { period, club: clubLabel })
-            : tr("detail.sendConfirmDescriptionNoClub", { period })
-        }
-        confirmLabel={tr("detail.actionSendToField")}
-        cancelLabel={tr("detail.sendConfirmCancel")}
-        onConfirm={handleSubmit}
-      />
     </div>
   );
 }

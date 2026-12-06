@@ -1,6 +1,6 @@
 import React from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { NextIntlClientProvider } from "next-intl";
 import messages from "../../../messages/es.json";
@@ -144,10 +144,10 @@ describe("ReportDetailClient header", () => {
     ]);
   });
 
-  it("gives a sent report the same plain Enviado as the list and names both dates", () => {
+  it("gives a sent report the same plain Entregado as the list and names both dates", () => {
     renderDetail({ ...generated, status: "submitted", submitted_at: "2026-11-07T10:00:00.000Z" });
 
-    expect(screen.getByText("Enviado").closest("[data-slot=badge]")).toBeNull();
+    expect(screen.getByText("Entregado").closest("[data-slot=badge]")).toBeNull();
     expect(screen.getByText(/Generado el .* · enviado el .* · los datos quedaron congelados/)).toBeInTheDocument();
   });
 
@@ -215,12 +215,12 @@ describe("ReportDetailClient actions", () => {
     expect(api.regenerate).not.toHaveBeenCalled();
   });
 
-  it("offers PDF, send and regenerate for a generated report, and regenerates from the menu", async () => {
+  it("offers PDF and regenerate for a generated report, never a send, and regenerates from the menu", async () => {
     api.regenerate.mockResolvedValueOnce({ queued: false, report: generated });
     renderDetail(generated);
 
     expect(screen.getByRole("button", { name: "Descargar PDF" })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Enviar al campo…" })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Enviar al campo…" })).not.toBeInTheDocument();
 
     const user = userEvent.setup();
     await user.click(screen.getByRole("button", { name: /Acciones de/ }));
@@ -300,60 +300,5 @@ describe("ReportDetailClient queued (202) jobs", () => {
     const isDone = api.waitFor.mock.calls[0]![1] as (r: MonthlyReport) => boolean;
     expect(isDone(baseReport)).toBe(false);
     expect(isDone(done)).toBe(true);
-  });
-});
-
-describe("ReportDetailClient send to field confirmation", () => {
-  async function openConfirm() {
-    fireEvent.click(screen.getByRole("button", { name: "Enviar al campo…" }));
-    return screen.findByRole("alertdialog");
-  }
-
-  it("asks for confirmation naming club, club type and period before sending", async () => {
-    renderDetail(generated);
-
-    const dialog = await openConfirm();
-    expect(api.submit).not.toHaveBeenCalled();
-    expect(within(dialog).getByText("¿Enviar el informe al campo?")).toBeInTheDocument();
-    expect(dialog.textContent).toContain("Club Orión (Aventureros)");
-    expect(dialog.textContent).toContain("Octubre 2026");
-  });
-
-  it("does not send when the confirmation is cancelled", async () => {
-    renderDetail(generated);
-
-    const dialog = await openConfirm();
-    fireEvent.click(within(dialog).getByRole("button", { name: "Cancelar" }));
-
-    await waitFor(() => expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument());
-    expect(api.submit).not.toHaveBeenCalled();
-  });
-
-  it("submits only after the user confirms", async () => {
-    api.submit.mockResolvedValueOnce({ ...generated, status: "submitted" });
-    renderDetail(generated);
-
-    const dialog = await openConfirm();
-    fireEvent.click(within(dialog).getByRole("button", { name: "Enviar al campo" }));
-
-    await waitFor(() => expect(api.submit).toHaveBeenCalledWith(generated.report_id));
-    await waitFor(() => expect(api.toastSuccess).toHaveBeenCalledWith("Reporte enviado al campo."));
-  });
-
-  it("keeps the confirmation open and says why when the send fails", async () => {
-    api.submit.mockRejectedValueOnce(new Error("El informe ya fue enviado."));
-    renderDetail(generated);
-
-    const dialog = await openConfirm();
-    fireEvent.click(within(dialog).getByRole("button", { name: "Enviar al campo" }));
-
-    expect(await within(dialog).findByText("El informe ya fue enviado.")).toBeInTheDocument();
-  });
-
-  it("falls back to a period-only message when the API sends no club info", async () => {
-    renderDetail({ ...generated, club_enrollment: null });
-
-    const dialog = await openConfirm();
-    expect(dialog.textContent).toContain("Se enviará el informe de Octubre 2026 al campo.");
   });
 });

@@ -76,6 +76,8 @@ export type ClubSectionMember = {
   club_section_id?: number;
   name: string;
   picture_url?: string | null;
+  /** Whole years; the API never returns the birth date. */
+  age?: number | null;
   role?: string | null;
   role_display_name?: string | null;
   role_id?: string;
@@ -549,6 +551,7 @@ function normalizeMember(
       typeof raw.picture_url === "string"
         ? raw.picture_url
         : pickString(user, "user_image"),
+    age: pickNumber(raw, "age") ?? pickNumber(user, "age"),
     role:
       typeof raw.role === "string"
         ? raw.role

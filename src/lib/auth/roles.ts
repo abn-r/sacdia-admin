@@ -166,3 +166,15 @@ export const PASTOR_SURFACE_PATHS = [
   "/dashboard/service-credentials",
   "/dashboard/club-enrollments",
 ] as const;
+
+/**
+ * The clubs of the pastor's districts (2026-12-04): the list (`scope=managed`
+ * already narrows it to them) and the read-only detail. Exact paths, not a
+ * subtree: activities, evidence folders and the other `/dashboard/clubs/*`
+ * pages stay out.
+ */
+export const PASTOR_CLUBS_PATH = "/dashboard/clubs" as const;
+
+export function isPastorClubPath(path: string): boolean {
+  return path === PASTOR_CLUBS_PATH || /^\/dashboard\/clubs\/\d+$/.test(path);
+}

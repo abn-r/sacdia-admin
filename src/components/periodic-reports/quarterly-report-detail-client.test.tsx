@@ -1,6 +1,7 @@
 import React from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { NextIntlClientProvider } from "next-intl";
 import messages from "../../../messages/es.json";
 import type { AdminQuarterlyReport } from "@/lib/api/reports";
@@ -44,7 +45,7 @@ const quarterly: AdminQuarterlyReport = {
   status: "draft",
   auto_generated_at: "2026-07-02T15:00:00.000Z",
   finalized_at: null,
-  club: { club_id: 4, name: "Club Águilas" },
+  club: { club_id: 4, name: "Club Águilas", churches: { name: "Iglesia Central" } },
   computed_data: {
     member_count: 18,
     activities: { total: 7 },
@@ -53,6 +54,11 @@ const quarterly: AdminQuarterlyReport = {
     directiva: [{ role: "director", user_id: "u1", name: "Ana García" }],
     monthly_data: {
       months_submitted: 2,
+      baptized_this_quarter: 2,
+      soul_target: 5,
+      youth_council_attendance: 8,
+      church_board_attendance: 3,
+      camporees_attended: 1,
       months_covered: [
         { year: 2026, month: 4 },
         { year: 2026, month: 5 },
@@ -77,7 +83,7 @@ function wrap(node: React.ReactNode) {
   );
 }
 
-const DEFAULTS = { canRegenerate: true, canDownload: true };
+const DEFAULTS = { canRegenerate: true, canDownload: true, today: "2026-06-15" };
 const closed: AdminQuarterlyReport = {
   ...quarterly,
   status: "finalized",
@@ -85,40 +91,188 @@ const closed: AdminQuarterlyReport = {
   finalized_by: null,
 };
 
+function row(label: string) {
+  return screen.getByText(label).nextElementSibling;
+}
+
+async function openRecalculate() {
+  await userEvent.click(screen.getByRole("button", { name: "Más acciones del informe" }));
+  await userEvent.click(await screen.findByRole("menuitem", { name: "Recalcular ahora…" }));
+}
+
 describe("QuarterlyReportDetailClient", () => {
   beforeEach(() => vi.clearAllMocks());
   afterEach(cleanup);
 
-  it("shows an open report as En curso with computed and monthly data, no edit or finalize actions", () => {
+  it("renders the hero with title, status, period range and club line", () => {
     wrap(<QuarterlyReportDetailClient report={quarterly} {...DEFAULTS} />);
 
-    expect(screen.getByText("Trimestre 2 de 2026")).toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 1, name: "Trimestral T2 2026" })).toBeInTheDocument();
     expect(screen.getByText("En curso")).toBeInTheDocument();
-    expect(screen.getByText("Ana García")).toBeInTheDocument();
-    expect(screen.getByText("Miembros")).toBeInTheDocument();
-    expect(screen.getByText("Resultado del periodo")).toBeInTheDocument();
-    expect(screen.getByText("Saldo acumulado")).toBeInTheDocument();
-    expect(screen.getByText(/Informe en curso/)).toBeInTheDocument();
-    expect(screen.getByText("Basado en 2 meses con informe mensual enviado")).toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: "Finalizar" })).not.toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: "Guardar datos manuales" })).not.toBeInTheDocument();
-    // Recalcular is only offered on closed reports.
-    expect(screen.queryByRole("button", { name: "Recalcular" })).not.toBeInTheDocument();
+    expect(screen.getByText("Abril a junio de 2026")).toBeInTheDocument();
+    expect(screen.getByText("Club Águilas · Iglesia Central")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Descargar PDF" })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Recalcular" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Más acciones del informe" })).not.toBeInTheDocument();
+    expect(screen.queryByText(/Informe en curso/)).not.toBeInTheDocument();
   });
 
-  it("formats monthly values: dashes for null, Sí/No for booleans, month names for texts", () => {
+  it("open report with nothing missing says how many monthly reports it has and shows the month strip", () => {
     wrap(<QuarterlyReportDetailClient report={quarterly} {...DEFAULTS} />);
 
-    expect(screen.getByText("Se entregaron certificados").nextElementSibling).toHaveTextContent("Sí");
-    expect(screen.getByText("Reuniones de padres").nextElementSibling).toHaveTextContent("—");
-    expect(screen.getByText(/Abril de 2026:/)).toBeInTheDocument();
-    expect(screen.getByText("Campamento de primavera")).toBeInTheDocument();
-    expect(screen.getByText(/Mayo de 2026:/)).toBeInTheDocument();
-    expect(screen.getAllByText("Sin respuesta").length).toBeGreaterThan(0);
+    expect(screen.getByText("Va con 2 de 3 informes mensuales")).toBeInTheDocument();
+    expect(screen.getByText(/Calculado .*2026/)).toBeInTheDocument();
+
+    const strip = screen.getByRole("list", { name: "Informes mensuales del periodo" });
+    const items = within(strip).getAllByRole("listitem");
+    expect(items).toHaveLength(3);
+    expect(items[0]).toHaveTextContent("Abril");
+    expect(items[0]).toHaveTextContent("Enviado");
+    expect(items[1]).toHaveTextContent("Mayo");
+    expect(items[1]).toHaveTextContent("Enviado");
+    expect(items[2]).toHaveTextContent("Junio");
+    expect(items[2]).toHaveTextContent("Mes en curso");
   });
 
-  it("does not crash on old rows without monthly_data and hints that nothing was submitted", () => {
+  it("open report with past months not covered names the missing month", () => {
+    wrap(<QuarterlyReportDetailClient report={quarterly} {...DEFAULTS} today="2026-07-05" />);
+
+    expect(screen.getByText("Falta el informe mensual de junio")).toBeInTheDocument();
+    expect(screen.getByText(/Va con 2 de 3 meses transcurridos/)).toBeInTheDocument();
+    const items = within(screen.getByRole("list", { name: "Informes mensuales del periodo" })).getAllByRole("listitem");
+    expect(items[2]).toHaveTextContent("Sin enviar");
+  });
+
+  it("uses the plural form when several months are missing and marks future months", () => {
+    wrap(
+      <QuarterlyReportDetailClient
+        report={{
+          ...quarterly,
+          computed_data: { ...quarterly.computed_data, monthly_data: { months_covered: [] } },
+        }}
+        {...DEFAULTS}
+        today="2026-06-15"
+      />,
+    );
+
+    expect(screen.getByText("Faltan los informes mensuales de abril y mayo")).toBeInTheDocument();
+    expect(screen.getByText(/Va con 0 de 2 meses transcurridos/)).toBeInTheDocument();
+  });
+
+  it("marks months after today as Por venir", () => {
+    wrap(<QuarterlyReportDetailClient report={quarterly} {...DEFAULTS} today="2026-04-10" />);
+
+    const items = within(screen.getByRole("list", { name: "Informes mensuales del periodo" })).getAllByRole("listitem");
+    expect(items[0]).toHaveTextContent("Enviado");
+    expect(items[2]).toHaveTextContent("Por venir");
+  });
+
+  it("shows the KPI strip with target, honors started and a signed result", () => {
+    wrap(<QuarterlyReportDetailClient report={quarterly} {...DEFAULTS} />);
+
+    const kpis = within(screen.getByRole("list", { name: "Cifras del periodo" }));
+    expect(kpis.getByText("Miembros").nextElementSibling).toHaveTextContent("18");
+    expect(kpis.getByText("Actividades").nextElementSibling).toHaveTextContent("7");
+    expect(kpis.getByText("Bautizados · blanco").nextElementSibling).toHaveTextContent("2");
+    expect(kpis.getByText("Bautizados · blanco").nextElementSibling).toHaveTextContent("de 5");
+    expect(kpis.getByText("Especialidades completadas").nextElementSibling).toHaveTextContent("3");
+    expect(kpis.getByText("Especialidades completadas").nextElementSibling).toHaveTextContent("de 5 iniciadas");
+    expect(kpis.getByText("Resultado del periodo").nextElementSibling).toHaveTextContent(/^\+/);
+  });
+
+  it("shows a negative result with a minus sign", () => {
+    wrap(
+      <QuarterlyReportDetailClient
+        report={{
+          ...quarterly,
+          computed_data: {
+            ...quarterly.computed_data,
+            finances: { income: 100, expenses: 350, balance: -250, total_balance: 10, transactions: 2 },
+          },
+        }}
+        {...DEFAULTS}
+      />,
+    );
+
+    const kpis = within(screen.getByRole("list", { name: "Cifras del periodo" }));
+    expect(kpis.getByText("Resultado del periodo").nextElementSibling).toHaveTextContent(/^−/);
+  });
+
+  it("shows finances, meetings and directiva cards", () => {
+    wrap(<QuarterlyReportDetailClient report={quarterly} {...DEFAULTS} />);
+
+    expect(screen.getByRole("heading", { name: "Finanzas" })).toBeInTheDocument();
+    expect(row("Ingresos")).toHaveTextContent("1,200");
+    expect(row("Egresos")).toHaveTextContent(/^−/);
+    expect(row("Egresos")).toHaveTextContent("800");
+    expect(screen.getAllByText("Resultado del periodo").length).toBeGreaterThan(1);
+    expect(row("Saldo acumulado al cierre")).toHaveTextContent("2,500");
+    expect(row("Movimientos registrados")).toHaveTextContent("9");
+
+    expect(screen.getByRole("heading", { name: "Reuniones y participación" })).toBeInTheDocument();
+    expect(row("Reuniones de planeación")).toHaveTextContent("6");
+    expect(row("Reuniones con padres")).toHaveTextContent("—");
+    expect(row("Asistencias al consejo juvenil")).toHaveTextContent("8");
+    expect(row("Asistencias a la junta de iglesia")).toHaveTextContent("3");
+    expect(row("Camporees")).toHaveTextContent("1");
+    expect(row("Certificados entregados")).toHaveTextContent("Sí");
+
+    expect(screen.getByRole("heading", { name: "Directiva" })).toBeInTheDocument();
+    expect(screen.getByText("Ana García")).toBeInTheDocument();
+    expect(screen.getByText("Director")).toBeInTheDocument();
+  });
+
+  it("shows No when certificates were not delivered", () => {
+    wrap(
+      <QuarterlyReportDetailClient
+        report={{
+          ...quarterly,
+          computed_data: {
+            ...quarterly.computed_data,
+            monthly_data: { ...quarterly.computed_data?.monthly_data, certificates_delivered: false },
+          },
+        }}
+        {...DEFAULTS}
+      />,
+    );
+
+    expect(row("Certificados entregados")).toHaveTextContent("No");
+  });
+
+  it("narrative lists only entries with text, with the month name as term", () => {
+    wrap(<QuarterlyReportDetailClient report={quarterly} {...DEFAULTS} />);
+
+    expect(screen.getByRole("heading", { name: "Lo que contó el club" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Participación en la iglesia" })).toBeInTheDocument();
+    expect(screen.queryByRole("heading", { name: "Servicio a la comunidad" })).not.toBeInTheDocument();
+    expect(screen.getByText("Campamento de primavera")).toBeInTheDocument();
+    expect(screen.getByText("Feria misionera")).toBeInTheDocument();
+    expect(screen.getByText("Abril", { selector: "dt" })).toBeInTheDocument();
+    expect(screen.getByText("Mayo", { selector: "dt" })).toBeInTheDocument();
+  });
+
+  it("narrative says so when no monthly report has text", () => {
+    wrap(
+      <QuarterlyReportDetailClient
+        report={{
+          ...quarterly,
+          computed_data: {
+            ...quarterly.computed_data,
+            monthly_data: {
+              months_covered: [{ year: 2026, month: 4 }],
+              club_participation_description: [{ year: 2026, month: 4, text: "   " }],
+              community_service_description: null,
+            },
+          },
+        }}
+        {...DEFAULTS}
+      />,
+    );
+
+    expect(screen.getByText("Ningún informe mensual del periodo trae texto.")).toBeInTheDocument();
+  });
+
+  it("does not crash on old rows without monthly_data", () => {
     wrap(
       <QuarterlyReportDetailClient
         report={{
@@ -129,16 +283,31 @@ describe("QuarterlyReportDetailClient", () => {
       />,
     );
 
-    expect(screen.getByText(/no envió ningún informe mensual/)).toBeInTheDocument();
-    expect(screen.getByText("Reuniones de planificación").nextElementSibling).toHaveTextContent("—");
+    expect(screen.getByText("Va con 0 de 2 meses transcurridos.", { exact: false })).toBeInTheDocument();
+    expect(row("Reuniones de planeación")).toHaveTextContent("—");
+    expect(screen.getByText("Ningún informe mensual del periodo trae texto.")).toBeInTheDocument();
   });
 
-  it("shows a closed report as Cerrado with its closing date and the frozen notice", () => {
+  it("shows an empty state when there is no computed data", () => {
+    wrap(
+      <QuarterlyReportDetailClient
+        report={{ ...quarterly, auto_generated_at: null, computed_data: null }}
+        {...DEFAULTS}
+      />,
+    );
+
+    expect(screen.getByText("Este informe todavía no tiene datos calculados.")).toBeInTheDocument();
+    expect(screen.getByText("Sin calcular")).toBeInTheDocument();
+    expect(screen.queryByRole("list", { name: "Cifras del periodo" })).not.toBeInTheDocument();
+  });
+
+  it("shows a closed report as Cerrado with its closing date and the months it was calculated with", () => {
     wrap(<QuarterlyReportDetailClient report={closed} {...DEFAULTS} />);
 
-    expect(screen.getByText("Cerrado")).toBeInTheDocument();
-    expect(screen.getByText("Cerrado el")).toBeInTheDocument();
-    expect(screen.getByText(/Informe cerrado/)).toBeInTheDocument();
+    expect(screen.getAllByText("Cerrado").length).toBeGreaterThan(0);
+    expect(screen.getByText(/^Cerrado el .*2026/)).toBeInTheDocument();
+    expect(screen.getByText(/Se calculó con 2 de 3 informes mensuales/)).toBeInTheDocument();
+    expect(screen.queryByText(/Informe cerrado:/)).not.toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Descargar PDF" })).toBeInTheDocument();
   });
 
@@ -166,35 +335,53 @@ describe("QuarterlyReportDetailClient", () => {
     expect(screen.queryByText("deputy-director")).not.toBeInTheDocument();
   });
 
-  it("hides Recalcular for users who are not global admins and the PDF without reports:download", () => {
-    wrap(<QuarterlyReportDetailClient report={closed} canRegenerate={false} canDownload={false} />);
+  it("shows the empty directiva text", () => {
+    wrap(
+      <QuarterlyReportDetailClient
+        report={{ ...quarterly, computed_data: { ...quarterly.computed_data, directiva: [] } }}
+        {...DEFAULTS}
+      />,
+    );
 
-    expect(screen.queryByRole("button", { name: "Recalcular" })).not.toBeInTheDocument();
+    expect(screen.getByText("El club no tiene directiva registrada en este periodo.")).toBeInTheDocument();
+  });
+
+  it("hides the actions menu for non-admins and the PDF without reports:download", () => {
+    wrap(<QuarterlyReportDetailClient report={closed} canRegenerate={false} canDownload={false} today="2026-12-05" />);
+
+    expect(screen.queryByRole("button", { name: "Más acciones del informe" })).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Descargar PDF" })).not.toBeInTheDocument();
+  });
+
+  it("offers no menu on an open report even to admins", () => {
+    wrap(<QuarterlyReportDetailClient report={quarterly} {...DEFAULTS} />);
+
+    expect(screen.queryByRole("button", { name: "Más acciones del informe" })).not.toBeInTheDocument();
   });
 
   it("asks for confirmation before recalculating a closed report and only then calls the API", async () => {
     api.regenerateQuarterly.mockResolvedValue({ ...closed });
     wrap(<QuarterlyReportDetailClient report={closed} {...DEFAULTS} />);
 
-    fireEvent.click(screen.getByRole("button", { name: "Recalcular" }));
+    await openRecalculate();
 
     const dialog = await screen.findByRole("alertdialog");
     expect(dialog).toHaveTextContent("¿Recalcular este informe cerrado?");
+    expect(dialog).toHaveTextContent("Club Águilas · Trimestral T2 2026");
     expect(api.regenerateQuarterly).not.toHaveBeenCalled();
 
-    fireEvent.click(screen.getByRole("button", { name: "Recalcular informe" }));
+    await userEvent.click(screen.getByRole("button", { name: "Recalcular informe" }));
 
     await waitFor(() => expect(api.regenerateQuarterly).toHaveBeenCalledWith(11));
     await waitFor(() => expect(api.toastSuccess).toHaveBeenCalledWith("Datos recalculados."));
-    expect(screen.getByText("Cerrado")).toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Trimestral T2 2026");
   });
 
   it("does not recalculate when the confirmation is cancelled", async () => {
     wrap(<QuarterlyReportDetailClient report={closed} {...DEFAULTS} />);
 
-    fireEvent.click(screen.getByRole("button", { name: "Recalcular" }));
-    fireEvent.click(await screen.findByRole("button", { name: "Cancelar" }));
+    await openRecalculate();
+    await userEvent.click(await screen.findByRole("button", { name: "Cancelar" }));
 
     await waitFor(() => expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument());
     expect(api.regenerateQuarterly).not.toHaveBeenCalled();
