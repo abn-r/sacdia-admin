@@ -129,3 +129,24 @@ describe("clubs-evidence-folders-templates", () => {
     expect(canCapability(sa, screen, "delete_draft")).toBe(true);
   });
 });
+
+describe("clubs reports tab (reports.view_club_periodic)", () => {
+  const READ = ["clubs:read", "reports:read", "reports:download"];
+
+  it("shows the tab to the district pastor, who downloads instead of opening the report screens", () => {
+    const pastor = buildUser(["pastor"], READ);
+    expect(canCapability(pastor, "clubs", "reports")).toBe(true);
+    expect(canCapability(pastor, "clubs", "reports_download")).toBe(true);
+    expect(canViewScreen(pastor, "reports-annual")).toBe(false);
+    expect(canViewScreen(pastor, "reports-quarterly")).toBe(false);
+  });
+
+  it("keeps it for the local field and hides it from coordinators", () => {
+    expect(canCapability(buildUser(["director-lf"], READ), "clubs", "reports")).toBe(true);
+    expect(canCapability(buildUser(["coordinator"], READ), "clubs", "reports")).toBe(false);
+  });
+
+  it("needs reports:read", () => {
+    expect(canCapability(buildUser(["pastor"], ["clubs:read"]), "clubs", "reports")).toBe(false);
+  });
+});

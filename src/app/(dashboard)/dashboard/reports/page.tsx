@@ -108,7 +108,6 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
             error={view.error}
             searchParams={view.searchParams}
             currentYear={currentYear}
-            clubLabel={view.clubLabel}
           />
         );
       } else if (view.error) {

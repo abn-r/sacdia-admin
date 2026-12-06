@@ -19,8 +19,8 @@ describe("MonthlyReportStatus", () => {
 
   it.each([
     ["draft", "Borrador", true],
-    ["generated", "Por enviar", true],
-    ["submitted", "Enviado", false],
+    ["generated", "Generado", true],
+    ["submitted", "Entregado", false],
   ] as const)("%s reads «%s» (badge: %s)", (status, label, marked) => {
     renderStatus(status);
     const node = screen.getByText(label);

@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useFormatter, useLocale, useTranslations } from "next-intl";
-import { LayoutGrid, MoreHorizontal } from "lucide-react";
+import { ChevronRight, Info, LayoutGrid, MoreHorizontal, Users } from "lucide-react";
 import { EmptyState } from "@/components/shared/empty-state";
 import { ConfirmDialog } from "@/components/shared/confirm-dialog";
 import { ExceptionStatus } from "@/components/shared/exception-status";
@@ -18,6 +18,7 @@ import { AssignPositionDialog } from "@/components/clubs/detail/assign-position-
 import type { ClubDetailYearLabels } from "@/components/clubs/detail/club-detail-view";
 import { ContinuationsSheet } from "@/components/clubs/detail/continuations-sheet";
 import { DesignateDirectorDialog } from "@/components/clubs/detail/designate-director-dialog";
+import { LogoMark } from "@/components/clubs/detail/logo-mark";
 import { SectionBlock } from "@/components/clubs/detail/section-block";
 import { SectionMembersTable } from "@/components/clubs/detail/section-members-table";
 import {
@@ -39,7 +40,7 @@ import {
   revokeClubRoleAction,
   toggleClubSectionActiveAction,
 } from "@/lib/clubs/detail-actions";
-import { uniqueMemberCount, uniqueMembers } from "@/lib/clubs/detail-members";
+import { sectionLogoSrc, uniqueMemberCount, uniqueMembers } from "@/lib/clubs/detail-members";
 import {
   buildPositionRows,
   counselorHolders,
@@ -117,19 +118,17 @@ export function SectionsTab({ data, yearLabels, canRevokeRoles }: SectionsTabPro
   return (
     <div className="space-y-6">
       {data.sectionsLimited ? (
-        <p className="text-muted-foreground text-sm">{t("coordinatorScope")}</p>
+        <div role="note" className="flex items-start gap-2.5 rounded-lg bg-info/10 px-3 py-2.5 text-sm">
+          <Info aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-info" />
+          <p>{t("coordinatorScope")}</p>
+        </div>
       ) : null}
       {groups.length > 0 && selection != null ? (
         <SectionSummaryCards groups={groups} value={selection} onChange={select} showAll={showAll} />
       ) : null}
 
       {selection === "all" ? (
-        <SectionMembersTable
-          groups={groups}
-          showSection
-          canViewProfiles={data.canViewProfiles}
-          classYearLabel={yearLabels.current}
-        />
+        <AllClubWorkspace data={data} groups={groups} yearLabels={yearLabels} onSelect={select} />
       ) : group ? (
         <SectionPanel
           key={group.sectionId}
@@ -162,6 +161,109 @@ export function SectionsTab({ data, yearLabels, canRevokeRoles }: SectionsTabPro
         </SectionBlock>
       ) : null}
     </div>
+  );
+}
+
+/**
+ * "Todo el club": the board of every section on the left (a row opens the
+ * section) and one table of people and sections on the right.
+ */
+function AllClubWorkspace({
+  data,
+  groups,
+  yearLabels,
+  onSelect,
+}: {
+  data: ClubDetailPayload;
+  groups: SectionMembersGroup[];
+  yearLabels: ClubDetailYearLabels;
+  onSelect: (next: SectionSelection) => void;
+}) {
+  const t = useTranslations("people.clubDetail.workspace");
+  return (
+    <div className="space-y-3.5">
+      <div className="flex items-center gap-3 pt-1">
+        <span
+          aria-hidden="true"
+          className="grid size-9 shrink-0 place-items-center rounded-lg bg-primary-soft text-primary-soft-foreground"
+        >
+          <Users className="size-[1.125rem]" />
+        </span>
+        <div className="min-w-0">
+          <h2 className="font-semibold text-[1.0625rem] leading-[1.375rem] tracking-tight">{t("allClub")}</h2>
+          <p className="text-muted-foreground text-sm">{t("allClubHint")}</p>
+        </div>
+      </div>
+      <div className="grid items-start gap-6 xl:grid-cols-[20.5rem_minmax(0,1fr)]">
+        <section aria-labelledby="board-by-section" className="space-y-2">
+          <h3 id="board-by-section" className="px-0.5 font-semibold text-muted-foreground text-sm">
+            {t("boardBySection")}
+          </h3>
+          <ul className="divide-y rounded-xl bg-card shadow-card">
+            {groups.map((group) => (
+              <BoardRow
+                key={group.sectionId}
+                group={group}
+                nextYear={yearLabels.next}
+                countEnrollments={data.canEnrollAnnualContinuations && group.active !== false}
+                onOpen={() => onSelect(group.sectionId)}
+              />
+            ))}
+          </ul>
+        </section>
+        <SectionMembersTable
+          groups={groups}
+          showSection
+          canViewProfiles={data.canViewProfiles}
+          classYearLabel={yearLabels.current}
+        />
+      </div>
+    </div>
+  );
+}
+
+function BoardRow({
+  group,
+  nextYear,
+  countEnrollments,
+  onOpen,
+}: {
+  group: SectionMembersGroup;
+  nextYear: string | null;
+  countEnrollments: boolean;
+  onOpen: () => void;
+}) {
+  const t = useTranslations("people.clubDetail.workspace");
+  const continuations = useContinuations(group.sectionId, countEnrollments);
+  const director = findSectionDirectorMember(group.members);
+  const toEnroll =
+    countEnrollments && !continuations.loading && !continuations.failed
+      ? continuations.items.length
+      : null;
+  return (
+    <li>
+      <button
+        type="button"
+        onClick={onOpen}
+        className="flex min-h-[3.25rem] w-full items-center gap-3 rounded-xl py-2 pr-2.5 pl-3.5 text-left transition-colors hover:bg-accent/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+      >
+        <LogoMark src={sectionLogoSrc(group)} size={28} />
+        <span className="flex min-w-0 flex-1 flex-col">
+          <span className="truncate font-medium">{group.sectionName}</span>
+          <span className="text-muted-foreground text-sm">
+            {director ? director.name : t("noDirector")}
+            {toEnroll != null
+              ? ` · ${
+                  nextYear
+                    ? t("toEnroll", { count: toEnroll, year: nextYear })
+                    : t("toEnrollNoYear", { count: toEnroll })
+                }`
+              : null}
+          </span>
+        </span>
+        <ChevronRight aria-hidden="true" className="size-4 shrink-0 text-muted-foreground" />
+      </button>
+    </li>
   );
 }
 
@@ -352,37 +454,26 @@ function SectionPanel({
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div className="min-w-0 space-y-1">
-          <div className="flex items-center gap-2">
-            <h2 className="font-semibold text-xl tracking-tight">{group.sectionName}</h2>
-            <ExceptionStatus<"active" | "inactive">
-              value={active ? "active" : "inactive"}
-              normal={["active"]}
-              labels={{ active: tSections("active"), inactive: tSections("inactive") }}
-              intents={{ inactive: "neutral" }}
-            />
-          </div>
-          <dl className="flex flex-wrap gap-x-4 gap-y-1 text-sm">
-            <div className="flex gap-1.5">
-              <dt className="text-muted-foreground">{t("members")}</dt>
-              <dd className="font-medium tabular-nums">{uniqueMemberCount(group.members)}</dd>
-            </div>
-            <div className="flex gap-1.5">
-              <dt className="text-muted-foreground">{tSections("labelFee")}</dt>
-              <dd className="font-medium tabular-nums">
-                {group.fee != null ? format.number(group.fee) : "—"}
-              </dd>
-            </div>
-            <div className="flex gap-1.5">
-              <dt className="text-muted-foreground">{tSections("labelSoulsTarget")}</dt>
-              <dd className="font-medium tabular-nums">{group.soulsTarget ?? "—"}</dd>
-            </div>
-          </dl>
+      <div className="flex flex-wrap items-center gap-3 pt-1">
+        <LogoMark src={sectionLogoSrc(group)} size={36} />
+        <div className="min-w-0">
+          <h2 className="font-semibold text-[1.0625rem] leading-[1.375rem] tracking-tight">{group.sectionName}</h2>
+          <p className="text-muted-foreground text-sm tabular-nums">
+            {tSections("labelFee")} {group.fee != null ? format.number(group.fee) : "—"} ·{" "}
+            {tSections("labelSoulsTarget")} {group.soulsTarget ?? "—"}
+          </p>
         </div>
-        {data.canEnrollAnnualContinuations || hasMenu ? (
-          <div className="flex items-center gap-2">
-            {data.canEnrollAnnualContinuations ? (
+        {active ? null : (
+          <ExceptionStatus<"active" | "inactive">
+            value="inactive"
+            normal={["active"]}
+            labels={{ active: tSections("active"), inactive: tSections("inactive") }}
+            intents={{ inactive: "neutral" }}
+          />
+        )}
+        {(data.canEnrollAnnualContinuations && active) || hasMenu ? (
+          <div className="ml-auto flex items-center gap-2">
+            {data.canEnrollAnnualContinuations && active ? (
               <Button onClick={() => setSheetOpen(true)}>
                 {nextYear ? t("annualEnrollmentYear", { year: nextYear }) : t("annualEnrollment")}
                 {enrollCount != null ? <span className="tabular-nums opacity-80">· {enrollCount}</span> : null}
@@ -425,7 +516,18 @@ function SectionPanel({
         ) : null}
       </div>
 
-      <div className="grid gap-6 xl:grid-cols-[20.5rem_minmax(0,1fr)]">
+      {active ? null : (
+        <div role="note" className="flex flex-wrap items-center gap-3 rounded-lg bg-muted px-3.5 py-3 text-sm">
+          <p className="min-w-0 flex-1">{t("offNotice", { year: nextYear ?? yearFallback })}</p>
+          {canToggle ? (
+            <Button variant="outline" size="sm" onClick={() => void enableSection()}>
+              {t("enable")}
+            </Button>
+          ) : null}
+        </div>
+      )}
+
+      <div className="grid items-start gap-6 xl:grid-cols-[20.5rem_minmax(0,1fr)]">
         <div className="space-y-6">
           <SectionBlock title={sectionYear ? t("positionsHeading", { year: sectionYear }) : t("positionsHeadingNoYear")}>
             <SectionPositions
@@ -486,13 +588,11 @@ function SectionPanel({
           ) : null}
         </div>
 
-        <SectionBlock title={t("members")}>
-          <SectionMembersTable
-            groups={[group]}
-            canViewProfiles={data.canViewProfiles}
-            classYearLabel={sectionYear}
-          />
-        </SectionBlock>
+        <SectionMembersTable
+          groups={[group]}
+          canViewProfiles={data.canViewProfiles}
+          classYearLabel={sectionYear}
+        />
       </div>
 
       {assignKey && data.currentYearId != null ? (

@@ -117,6 +117,12 @@ export type ClubHistoryItem = {
   summary: string | null;
   actor: ClubHistoryActor | null;
   created_at: string;
+  /** Section the event is about; null for club-wide events. */
+  section_id?: number | null;
+  /** Stable event code (CLUB_ROLE_ASSIGNED, SECTION_UPDATED…) the panel words. */
+  kind?: string | null;
+  /** Whitelisted facts for the sentence (role_name, target_name, field, from, to). */
+  details?: Record<string, string | number | boolean | null> | null;
 };
 
 export type ClubHistoryPage = {

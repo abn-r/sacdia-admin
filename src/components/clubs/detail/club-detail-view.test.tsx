@@ -1,6 +1,7 @@
 import React from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { cleanup, render, screen, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { NextIntlClientProvider } from "next-intl";
 
 let query = "";
@@ -41,16 +42,29 @@ afterEach(() => {
 });
 
 describe("ClubDetailView", () => {
-  it("puts the key facts in one header line and drops the stat cards", () => {
-    renderView({ canEdit: true });
+  it("keeps the header to name and place, with the club actions in one menu", async () => {
+    const user = userEvent.setup();
+    renderView({ canEdit: true, canChangeActive: true });
 
     expect(screen.getByRole("heading", { level: 1, name: "Club Orión" })).toBeInTheDocument();
     const header = screen.getByRole("heading", { level: 1 }).parentElement as HTMLElement;
-    const terms = within(header).getAllByRole("term");
-    expect(terms.map((term) => term.textContent)).toEqual(["Miembros", "Secciones", "Blanco de almas"]);
-    expect(terms[0]?.nextElementSibling).toHaveTextContent("6");
-    expect(screen.getByText("2 de 2")).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: /Editar/ })).toHaveAttribute("href", "/dashboard/clubs/7/edit");
+    expect(within(header).queryAllByRole("term")).toHaveLength(0);
+    expect(screen.queryByRole("link", { name: /Editar/ })).not.toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: "Más acciones del club" }));
+    // The test double of next/link drops Radix's menuitem role; the real Link keeps it.
+    expect(screen.getByRole("link", { name: "Editar datos del club" })).toHaveAttribute(
+      "href",
+      "/dashboard/clubs/7/edit",
+    );
+    await user.click(screen.getByRole("menuitem", { name: "Desactivar club…" }));
+    expect(screen.getByRole("alertdialog", { name: "¿Desactivar Club Orión?" })).toBeInTheDocument();
+  });
+
+  it("shows no club menu to people who can neither edit nor deactivate", () => {
+    renderView();
+
+    expect(screen.queryByRole("button", { name: "Más acciones del club" })).not.toBeInTheDocument();
   });
 
   it("opens on sections and members, then club data, reports and history", () => {

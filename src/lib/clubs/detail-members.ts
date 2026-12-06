@@ -1,3 +1,5 @@
+import { resolveClassLogoSrc } from "@/lib/classes/class-logo";
+import { resolveClubTypeLogoSrc } from "@/lib/clubs/section-logo";
 import { normalizeClubRole, type SectionMembersGroup } from "@/lib/clubs/types";
 
 export type ClubMemberRow = {
@@ -5,11 +7,15 @@ export type ClubMemberRow = {
   userId: string;
   name: string;
   pictureUrl: string | null;
+  /** Whole years; null when the profile has no birth date. */
+  age: number | null;
   sectionId: number;
   sectionName: string;
+  sectionLogoSrc: string | null;
   /** Normalized non-member roles ("director", "counselor"…); empty = plain member. */
   roles: string[];
   className: string | null;
+  classLogoSrc: string | null;
   /** Investiture status of the class in force ("INVESTIDO", "REJECTED"…); null without a class. */
   investiture: string | null;
 };
@@ -42,6 +48,11 @@ export function isPlainMemberRole(role: string | null | undefined): boolean {
   return normalized === "" || normalized === "member" || normalized === "miembro" || normalized === "user";
 }
 
+/** Logo of a section from its club type. */
+export function sectionLogoSrc(group: Pick<SectionMembersGroup, "clubTypeName" | "clubTypeSlug">) {
+  return resolveClubTypeLogoSrc({ name: group.clubTypeName, slug: group.clubTypeSlug });
+}
+
 /** One row per person per section: roles and class folded together. */
 export function buildMemberRows(groups: SectionMembersGroup[]): ClubMemberRow[] {
   const rows = new Map<string, ClubMemberRow>();
@@ -54,7 +65,9 @@ export function buildMemberRows(groups: SectionMembersGroup[]): ClubMemberRow[] 
         if (role && !existing.roles.includes(role)) existing.roles.push(role);
         if (!existing.className && member.current_class_name) {
           existing.className = member.current_class_name;
+          existing.classLogoSrc = resolveClassLogoSrc(null, member.current_class_name);
         }
+        if (existing.age == null && member.age != null) existing.age = member.age;
         if (!existing.pictureUrl && member.picture_url) existing.pictureUrl = member.picture_url;
         if (!existing.investiture && member.current_class?.investiture_status) {
           existing.investiture = member.current_class.investiture_status;
@@ -66,10 +79,13 @@ export function buildMemberRows(groups: SectionMembersGroup[]): ClubMemberRow[] 
         userId: member.user_id,
         name: member.name,
         pictureUrl: member.picture_url ?? null,
+        age: member.age ?? null,
         sectionId: group.sectionId,
         sectionName: group.sectionName,
+        sectionLogoSrc: sectionLogoSrc(group),
         roles: role ? [role] : [],
         className: member.current_class_name ?? null,
+        classLogoSrc: resolveClassLogoSrc(null, member.current_class_name),
         investiture: member.current_class?.investiture_status ?? null,
       });
     }
@@ -160,15 +176,39 @@ export function uniqueMembers<T extends { user_id: string }>(members: readonly T
   });
 }
 
-/** Classes present in the rows with how many people take each, by name. */
-export function memberClassCounts(rows: ClubMemberRow[]): Array<{ name: string; count: number }> {
-  const counts = new Map<string, number>();
+/**
+ * Classes present in the rows with how many people take each, in the order of
+ * the class ladder (Amigo before Compañero) when the insignia is known.
+ */
+export function memberClassCounts(
+  rows: ClubMemberRow[],
+): Array<{ name: string; count: number; logoSrc: string | null }> {
+  const counts = new Map<string, { count: number; logoSrc: string | null }>();
   for (const row of rows) {
-    if (row.className) counts.set(row.className, (counts.get(row.className) ?? 0) + 1);
+    if (!row.className) continue;
+    const current = counts.get(row.className);
+    counts.set(row.className, {
+      count: (current?.count ?? 0) + 1,
+      logoSrc: current?.logoSrc ?? row.classLogoSrc,
+    });
   }
   return [...counts.entries()]
-    .map(([name, count]) => ({ name, count }))
-    .sort((a, b) => a.name.localeCompare(b.name, "es"));
+    .map(([name, value]) => ({ name, ...value }))
+    .sort(
+      (a, b) =>
+        (a.logoSrc ?? "~").localeCompare(b.logoSrc ?? "~") || a.name.localeCompare(b.name, "es"),
+    );
+}
+
+/** Readiness of the whole club: the active sections added up. */
+export function clubReadiness(groups: readonly SectionMembersGroup[]): { ready: number; total: number } {
+  return groups
+    .filter((group) => group.active !== false)
+    .map((group) => sectionReadiness(group.members))
+    .reduce((sum, part) => ({ ready: sum.ready + part.ready, total: sum.total + part.total }), {
+      ready: 0,
+      total: 0,
+    });
 }
 
 /** Statuses that count as ready for the investiture: approved by the field or already invested. */

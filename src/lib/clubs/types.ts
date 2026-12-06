@@ -28,6 +28,8 @@ export type ClubFull = {
   church_id?: number;
   address?: string | null;
   coordinates?: { lat?: number; lng?: number } | null;
+  /** When the club was registered. */
+  created_at?: string | null;
   local_fields?: ClubLocationRef;
   districts?: ClubLocationRef;
   churches?: ClubLocationRef;
@@ -59,6 +61,8 @@ export type SectionMembersGroup = {
   sectionName: string;
   clubTypeId: number;
   clubTypeName: string;
+  /** "pathfinders"…: picks the section logo with the name. */
+  clubTypeSlug?: string | null;
   fee: number | null;
   soulsTarget: number | null;
   active: boolean;

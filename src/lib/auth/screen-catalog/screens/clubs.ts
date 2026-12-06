@@ -131,6 +131,21 @@ export const clubsScreens: ScreenDefinition[] = [
         kind: "button",
         gate: capabilityAccess("club_members.annual_continuations", [CLUB_MEMBERS_APPROVE]),
       },
+      // Reports tab of the club detail: GET clubs/:clubId/{quarterly,annual}-reports
+      // (reports:read). The capability adds the district pastor (pastorDistrict
+      // club routes) to everyone who reads the global report screens.
+      {
+        id: "reports",
+        kind: "section",
+        gate: capabilityAccess("reports.view_club_periodic", [REPORTS_READ]),
+      },
+      // GET clubs/:clubId/{quarterly,annual}-reports/:id/pdf (reports:download):
+      // the PDF from the tab row, for those who cannot open the report screens.
+      {
+        id: "reports_download",
+        kind: "button",
+        gate: capabilityAccess("reports.view_club_periodic", [REPORTS_DOWNLOAD]),
+      },
       {
         // POST /clubs/:clubId/sections/:sectionId/director-designation
         // `ALLOWED_DESIGNATION_ROLES` (service, literal) → backend capability.

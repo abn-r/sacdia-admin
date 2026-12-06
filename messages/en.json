@@ -730,8 +730,8 @@
       },
       "status": {
         "draft": "Draft",
-        "generated": "To send",
-        "submitted": "Sent"
+        "generated": "Generated",
+        "submitted": "Delivered"
       },
       "territory": {
         "groupDivision": "Division",
@@ -1265,7 +1265,9 @@
         "deactivateConfirm": "Deactivate club",
         "reactivateTitle": "Reactivate {name}?",
         "reactivateDescription": "The club shows as active again, with its sections, members and history.",
-        "reactivateConfirm": "Reactivate club"
+        "reactivateConfirm": "Reactivate club",
+        "deactivateMenu": "Deactivate club…",
+        "reactivateMenu": "Reactivate club…"
       },
       "tabs": {
         "sectionsAndMembers": "Sections and members",
@@ -1288,11 +1290,22 @@
       },
       "general": {
         "sectionsHeading": "Sections",
+        "sectionsHint": "One per club type",
+        "noDescription": "No description",
         "sectionActive": "Enabled",
         "sectionInactive": "Disabled",
         "director": "Director",
         "noDirector": "No director",
-        "viewSection": "View section"
+        "viewSection": "View section",
+        "edit": "Edit",
+        "registered": "Registered",
+        "section": "Section",
+        "meeting": "Meeting",
+        "actions": "Actions",
+        "sectionActions": "Actions for {section}",
+        "enableShort": "Enable",
+        "mapLabel": "Map of the club's location",
+        "openInMaps": "Open in Maps"
       },
       "workspace": {
         "pickerLabel": "Section",
@@ -1303,7 +1316,14 @@
         "noDirector": "No director",
         "readiness": "Ready for investiture",
         "readinessValue": "{ready} of {total}",
-        "noClasses": "No classes assigned"
+        "noClasses": "No classes assigned",
+        "peopleUnit": "{count, plural, one {person} other {people}}",
+        "membersUnit": "{count, plural, one {member} other {members}}",
+        "allClubHint": "One row per person and section.",
+        "boardBySection": "Leadership by section",
+        "toEnroll": "{count} to enroll for {year}",
+        "toEnrollNoYear": "{count} to enroll",
+        "activeSectionsOf": "{active} of {total, plural, one {# section active} other {# sections active}}"
       },
       "members": {
         "viewLabel": "Show",
@@ -1317,7 +1337,7 @@
         "emptyTitle": "No members",
         "emptyDescription": "This club has no members in its sections yet.",
         "search": "Search member",
-        "searchPlaceholder": "Name",
+        "searchPlaceholder": "Search by name",
         "section": "Section",
         "allSections": "All sections",
         "role": "Position",
@@ -1330,7 +1350,13 @@
         "noResultsDescription": "No member matches the filters.",
         "clearFilters": "Clear filters",
         "person": "Person",
-        "viewProfile": "View profile"
+        "viewProfile": "View profile",
+        "age": "{age, plural, one {# year old} other {# years old}}",
+        "allShort": "All",
+        "filterBySection": "Filter by section",
+        "filterByClass": "Filter by class",
+        "openProfile": "Open {name}'s profile",
+        "peopleInSections": "{people, plural, one {# person} other {# people}} in {sections, plural, one {# section} other {# sections}}"
       },
       "reports": {
         "annualName": "Annual {year}",
@@ -1342,13 +1368,98 @@
         "created": "Created",
         "open": "Open",
         "openReport": "Open {name}",
-        "loadError": "We could not load the club's reports."
+        "downloadReport": "Download {name}",
+        "downloadError": "The PDF could not be downloaded. Try again.",
+        "loadError": "We could not load the club's reports.",
+        "quarterShort": "Q{quarter}",
+        "quarterShortName": "Q{quarter} {year}",
+        "annualShort": "Annual",
+        "ecclesiasticalYear": "Church year",
+        "closedOn": "Closed on {date}",
+        "closedNoDate": "Closed",
+        "updatesDaily": "Updates every day",
+        "beforeClub": "Before registration",
+        "notStarted": "Not started yet",
+        "noReport": "No report",
+        "openLead": "{count, plural, one {{names} is still open.} other {{names} are still open.}}",
+        "openLeadHint": "They are recalculated every day and close on their own when their period ends.",
+        "currentYear": "Current year",
+        "registeredOn": "The club registered on {date}",
+        "pastorNote": "As a pastor, each report downloads as a PDF.",
+        "monthly": {
+          "summaryTitle": "Monthly reports by section",
+          "bandLabel": "Monthly reports for {year}",
+          "legendLabel": "Monthly report states",
+          "chipLabel": "{section}, {month} {year}: {state}",
+          "openChip": "Open {label}",
+          "downloadChip": "Download {label}",
+          "unknownSection": "Section",
+          "deliveredCount": "<b>{delivered}</b> of {expected} delivered",
+          "noneClosed": "No closed months",
+          "missingDetail": "Missing {months}",
+          "blankDetail": "{count, plural, one {# without club data} other {# without club data}}",
+          "capturingDetail": "{count, plural, one {{months} still open} other {{months} still open}}",
+          "missingItem": "{section} for {month} {year}",
+          "missingLead": "{count, plural, one {The monthly report of {items} was never closed.} other {The monthly reports of {items} were never closed.}}",
+          "missingLeadMany": "{count} monthly reports were never closed.",
+          "loadError": "We could not load the monthly reports.",
+          "state": {
+            "delivered": "delivered with club data",
+            "deliveredBlank": "delivered without club data",
+            "capturing": "still open",
+            "current": "month in progress",
+            "missing": "no report",
+            "future": "upcoming",
+            "none": "the section did not exist yet"
+          },
+          "legend": {
+            "delivered": "With club data",
+            "deliveredBlank": "Without club data",
+            "capturing": "Still open",
+            "current": "Month in progress",
+            "missing": "No report",
+            "future": "Upcoming"
+          }
+        }
       },
       "history": {
         "filteringLoaded": "Filtering only the events already loaded. Load more to see earlier ones.",
-        "noResultsTitle": "No changes for this section",
-        "noResultsDescription": "None of the loaded events is about this section. Load more to search earlier ones.",
-        "system": "System"
+        "noResultsTitle": "No changes with these filters",
+        "noResultsDescription": "Try another section or type. Only the events already loaded are filtered.",
+        "system": "System",
+        "someone": "someone",
+        "aRole": "a position",
+        "events": {
+          "roleAssigned": "assigned <b>{target}</b> as {role}",
+          "roleUpdated": "updated the position of <b>{target}</b>: {role}",
+          "roleRevoked": "removed <b>{target}</b> as {role}",
+          "directorSucceeded": "named <b>{target}</b> as the new director",
+          "directorScheduled": "designated <b>{target}</b> as next year's director",
+          "directorReplaced": "changed next year's director: now <b>{target}</b>",
+          "directorCancelled": "cancelled <b>{target}</b>'s designation as next year's director",
+          "sectionCreated": "created the section",
+          "feeChanged": "changed the fee",
+          "soulsChanged": "changed the souls target",
+          "sectionUpdated": "updated the section details",
+          "sectionEnabled": "enabled the section",
+          "sectionDisabled": "disabled the section",
+          "clubUpdated": "updated the club details",
+          "clubDeactivated": "deactivated the club",
+          "clubReactivated": "reactivated the club",
+          "clubCreated": "registered the club"
+        },
+        "today": "Today",
+        "yesterday": "Yesterday",
+        "allChanges": "All changes",
+        "filterType": "Type of change",
+        "chipAll": "All",
+        "chipClub": "Club",
+        "changedTo": "changed to",
+        "types": {
+          "role": "Roles",
+          "section": "Sections",
+          "club": "Club details"
+        }
       },
       "assign": {
         "title": "Assign {position}",
@@ -1420,8 +1531,8 @@
         "coordinatorScope": "You only see the sections you coordinate in this club.",
         "disable": "Disable section…",
         "enable": "Enable section",
-        "positionsHeading": "Positions {year}",
-        "positionsHeadingNoYear": "Positions",
+        "positionsHeading": "Leadership {year}",
+        "positionsHeadingNoYear": "Leadership",
         "designationHeading": "Director {year}",
         "designationHeadingNoYear": "Next year's director",
         "designationChange": "Change designee…",
@@ -1437,8 +1548,11 @@
         "disableTitle": "Disable {section}?",
         "disableDescription": "The {count, plural, one {# member stops} other {# members stop}} seeing the section's activities and cannot enroll in {year}. Their records are kept and you can enable it again.",
         "disableConfirm": "Disable",
-        "yearFallback": "next year"
-      }
+        "yearFallback": "next year",
+        "offNotice": "Section disabled. Its members do not see the activities and cannot enroll in {year}."
+      },
+      "moreActions": "More club actions",
+      "editClub": "Edit club details"
     },
     "activities": {
       "page": {
@@ -7817,7 +7931,10 @@
         "title": "Add user",
         "description": "Create a new user and send them an invitation by email.",
         "breadcrumb": "Add user",
-        "steps": {"person": "Person", "access": "Role and location"},
+        "steps": {
+          "person": "Person",
+          "access": "Role and location"
+        },
         "fields": {
           "name": "First name",
           "paternal_last_name": "Paternal last name",
@@ -8938,7 +9055,6 @@
       "report_generating": "Generating report…",
       "report_regenerating": "Regenerating report…",
       "report_regenerated": "Report regenerated. The PDF was updated.",
-      "report_sent": "Report sent to the field.",
       "data_updated": "Data updated."
     },
     "errors": {
@@ -8996,8 +9112,7 @@
       "ariaViewReport": "View report",
       "ariaEditReport": "Edit report",
       "toastCreated": "Report for {month} {year} created/opened.",
-      "toastGenerated": "Report for {month} {year} generated.",
-      "toastSent": "Report for {month} {year} sent to the field."
+      "toastGenerated": "Report for {month} {year} generated."
     },
     "detail": {
       "labelStatus": "Status:",
@@ -9006,11 +9121,6 @@
       "labelSubmitted": "Submitted:",
       "actionRegenerate": "Re-generate",
       "actionGenerate": "Generate report",
-      "actionSendToField": "Send to field",
-      "sendConfirmTitle": "Send the report to the field?",
-      "sendConfirmDescription": "The {period} report for {club} will be sent to the field. You will no longer be able to regenerate it.",
-      "sendConfirmDescriptionNoClub": "The {period} report will be sent to the field. You will no longer be able to regenerate it.",
-      "sendConfirmCancel": "Cancel",
       "actionDownloadPdf": "Download PDF",
       "actionViewPdf": "View PDF",
       "tabAutoData": "Automatic data",
@@ -11540,11 +11650,26 @@
       "pageOf": "Opened at page {page} of {total}",
       "pageOnly": "Opened at page {page}",
       "ocrState": {
-        "pending": { "label": "Reading queued", "description": "Automatic reading is queued." },
-        "running": { "label": "Reading…", "description": "Automatic reading is in progress." },
-        "done": { "label": "Reading complete", "description": "Automatic reading finished." },
-        "empty": { "label": "No rows detected", "description": "Automatic reading found no rows; the member added them by hand." },
-        "failed": { "label": "Reading failed", "description": "Automatic reading could not be completed." }
+        "pending": {
+          "label": "Reading queued",
+          "description": "Automatic reading is queued."
+        },
+        "running": {
+          "label": "Reading…",
+          "description": "Automatic reading is in progress."
+        },
+        "done": {
+          "label": "Reading complete",
+          "description": "Automatic reading finished."
+        },
+        "empty": {
+          "label": "No rows detected",
+          "description": "Automatic reading found no rows; the member added them by hand."
+        },
+        "failed": {
+          "label": "Reading failed",
+          "description": "Automatic reading could not be completed."
+        }
       },
       "ocrErrors": {
         "generic": "The proof could not be read.",
@@ -13417,7 +13542,9 @@
       "actions": {
         "regenerate": "Recalculate",
         "downloadPdf": "Download PDF",
-        "view": "View"
+        "view": "View",
+        "more": "More report actions",
+        "regenerateNow": "Recalculate now…"
       },
       "toasts": {
         "regenerated": "Data recalculated."
@@ -13563,6 +13690,78 @@
         "allInvestituresCompleted": "All investitures were held",
         "achievements": "Club annual achievements",
         "communityService": "Community service"
+      }
+    },
+    "document": {
+      "periodRange": "{start} to {end} {year}",
+      "periodRangeYears": "{start} {startYear} to {end} {endYear}",
+      "quarterlyTitle": "Quarterly Q{quarter} {year}",
+      "annualTitle": "Annual {period}",
+      "quarterlyCrumb": "Q{quarter} {year}",
+      "clubReports": "Reports",
+      "month": {
+        "label": "Monthly reports of the period",
+        "sent": "Sent",
+        "missing": "Not sent",
+        "running": "Current month",
+        "future": "Upcoming"
+      },
+      "finding": {
+        "label": "Report status",
+        "closedTitle": "Closed on {date}",
+        "closedText": "Calculated from {sent} of {total} monthly reports. Its figures no longer change.",
+        "missingTitle": "{count, plural, one {The monthly report for {months} is missing} other {The monthly reports for {months} are missing}}",
+        "missingManyTitle": "{count} monthly reports of the period are missing",
+        "missingText": "{sent} of {due} elapsed months so far. It is recalculated every day and closes on its own when the submission period ends.",
+        "openTitle": "{sent} of {total} monthly reports so far",
+        "openText": "It is recalculated every day and closes on its own when the submission period ends.",
+        "calculatedAt": "Calculated {date}"
+      },
+      "kpi": {
+        "label": "Figures of the period",
+        "members": "Members",
+        "activities": "Activities",
+        "baptized": "Baptized · target",
+        "baptizedYear": "Baptized this year",
+        "ofTarget": "of {target}",
+        "honors": "Honors completed",
+        "ofStarted": "of {count} started",
+        "result": "Result of the period"
+      },
+      "finances": {
+        "title": "Finances",
+        "income": "Income",
+        "expenses": "Expenses",
+        "result": "Result of the period",
+        "totalBalance": "Balance at period end",
+        "transactions": "Recorded transactions"
+      },
+      "meetings": {
+        "title": "Meetings and participation",
+        "planning": "Planning meetings",
+        "parents": "Parent meetings",
+        "youthCouncil": "Youth council attendance",
+        "churchBoard": "Church board attendance",
+        "camporees": "Camporees",
+        "certificates": "Certificates delivered",
+        "totalBaptized": "Baptized in the club's history"
+      },
+      "directiva": {
+        "title": "Board",
+        "hint": "At period end"
+      },
+      "top": {
+        "title": "Most honors completed",
+        "hint": "This year"
+      },
+      "narrative": {
+        "title": "What the club reported",
+        "hint": "Taken from each monthly report",
+        "hintShort": "From each monthly report",
+        "empty": "No monthly report of the period includes text.",
+        "churchParticipation": "Church participation",
+        "communityService": "Community service",
+        "achievements": "Achievements of the year"
       }
     }
   },

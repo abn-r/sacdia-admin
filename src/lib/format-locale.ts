@@ -149,6 +149,46 @@ export function formatCalendarDate(
   return `${parts.day} ${monthLabel} ${parts.year}`;
 }
 
+/**
+ * Name of a month (1–12) from the fixed tables, as the locale writes it inside
+ * a sentence ("mayo", "May"). SSR and the browser agree.
+ */
+export function calendarMonthName(
+  month: number,
+  locale: Locale | string = "es",
+  style: "short" | "long" = "long",
+): string {
+  const resolved = resolveLocale(locale);
+  const months = style === "long" ? MONTHS_LONG[resolved] : MONTHS_SHORT[resolved];
+  return months[month - 1] ?? pad2(month);
+}
+
+/**
+ * "Feb 2026" (or "Feb" without the year) for a calendar date, from the fixed
+ * month tables: SSR and the browser agree. First letter capitalized.
+ */
+export function formatCalendarMonth(
+  value: string | Date | number | null | undefined,
+  locale: Locale | string = "es",
+  withYear = true,
+): string {
+  const parts = parseIsoDateParts(value);
+  if (!parts) return "—";
+  const month = MONTHS_SHORT[resolveLocale(locale)][parts.month - 1] ?? pad2(parts.month);
+  const label = month.charAt(0).toUpperCase() + month.slice(1);
+  return withYear ? `${label} ${parts.year}` : label;
+}
+
+/** Today's calendar date ("2026-12-05") in the display zone, not the host's. */
+export function todayInDisplayZone(now: Date = new Date()): string {
+  return new Intl.DateTimeFormat("en-CA", {
+    timeZone: SACDIA_DISPLAY_TIMEZONE,
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).format(now);
+}
+
 export function formatCalendarDateRange(
   start?: string | null,
   end?: string | null,

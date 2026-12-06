@@ -220,7 +220,7 @@ describe("members workspace helpers", () => {
   });
 
   it("counts members per class for the class chips", () => {
-    expect(memberClassCounts(rows)).toContainEqual({ name: "Amigo", count: 1 });
+    expect(memberClassCounts(rows)).toContainEqual({ name: "Amigo", count: 1, logoSrc: "/img/logos-clases/CQ-01.png" });
   });
 
   it("counts readiness once per person with a class", () => {
