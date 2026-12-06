@@ -1,5 +1,5 @@
 import { isPastorOnlyUser } from "@/lib/auth/permission-utils";
-import { PASTOR_SURFACE_PATHS } from "@/lib/auth/roles";
+import { isPastorClubPath, PASTOR_SURFACE_PATHS } from "@/lib/auth/roles";
 import {
   evaluateAccess,
   resolveAccessForPath,
@@ -31,8 +31,9 @@ export function canAccessDashboardPath(
     return false;
   }
 
-  // A pastor-only user opens just their queues (PASTOR_SURFACE_PATHS), and
-  // each of those still passes its own gate below. `/dashboard` stays reachable
+  // A pastor-only user opens just their queues (PASTOR_SURFACE_PATHS) and the
+  // clubs of their districts (isPastorClubPath), and each of those still
+  // passes its own gate below. `/dashboard` stays reachable
   // so the home page can redirect them to the landing queue.
   if (isPastorOnlyUser(user)) {
     if (path === "/dashboard") {
@@ -41,7 +42,7 @@ export function canAccessDashboardPath(
     const onSurface = PASTOR_SURFACE_PATHS.some(
       (surface) => path === surface || path.startsWith(`${surface}/`),
     );
-    if (!onSurface) {
+    if (!onSurface && !isPastorClubPath(path)) {
       return false;
     }
   }
