@@ -13,6 +13,8 @@ import { ErrorStateTableRow } from "@/components/shared/error-state";
 import { ListFilterField } from "@/components/shared/list-filters-shell";
 import { RowActions, RowActionsHead } from "@/components/shared/row-actions";
 import { ClubSelect } from "@/components/shared/selectors/club-select";
+import { reportSectionName } from "@/lib/periodic-reports/report-sections";
+import { ReportSectionLabel } from "@/components/periodic-reports/report-section-label";
 import { PeriodicReportStatusBadge } from "@/components/periodic-reports/report-status-badge";
 import { reportYearOptions } from "@/components/periodic-reports/generate-quarterly-report-dialog";
 import {
@@ -193,6 +195,7 @@ export function QuarterlyReportsListClient({
             <TableHeader className="max-md:hidden">
               <TableRow>
                 <TableHead>{t("common.columns.club")}</TableHead>
+                <TableHead>{t("common.columns.section")}</TableHead>
                 <TableHead>{t("quarterly.columns.period")}</TableHead>
                 <TableHead>{t("common.columns.status")}</TableHead>
                 <TableHead className="hidden lg:table-cell">{t("common.columns.calculated")}</TableHead>
@@ -201,7 +204,7 @@ export function QuarterlyReportsListClient({
               </TableRow>
             </TableHeader>
             <TableBody>
-              <ErrorStateTableRow colSpan={6} kind={error.kind} {...(error.detail ? { detail: error.detail } : {})} retry />
+              <ErrorStateTableRow colSpan={7} kind={error.kind} {...(error.detail ? { detail: error.detail } : {})} retry />
             </TableBody>
           </Table>
         </DataTableShell>
@@ -221,6 +224,7 @@ export function QuarterlyReportsListClient({
               <TableHeader>
                 <TableRow>
                   <TableHead>{t("common.columns.club")}</TableHead>
+                <TableHead>{t("common.columns.section")}</TableHead>
                   <TableHead>{t("quarterly.columns.period")}</TableHead>
                   <TableHead>{t("common.columns.status")}</TableHead>
                   <TableHead className="hidden lg:table-cell">{t("common.columns.calculated")}</TableHead>
@@ -244,6 +248,9 @@ export function QuarterlyReportsListClient({
                           {clubName}
                         </Link>
                       </TableCell>
+                      <TableCell>
+                        <ReportSectionLabel report={report} />
+                      </TableCell>
                       <TableCell>{period}</TableCell>
                       <TableCell>
                         <PeriodicReportStatusBadge status={report.status} />
@@ -265,7 +272,7 @@ export function QuarterlyReportsListClient({
                       </TableCell>
                       <TableCell>
                         <RowActions
-                          label={`${clubName} · ${period}`}
+                          label={[clubName, reportSectionName(report), period].filter(Boolean).join(" · ")}
                           actions={actionsFor(report, detailHref)}
                         />
                       </TableCell>
@@ -291,8 +298,9 @@ export function QuarterlyReportsListClient({
                       <PeriodicReportStatusBadge status={report.status} />
                     </div>
                     <p className="text-[13px] text-muted-foreground tabular-nums">{period}</p>
+                    <p className="text-[13px] text-muted-foreground"><ReportSectionLabel report={report} /></p>
                   </div>
-                  <RowActions label={`${clubName} · ${period}`} actions={actionsFor(report, detailHref)} />
+                  <RowActions label={[clubName, reportSectionName(report), period].filter(Boolean).join(" · ")} actions={actionsFor(report, detailHref)} />
                 </li>
               );
             })}

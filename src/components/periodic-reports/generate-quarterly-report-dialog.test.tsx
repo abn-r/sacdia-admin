@@ -32,6 +32,20 @@ vi.mock("@/components/shared/selectors/club-select", () => ({
   ),
 }));
 
+vi.mock("@/components/shared/selectors/club-section-select", () => ({
+  ClubSectionSelect: ({
+    clubId,
+    onChange,
+  }: {
+    clubId: number | null;
+    onChange: (id: number | null) => void;
+  }) => (
+    <button type="button" disabled={clubId == null} onClick={() => onChange(7)}>
+      pick-section-of-{String(clubId)}
+    </button>
+  ),
+}));
+
 vi.mock("@/lib/api/reports", async (importOriginal) => {
   const actual = await importOriginal<typeof import("@/lib/api/reports")>();
   return {
@@ -65,16 +79,17 @@ describe("GenerateQuarterlyReportButton", () => {
     cleanup();
   });
 
-  it("submits club, year and quarter and opens the created report", async () => {
+  it("submits section, year and quarter and opens the created report", async () => {
     generateQuarterlyMock.mockResolvedValue({ quarterly_report_id: 77 });
     wrap(<GenerateQuarterlyReportButton />);
 
     fireEvent.click(screen.getByRole("button", { name: "Generar informe" }));
     fireEvent.click(await screen.findByText("pick-club"));
+    fireEvent.click(screen.getByText("pick-section-of-4"));
     fireEvent.click(screen.getByRole("button", { name: "Generar" }));
 
     await waitFor(() =>
-      expect(generateQuarterlyMock).toHaveBeenCalledWith({ clubId: 4, year: 2026, quarter: 4 }),
+      expect(generateQuarterlyMock).toHaveBeenCalledWith({ clubSectionId: 7, year: 2026, quarter: 4 }),
     );
     await waitFor(() => expect(pushMock).toHaveBeenCalledWith("/dashboard/reports/quarterly/77"));
     expect(toastSuccess).toHaveBeenCalled();
@@ -90,12 +105,24 @@ describe("GenerateQuarterlyReportButton", () => {
     expect(generateQuarterlyMock).not.toHaveBeenCalled();
   });
 
+  it("asks for the section of the chosen club before calling the API", async () => {
+    wrap(<GenerateQuarterlyReportButton />);
+
+    fireEvent.click(screen.getByRole("button", { name: "Generar informe" }));
+    fireEvent.click(await screen.findByText("pick-club"));
+    fireEvent.click(screen.getByRole("button", { name: "Generar" }));
+
+    expect(await screen.findByText("Selecciona una sección.")).toBeInTheDocument();
+    expect(generateQuarterlyMock).not.toHaveBeenCalled();
+  });
+
   it("keeps the dialog open and shows the backend message when generating fails", async () => {
     generateQuarterlyMock.mockRejectedValue(new Error("El periodo aún no ha comenzado."));
     wrap(<GenerateQuarterlyReportButton />);
 
     fireEvent.click(screen.getByRole("button", { name: "Generar informe" }));
     fireEvent.click(await screen.findByText("pick-club"));
+    fireEvent.click(screen.getByText("pick-section-of-4"));
     fireEvent.click(screen.getByRole("button", { name: "Generar" }));
 
     await waitFor(() => expect(toastError).toHaveBeenCalledWith("El periodo aún no ha comenzado."));

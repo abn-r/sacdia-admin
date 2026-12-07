@@ -2,9 +2,10 @@ import type { ReportYearMonth } from "@/lib/api/reports";
 
 /**
  * Monthly reports of a periodic report's months: sent (covered), missing (the
- * month is over and none arrived), running (current month) or future.
+ * month is over and none arrived), running (current month) or future. A month
+ * the section did not exist in is notApplicable: it is neither owed nor counted.
  */
-export type PeriodMonthState = "sent" | "missing" | "running" | "future";
+export type PeriodMonthState = "sent" | "missing" | "running" | "future" | "notApplicable";
 
 export type PeriodMonth = ReportYearMonth & { state: PeriodMonthState };
 
@@ -41,12 +42,20 @@ export function periodMonthStates(
   months: ReportYearMonth[],
   covered: ReportYearMonth[] | null | undefined,
   today: string,
+  /** Months that apply to the section; null/empty (old reports) = every month applies. */
+  applicable?: ReportYearMonth[] | null,
 ): PeriodMonth[] {
   const sent = new Set((covered ?? []).map((item) => monthKey(item.year, item.month)));
+  const applies =
+    applicable && applicable.length > 0
+      ? new Set(applicable.map((item) => monthKey(item.year, item.month)))
+      : null;
   const current = today.slice(0, 7);
   return months.map((item) => {
     const key = monthKey(item.year, item.month);
-    const state: PeriodMonthState = sent.has(key)
+    const state: PeriodMonthState = applies && !applies.has(key)
+      ? "notApplicable"
+      : sent.has(key)
       ? "sent"
       : key < current
         ? "missing"

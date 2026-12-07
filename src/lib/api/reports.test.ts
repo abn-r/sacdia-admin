@@ -37,6 +37,7 @@ describe("admin quarterly / annual report client", () => {
 
     const page = await listAdminQuarterlyReports({
       clubId: 4,
+      clubSectionId: 7,
       year: 2026,
       quarter: undefined,
       status: "draft",
@@ -45,7 +46,7 @@ describe("admin quarterly / annual report client", () => {
     });
 
     expect(apiRequestMock).toHaveBeenCalledWith("/admin/quarterly-reports", {
-      params: { clubId: 4, year: 2026, status: "draft", page: 2, limit: 20 },
+      params: { clubId: 4, clubSectionId: 7, year: 2026, status: "draft", page: 2, limit: 20 },
     });
     expect(page.items).toHaveLength(1);
   });
@@ -69,11 +70,11 @@ describe("admin quarterly / annual report client", () => {
       data: { quarterly_report_id: 9 },
     });
 
-    const report = await generateQuarterlyReport({ clubId: 4, year: 2026, quarter: 2 });
+    const report = await generateQuarterlyReport({ clubSectionId: 7, year: 2026, quarter: 2 });
 
     expect(apiRequestFromClientMock).toHaveBeenCalledWith("/admin/quarterly-reports/generate", {
       method: "POST",
-      body: { club_id: 4, year: 2026, quarter: 2 },
+      body: { club_section_id: 7, year: 2026, quarter: 2 },
     });
     expect(report.quarterly_report_id).toBe(9);
   });
@@ -81,11 +82,11 @@ describe("admin quarterly / annual report client", () => {
   it("generates an annual report with snake_case body", async () => {
     apiRequestFromClientMock.mockResolvedValue({ status: "success", data: { annual_report_id: 2 } });
 
-    await generateAnnualReport({ clubId: 4, ecclesiasticalYearId: 11 });
+    await generateAnnualReport({ clubSectionId: 7, ecclesiasticalYearId: 11 });
 
     expect(apiRequestFromClientMock).toHaveBeenCalledWith("/admin/annual-reports/generate", {
       method: "POST",
-      body: { club_id: 4, ecclesiastical_year_id: 11 },
+      body: { club_section_id: 7, ecclesiastical_year_id: 11 },
     });
   });
 

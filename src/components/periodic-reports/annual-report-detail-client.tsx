@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 import { PeriodicReportActions } from "@/components/periodic-reports/report-actions";
+import { ReportSectionSwitch } from "@/components/periodic-reports/report-section-switch";
 import {
   PeriodicReportDocument,
   PeriodicReportHero,
@@ -17,6 +18,7 @@ import {
   type AdminAnnualReport,
 } from "@/lib/api/reports";
 import { useFormatNumber } from "@/lib/format-locale";
+import { reportSectionIdentity, type ReportSectionOption } from "@/lib/periodic-reports/report-sections";
 import { monthsBetween } from "@/lib/periodic-reports/period-months";
 
 interface AnnualReportDetailClientProps {
@@ -25,6 +27,10 @@ interface AnnualReportDetailClientProps {
   canRegenerate: boolean;
   /** reports:download */
   canDownload: boolean;
+  /** Reports of the same club and period, one per section (this one included). */
+  sectionOptions?: ReportSectionOption[];
+  /** The club the report was opened from; keeps the trail on the switcher links. */
+  fromClubId?: number | null;
   /** Override for tests; defaults to today in the display zone. */
   today?: string;
 }
@@ -33,6 +39,8 @@ export function AnnualReportDetailClient({
   report: initialReport,
   canRegenerate,
   canDownload,
+  sectionOptions = [],
+  fromClubId = null,
   today,
 }: AnnualReportDetailClientProps) {
   const t = useTranslations("periodicReports");
@@ -58,6 +66,7 @@ export function AnnualReportDetailClient({
       ...previous,
       ...updated,
       club: previous.club,
+      club_section: updated.club_section ?? previous.club_section,
       ecclesiastical_year: previous.ecclesiastical_year,
     }));
   }
@@ -92,17 +101,25 @@ export function AnnualReportDetailClient({
         status={report.status}
         period={periodRange(months)}
         club={clubLine || null}
+        section={reportSectionIdentity(report)}
         actions={
           <PeriodicReportActions
             canRegenerate={canRegenerate}
             canDownload={canDownload}
             isClosed={isClosed}
             downloading={downloading}
-            reportLabel={`${clubName} · ${title}`}
+            reportLabel={`${[clubName, reportSectionIdentity(report)?.name].filter(Boolean).join(" · ")} · ${title}`}
             onRegenerate={handleRegenerate}
             onDownload={handleDownload}
           />
         }
+      />
+
+      <ReportSectionSwitch
+        kind="annual"
+        options={sectionOptions}
+        currentReportId={report.annual_report_id}
+        clubId={fromClubId}
       />
 
       <PeriodicReportDocument

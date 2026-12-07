@@ -8,10 +8,12 @@ import { ApiError } from "@/lib/api/client";
 import {
   ecclesiasticalYearLabel,
   getAdminAnnualReport,
+  listAdminAnnualReports,
   type AdminAnnualReport,
 } from "@/lib/api/reports";
 import { canCapability } from "@/lib/auth/screen-catalog";
 import { requireAdminUser } from "@/lib/auth/session";
+import { buildSectionOptions } from "@/lib/periodic-reports/report-sections";
 import { parsePositiveInt } from "@/lib/report-search-params";
 
 const SCREEN_ID = "reports-annual";
@@ -48,6 +50,19 @@ export default async function AnnualReportDetailPage({
     throw error;
   }
 
+  // The same club and ecclesiastical year in its other sections. A failure only hides the switcher.
+  const siblings = await listAdminAnnualReports({
+    clubId: report.club_id,
+    ecclesiasticalYearId: report.ecclesiastical_year_id,
+    limit: 50,
+  }).catch(() => null);
+  const sectionOptions = buildSectionOptions(
+    siblings?.items.some((item) => item.annual_report_id === report.annual_report_id)
+      ? siblings.items
+      : [report, ...(siblings?.items ?? [])],
+    (item) => item.annual_report_id,
+  );
+
   const period =
     ecclesiasticalYearLabel(report.ecclesiastical_year) ?? report.computed_data?.year_label ?? "—";
 
@@ -77,6 +92,8 @@ export default async function AnnualReportDetailPage({
       <AnnualReportDetailClient
         key={`${report.status}-${report.modified_at ?? ""}`}
         report={report}
+        sectionOptions={sectionOptions}
+        fromClubId={fromClub ? report.club_id : null}
         canRegenerate={canCapability(user, SCREEN_ID, "regenerate")}
         canDownload={canCapability(user, SCREEN_ID, "download")}
       />

@@ -40,6 +40,7 @@ import { QuarterlyReportDetailClient } from "./quarterly-report-detail-client";
 const quarterly: AdminQuarterlyReport = {
   quarterly_report_id: 11,
   club_id: 4,
+  club_section_id: 7,
   year: 2026,
   quarter: 2,
   status: "draft",
@@ -393,5 +394,76 @@ describe("QuarterlyReportDetailClient", () => {
 
     fireEvent.click(screen.getByRole("button", { name: "Descargar PDF" }));
     await waitFor(() => expect(api.downloadQuarterly).toHaveBeenCalledWith(11));
+  });
+
+  describe("per section", () => {
+    const sectionReport: AdminQuarterlyReport = {
+      ...quarterly,
+      club_section: { club_section_id: 7, club_type: { name: "Conquistadores" } },
+      computed_data: {
+        ...quarterly.computed_data,
+        section: { club_section_id: 7, club_type_id: 2, name: "Conquistadores" },
+        months_applicable: [
+          { year: 2026, month: 5 },
+          { year: 2026, month: 6 },
+        ],
+        finances: { opening_balance: 300, income: 1200, expenses: 800, balance: 400, total_balance: 700, transactions: 9 },
+      },
+    };
+    const options = [
+      { reportId: 11, sectionId: 7, name: "Conquistadores", logoSrc: null },
+      { reportId: 12, sectionId: 8, name: "Aventureros", logoSrc: null },
+    ];
+
+    it("names the section in the header", () => {
+      wrap(<QuarterlyReportDetailClient report={sectionReport} {...DEFAULTS} />);
+
+      expect(screen.getByText("Conquistadores")).toBeInTheDocument();
+    });
+
+    it("hides the section switcher when the club has a single section", () => {
+      wrap(<QuarterlyReportDetailClient report={sectionReport} sectionOptions={[options[0]!]} {...DEFAULTS} />);
+      expect(screen.queryByRole("navigation", { name: "Sección del informe" })).not.toBeInTheDocument();
+    });
+
+    it("links the sibling reports and keeps the club trail", () => {
+      wrap(
+        <QuarterlyReportDetailClient report={sectionReport} sectionOptions={options} fromClubId={4} {...DEFAULTS} />,
+      );
+
+      const nav = screen.getByRole("navigation", { name: "Sección del informe" });
+      expect(within(nav).getByRole("link", { name: "Conquistadores" })).toHaveAttribute("aria-current", "page");
+      expect(within(nav).getByRole("link", { name: "Aventureros" })).toHaveAttribute(
+        "href",
+        "/dashboard/reports/quarterly/12?club=4",
+      );
+    });
+
+    it("reads No aplica for months the section did not exist in and does not count them", () => {
+      wrap(<QuarterlyReportDetailClient report={sectionReport} {...DEFAULTS} />);
+
+      const items = within(screen.getByRole("list", { name: "Informes mensuales del periodo" })).getAllByRole("listitem");
+      expect(items[0]).toHaveTextContent("Abril");
+      expect(items[0]).toHaveTextContent("No aplica");
+      expect(items[1]).toHaveTextContent("Enviado");
+      // May is sent, June is running: April is not part of the count.
+      expect(screen.getByText("Va con 1 de 2 informes mensuales")).toBeInTheDocument();
+    });
+
+    it("shows the opening balance next to the closing balance", () => {
+      wrap(<QuarterlyReportDetailClient report={sectionReport} {...DEFAULTS} />);
+
+      expect(screen.getByText("Saldo al inicio")).toBeInTheDocument();
+      expect(screen.getByText("Saldo al inicio").nextElementSibling).toHaveTextContent("300");
+      expect(screen.getByText("Saldo acumulado al cierre").nextElementSibling).toHaveTextContent("700");
+    });
+
+    it("treats old reports as applicable every month and hides the opening balance", () => {
+      wrap(<QuarterlyReportDetailClient report={quarterly} {...DEFAULTS} />);
+
+      expect(screen.queryByText("Saldo al inicio")).not.toBeInTheDocument();
+      expect(screen.queryByText("No aplica")).not.toBeInTheDocument();
+      expect(screen.getByText("Va con 2 de 3 informes mensuales")).toBeInTheDocument();
+    });
   });
 });

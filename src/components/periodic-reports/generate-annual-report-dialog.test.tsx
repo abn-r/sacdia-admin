@@ -31,6 +31,19 @@ vi.mock("@/components/shared/selectors/club-select", () => ({
     </button>
   ),
 }));
+vi.mock("@/components/shared/selectors/club-section-select", () => ({
+  ClubSectionSelect: ({
+    clubId,
+    onChange,
+  }: {
+    clubId: number | null;
+    onChange: (id: number | null) => void;
+  }) => (
+    <button type="button" disabled={clubId == null} onClick={() => onChange(7)}>
+      pick-section-of-{String(clubId)}
+    </button>
+  ),
+}));
 vi.mock("@/components/shared/selectors/ecclesiastical-year-select", () => ({
   EcclesiasticalYearSelect: ({ onChange }: { onChange: (id: number | null) => void }) => (
     <button type="button" onClick={() => onChange(11)}>
@@ -61,17 +74,18 @@ describe("GenerateAnnualReportButton", () => {
   beforeEach(() => vi.clearAllMocks());
   afterEach(cleanup);
 
-  it("submits club and ecclesiastical year and opens the created report", async () => {
+  it("submits section and ecclesiastical year and opens the created report", async () => {
     generateAnnualMock.mockResolvedValue({ annual_report_id: 31 });
     wrap(<GenerateAnnualReportButton />);
 
     fireEvent.click(screen.getByRole("button", { name: "Generar informe" }));
     fireEvent.click(await screen.findByText("pick-club"));
+    fireEvent.click(screen.getByText("pick-section-of-4"));
     fireEvent.click(screen.getByText("pick-year"));
     fireEvent.click(screen.getByRole("button", { name: "Generar" }));
 
     await waitFor(() =>
-      expect(generateAnnualMock).toHaveBeenCalledWith({ clubId: 4, ecclesiasticalYearId: 11 }),
+      expect(generateAnnualMock).toHaveBeenCalledWith({ clubSectionId: 7, ecclesiasticalYearId: 11 }),
     );
     await waitFor(() => expect(pushMock).toHaveBeenCalledWith("/dashboard/reports/annual/31"));
   });
@@ -84,6 +98,18 @@ describe("GenerateAnnualReportButton", () => {
 
     expect(await screen.findByText("Selecciona un club.")).toBeInTheDocument();
     expect(screen.getByText("Selecciona un año eclesiástico.")).toBeInTheDocument();
+    expect(generateAnnualMock).not.toHaveBeenCalled();
+  });
+
+  it("asks for the section of the chosen club before calling the API", async () => {
+    wrap(<GenerateAnnualReportButton />);
+
+    fireEvent.click(screen.getByRole("button", { name: "Generar informe" }));
+    fireEvent.click(await screen.findByText("pick-club"));
+    fireEvent.click(screen.getByText("pick-year"));
+    fireEvent.click(screen.getByRole("button", { name: "Generar" }));
+
+    expect(await screen.findByText("Selecciona una sección.")).toBeInTheDocument();
     expect(generateAnnualMock).not.toHaveBeenCalled();
   });
 });

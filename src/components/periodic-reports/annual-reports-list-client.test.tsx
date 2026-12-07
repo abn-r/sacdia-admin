@@ -34,6 +34,7 @@ function report(overrides: Partial<AdminAnnualReport> = {}): AdminAnnualReport {
   return {
     annual_report_id: 31,
     club_id: 4,
+    club_section_id: 7,
     ecclesiastical_year_id: 11,
     ecclesiastical_year: { year_id: 11, start_date: "2025-08-01", end_date: "2026-07-31" },
     status: "draft",

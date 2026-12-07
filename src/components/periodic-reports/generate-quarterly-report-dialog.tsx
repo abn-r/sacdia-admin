@@ -22,6 +22,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { ClubSectionSelect } from "@/components/shared/selectors/club-section-select";
 import { ClubSelect } from "@/components/shared/selectors/club-select";
 import { REPORT_QUARTERS, generateQuarterlyReport } from "@/lib/api/reports";
 
@@ -51,7 +52,9 @@ export function GenerateQuarterlyReportButton() {
   const [clubId, setClubId] = useState<number | null>(null);
   const [year, setYear] = useState(String(currentYear));
   const [quarter, setQuarter] = useState(String(currentQuarter));
+  const [sectionId, setSectionId] = useState<number | null>(null);
   const [clubError, setClubError] = useState(false);
+  const [sectionError, setSectionError] = useState(false);
   const [submitting, setSubmitting] = useState(false);
 
   const years = reportYearOptions(currentYear);
@@ -66,15 +69,14 @@ export function GenerateQuarterlyReportButton() {
 
   async function handleSubmit(event: React.FormEvent) {
     event.preventDefault();
-    if (clubId == null) {
-      setClubError(true);
-      return;
-    }
+    setClubError(clubId == null);
+    setSectionError(clubId != null && sectionId == null);
+    if (clubId == null || sectionId == null) return;
 
     setSubmitting(true);
     try {
       const report = await generateQuarterlyReport({
-        clubId,
+        clubSectionId: sectionId,
         year: Number(year),
         quarter: Number(quarter),
       });
@@ -115,6 +117,8 @@ export function GenerateQuarterlyReportButton() {
                 value={clubId}
                 onChange={(next) => {
                   setClubId(next);
+                  // The section belongs to the club: a new club starts without one.
+                  setSectionId(null);
                   if (next != null) setClubError(false);
                 }}
                 placeholder={t("common.generate.clubPlaceholder")}
@@ -124,6 +128,26 @@ export function GenerateQuarterlyReportButton() {
               {clubError ? (
                 <p role="alert" className="text-sm text-destructive">
                   {t("common.generate.clubRequired")}
+                </p>
+              ) : null}
+            </div>
+
+            <div className="space-y-2">
+              <Label>{t("common.generate.section")}</Label>
+              <ClubSectionSelect
+                clubId={clubId}
+                value={sectionId}
+                onChange={(next) => {
+                  setSectionId(next);
+                  if (next != null) setSectionError(false);
+                }}
+                placeholder={t("common.generate.sectionPlaceholder")}
+                disabled={submitting}
+                activeOnly
+              />
+              {sectionError ? (
+                <p role="alert" className="text-sm text-destructive">
+                  {t("common.generate.sectionRequired")}
                 </p>
               ) : null}
             </div>

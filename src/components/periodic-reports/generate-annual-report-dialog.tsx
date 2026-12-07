@@ -15,6 +15,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Label } from "@/components/ui/label";
+import { ClubSectionSelect } from "@/components/shared/selectors/club-section-select";
 import { ClubSelect } from "@/components/shared/selectors/club-select";
 import { EcclesiasticalYearSelect } from "@/components/shared/selectors/ecclesiastical-year-select";
 import { generateAnnualReport } from "@/lib/api/reports";
@@ -27,19 +28,22 @@ export function GenerateAnnualReportButton() {
   const [open, setOpen] = useState(false);
   const [clubId, setClubId] = useState<number | null>(null);
   const [yearId, setYearId] = useState<number | null>(null);
+  const [sectionId, setSectionId] = useState<number | null>(null);
   const [clubError, setClubError] = useState(false);
+  const [sectionError, setSectionError] = useState(false);
   const [yearError, setYearError] = useState(false);
   const [submitting, setSubmitting] = useState(false);
 
   async function handleSubmit(event: React.FormEvent) {
     event.preventDefault();
     setClubError(clubId == null);
+    setSectionError(clubId != null && sectionId == null);
     setYearError(yearId == null);
-    if (clubId == null || yearId == null) return;
+    if (clubId == null || sectionId == null || yearId == null) return;
 
     setSubmitting(true);
     try {
-      const report = await generateAnnualReport({ clubId, ecclesiasticalYearId: yearId });
+      const report = await generateAnnualReport({ clubSectionId: sectionId, ecclesiasticalYearId: yearId });
       toast.success(t("annual.generate.success"));
       setOpen(false);
       router.push(`/dashboard/reports/annual/${report.annual_report_id}`);
@@ -77,6 +81,8 @@ export function GenerateAnnualReportButton() {
                 value={clubId}
                 onChange={(next) => {
                   setClubId(next);
+                  // The section belongs to the club: a new club starts without one.
+                  setSectionId(null);
                   if (next != null) setClubError(false);
                 }}
                 placeholder={t("common.generate.clubPlaceholder")}
@@ -86,6 +92,26 @@ export function GenerateAnnualReportButton() {
               {clubError ? (
                 <p role="alert" className="text-sm text-destructive">
                   {t("common.generate.clubRequired")}
+                </p>
+              ) : null}
+            </div>
+
+            <div className="space-y-2">
+              <Label>{t("common.generate.section")}</Label>
+              <ClubSectionSelect
+                clubId={clubId}
+                value={sectionId}
+                onChange={(next) => {
+                  setSectionId(next);
+                  if (next != null) setSectionError(false);
+                }}
+                placeholder={t("common.generate.sectionPlaceholder")}
+                disabled={submitting}
+                activeOnly
+              />
+              {sectionError ? (
+                <p role="alert" className="text-sm text-destructive">
+                  {t("common.generate.sectionRequired")}
                 </p>
               ) : null}
             </div>
