@@ -1420,7 +1420,17 @@
             "missing": "No report",
             "future": "Upcoming"
           }
-        }
+        },
+        "perSectionNote": "Each section has its own quarterly and annual reports.",
+        "sectionRowsLabel": "Sections of {name}",
+        "sectionNote": {
+          "missing": "{count, plural, one {{months} missing} other {{months} missing}}",
+          "only": "only {month}",
+          "since": "since {month}"
+        },
+        "openSectionReport": "Open {name}",
+        "downloadSectionReport": "Download {name}",
+        "unknownSection": "Section"
       },
       "history": {
         "filteringLoaded": "Filtering only the events already loaded. Load more to see earlier ones.",
@@ -13530,7 +13540,10 @@
         "clubPlaceholder": "Select a club",
         "clubRequired": "Select a club.",
         "cancel": "Cancel",
-        "submit": "Generate"
+        "submit": "Generate",
+        "section": "Section",
+        "sectionPlaceholder": "Select a section",
+        "sectionRequired": "Select a section."
       },
       "filters": {
         "title": "Filters",
@@ -13543,7 +13556,8 @@
         "club": "Club",
         "status": "Status",
         "calculated": "Calculated",
-        "finalized": "Closed"
+        "finalized": "Closed",
+        "section": "Section"
       },
       "empty": {
         "filteredTitle": "No results",
@@ -13589,7 +13603,7 @@
       },
       "generate": {
         "title": "Generate quarterly report",
-        "description": "Choose the club and the quarter. If the report already exists, it opens unchanged.",
+        "description": "Choose the club, the section and the quarter. If the report already exists, it opens unchanged.",
         "year": "Year",
         "quarter": "Quarter",
         "success": "Quarterly report ready.",
@@ -13636,7 +13650,7 @@
       },
       "generate": {
         "title": "Generate annual report",
-        "description": "Choose the club and the ecclesiastical year. If the report already exists, it opens unchanged.",
+        "description": "Choose the club, the section and the ecclesiastical year. If the report already exists, it opens unchanged.",
         "year": "Ecclesiastical year",
         "yearRequired": "Select an ecclesiastical year.",
         "success": "Annual report ready.",
@@ -13674,7 +13688,8 @@
         "sent": "Sent",
         "missing": "Not sent",
         "running": "Current month",
-        "future": "Upcoming"
+        "future": "Upcoming",
+        "notApplicable": "Not applicable"
       },
       "finding": {
         "label": "Report status",
@@ -13704,7 +13719,8 @@
         "expenses": "Expenses",
         "result": "Result of the period",
         "totalBalance": "Balance at period end",
-        "transactions": "Recorded transactions"
+        "transactions": "Recorded transactions",
+        "openingBalance": "Balance at period start"
       },
       "meetings": {
         "title": "Meetings and participation",
@@ -13732,7 +13748,8 @@
         "churchParticipation": "Church participation",
         "communityService": "Community service",
         "achievements": "Achievements of the year"
-      }
+      },
+      "sectionSwitchLabel": "Report section"
     }
   },
   "service_credentials": {

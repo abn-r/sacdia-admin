@@ -5,9 +5,14 @@ import { PageAccessForbidden } from "@/components/shared/page-access-forbidden";
 import { PageHeader } from "@/components/shared/page-header";
 import { QuarterlyReportDetailClient } from "@/components/periodic-reports/quarterly-report-detail-client";
 import { ApiError } from "@/lib/api/client";
-import { getAdminQuarterlyReport, type AdminQuarterlyReport } from "@/lib/api/reports";
+import {
+  getAdminQuarterlyReport,
+  listAdminQuarterlyReports,
+  type AdminQuarterlyReport,
+} from "@/lib/api/reports";
 import { canCapability } from "@/lib/auth/screen-catalog";
 import { requireAdminUser } from "@/lib/auth/session";
+import { buildSectionOptions } from "@/lib/periodic-reports/report-sections";
 import { parsePositiveInt } from "@/lib/report-search-params";
 
 const SCREEN_ID = "reports-quarterly";
@@ -44,6 +49,20 @@ export default async function QuarterlyReportDetailPage({
     throw error;
   }
 
+  // The same club and quarter in its other sections. A failure only hides the switcher.
+  const siblings = await listAdminQuarterlyReports({
+    clubId: report.club_id,
+    year: report.year,
+    quarter: report.quarter,
+    limit: 50,
+  }).catch(() => null);
+  const sectionOptions = buildSectionOptions(
+    siblings?.items.some((item) => item.quarterly_report_id === report.quarterly_report_id)
+      ? siblings.items
+      : [report, ...(siblings?.items ?? [])],
+    (item) => item.quarterly_report_id,
+  );
+
   const period = t("document.quarterlyCrumb", { quarter: report.quarter, year: report.year });
 
   // Reached from the club's Informes tab: the trail goes back there.
@@ -72,6 +91,8 @@ export default async function QuarterlyReportDetailPage({
       <QuarterlyReportDetailClient
         key={`${report.status}-${report.modified_at ?? ""}`}
         report={report}
+        sectionOptions={sectionOptions}
+        fromClubId={fromClub ? report.club_id : null}
         canRegenerate={canCapability(user, SCREEN_ID, "regenerate")}
         canDownload={canCapability(user, SCREEN_ID, "download")}
       />

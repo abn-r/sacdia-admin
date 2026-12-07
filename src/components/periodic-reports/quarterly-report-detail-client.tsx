@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 import { PeriodicReportActions } from "@/components/periodic-reports/report-actions";
+import { ReportSectionSwitch } from "@/components/periodic-reports/report-section-switch";
 import {
   PeriodicReportDocument,
   PeriodicReportHero,
@@ -15,6 +16,7 @@ import {
   triggerQuarterlyReportPdfDownload,
   type AdminQuarterlyReport,
 } from "@/lib/api/reports";
+import { reportSectionIdentity, type ReportSectionOption } from "@/lib/periodic-reports/report-sections";
 import { useFormatNumber } from "@/lib/format-locale";
 import { quarterMonths } from "@/lib/periodic-reports/period-months";
 
@@ -24,6 +26,10 @@ interface QuarterlyReportDetailClientProps {
   canRegenerate: boolean;
   /** reports:download */
   canDownload: boolean;
+  /** Reports of the same club and period, one per section (this one included). */
+  sectionOptions?: ReportSectionOption[];
+  /** The club the report was opened from; keeps the trail on the switcher links. */
+  fromClubId?: number | null;
   /** Override for tests; defaults to today in the display zone. */
   today?: string;
 }
@@ -32,6 +38,8 @@ export function QuarterlyReportDetailClient({
   report: initialReport,
   canRegenerate,
   canDownload,
+  sectionOptions = [],
+  fromClubId = null,
   today,
 }: QuarterlyReportDetailClientProps) {
   const t = useTranslations("periodicReports");
@@ -51,7 +59,12 @@ export function QuarterlyReportDetailClient({
 
   // Regenerate answers the bare row (no club relations): keep what we have.
   function applyUpdate(updated: AdminQuarterlyReport) {
-    setReport((previous) => ({ ...previous, ...updated, club: previous.club }));
+    setReport((previous) => ({
+      ...previous,
+      ...updated,
+      club: previous.club,
+      club_section: updated.club_section ?? previous.club_section,
+    }));
   }
 
   async function handleRegenerate() {
@@ -84,17 +97,25 @@ export function QuarterlyReportDetailClient({
         status={report.status}
         period={periodRange(months)}
         club={clubLine || null}
+        section={reportSectionIdentity(report)}
         actions={
           <PeriodicReportActions
             canRegenerate={canRegenerate}
             canDownload={canDownload}
             isClosed={isClosed}
             downloading={downloading}
-            reportLabel={`${clubName} · ${title}`}
+            reportLabel={`${[clubName, reportSectionIdentity(report)?.name].filter(Boolean).join(" · ")} · ${title}`}
             onRegenerate={handleRegenerate}
             onDownload={handleDownload}
           />
         }
+      />
+
+      <ReportSectionSwitch
+        kind="quarterly"
+        options={sectionOptions}
+        currentReportId={report.quarterly_report_id}
+        clubId={fromClubId}
       />
 
       <PeriodicReportDocument

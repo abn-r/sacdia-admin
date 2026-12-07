@@ -24,6 +24,7 @@ const REGISTERED = "2025-03-10T12:00:00.000Z";
 const annual: AnnualReport = {
   annual_report_id: 31,
   club_id: 4,
+  club_section_id: 7,
   ecclesiastical_year_id: 11,
   ecclesiastical_year: { year_id: 11, start_date: "2025-08-01", end_date: "2026-07-31" },
   status: "finalized",
@@ -34,11 +35,15 @@ const annual: AnnualReport = {
 const quarterly: QuarterlyReport = {
   quarterly_report_id: 11,
   club_id: 4,
+  club_section_id: 7,
   year: 2026,
   quarter: 2,
   status: "draft",
   created_at: "2026-07-02T15:00:00.000Z",
 };
+
+const CONQUISTADORES = { sectionId: 7, name: "Conquistadores", logoSrc: null };
+const AVENTUREROS = { sectionId: 8, name: "Aventureros", logoSrc: null };
 
 function renderTab(props: Partial<React.ComponentProps<typeof ReportsTab>> = {}) {
   return render(
@@ -48,6 +53,7 @@ function renderTab(props: Partial<React.ComponentProps<typeof ReportsTab>> = {})
         quarterlyReports={[quarterly]}
         today={TODAY}
         registeredAt={REGISTERED}
+        sections={[CONQUISTADORES]}
         {...props}
       />
     </NextIntlClientProvider>,
@@ -133,11 +139,11 @@ describe("ReportsTab", () => {
   it("links each period with a report to its detail, scoped to the club", () => {
     renderTab({ canOpenReports: true, clubId: 4 });
 
-    expect(screen.getByRole("link", { name: "Abrir Anual 2025" })).toHaveAttribute(
+    expect(screen.getByRole("link", { name: "Abrir Conquistadores, Anual 2025" })).toHaveAttribute(
       "href",
       "/dashboard/reports/annual/31?club=4",
     );
-    expect(screen.getByRole("link", { name: "Abrir T2 2026" })).toHaveAttribute(
+    expect(screen.getByRole("link", { name: "Abrir Conquistadores, T2 2026" })).toHaveAttribute(
       "href",
       "/dashboard/reports/quarterly/11?club=4",
     );
@@ -157,9 +163,9 @@ describe("ReportsTab", () => {
 
     expect(screen.queryByRole("link")).not.toBeInTheDocument();
     expect(screen.getByText("Como pastor, cada informe se descarga en PDF.")).toBeInTheDocument();
-    await userEvent.click(screen.getByRole("button", { name: "Descargar Anual 2025" }));
+    await userEvent.click(screen.getByRole("button", { name: "Descargar Conquistadores, Anual 2025" }));
     expect(downloadMock).toHaveBeenCalledWith(4, "annual", 31);
-    await userEvent.click(screen.getByRole("button", { name: "Descargar T2 2026" }));
+    await userEvent.click(screen.getByRole("button", { name: "Descargar Conquistadores, T2 2026" }));
     expect(downloadMock).toHaveBeenCalledWith(4, "quarterly", 11);
   });
 
@@ -168,6 +174,150 @@ describe("ReportsTab", () => {
 
     expect(screen.queryByRole("button", { name: /^Descargar/ })).not.toBeInTheDocument();
     expect(screen.queryByText("Como pastor, cada informe se descarga en PDF.")).not.toBeInTheDocument();
+  });
+
+  describe("per section", () => {
+    const sections = [CONQUISTADORES, AVENTUREROS];
+    const q3 = (overrides: Partial<QuarterlyReport>): QuarterlyReport => ({
+      ...quarterly,
+      quarter: 3,
+      year: 2025,
+      ...overrides,
+    });
+    const monthlyOf = (created8: string): ClubMonthlyReports => ({
+      sections: [
+        { club_section_id: 7, active: true, created_at: "2025-01-02T00:00:00.000Z" },
+        { club_section_id: 8, active: true, created_at: created8 },
+      ],
+      reports: [],
+    });
+    const rowsOf = (period: string) => {
+      const list = within(yearSection(2025)).getByRole("list", { name: `Secciones de ${period}` });
+      return within(list).getAllByRole("listitem");
+    };
+
+    it("lists a row per section under a period with one shared state chip", () => {
+      renderTab({
+        sections,
+        annualReports: [],
+        quarterlyReports: [
+          q3({ quarterly_report_id: 21, club_section_id: 7, status: "finalized" }),
+          q3({ quarterly_report_id: 22, club_section_id: 8, status: "draft" }),
+        ],
+        canOpenReports: true,
+        clubId: 4,
+      });
+
+      const rows = rowsOf("T3 2025");
+      expect(rows.map((row) => row.textContent)).toEqual(["Conquistadores", "Aventureros"]);
+      expect(within(rows[0] as HTMLElement).getByRole("link", { name: "Abrir Conquistadores, T3 2025" })).toHaveAttribute(
+        "href",
+        "/dashboard/reports/quarterly/21?club=4",
+      );
+      expect(within(rows[1] as HTMLElement).getByRole("link", { name: "Abrir Aventureros, T3 2025" })).toHaveAttribute(
+        "href",
+        "/dashboard/reports/quarterly/22?club=4",
+      );
+      // One chip for the period: a draft among the reports keeps it open.
+      const cell = rows[0]?.closest("div") as HTMLElement;
+      expect(within(cell).getAllByText("En curso")).toHaveLength(1);
+      expect(within(cell).queryByText("Cerrado")).not.toBeInTheDocument();
+      expect(screen.getByText(/Cada sección tiene sus propios trimestrales y anual\./)).toBeInTheDocument();
+    });
+
+    it("shows a section without a report as not clickable and one that did not exist yet as a dash", () => {
+      renderTab({
+        sections,
+        annualReports: [],
+        quarterlyReports: [q3({ quarterly_report_id: 21, club_section_id: 7, status: "finalized" })],
+        monthlyReports: monthlyOf("2026-11-02T00:00:00.000Z"),
+        canOpenReports: true,
+        clubId: 4,
+      });
+
+      const rows = rowsOf("T3 2025");
+      expect(within(rows[0] as HTMLElement).getByRole("link")).toBeInTheDocument();
+      expect(within(rows[1] as HTMLElement).queryByRole("link")).not.toBeInTheDocument();
+      expect(rows[1]).toHaveTextContent("Aventureros—");
+
+      // Created before the period: it owed a report, so it reads "Sin informe".
+      cleanup();
+      renderTab({
+        sections,
+        annualReports: [],
+        quarterlyReports: [q3({ quarterly_report_id: 21, club_section_id: 7, status: "finalized" })],
+        monthlyReports: monthlyOf("2025-01-02T00:00:00.000Z"),
+        canOpenReports: true,
+      });
+      const missing = rowsOf("T3 2025")[1] as HTMLElement;
+      expect(missing).toHaveTextContent("AventurerosSin informe");
+      expect(within(missing).queryByRole("link")).not.toBeInTheDocument();
+    });
+
+    it("notes when a section started inside the period", () => {
+      renderTab({
+        sections,
+        annualReports: [],
+        quarterlyReports: [
+          q3({ quarterly_report_id: 21, club_section_id: 7, status: "finalized" }),
+          q3({ quarterly_report_id: 22, club_section_id: 8, status: "finalized" }),
+        ],
+        monthlyReports: {
+          sections: [
+            { club_section_id: 7, active: true, created_at: "2025-01-02T00:00:00.000Z" },
+            { club_section_id: 8, active: true, created_at: "2025-09-10T00:00:00.000Z" },
+          ],
+          reports: [
+            {
+              monthly_report_id: "m-1",
+              club_section_id: 8,
+              month: 9,
+              year: 2025,
+              status: "submitted",
+              generated_at: null,
+              submitted_at: null,
+              has_club_data: true,
+            },
+          ],
+        },
+      });
+
+      expect(rowsOf("T3 2025")[1]).toHaveTextContent("Aventurerossolo sep");
+    });
+
+    it("does not invent rows for sections the viewer cannot see", () => {
+      // A club role holding only Conquistadores: the API sends no Aventureros
+      // report or monthly row, even though the club payload lists both.
+      renderTab({
+        sections,
+        annualReports: [],
+        quarterlyReports: [q3({ quarterly_report_id: 21, club_section_id: 7, status: "finalized" })],
+        monthlyReports: {
+          sections: [{ club_section_id: 7, active: true, created_at: "2025-01-02T00:00:00.000Z" }],
+          reports: [],
+        },
+      });
+
+      expect(screen.queryByText("Aventureros")).not.toBeInTheDocument();
+      expect(rowsOf("T3 2025")).toHaveLength(1);
+    });
+
+    it("lets the pastor download the report of each section", async () => {
+      downloadMock.mockResolvedValue(undefined);
+      renderTab({
+        sections,
+        annualReports: [],
+        quarterlyReports: [
+          q3({ quarterly_report_id: 21, club_section_id: 7, status: "finalized" }),
+          q3({ quarterly_report_id: 22, club_section_id: 8, status: "finalized" }),
+        ],
+        canDownloadReports: true,
+        clubId: 4,
+      });
+
+      await userEvent.click(screen.getByRole("button", { name: "Descargar Aventureros, T3 2025" }));
+      expect(downloadMock).toHaveBeenCalledWith(4, "quarterly", 22);
+    });
   });
 
   it("shows an inline error above the calendar when only one list failed", () => {

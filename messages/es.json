@@ -1420,7 +1420,17 @@
             "missing": "Sin informe",
             "future": "Por venir"
           }
-        }
+        },
+        "perSectionNote": "Cada sección tiene sus propios trimestrales y anual.",
+        "sectionRowsLabel": "Secciones de {name}",
+        "sectionNote": {
+          "missing": "{count, plural, one {falta {months}} other {faltan {months}}}",
+          "only": "solo {month}",
+          "since": "desde {month}"
+        },
+        "openSectionReport": "Abrir {name}",
+        "downloadSectionReport": "Descargar {name}",
+        "unknownSection": "Sección"
       },
       "history": {
         "filteringLoaded": "Filtrando solo los eventos ya cargados. Carga más para ver los anteriores.",
@@ -13530,7 +13540,10 @@
         "clubPlaceholder": "Selecciona un club",
         "clubRequired": "Selecciona un club.",
         "cancel": "Cancelar",
-        "submit": "Generar"
+        "submit": "Generar",
+        "section": "Sección",
+        "sectionPlaceholder": "Selecciona una sección",
+        "sectionRequired": "Selecciona una sección."
       },
       "filters": {
         "title": "Filtros",
@@ -13543,7 +13556,8 @@
         "club": "Club",
         "status": "Estado",
         "calculated": "Calculado",
-        "finalized": "Cerrado"
+        "finalized": "Cerrado",
+        "section": "Sección"
       },
       "empty": {
         "filteredTitle": "Sin resultados",
@@ -13589,7 +13603,7 @@
       },
       "generate": {
         "title": "Generar informe trimestral",
-        "description": "Elige el club y el trimestre. Si el informe ya existe, se abrirá sin cambios.",
+        "description": "Elige el club, la sección y el trimestre. Si el informe ya existe, se abrirá sin cambios.",
         "year": "Año",
         "quarter": "Trimestre",
         "success": "Informe trimestral listo.",
@@ -13636,7 +13650,7 @@
       },
       "generate": {
         "title": "Generar informe anual",
-        "description": "Elige el club y el año eclesiástico. Si el informe ya existe, se abrirá sin cambios.",
+        "description": "Elige el club, la sección y el año eclesiástico. Si el informe ya existe, se abrirá sin cambios.",
         "year": "Año eclesiástico",
         "yearRequired": "Selecciona un año eclesiástico.",
         "success": "Informe anual listo.",
@@ -13674,7 +13688,8 @@
         "sent": "Enviado",
         "missing": "Sin enviar",
         "running": "Mes en curso",
-        "future": "Por venir"
+        "future": "Por venir",
+        "notApplicable": "No aplica"
       },
       "finding": {
         "label": "Estado del informe",
@@ -13704,7 +13719,8 @@
         "expenses": "Egresos",
         "result": "Resultado del periodo",
         "totalBalance": "Saldo acumulado al cierre",
-        "transactions": "Movimientos registrados"
+        "transactions": "Movimientos registrados",
+        "openingBalance": "Saldo al inicio"
       },
       "meetings": {
         "title": "Reuniones y participación",
@@ -13732,7 +13748,8 @@
         "churchParticipation": "Participación en la iglesia",
         "communityService": "Servicio a la comunidad",
         "achievements": "Logros del año"
-      }
+      },
+      "sectionSwitchLabel": "Sección del informe"
     }
   },
   "service_credentials": {

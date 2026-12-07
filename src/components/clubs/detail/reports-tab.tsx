@@ -1,8 +1,7 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
-import Link from "next/link";
-import { ChevronRight, Download, Lock, RefreshCw } from "lucide-react";
+import { useState } from "react";
+import { Lock, RefreshCw } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { toast } from "sonner";
 import {
@@ -11,6 +10,7 @@ import {
   MonthlyChipFace,
   type MonthlyBandSection,
 } from "@/components/clubs/detail/monthly-band";
+import { ReportSectionRows } from "@/components/clubs/detail/report-section-rows";
 import { ErrorState } from "@/components/shared/error-state";
 import { StatusBadge } from "@/components/ui/status-badge";
 import {
@@ -24,7 +24,7 @@ import { buildMonthlyBand, type MonthlyBandChip } from "@/lib/clubs/monthly-band
 import {
   buildReportCalendar,
   type ReportCalendarCell,
-  type ReportCalendarYear,
+  type ReportCalendarSection,
 } from "@/lib/clubs/report-calendar";
 import {
   calendarMonthName,
@@ -98,6 +98,8 @@ export function ReportsTab({
     annual: annualReports,
     quarterly: quarterlyReports,
     registeredAt,
+    sections: sections.map((section) => section.sectionId),
+    monthly: monthlyReports,
     today,
   });
   const currentYear = Number(today.slice(0, 4));
@@ -112,6 +114,7 @@ export function ReportsTab({
   const openNames = years.flatMap((year) =>
     year.cells.filter((cell) => cell.state === "open").map((cell) => nameOf(cell, year.year)),
   );
+  const hasSectionRows = years.some((year) => year.cells.some((cell) => cell.sections.length > 0));
   const list = new Intl.ListFormat(localeToBcp47(locale), { style: "long", type: "conjunction" });
 
   const sectionInfo = new Map(sections.map((section) => [section.sectionId, section]));
@@ -151,11 +154,12 @@ export function ReportsTab({
     }
   }
 
-  async function download(cell: ReportCalendarCell) {
-    if (clubId === undefined || cell.id === null) return;
-    setDownloadingKey(cell.key);
+  async function download(cell: ReportCalendarCell, section: ReportCalendarSection) {
+    if (clubId === undefined || section.id === null) return;
+    const key = `${cell.key}:${section.sectionId}`;
+    setDownloadingKey(key);
     try {
-      await triggerClubReportPdfDownload(clubId, cell.kind, cell.id);
+      await triggerClubReportPdfDownload(clubId, cell.kind, section.id);
     } catch {
       toast.error(t("downloadError"));
     } finally {
@@ -190,23 +194,19 @@ export function ReportsTab({
     }
   }
 
-  function renderCell(cell: ReportCalendarCell, year: ReportCalendarYear) {
-    const name = nameOf(cell, year.year);
-    const hasReport = cell.id !== null;
-    const href = hasReport
-      ? `/dashboard/reports/${cell.kind}/${cell.id}${clubId !== undefined ? `?club=${clubId}` : ""}`
-      : null;
-    const body: ReactNode = (
-      <>
+  function renderCell(cell: ReportCalendarCell, year: number) {
+    return (
+      <div
+        key={cell.key}
+        className={cn(
+          "flex min-w-0 flex-col items-start bg-card px-3.5 pt-3 pb-3.5 text-left text-sm",
+          cell.kind === "annual" && "col-span-2 bg-[color-mix(in_oklab,var(--muted)_45%,var(--card))] xl:col-span-1",
+        )}
+      >
         <span className="flex w-full items-center justify-between gap-2">
           <span className="font-semibold text-[15px] leading-5">
             {cell.kind === "annual" ? t("annualShort") : t("quarterShort", { quarter: cell.quarter ?? 0 })}
           </span>
-          {hasReport && canOpenReports ? (
-            <ChevronRight className="size-4 text-muted-foreground" aria-hidden="true" />
-          ) : hasReport && canDownload ? (
-            <Download className="size-4 text-muted-foreground" aria-hidden="true" />
-          ) : null}
         </span>
         <span className="mb-3 text-muted-foreground text-xs leading-4">{periodOf(cell)}</span>
         <span className="flex h-[22px] items-center">
@@ -219,37 +219,16 @@ export function ReportsTab({
           )}
         </span>
         <span className="mt-1.5 text-muted-foreground text-xs leading-4">{metaOf(cell)}</span>
-      </>
-    );
-    const className = cn(
-      "flex min-w-0 flex-col items-start bg-card px-3.5 pt-3 pb-3.5 text-left text-sm",
-      cell.kind === "annual" && "col-span-2 bg-[color-mix(in_oklab,var(--muted)_45%,var(--card))] xl:col-span-1",
-    );
-    const interactive = "transition-colors hover:bg-muted focus-visible:relative focus-visible:z-10";
-    if (href && canOpenReports) {
-      return (
-        <Link key={cell.key} href={href} prefetch={false} className={cn(className, interactive)} aria-label={t("openReport", { name })}>
-          {body}
-        </Link>
-      );
-    }
-    if (hasReport && canDownload) {
-      return (
-        <button
-          key={cell.key}
-          type="button"
-          className={cn(className, interactive, "disabled:opacity-60")}
-          disabled={downloadingKey === cell.key}
-          aria-label={t("downloadReport", { name })}
-          onClick={() => void download(cell)}
-        >
-          {body}
-        </button>
-      );
-    }
-    return (
-      <div key={cell.key} className={className}>
-        {body}
+        <ReportSectionRows
+          cell={cell}
+          periodName={nameOf(cell, year)}
+          sections={sectionInfo}
+          clubId={clubId}
+          canOpen={canOpenReports}
+          canDownload={canDownload}
+          downloadingKey={downloadingKey}
+          onDownload={(target, section) => void download(target, section)}
+        />
       </div>
     );
   }
@@ -266,7 +245,7 @@ export function ReportsTab({
 
       {monthlyReportsError ? <ErrorState variant="inline" retry title={tMonthly("loadError")} /> : null}
 
-      {openNames.length > 0 || missingMonthly.length > 0 ? (
+      {openNames.length > 0 || missingMonthly.length > 0 || hasSectionRows ? (
         <p className="text-muted-foreground text-sm">
           {openNames.length > 0 ? (
             <>
@@ -284,6 +263,12 @@ export function ReportsTab({
                   ? tMonthly("missingLead", { count: missingMonthly.length, items: list.format(missingMonthly) })
                   : tMonthly("missingLeadMany", { count: missingMonthly.length })}
               </span>
+            </>
+          ) : null}
+          {hasSectionRows ? (
+            <>
+              {openNames.length > 0 || missingMonthly.length > 0 ? " " : null}
+              {t("perSectionNote")}
             </>
           ) : null}
         </p>
@@ -318,7 +303,7 @@ export function ReportsTab({
           </div>
           <div className="flex flex-col gap-px overflow-hidden rounded-xl bg-border shadow-card">
             <div className="grid grid-cols-2 gap-px xl:grid-cols-[repeat(4,minmax(0,1fr))_minmax(0,1.3fr)]">
-              {year.cells.map((cell) => renderCell(cell, year))}
+              {year.cells.map((cell) => renderCell(cell, year.year))}
             </div>
             {(bands.get(year.year)?.length ?? 0) > 0 ? (
               <MonthlyBand

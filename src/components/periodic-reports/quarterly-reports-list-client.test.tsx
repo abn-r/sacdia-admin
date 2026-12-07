@@ -31,6 +31,7 @@ function report(overrides: Partial<AdminQuarterlyReport> = {}): AdminQuarterlyRe
   return {
     quarterly_report_id: 11,
     club_id: 4,
+    club_section_id: 7,
     year: 2026,
     quarter: 2,
     status: "draft",

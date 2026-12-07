@@ -1,11 +1,12 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { AlertCircle, Check, Clock, Inbox, Lock, RefreshCw } from "lucide-react";
+import { AlertCircle, Check, Clock, Inbox, Lock, Minus, RefreshCw } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { PeriodicReportStatusBadge } from "@/components/periodic-reports/report-status-badge";
 import { EmptyState } from "@/components/shared/empty-state";
 import { KpiStrip, KpiStripItem } from "@/components/shared/kpi-strip";
+import { LogoMark } from "@/components/clubs/detail/logo-mark";
 import { UserAvatar } from "@/components/users/user-avatar";
 import type {
   PeriodicComputedBase,
@@ -51,18 +52,21 @@ export function usePeriodRange() {
   };
 }
 
-/** Title with the state beside it, the period and the club below, actions on the right. */
+/** Title with the state beside it, the period, section and club below, actions on the right. */
 export function PeriodicReportHero({
   title,
   status,
   period,
   club,
+  section = null,
   actions,
 }: {
   title: string;
   status: string;
   period: string | null;
   club: string | null;
+  /** The club section the report belongs to. */
+  section?: { name: string; logoSrc: string | null } | null;
   actions: ReactNode;
 }) {
   return (
@@ -72,7 +76,13 @@ export function PeriodicReportHero({
           <h1 className="font-semibold text-2xl text-foreground tracking-tight">{title}</h1>
           <PeriodicReportStatusBadge status={status} size="sm" />
         </div>
-        <p className="flex flex-wrap gap-x-3 text-muted-foreground text-sm">
+        <p className="flex flex-wrap items-center gap-x-3 text-muted-foreground text-sm">
+          {section ? (
+            <span className="inline-flex items-center gap-1.5 font-medium text-foreground">
+              <LogoMark src={section.logoSrc} size={16} />
+              {section.name}
+            </span>
+          ) : null}
           {period ? <span>{period}</span> : null}
           {club ? <span>{club}</span> : null}
         </p>
@@ -123,6 +133,7 @@ const MONTH_STYLE: Record<PeriodMonth["state"], { icon: typeof Check | null; ton
   missing: { icon: AlertCircle, tone: "text-warning", box: "bg-warning/10" },
   running: { icon: Clock, tone: "text-info", box: "bg-muted/60" },
   future: { icon: null, tone: "text-muted-foreground", box: "ring-1 ring-inset ring-border" },
+  notApplicable: { icon: Minus, tone: "text-muted-foreground", box: "bg-muted/30 text-muted-foreground" },
 };
 
 function MonthStrip({ months }: { months: PeriodMonth[] }) {
@@ -222,7 +233,9 @@ export function PeriodicReportDocument({
   const formatDateTime = useFormatDateTime();
 
   const isClosed = status === "finalized";
-  const states = periodMonthStates(months, covered, today);
+  const states = periodMonthStates(months, covered, today, computed?.months_applicable);
+  // Months the section did not exist in are neither owed nor counted.
+  const counted = states.filter((item) => item.state !== "notApplicable");
   const sent = states.filter((item) => item.state === "sent").length;
   const missing = states.filter((item) => item.state === "missing");
   const due = states.filter((item) => item.state === "sent" || item.state === "missing").length;
@@ -238,7 +251,7 @@ export function PeriodicReportDocument({
               date: formatDate(closedAt, { day: "numeric", month: "short", year: "numeric" }),
             })
           : tCommon("status.finalized"),
-        text: t("finding.closedText", { sent, total: states.length }),
+        text: t("finding.closedText", { sent, total: counted.length }),
       }
     : missing.length > 0
       ? {
@@ -259,7 +272,7 @@ export function PeriodicReportDocument({
       : {
           icon: RefreshCw,
           tile: "bg-info/10 text-info",
-          title: t("finding.openTitle", { sent, total: states.length }),
+          title: t("finding.openTitle", { sent, total: counted.length }),
           text: t("finding.openText"),
         };
   const FindingIcon = finding.icon;
@@ -368,6 +381,10 @@ export function PeriodicReportDocument({
             <DocCard label={t("finances.title")}>
               <ValueRows
                 rows={[
+                  // Reports computed before per-section reports have no opening balance.
+                  ...(finances?.opening_balance == null
+                    ? []
+                    : [{ label: t("finances.openingBalance"), value: money(finances.opening_balance) }]),
                   { label: t("finances.income"), value: money(finances?.income) },
                   {
                     label: t("finances.expenses"),

@@ -80,4 +80,17 @@ describe("periodMonthStates", () => {
     const states = periodMonthStates(wrapped, [], "2027-01-15");
     expect(states.map((item) => item.state)).toEqual(["missing", "missing", "running", "future"]);
   });
+
+  it("marks months outside months_applicable as notApplicable and treats null or empty as every month", () => {
+    const q = quarterMonths(2026, 2);
+    const applicable = [{ year: 2026, month: 5 }, { year: 2026, month: 6 }];
+
+    expect(periodMonthStates(q, [{ year: 2026, month: 5 }], "2026-12-05", applicable).map((item) => item.state)).toEqual([
+      "notApplicable",
+      "sent",
+      "missing",
+    ]);
+    expect(periodMonthStates(q, [], "2026-12-05", null).map((item) => item.state)).toEqual(["missing", "missing", "missing"]);
+    expect(periodMonthStates(q, [], "2026-12-05", []).map((item) => item.state)).toEqual(["missing", "missing", "missing"]);
+  });
 });

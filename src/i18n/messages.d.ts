@@ -1450,6 +1450,16 @@ export interface IntlMessages {
             future: string;
           };
         };
+        perSectionNote: string;
+        sectionRowsLabel: string;
+        sectionNote: {
+          missing: string;
+          only: string;
+          since: string;
+        };
+        openSectionReport: string;
+        downloadSectionReport: string;
+        unknownSection: string;
       };
       history: {
         filteringLoaded: string;
@@ -13560,6 +13570,9 @@ export interface IntlMessages {
         clubRequired: string;
         cancel: string;
         submit: string;
+        section: string;
+        sectionPlaceholder: string;
+        sectionRequired: string;
       };
       filters: {
         title: string;
@@ -13573,6 +13586,7 @@ export interface IntlMessages {
         status: string;
         calculated: string;
         finalized: string;
+        section: string;
       };
       empty: {
         filteredTitle: string;
@@ -13704,6 +13718,7 @@ export interface IntlMessages {
         missing: string;
         running: string;
         future: string;
+        notApplicable: string;
       };
       finding: {
         label: string;
@@ -13734,6 +13749,7 @@ export interface IntlMessages {
         result: string;
         totalBalance: string;
         transactions: string;
+        openingBalance: string;
       };
       meetings: {
         title: string;
@@ -13762,6 +13778,7 @@ export interface IntlMessages {
         communityService: string;
         achievements: string;
       };
+      sectionSwitchLabel: string;
     };
   };
   service_credentials: {

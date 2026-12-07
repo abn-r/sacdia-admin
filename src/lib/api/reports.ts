@@ -7,9 +7,17 @@ import {
 import { filenameFromContentDisposition } from "@/lib/api/monthly-reports";
 import { unwrapApiData } from "@/lib/api/unwrap";
 
+/** The section a periodic report belongs to: one report per club section. */
+export type PeriodicReportSection = {
+  club_section_id: number;
+  club_type: { name: string };
+};
+
 export type AnnualReport = {
   annual_report_id: number;
   club_id: number;
+  club_section_id: number;
+  club_section?: PeriodicReportSection | null;
   ecclesiastical_year_id: number;
   status?: string | null;
   created_at?: string | null;
@@ -29,6 +37,8 @@ export type AnnualReport = {
 export type QuarterlyReport = {
   quarterly_report_id: number;
   club_id: number;
+  club_section_id: number;
+  club_section?: PeriodicReportSection | null;
   /** Calendar year of the quarter. Quarterly reports have no ecclesiastical year. */
   year?: number | null;
   quarter?: number | null;
@@ -39,14 +49,17 @@ export type QuarterlyReport = {
   finalized_at?: string | null;
 };
 
-export async function listClubAnnualReports(clubId: number) {
-  const payload = await apiRequest<unknown>(`/clubs/${clubId}/annual-reports`);
+/** One row per section and period. `sectionId` narrows the list to one section. */
+export async function listClubAnnualReports(clubId: number, sectionId?: number) {
+  const payload = await apiRequest<unknown>(`/clubs/${clubId}/annual-reports`, {
+    params: sectionId ? { sectionId } : undefined,
+  });
   return unwrapApiData<AnnualReport[]>(payload);
 }
 
-export async function listClubQuarterlyReports(clubId: number, year?: number) {
+export async function listClubQuarterlyReports(clubId: number, year?: number, sectionId?: number) {
   const payload = await apiRequest<unknown>(`/clubs/${clubId}/quarterly-reports`, {
-    params: year ? { year } : undefined,
+    params: year || sectionId ? { ...(year ? { year } : {}), ...(sectionId ? { sectionId } : {}) } : undefined,
   });
   return unwrapApiData<QuarterlyReport[]>(payload);
 }
@@ -127,7 +140,16 @@ export type PeriodicComputedBase = {
   directiva?: ReportDirectivaMember[] | null;
   honors?: { started?: number | null; completed?: number | null } | null;
   activities?: { total?: number | null } | null;
+  /** The section the report is about. Missing in rows computed before per-section reports. */
+  section?: { club_section_id: number; club_type_id: number; name: string } | null;
+  /**
+   * Months of the period that apply to the section (it had a monthly report
+   * in them, or already existed). Missing in old rows: every month applies.
+   */
+  months_applicable?: ReportYearMonth[] | null;
   finances?: {
+    /** Cash on hand at the start of the period. Missing in old rows. */
+    opening_balance?: number | null;
     /** Income of the period. */
     income?: number | null;
     expenses?: number | null;
@@ -193,6 +215,8 @@ export type AnnualComputedData = PeriodicComputedBase & {
 
 type PeriodicReportBase = {
   club_id: number;
+  club_section_id: number;
+  club_section?: PeriodicReportSection | null;
   status: PeriodicReportStatus | string;
   auto_generated_at?: string | null;
   finalized_at?: string | null;
@@ -231,6 +255,7 @@ export type PeriodicReportsPage<T> = {
 
 export type AdminQuarterlyReportFilters = {
   clubId?: number;
+  clubSectionId?: number;
   year?: number;
   quarter?: number;
   status?: string;
@@ -240,6 +265,7 @@ export type AdminQuarterlyReportFilters = {
 
 export type AdminAnnualReportFilters = {
   clubId?: number;
+  clubSectionId?: number;
   ecclesiasticalYearId?: number;
   status?: string;
   page?: number;
@@ -303,6 +329,7 @@ export async function listAdminQuarterlyReports(
   const payload = await apiRequest<unknown>("/admin/quarterly-reports", {
     params: compactParams({
       clubId: filters.clubId,
+      clubSectionId: filters.clubSectionId,
       year: filters.year,
       quarter: filters.quarter,
       status: filters.status,
@@ -326,13 +353,13 @@ export async function getAdminQuarterlyReport(id: number | string): Promise<Admi
  * Client-side only (mutation).
  */
 export async function generateQuarterlyReport(input: {
-  clubId: number;
+  clubSectionId: number;
   year: number;
   quarter: number;
 }): Promise<AdminQuarterlyReport> {
   const payload = await apiRequestFromClient<unknown>("/admin/quarterly-reports/generate", {
     method: "POST",
-    body: { club_id: input.clubId, year: input.year, quarter: input.quarter },
+    body: { club_section_id: input.clubSectionId, year: input.year, quarter: input.quarter },
   });
   return unwrapApiData<AdminQuarterlyReport>(payload);
 }
@@ -357,6 +384,7 @@ export async function listAdminAnnualReports(
   const payload = await apiRequest<unknown>("/admin/annual-reports", {
     params: compactParams({
       clubId: filters.clubId,
+      clubSectionId: filters.clubSectionId,
       ecclesiasticalYearId: filters.ecclesiasticalYearId,
       status: filters.status,
       page: filters.page,
@@ -379,12 +407,12 @@ export async function getAdminAnnualReport(id: number | string): Promise<AdminAn
  * Client-side only (mutation).
  */
 export async function generateAnnualReport(input: {
-  clubId: number;
+  clubSectionId: number;
   ecclesiasticalYearId: number;
 }): Promise<AdminAnnualReport> {
   const payload = await apiRequestFromClient<unknown>("/admin/annual-reports/generate", {
     method: "POST",
-    body: { club_id: input.clubId, ecclesiastical_year_id: input.ecclesiasticalYearId },
+    body: { club_section_id: input.clubSectionId, ecclesiastical_year_id: input.ecclesiasticalYearId },
   });
   return unwrapApiData<AdminAnnualReport>(payload);
 }
