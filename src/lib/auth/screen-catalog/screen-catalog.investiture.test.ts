@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { buildUser } from "@/lib/auth/testing/auth-user-fixture";
 
+import { hasCapability } from "@/lib/auth/permission-utils";
 import { canAccessDashboardPath } from "@/lib/auth/require-page-access";
 
 import { canCapability, canViewScreen, resolvePathEntry, SCREEN_CATALOG } from "./index";
@@ -208,6 +209,12 @@ describe("investiture-requests (authorization by the pastor or the Field)", () =
 
   it("super-admin can view the list (evaluator bypass; the API answers 403 and the page shows the banner)", () => {
     expect(canViewScreen(buildUser(["super-admin"], []), "investiture-requests")).toBe(true);
+  });
+
+  it("super-admin decides: the capability is granted, admin and assistant-admin still lack it", () => {
+    expect(hasCapability(buildUser(["super-admin"], []), "investiture.authorize_requests")).toBe(true);
+    expect(hasCapability(buildUser(["admin"], []), "investiture.authorize_requests")).toBe(false);
+    expect(hasCapability(buildUser(["assistant-admin"], []), "investiture.authorize_requests")).toBe(false);
   });
 
   it("covers the detail route by prefix of the list path", () => {

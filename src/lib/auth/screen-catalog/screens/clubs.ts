@@ -173,12 +173,14 @@ export const clubsScreens: ScreenDefinition[] = [
     path: "/dashboard/clubs/annual-continuations",
     titleKey: "enrollments",
     surfaces: ["admin", "app"],
-    viewAny: { permissions: [CLUB_MEMBERS_APPROVE] },
+    // Union/division roles hold club_members:approve but the API answers 403
+    // for them: read the backend capability, with the permission as fallback.
+    viewAny: capabilityAccess("club_members.annual_continuations", [CLUB_MEMBERS_APPROVE]),
     capabilities: [
       {
         id: "enroll",
         kind: "button",
-        gate: { permissions: [CLUB_MEMBERS_APPROVE] },
+        gate: capabilityAccess("club_members.annual_continuations", [CLUB_MEMBERS_APPROVE]),
       },
     ],
   },
