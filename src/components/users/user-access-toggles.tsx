@@ -16,7 +16,6 @@ import {
 
 interface UserAccessTogglesProps {
   userId: string;
-  initialAccessApp: boolean | undefined;
   initialAccessPanel: boolean | undefined;
   initialActive: boolean | undefined;
   /** Accesos is admin/super-admin only; hide (do not disable) otherwise. */
@@ -33,7 +32,6 @@ export function UserAccessToggles(props: UserAccessTogglesProps) {
 
 function UserAccessTogglesForm({
   userId,
-  initialAccessApp,
   initialAccessPanel,
   initialActive,
 }: UserAccessTogglesProps) {
@@ -41,7 +39,6 @@ function UserAccessTogglesForm({
   const tToasts = useTranslations("users.toasts");
   const router = useRouter();
   const [values, setValues] = useState<Record<AccessField, boolean>>({
-    access_app: initialAccessApp ?? false,
     access_panel: initialAccessPanel ?? false,
     active: initialActive ?? true,
   });
@@ -67,12 +64,6 @@ function UserAccessTogglesForm({
   }
 
   const rows: Array<{ field: AccessField; id: string; label: string; description: string }> = [
-    {
-      field: "access_app",
-      id: "toggle-access-app",
-      label: t("appLabel"),
-      description: t("appDescription"),
-    },
     {
       field: "access_panel",
       id: "toggle-access-panel",

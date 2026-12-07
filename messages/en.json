@@ -1819,23 +1819,11 @@
       "access": {
         "sectionTitle": "Access",
         "sectionDescription": "Every change asks for confirmation.",
-        "appLabel": "Mobile app",
-        "appDescription": "Can sign in to the app.",
         "panelLabel": "Admin panel",
         "panelDescription": "Can enter this panel.",
         "activeLabel": "Active account",
         "activeDescription": "If you turn it off, they cannot sign in to the app or the panel.",
         "confirm": {
-          "appOn": {
-            "title": "Give app access",
-            "description": "This person will be able to sign in to the mobile app.",
-            "confirm": "Give access"
-          },
-          "appOff": {
-            "title": "Remove app access",
-            "description": "This person will no longer be able to sign in to the mobile app.",
-            "confirm": "Remove access"
-          },
           "panelOn": {
             "title": "Give panel access",
             "description": "This person will be able to enter the admin panel according to their permissions.",
@@ -7847,7 +7835,6 @@
     },
     "access": {
       "card_title": "Access",
-      "access_app_label": "App access",
       "access_panel_label": "Panel access",
       "active_label": "Active",
       "approval_label": "Approval",
@@ -8092,7 +8079,6 @@
           "status": "Status",
           "approval": "Administrative review",
           "roles": "Roles",
-          "appAccess": "App access",
           "panelAccess": "Panel access",
           "mfa": "MFA",
           "assignments": "Assignments",
@@ -8159,8 +8145,6 @@
         "access": {
           "activeLabel": "Status",
           "activeSub": "Enabled to sign in",
-          "appLabel": "Mobile app",
-          "appSub": "Access to mobile client",
           "panelLabel": "Admin panel",
           "panelSub": "Access to the admin panel",
           "dependentLabel": "No own access",
