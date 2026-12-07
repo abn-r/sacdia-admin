@@ -57,6 +57,7 @@ export default async function MembershipRequestsPage() {
           sections={result.sections}
           mode={mode}
           coordinatorQueue={result.coordinatorQueue}
+          searchable={result.searchable}
         />
       )}
     </div>

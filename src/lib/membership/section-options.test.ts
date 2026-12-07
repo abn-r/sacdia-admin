@@ -12,6 +12,7 @@ import {
   coordinatorScopeToSectionOptions,
   loadReviewSectionOptions,
   resolveClubGrantSections,
+  searchClubSectionOptions,
 } from "@/lib/membership/section-options";
 import { deriveCapabilities } from "@/lib/auth/testing/auth-user-fixture";
 import type { AuthUser } from "@/lib/auth/types";
@@ -228,6 +229,7 @@ describe("loadReviewSectionOptions", () => {
     expect(result).toEqual({
       available: true,
       coordinatorQueue: false,
+      searchable: false,
       sections: [{ club_section_id: 20, label: "Club Halcones · Aventureros", mode: "approve" }],
     });
     expect(mockApiRequest).not.toHaveBeenCalled();
@@ -244,6 +246,7 @@ describe("loadReviewSectionOptions", () => {
     expect(result).toEqual({
       available: true,
       coordinatorQueue: false,
+      searchable: true,
       sections: [{ club_section_id: 20, label: "Club Halcones · Aventureros", mode: "approve" }],
     });
   });
@@ -599,5 +602,40 @@ describe("loadReviewSectionOptions: coordinator queue flag", () => {
     const result = await loadReviewSectionOptions("verify-only", { clubGrants: noGrants() });
 
     expect(result.coordinatorQueue).toBe(false);
+  });
+});
+
+describe("searchClubSectionOptions", () => {
+  beforeEach(() => vi.clearAllMocks());
+
+  it("queries the managed club list with the trimmed term and a page size", async () => {
+    mockApiRequest.mockResolvedValueOnce({
+      data: [
+        {
+          name: "Club Halcones",
+          club_sections: [
+            { club_section_id: 20, club_types: { name: "Aventureros" }, active: true },
+            { club_section_id: 21, club_types: { name: "Conquistadores" }, active: false },
+          ],
+        },
+      ],
+    });
+
+    const result = await searchClubSectionOptions("  halcones ");
+
+    expect(mockApiRequest).toHaveBeenCalledWith("/clubs", {
+      params: { scope: "managed", limit: 20, search: "halcones" },
+    });
+    expect(result).toEqual([
+      { club_section_id: 20, label: "Club Halcones · Aventureros", mode: "approve" },
+    ]);
+  });
+
+  it("omits search when the term is blank", async () => {
+    mockApiRequest.mockResolvedValueOnce([]);
+    await searchClubSectionOptions("   ");
+    expect(mockApiRequest).toHaveBeenCalledWith("/clubs", {
+      params: { scope: "managed", limit: 20 },
+    });
   });
 });
