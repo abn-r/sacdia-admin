@@ -1794,8 +1794,6 @@
       "tabsLabel": "Seções do usuário",
       "aside": {
         "moreClubs": "+{count} mais",
-        "withAccess": "Com acesso",
-        "noAccess": "Sem acesso",
         "postUnavailable": "Indisponível",
         "postComplete": "Completo",
         "postNotApplicable": "Não se aplica",
@@ -1813,30 +1811,18 @@
       },
       "reactivate": {
         "title": "Reativar a conta de {name}",
-        "description": "A pessoa poderá entrar de novo, conforme os acessos que tiver ativos.",
+        "description": "A pessoa poderá entrar de novo com os perfis que tiver.",
         "confirm": "Reativar conta"
       },
       "access": {
         "sectionTitle": "Acessos",
         "sectionDescription": "Cada alteração pede confirmação.",
-        "panelLabel": "Painel administrativo",
-        "panelDescription": "Pode entrar neste painel.",
         "activeLabel": "Conta ativa",
         "activeDescription": "Se você desligar, a pessoa não poderá entrar no app nem no painel.",
         "confirm": {
-          "panelOn": {
-            "title": "Dar acesso ao painel",
-            "description": "A pessoa poderá entrar no painel administrativo conforme suas permissões.",
-            "confirm": "Dar acesso"
-          },
-          "panelOff": {
-            "title": "Remover acesso ao painel",
-            "description": "A pessoa deixará de poder entrar no painel administrativo.",
-            "confirm": "Remover acesso"
-          },
           "activeOn": {
             "title": "Reativar a conta",
-            "description": "A pessoa poderá entrar de novo, conforme os acessos que tiver ativos.",
+            "description": "A pessoa poderá entrar de novo com os perfis que tiver.",
             "confirm": "Reativar conta"
           },
           "activeOff": {
@@ -7835,7 +7821,6 @@
     },
     "access": {
       "card_title": "Acessos",
-      "access_panel_label": "Acesso ao Painel",
       "active_label": "Ativo",
       "approval_label": "Aprovação",
       "approval_pending": "Pendente",
@@ -8079,7 +8064,6 @@
           "status": "Status",
           "approval": "Revisão administrativa",
           "roles": "Perfis",
-          "panelAccess": "Acesso ao painel",
           "mfa": "MFA",
           "assignments": "Atribuições",
           "enabled": "Habilitado",
@@ -8145,8 +8129,6 @@
         "access": {
           "activeLabel": "Status",
           "activeSub": "Habilitado para fazer login",
-          "panelLabel": "Painel admin",
-          "panelSub": "Acesso ao painel administrativo",
           "dependentLabel": "Sem acesso próprio",
           "dependentSub": "Gerenciado pelo responsável"
         },

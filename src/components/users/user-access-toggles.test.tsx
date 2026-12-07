@@ -25,7 +25,6 @@ function renderToggles(canManage: boolean, active = true) {
   return renderWithIntl(
     <UserAccessToggles
       userId="user-1"
-      initialAccessPanel={false}
       initialActive={active}
       canManage={canManage}
     />,
@@ -50,38 +49,41 @@ describe("UserAccessToggles", () => {
     expect(screen.queryByRole("switch")).not.toBeInTheDocument();
   });
 
-  it("shows the panel and account switches for admin actors", () => {
+  it("shows only the account switch for admin actors", () => {
     renderToggles(true);
 
     expect(screen.getByText(ud("access.sectionTitle"))).toBeInTheDocument();
-    expect(screen.getAllByRole("switch")).toHaveLength(2);
-    // The app switch is gone: the API never enforced `access_app` (R5-05).
+    expect(screen.getAllByRole("switch")).toHaveLength(1);
+    // The app and panel switches are gone: neither flag gates anything (R5-05).
     expect(screen.queryByRole("switch", { name: "App móvil" })).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("switch", { name: "Panel administrativo" }),
+    ).not.toBeInTheDocument();
   });
 
   it("does not PATCH until the change is confirmed", async () => {
     const user = userEvent.setup();
     renderToggles(true);
 
-    await user.click(screen.getByRole("switch", { name: ud("access.panelLabel") }));
+    await user.click(screen.getByRole("switch", { name: ud("access.activeLabel") }));
 
     expect(await screen.findByRole("alertdialog")).toBeInTheDocument();
     expect(mockApiRequest).not.toHaveBeenCalled();
   });
 
-  it("PATCHes access_panel after confirming and refreshes the page", async () => {
+  it("PATCHes active after confirming and refreshes the page", async () => {
     const user = userEvent.setup();
-    renderToggles(true);
+    renderToggles(true, false);
 
-    await user.click(screen.getByRole("switch", { name: ud("access.panelLabel") }));
+    await user.click(screen.getByRole("switch", { name: ud("access.activeLabel") }));
     await user.click(
-      await screen.findByRole("button", { name: ud("access.confirm.panelOn.confirm") }),
+      await screen.findByRole("button", { name: ud("access.confirm.activeOn.confirm") }),
     );
 
     await waitFor(() =>
       expect(mockApiRequest).toHaveBeenCalledWith(
         "/admin/users/user-1",
-        expect.objectContaining({ method: "PATCH", body: { access_panel: true } }),
+        expect.objectContaining({ method: "PATCH", body: { active: true } }),
       ),
     );
     await waitFor(() => expect(mockRefresh).toHaveBeenCalled());
@@ -91,12 +93,12 @@ describe("UserAccessToggles", () => {
     const user = userEvent.setup();
     renderToggles(true);
 
-    const panel = screen.getByRole("switch", { name: ud("access.panelLabel") });
-    await user.click(panel);
+    const active = screen.getByRole("switch", { name: ud("access.activeLabel") });
+    await user.click(active);
     await user.click(await screen.findByRole("button", { name: "Cancelar" }));
 
     await waitFor(() => expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument());
-    expect(panel).toHaveAttribute("aria-checked", "false");
+    expect(active).toHaveAttribute("aria-checked", "true");
     expect(mockApiRequest).not.toHaveBeenCalled();
   });
 
@@ -112,11 +114,11 @@ describe("UserAccessToggles", () => {
   it("keeps the dialog open with an inline error when the PATCH fails", async () => {
     mockApiRequest.mockRejectedValueOnce(new Error("boom"));
     const user = userEvent.setup();
-    renderToggles(true);
+    renderToggles(true, false);
 
-    await user.click(screen.getByRole("switch", { name: ud("access.panelLabel") }));
+    await user.click(screen.getByRole("switch", { name: ud("access.activeLabel") }));
     await user.click(
-      await screen.findByRole("button", { name: ud("access.confirm.panelOn.confirm") }),
+      await screen.findByRole("button", { name: ud("access.confirm.activeOn.confirm") }),
     );
 
     expect(await screen.findByRole("alert")).toHaveTextContent(

@@ -1823,8 +1823,6 @@ export interface IntlMessages {
       tabsLabel: string;
       aside: {
         moreClubs: string;
-        withAccess: string;
-        noAccess: string;
         postUnavailable: string;
         postComplete: string;
         postNotApplicable: string;
@@ -1848,21 +1846,9 @@ export interface IntlMessages {
       access: {
         sectionTitle: string;
         sectionDescription: string;
-        panelLabel: string;
-        panelDescription: string;
         activeLabel: string;
         activeDescription: string;
         confirm: {
-          panelOn: {
-            title: string;
-            description: string;
-            confirm: string;
-          };
-          panelOff: {
-            title: string;
-            description: string;
-            confirm: string;
-          };
           activeOn: {
             title: string;
             description: string;
@@ -7864,7 +7850,6 @@ export interface IntlMessages {
     };
     access: {
       card_title: string;
-      access_panel_label: string;
       active_label: string;
       approval_label: string;
       approval_pending: string;
@@ -8108,7 +8093,6 @@ export interface IntlMessages {
           status: string;
           approval: string;
           roles: string;
-          panelAccess: string;
           mfa: string;
           assignments: string;
           enabled: string;
@@ -8174,8 +8158,6 @@ export interface IntlMessages {
         access: {
           activeLabel: string;
           activeSub: string;
-          panelLabel: string;
-          panelSub: string;
           dependentLabel: string;
           dependentSub: string;
         };

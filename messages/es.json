@@ -1794,8 +1794,6 @@
       "tabsLabel": "Secciones del usuario",
       "aside": {
         "moreClubs": "+{count} más",
-        "withAccess": "Con acceso",
-        "noAccess": "Sin acceso",
         "postUnavailable": "No disponible",
         "postComplete": "Completo",
         "postNotApplicable": "No aplica",
@@ -1813,30 +1811,18 @@
       },
       "reactivate": {
         "title": "Reactivar la cuenta de {name}",
-        "description": "Podrá volver a entrar según los accesos que tenga activos.",
+        "description": "Podrá volver a entrar con los roles que tenga.",
         "confirm": "Reactivar cuenta"
       },
       "access": {
         "sectionTitle": "Accesos",
         "sectionDescription": "Cada cambio pide confirmación.",
-        "panelLabel": "Panel administrativo",
-        "panelDescription": "Puede entrar a este panel.",
         "activeLabel": "Cuenta activa",
         "activeDescription": "Si la apagas, no podrá entrar a la app ni al panel.",
         "confirm": {
-          "panelOn": {
-            "title": "Dar acceso al panel",
-            "description": "La persona podrá entrar al panel administrativo según sus permisos.",
-            "confirm": "Dar acceso"
-          },
-          "panelOff": {
-            "title": "Quitar acceso al panel",
-            "description": "La persona dejará de poder entrar al panel administrativo.",
-            "confirm": "Quitar acceso"
-          },
           "activeOn": {
             "title": "Reactivar la cuenta",
-            "description": "La persona podrá volver a entrar según los accesos que tenga activos.",
+            "description": "La persona podrá volver a entrar con los roles que tenga.",
             "confirm": "Reactivar cuenta"
           },
           "activeOff": {
@@ -7835,7 +7821,6 @@
     },
     "access": {
       "card_title": "Accesos",
-      "access_panel_label": "Acceso a Panel",
       "active_label": "Activo",
       "approval_label": "Aprobación",
       "approval_pending": "Pendiente",
@@ -8079,7 +8064,6 @@
           "status": "Estado",
           "approval": "Revisión administrativa",
           "roles": "Roles",
-          "panelAccess": "Acceso al panel",
           "mfa": "MFA",
           "assignments": "Asignaciones",
           "enabled": "Habilitado",
@@ -8145,8 +8129,6 @@
         "access": {
           "activeLabel": "Estado",
           "activeSub": "Habilitado para iniciar sesión",
-          "panelLabel": "Panel admin",
-          "panelSub": "Acceso al panel administrativo",
           "dependentLabel": "Sin acceso propio",
           "dependentSub": "Gestionado por su tutor"
         },
