@@ -170,10 +170,6 @@ export default async function UserDetailPage({
     anonymized: t("anonymizedAccount"),
   });
 
-  // A dependent profile (minor without login, managed by a guardian) is the
-  // only signal the admin detail exposes: `guardianships.dependent_profile`.
-  // It is null when the actor lacks `guardianship:read`.
-  const isDependent = user.guardianships?.dependent_profile != null;
   const isActive = user.active !== false;
 
   const age = calculateAge(user.birthday);
@@ -228,11 +224,6 @@ export default async function UserDetailPage({
     facts.push({ label: t("fields.localField"), value: user.local_field.name });
   }
   if (canSeeAccessToggles) {
-    facts.push({
-      label: t("sidebar.panelAccess"),
-      value: isDependent || !user.access_panel ? tp("aside.noAccess") : tp("aside.withAccess"),
-      muted: isDependent || !user.access_panel,
-    });
   }
   if (canSeeAdministrativeCompletion) {
     facts.push({
@@ -391,7 +382,6 @@ export default async function UserDetailPage({
             {canSeeAccessToggles ? (
               <UserAccessToggles
                 userId={user.user_id}
-                initialAccessPanel={user.access_panel}
                 initialActive={user.active}
                 canManage
               />
@@ -408,7 +398,6 @@ export default async function UserDetailPage({
             {canSeeAccessToggles ? (
               <UserAccessToggles
                 userId={user.user_id}
-                initialAccessPanel={user.access_panel}
                 initialActive={user.active}
                 canManage
               />

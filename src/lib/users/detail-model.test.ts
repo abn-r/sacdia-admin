@@ -101,8 +101,7 @@ describe("summarizePostRegistration", () => {
 
 describe("access changes", () => {
   it("maps a field and direction to the copy id", () => {
-    expect(accessChangeId("access_panel", true)).toBe("panelOn");
-    expect(accessChangeId("access_panel", false)).toBe("panelOff");
+    expect(accessChangeId("active", true)).toBe("activeOn");
     expect(accessChangeId("active", false)).toBe("activeOff");
   });
 

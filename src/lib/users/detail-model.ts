@@ -89,22 +89,20 @@ export function summarizePostRegistration(
 }
 
 /**
- * `access_app` is not here on purpose: the API never enforced it (QA R5-05),
- * so the panel stopped offering a switch that blocked nothing. Accounts that
- * only use the panel are `onboarding_mode = panel_only`; `active` locks out.
+ * Only `active` is a switch. `access_app` and `access_panel` stay in the
+ * database but gate nothing (QA R5-05): the panel admits any global role other
+ * than `user` (`admin_panel.access`), panel-only accounts are
+ * `onboarding_mode = panel_only`, and `active = false` locks an account out.
  */
-export type AccessField = "access_panel" | "active";
+export type AccessField = "active";
 
 /** Ids of the confirmation copy (`people.userDetail.access.confirm.<id>`). */
 export type AccessChangeId =
-  | "panelOn"
-  | "panelOff"
   | "activeOn"
   | "activeOff";
 
 export function accessChangeId(field: AccessField, next: boolean): AccessChangeId {
-  const base = field === "access_panel" ? "panel" : "active";
-  return `${base}${next ? "On" : "Off"}` as AccessChangeId;
+  return `${field}${next ? "On" : "Off"}` as AccessChangeId;
 }
 
 /** Turning an access off, or deactivating the account, is the risky direction. */
