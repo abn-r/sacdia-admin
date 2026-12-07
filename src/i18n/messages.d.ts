@@ -11073,6 +11073,10 @@ export interface IntlMessages {
       load_error_permission: string;
       load_error_scope: string;
       load_error_generic: string;
+      section_search_placeholder: string;
+      section_search_empty: string;
+      section_search_loading: string;
+      section_search_error: string;
     };
     queue: {
       all_sections: string;

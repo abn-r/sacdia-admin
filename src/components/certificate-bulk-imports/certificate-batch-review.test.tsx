@@ -208,15 +208,19 @@ describe("CertificateBatchReview", () => {
     expect(toastMock.error).not.toHaveBeenCalled();
   });
 
-  it("asks a reason of up to 1000 characters to reject a row", async () => {
+  it("asks a reason of 5 to 500 characters to reject a row", async () => {
     const user = userEvent.setup();
     renderReview(batchOf(THREE));
     await user.click(screen.getByRole("button", { name: "Rechazar fila…" }));
     const dialog = await screen.findByRole("alertdialog");
     const confirm = within(dialog).getByRole("button", { name: "Rechazar fila" });
     expect(confirm).toBeDisabled();
-    expect(within(dialog).getByLabelText("Motivo de rechazo")).toHaveAttribute("maxlength", "1000");
+    expect(within(dialog).getByLabelText("Motivo de rechazo")).toHaveAttribute("maxlength", "500");
 
+    await user.type(within(dialog).getByLabelText("Motivo de rechazo"), "Mal");
+    expect(confirm).toBeDisabled();
+    await user.type(within(dialog).getByLabelText("Motivo de rechazo"), "a fecha");
+    await user.clear(within(dialog).getByLabelText("Motivo de rechazo"));
     await user.type(within(dialog).getByLabelText("Motivo de rechazo"), "Fecha ilegible");
     await user.click(confirm);
     await waitFor(() => expect(mockRejectItem).toHaveBeenCalledWith("batch-1", "i1", { reason: "Fecha ilegible" }));

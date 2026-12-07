@@ -171,7 +171,7 @@ export function deriveCapabilities(input: DeriveCapabilitiesInput): CapabilityKe
   grant("honors.review_instructor_proposals", platform || fieldWithScope);
   grant("institutional_certificates.review", superAdmin);
   grant("investiture.assign_district_pastors", anyOf(g, [...UNION, ...FIELD]));
-  grant("investiture.authorize_requests", anyOf(g, [...FIELD, "pastor"]));
+  grant("investiture.authorize_requests", superAdmin || anyOf(g, [...FIELD, "pastor"]));
   grant("investiture.board", a !== null && BOARD.includes(a));
   grant("investiture.configure_field_window", fieldOrPlatform);
   grant("investiture.consult_field_window", fieldOrPlatform || anyOf(g, [...UNION, ...DIVISION]));

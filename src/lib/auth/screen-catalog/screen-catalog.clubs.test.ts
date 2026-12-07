@@ -89,7 +89,7 @@ describe("clubs create", () => {
 
 describe("annual continuations", () => {
   it("lets club_members:approve view and enroll on admin and app", () => {
-    const director = buildUser(["director"], ["club_members:approve"]);
+    const director = buildAuthUser({ clubRole: "director", permissions: ["club_members:approve"] });
     expect(canViewScreen(director, "annual_continuations")).toBe(true);
     expect(canCapability(director, "annual_continuations", "enroll")).toBe(true);
   });
@@ -98,6 +98,20 @@ describe("annual continuations", () => {
     const reader = buildUser(["admin"], ["clubs:read"]);
     expect(canViewScreen(reader, "annual_continuations")).toBe(false);
     expect(canCapability(reader, "annual_continuations", "enroll")).toBe(false);
+  });
+
+  it.each(["director-union", "assistant-union", "director-dia", "assistant-dia"])(
+    "hides the screen and enroll from %s even with club_members:approve (API answers 403)",
+    (role) => {
+      const user = buildUser([role], ["club_members:approve"]);
+      expect(canViewScreen(user, "annual_continuations")).toBe(false);
+      expect(canCapability(user, "annual_continuations", "enroll")).toBe(false);
+    },
+  );
+
+  it("keeps the screen for the Field and platform admins that approve", () => {
+    expect(canViewScreen(buildUser(["director-lf"], ["club_members:approve"]), "annual_continuations")).toBe(true);
+    expect(canViewScreen(buildUser(["admin"], ["club_members:approve"]), "annual_continuations")).toBe(true);
   });
 });
 

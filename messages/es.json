@@ -2976,7 +2976,7 @@
           "hideHistory": "Ocultar historial",
           "commentLabel": "Comentario",
           "commentPlaceholder": "Escribe un comentario",
-          "commentHint": "Opcional al aprobar; obligatorio al rechazar.",
+          "commentHint": "Opcional al aprobar. Obligatorio al rechazar: entre {min} y {max} caracteres.",
           "reasonRequired": "Escribe el motivo del rechazo (mínimo {min} caracteres).",
           "approve": "Aprobar especialidad",
           "reject": "Rechazar",
@@ -11043,7 +11043,11 @@
       "section_placeholder": "Seleccionar sección",
       "load_error_permission": "No tienes permisos para ver solicitudes de esta sección.",
       "load_error_scope": "Esta sección está fuera de tu alcance de coordinación. Elige otra.",
-      "load_error_generic": "No se pudieron cargar las solicitudes."
+      "load_error_generic": "No se pudieron cargar las solicitudes.",
+      "section_search_placeholder": "Buscar club o sección",
+      "section_search_empty": "Ningún club coincide con la búsqueda.",
+      "section_search_loading": "Buscando…",
+      "section_search_error": "No se pudo buscar. Inténtalo de nuevo."
     },
     "queue": {
       "all_sections": "Todas mis secciones",
@@ -13061,7 +13065,7 @@
     },
     "actionDialog": {
       "reasonRequired": "El motivo de rechazo es obligatorio",
-      "reasonMax": "Máximo 1000 caracteres",
+      "reasonMax": "Máximo {max} caracteres",
       "commentMax": "Máximo 1000 caracteres",
       "revisionConflict": "La solicitud fue modificada por otro revisor. Recarga la página e intenta de nuevo.",
       "decisionImmutable": "Esta solicitud ya tiene una decisión final y no puede modificarse.",

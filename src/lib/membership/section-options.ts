@@ -1,5 +1,5 @@
 import { ApiError, apiRequest } from "@/lib/api/client";
-import { MANAGED_CLUBS_PATH } from "@/lib/api/clubs";
+import { MANAGED_CLUBS_PATH, MANAGED_CLUBS_SCOPE } from "@/lib/api/clubs";
 import {
   getMyCoordinatorScope,
   type CoordinatorScopeSection,
@@ -33,6 +33,12 @@ export type ReviewSectionOptions = {
    * come from a coordinator role (the endpoint would answer 403).
    */
   coordinatorQueue: boolean;
+  /**
+   * The viewer approves through a global role or direct grant: the list above is
+   * only the first page of clubs, so the picker must offer server-side search
+   * (`searchClubSectionOptions`). False for club-role holders and coordinators.
+   */
+  searchable: boolean;
 };
 
 type ClubSection = {
@@ -52,15 +58,10 @@ function errorMessage(error: unknown): string {
   return error instanceof ApiError ? error.message : "unexpected";
 }
 
-/**
- * Active sections of the managed `GET /clubs` list. It pages only the first
- * clubs, so it is only a fallback for approvers who hold club_members:approve
- * through a global role or a direct grant, never for club-role holders or
- * coordinators (they use their own grant or coordinator scope sections).
- */
-async function fetchClubSectionOptions(): Promise<ReviewSectionOption[]> {
-  const payload = await apiRequest<unknown>(MANAGED_CLUBS_PATH);
+/** Page size of the section search; the backend caps `limit` at 100. */
+export const SECTION_SEARCH_LIMIT = 20;
 
+function clubsPayloadToSectionOptions(payload: unknown): ReviewSectionOption[] {
   let clubs: Club[] = [];
   if (Array.isArray(payload)) {
     clubs = payload as Club[];
@@ -84,6 +85,35 @@ async function fetchClubSectionOptions(): Promise<ReviewSectionOption[]> {
     }
   }
   return sections;
+}
+
+/**
+ * Active sections of the managed `GET /clubs?scope=managed` list. Without a
+ * term it is the first page only (backend default limit 20), so the picker pairs
+ * it with `searchClubSectionOptions`. Only a fallback for approvers who hold
+ * club_members:approve through a global role or a direct grant, never for
+ * club-role holders or coordinators (they use their own grant or coordinator
+ * scope sections).
+ */
+async function fetchClubSectionOptions(): Promise<ReviewSectionOption[]> {
+  return clubsPayloadToSectionOptions(await apiRequest<unknown>(MANAGED_CLUBS_PATH));
+}
+
+/**
+ * Server-side search over the managed club list (`search` matches the club
+ * name, church, district or local field, case-insensitive). Used by the section
+ * combobox of global approvers so no club is unreachable behind the first page.
+ */
+export async function searchClubSectionOptions(term: string): Promise<ReviewSectionOption[]> {
+  const search = term.trim().slice(0, 100);
+  const payload = await apiRequest<unknown>("/clubs", {
+    params: {
+      scope: MANAGED_CLUBS_SCOPE,
+      limit: SECTION_SEARCH_LIMIT,
+      ...(search ? { search } : {}),
+    },
+  });
+  return clubsPayloadToSectionOptions(payload);
 }
 
 /** Sections a coordinator covers, labelled like the club picker (`club · type`). Always verify-only. */
@@ -248,8 +278,9 @@ export async function loadReviewSectionOptions(
       available: false,
       error: errorMessage((failure as PromiseRejectedResult).reason),
       coordinatorQueue,
+      searchable: false,
     };
   }
 
-  return { sections: [...merged.values()], available: true, coordinatorQueue };
+  return { sections: [...merged.values()], available: true, coordinatorQueue, searchable: withUnscopedList };
 }

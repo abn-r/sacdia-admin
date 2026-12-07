@@ -26,9 +26,14 @@ import {
   getInvestitureRequestErrorCode,
   getInvestitureRequestErrorMessage,
 } from "./investiture-request-errors";
+import { ReasonFieldHint } from "@/components/shared/reason-field-hint";
 import { ResolutionSummary } from "./resolution-summary";
+import {
+  REVIEW_REASON_MAX,
+  isValidReviewReason,
+  validateReviewReason,
+} from "@/lib/review/reason";
 
-const REASON_MAX = 1000;
 const CLOSED_CODES = new Set([
   "INVESTITURE_REQUEST_WINDOW_CLOSED",
   "INVESTITURE_REQUEST_YEAR_CLOSED",
@@ -86,8 +91,7 @@ export function RequestDetailClientPage({ request, yearName }: RequestDetailClie
   const undecided = authorizable.filter((p) => actionOf(p.person_id) === "none");
   const total = investing.length + rejecting.length;
   const reasonsOk = rejecting.every((p) => {
-    const text = reasonOf(p.person_id).trim();
-    return text.length > 0 && text.length <= REASON_MAX;
+    return isValidReviewReason(reasonOf(p.person_id));
   });
 
   function setAction(id: string, action: DecisionAction) {
@@ -399,7 +403,7 @@ function RejectReason({
   const t = useTranslations("investiture_requests.detail.decision");
   const id = useId();
   const [touched, setTouched] = useState(false);
-  const missing = touched && value.trim().length === 0;
+  const tooShort = touched && validateReviewReason(value) === "too_short";
 
   return (
     <div className="flex flex-col gap-1.5 px-4 pb-3">
@@ -410,13 +414,14 @@ function RejectReason({
         id={id}
         rows={2}
         value={value}
-        maxLength={REASON_MAX}
+        maxLength={REVIEW_REASON_MAX}
         placeholder={t("reasonPlaceholder")}
-        aria-invalid={missing}
+        aria-invalid={tooShort}
+        aria-describedby={`${id}-hint`}
         onBlur={() => setTouched(true)}
         onChange={(event) => onChange(event.target.value)}
       />
-      {missing && <p className="text-xs text-destructive">{t("reasonRequired")}</p>}
+      <ReasonFieldHint id={`${id}-hint`} value={value} invalid={tooShort} />
     </div>
   );
 }

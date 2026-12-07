@@ -17,6 +17,8 @@ import {
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
+import { ReasonFieldHint } from "@/components/shared/reason-field-hint";
+import { REVIEW_REASON_MAX, REVIEW_REASON_MIN } from "@/lib/review/reason";
 import {
   Form,
   FormControl,
@@ -83,6 +85,7 @@ export function InstitutionalCertificateRequestActionDialog({
   onSuccess,
 }: InstitutionalCertificateRequestActionDialogProps) {
   const t = useTranslations("institutional_certificate_requests.actionDialog");
+  const tReason = useTranslations("shared.kit.reason");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [conflictError, setConflictError] = useState<string | null>(null);
   const isReject = action === "reject";
@@ -92,10 +95,14 @@ export function InstitutionalCertificateRequestActionDialog({
       z.object({
         comment: z.string().max(1000, t("commentMax")),
         reason: isReject
-          ? z.string().trim().min(1, t("reasonRequired")).max(1000, t("reasonMax"))
+          ? z
+              .string()
+              .trim()
+              .min(REVIEW_REASON_MIN, tReason("tooShort", { min: REVIEW_REASON_MIN }))
+              .max(REVIEW_REASON_MAX, t("reasonMax", { max: REVIEW_REASON_MAX }))
           : z.string(),
       }),
-    [isReject, t],
+    [isReject, t, tReason],
   );
 
   const form = useForm<FormValues>({
@@ -189,10 +196,17 @@ export function InstitutionalCertificateRequestActionDialog({
                         {...field}
                         rows={4}
                         placeholder={t("reasonPlaceholder")}
+                        aria-describedby="institutional-reason-hint"
+                        maxLength={REVIEW_REASON_MAX}
                         disabled={isSubmitting}
                       />
                     </FormControl>
-                    <FormMessage />
+                    <ReasonFieldHint
+                      id="institutional-reason-hint"
+                      value={field.value}
+                      invalid={Boolean(form.formState.errors.reason)}
+                      error={form.formState.errors.reason?.message}
+                    />
                   </FormItem>
                 )}
               />

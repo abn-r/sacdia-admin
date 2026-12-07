@@ -18,6 +18,7 @@ import { DataTableShell } from "@/components/shared/data-table-shell";
 import { ErrorStateTableRow } from "@/components/shared/error-state";
 import { errorStateFromError } from "@/lib/api/error-state";
 import { CoordinatorConsentQueue } from "@/components/membership/coordinator-consent-queue";
+import { SectionSearchSelect } from "@/components/membership/section-search-select";
 import { PendingMembersTable } from "@/components/membership/pending-members-table";
 import {
   getConsentErrorCode,
@@ -49,6 +50,11 @@ interface MembershipRequestsClientPageProps {
    * to the per-section picker.
    */
   coordinatorQueue?: boolean;
+  /**
+   * The viewer reaches every club (global approver): `sections` is only the
+   * first page of clubs, so the picker searches the API as the user types.
+   */
+  searchable?: boolean;
 }
 
 const ALL_SECTIONS = "all";
@@ -71,6 +77,7 @@ export function MembershipRequestsClientPage({
   sections,
   mode = "approve",
   coordinatorQueue = false,
+  searchable = false,
 }: MembershipRequestsClientPageProps) {
   const t = useTranslations("membership");
   const tQueue = useTranslations("membership.queue");
@@ -124,27 +131,38 @@ export function MembershipRequestsClientPage({
           <Label htmlFor="section-select" className="text-xs text-muted-foreground">
             {t("client.section_label")}
           </Label>
-          <Select
-            value={String(view)}
-            onValueChange={(value) => setView(value === ALL_SECTIONS ? ALL_SECTIONS : Number(value))}
-          >
-            <SelectTrigger id="section-select" className="w-full">
-              <SelectValue placeholder={t("client.section_placeholder")} />
-            </SelectTrigger>
-            <SelectContent>
-              {coordinatorQueue && (
-                <SelectItem value={ALL_SECTIONS}>{tQueue("all_sections")}</SelectItem>
-              )}
-              {sections.map((section) => (
-                <SelectItem
-                  key={section.club_section_id}
-                  value={String(section.club_section_id)}
-                >
-                  {section.label}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
+          {searchable ? (
+            <SectionSearchSelect
+              id="section-select"
+              value={view}
+              options={sections}
+              allLabel={coordinatorQueue ? tQueue("all_sections") : undefined}
+              placeholder={t("client.section_placeholder")}
+              onChange={setView}
+            />
+          ) : (
+            <Select
+              value={String(view)}
+              onValueChange={(value) => setView(value === ALL_SECTIONS ? ALL_SECTIONS : Number(value))}
+            >
+              <SelectTrigger id="section-select" className="w-full">
+                <SelectValue placeholder={t("client.section_placeholder")} />
+              </SelectTrigger>
+              <SelectContent>
+                {coordinatorQueue && (
+                  <SelectItem value={ALL_SECTIONS}>{tQueue("all_sections")}</SelectItem>
+                )}
+                {sections.map((section) => (
+                  <SelectItem
+                    key={section.club_section_id}
+                    value={String(section.club_section_id)}
+                  >
+                    {section.label}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          )}
         </div>
       </div>
 

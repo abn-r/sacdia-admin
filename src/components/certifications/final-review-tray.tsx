@@ -278,7 +278,6 @@ export function FinalReviewTray({ onCount }: { onCount?: (count: number) => void
         description={returnTarget ? `${participantName(returnTarget)} · ${returnTarget.certification_name}` : undefined}
         label={t("final.commentLabel")}
         placeholder={t("final.commentPlaceholder")}
-        min={1}
         confirmLabel={t("final.requestChanges")}
         tone="default"
         pending={busyId != null && returnTarget != null}

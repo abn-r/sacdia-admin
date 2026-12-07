@@ -37,8 +37,6 @@ import {
 import { ProposalInstructorCell } from "./proposal-instructor-cell";
 import { useHonorInstructorProposalMutations, useHonorInstructorProposals } from "./use-honor-instructor-proposals";
 
-export const REASON_MIN = 3;
-export const REASON_MAX = 500;
 
 const PAGE_SIZE_OPTIONS = [20, 50, 100];
 const HISTORY_STATUSES: HonorInstructorProposalQueueStatus[] = ["APPROVED", "REJECTED"];
@@ -324,8 +322,6 @@ export function HonorInstructorProposalsQueue({ mode = "pending" }: HonorInstruc
           }
           label={t("reject.reasonLabel")}
           placeholder={t("reject.reasonPlaceholder")}
-          min={REASON_MIN}
-          max={REASON_MAX}
           confirmLabel={t("reject.confirm")}
           pending={reject.isPending}
           onConfirm={(reason) => confirmReject(decision.proposal, reason)}

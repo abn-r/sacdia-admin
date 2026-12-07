@@ -7,6 +7,8 @@ import { ExternalLink } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
+import { ReasonFieldHint } from "@/components/shared/reason-field-hint";
+import { REVIEW_REASON_MAX, isValidReviewReason, validateReviewReason } from "@/lib/review/reason";
 import { Label } from "@/components/ui/label";
 import {
   Sheet,
@@ -124,6 +126,7 @@ export function RequirementReviewDetail({
   const [detail, setDetail] = useState<Detail | null>(null);
   const [loading, setLoading] = useState(false);
   const [comment, setComment] = useState("");
+  const [commentTouched, setCommentTouched] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [downloadingId, setDownloadingId] = useState<number | null>(null);
   const [loadFailure, setLoadFailure] = useState<ErrorStateFromError | null>(null);
@@ -134,6 +137,7 @@ export function RequirementReviewDetail({
     if (!open || progressId == null) {
       setDetail(null);
       setComment("");
+      setCommentTouched(false);
       setLoadFailure(null);
       return;
     }
@@ -178,7 +182,7 @@ export function RequirementReviewDetail({
 
   async function handleRequestChanges() {
     if (!detail || !canAct) return;
-    if (!commentTrimmed) {
+    if (!isValidReviewReason(comment)) {
       toast.error(t("detail.commentRequired"));
       return;
     }
@@ -338,7 +342,16 @@ export function RequirementReviewDetail({
                   value={comment}
                   onChange={(event) => setComment(event.target.value)}
                   placeholder={t("detail.commentPlaceholder")}
+                  maxLength={REVIEW_REASON_MAX}
+                  aria-describedby="requirement-review-comment-hint"
+                  aria-invalid={commentTouched && !isValidReviewReason(comment) ? true : undefined}
+                  onBlur={() => setCommentTouched(true)}
                   rows={3}
+                />
+                <ReasonFieldHint
+                  id="requirement-review-comment-hint"
+                  value={comment}
+                  invalid={commentTouched && validateReviewReason(comment) === "too_short"}
                 />
               </div>
             )}
@@ -358,7 +371,7 @@ export function RequirementReviewDetail({
             <Button
               type="button"
               variant="secondary"
-              disabled={!canAct || submitting || !commentTrimmed}
+              disabled={!canAct || submitting || !isValidReviewReason(comment)}
               onClick={() => void handleRequestChanges()}
             >
               {t("detail.requestChanges")}

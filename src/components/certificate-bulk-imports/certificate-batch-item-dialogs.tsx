@@ -186,8 +186,6 @@ export function RejectItemDialog({
       description={t("description", { name: memberName })}
       label={t("label")}
       placeholder={t("placeholder")}
-      min={1}
-      max={MAX_TEXT}
       confirmLabel={t("confirm")}
       pending={pending}
       onConfirm={confirm}
