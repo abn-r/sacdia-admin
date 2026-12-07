@@ -229,15 +229,6 @@ export default async function UserDetailPage({
   }
   if (canSeeAccessToggles) {
     facts.push({
-      label: t("sidebar.appAccess"),
-      value: isDependent
-        ? t("access.dependentLabel")
-        : user.access_app
-          ? tp("aside.withAccess")
-          : tp("aside.noAccess"),
-      muted: isDependent || !user.access_app,
-    });
-    facts.push({
       label: t("sidebar.panelAccess"),
       value: isDependent || !user.access_panel ? tp("aside.noAccess") : tp("aside.withAccess"),
       muted: isDependent || !user.access_panel,
@@ -400,7 +391,6 @@ export default async function UserDetailPage({
             {canSeeAccessToggles ? (
               <UserAccessToggles
                 userId={user.user_id}
-                initialAccessApp={user.access_app}
                 initialAccessPanel={user.access_panel}
                 initialActive={user.active}
                 canManage
@@ -418,7 +408,6 @@ export default async function UserDetailPage({
             {canSeeAccessToggles ? (
               <UserAccessToggles
                 userId={user.user_id}
-                initialAccessApp={user.access_app}
                 initialAccessPanel={user.access_panel}
                 initialActive={user.active}
                 canManage

@@ -88,19 +88,22 @@ export function summarizePostRegistration(
   return { state: "pending", missing };
 }
 
-export type AccessField = "access_app" | "access_panel" | "active";
+/**
+ * `access_app` is not here on purpose: the API never enforced it (QA R5-05),
+ * so the panel stopped offering a switch that blocked nothing. Accounts that
+ * only use the panel are `onboarding_mode = panel_only`; `active` locks out.
+ */
+export type AccessField = "access_panel" | "active";
 
 /** Ids of the confirmation copy (`people.userDetail.access.confirm.<id>`). */
 export type AccessChangeId =
-  | "appOn"
-  | "appOff"
   | "panelOn"
   | "panelOff"
   | "activeOn"
   | "activeOff";
 
 export function accessChangeId(field: AccessField, next: boolean): AccessChangeId {
-  const base = field === "access_app" ? "app" : field === "access_panel" ? "panel" : "active";
+  const base = field === "access_panel" ? "panel" : "active";
   return `${base}${next ? "On" : "Off"}` as AccessChangeId;
 }
 

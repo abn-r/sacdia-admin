@@ -1819,23 +1819,11 @@
       "access": {
         "sectionTitle": "Accès",
         "sectionDescription": "Chaque modification demande une confirmation.",
-        "appLabel": "App mobile",
-        "appDescription": "Peut se connecter à l'app.",
         "panelLabel": "Panneau d'administration",
         "panelDescription": "Peut accéder à ce panneau.",
         "activeLabel": "Compte actif",
         "activeDescription": "Si vous le désactivez, la personne ne peut plus se connecter à l'app ni au panneau.",
         "confirm": {
-          "appOn": {
-            "title": "Donner l'accès à l'app",
-            "description": "Cette personne pourra se connecter à l'app mobile.",
-            "confirm": "Donner l'accès"
-          },
-          "appOff": {
-            "title": "Retirer l'accès à l'app",
-            "description": "Cette personne ne pourra plus se connecter à l'app mobile.",
-            "confirm": "Retirer l'accès"
-          },
           "panelOn": {
             "title": "Donner l'accès au panneau",
             "description": "Cette personne pourra accéder au panneau d'administration selon ses permissions.",
@@ -7847,7 +7835,6 @@
     },
     "access": {
       "card_title": "Accès",
-      "access_app_label": "Accès à l'app",
       "access_panel_label": "Accès au panneau",
       "active_label": "Actif",
       "approval_label": "Approbation",
@@ -8092,7 +8079,6 @@
           "status": "Statut",
           "approval": "Révision administrative",
           "roles": "Rôles",
-          "appAccess": "Accès à l'app",
           "panelAccess": "Accès au panneau",
           "mfa": "MFA",
           "assignments": "Affectations",
@@ -8159,8 +8145,6 @@
         "access": {
           "activeLabel": "Statut",
           "activeSub": "Activé pour se connecter",
-          "appLabel": "App mobile",
-          "appSub": "Accès au client mobile",
           "panelLabel": "Panneau admin",
           "panelSub": "Accès au panneau administratif",
           "dependentLabel": "Pas d'accès propre",

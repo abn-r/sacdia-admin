@@ -1819,23 +1819,11 @@
       "access": {
         "sectionTitle": "Accesos",
         "sectionDescription": "Cada cambio pide confirmación.",
-        "appLabel": "App móvil",
-        "appDescription": "Puede iniciar sesión en la app.",
         "panelLabel": "Panel administrativo",
         "panelDescription": "Puede entrar a este panel.",
         "activeLabel": "Cuenta activa",
         "activeDescription": "Si la apagas, no podrá entrar a la app ni al panel.",
         "confirm": {
-          "appOn": {
-            "title": "Dar acceso a la app",
-            "description": "La persona podrá iniciar sesión en la app móvil.",
-            "confirm": "Dar acceso"
-          },
-          "appOff": {
-            "title": "Quitar acceso a la app",
-            "description": "La persona dejará de poder iniciar sesión en la app móvil.",
-            "confirm": "Quitar acceso"
-          },
           "panelOn": {
             "title": "Dar acceso al panel",
             "description": "La persona podrá entrar al panel administrativo según sus permisos.",
@@ -7847,7 +7835,6 @@
     },
     "access": {
       "card_title": "Accesos",
-      "access_app_label": "Acceso a App",
       "access_panel_label": "Acceso a Panel",
       "active_label": "Activo",
       "approval_label": "Aprobación",
@@ -8092,7 +8079,6 @@
           "status": "Estado",
           "approval": "Revisión administrativa",
           "roles": "Roles",
-          "appAccess": "Acceso a la app",
           "panelAccess": "Acceso al panel",
           "mfa": "MFA",
           "assignments": "Asignaciones",
@@ -8159,8 +8145,6 @@
         "access": {
           "activeLabel": "Estado",
           "activeSub": "Habilitado para iniciar sesión",
-          "appLabel": "App móvil",
-          "appSub": "Acceso al cliente móvil",
           "panelLabel": "Panel admin",
           "panelSub": "Acceso al panel administrativo",
           "dependentLabel": "Sin acceso propio",

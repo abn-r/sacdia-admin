@@ -1848,23 +1848,11 @@ export interface IntlMessages {
       access: {
         sectionTitle: string;
         sectionDescription: string;
-        appLabel: string;
-        appDescription: string;
         panelLabel: string;
         panelDescription: string;
         activeLabel: string;
         activeDescription: string;
         confirm: {
-          appOn: {
-            title: string;
-            description: string;
-            confirm: string;
-          };
-          appOff: {
-            title: string;
-            description: string;
-            confirm: string;
-          };
           panelOn: {
             title: string;
             description: string;
@@ -7876,7 +7864,6 @@ export interface IntlMessages {
     };
     access: {
       card_title: string;
-      access_app_label: string;
       access_panel_label: string;
       active_label: string;
       approval_label: string;
@@ -8121,7 +8108,6 @@ export interface IntlMessages {
           status: string;
           approval: string;
           roles: string;
-          appAccess: string;
           panelAccess: string;
           mfa: string;
           assignments: string;
@@ -8188,8 +8174,6 @@ export interface IntlMessages {
         access: {
           activeLabel: string;
           activeSub: string;
-          appLabel: string;
-          appSub: string;
           panelLabel: string;
           panelSub: string;
           dependentLabel: string;

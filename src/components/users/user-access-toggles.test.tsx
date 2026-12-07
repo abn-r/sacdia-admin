@@ -25,7 +25,6 @@ function renderToggles(canManage: boolean, active = true) {
   return renderWithIntl(
     <UserAccessToggles
       userId="user-1"
-      initialAccessApp={false}
       initialAccessPanel={false}
       initialActive={active}
       canManage={canManage}
@@ -51,11 +50,13 @@ describe("UserAccessToggles", () => {
     expect(screen.queryByRole("switch")).not.toBeInTheDocument();
   });
 
-  it("shows the three switches for admin actors", () => {
+  it("shows the panel and account switches for admin actors", () => {
     renderToggles(true);
 
     expect(screen.getByText(ud("access.sectionTitle"))).toBeInTheDocument();
-    expect(screen.getAllByRole("switch")).toHaveLength(3);
+    expect(screen.getAllByRole("switch")).toHaveLength(2);
+    // The app switch is gone: the API never enforced `access_app` (R5-05).
+    expect(screen.queryByRole("switch", { name: "App móvil" })).not.toBeInTheDocument();
   });
 
   it("does not PATCH until the change is confirmed", async () => {
@@ -113,9 +114,9 @@ describe("UserAccessToggles", () => {
     const user = userEvent.setup();
     renderToggles(true);
 
-    await user.click(screen.getByRole("switch", { name: ud("access.appLabel") }));
+    await user.click(screen.getByRole("switch", { name: ud("access.panelLabel") }));
     await user.click(
-      await screen.findByRole("button", { name: ud("access.confirm.appOn.confirm") }),
+      await screen.findByRole("button", { name: ud("access.confirm.panelOn.confirm") }),
     );
 
     expect(await screen.findByRole("alert")).toHaveTextContent(
