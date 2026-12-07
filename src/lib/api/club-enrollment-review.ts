@@ -4,6 +4,7 @@
  * The server filters every call by the reviewer's scope.
  */
 import { ApiError, apiRequest } from "@/lib/api/client";
+import { REVIEW_REASON_MAX, REVIEW_REASON_MIN } from "@/lib/review/reason";
 import { unwrapApiData } from "@/lib/api/unwrap";
 
 export type ClubEnrollmentReviewStatus = "pending_validation" | "active" | "rejected";
@@ -74,8 +75,8 @@ export type ClubEnrollmentListParams = {
   limit?: number;
 };
 
-export const CLUB_ENROLLMENT_REASON_MIN = 5;
-export const CLUB_ENROLLMENT_REASON_MAX = 500;
+export const CLUB_ENROLLMENT_REASON_MIN = REVIEW_REASON_MIN;
+export const CLUB_ENROLLMENT_REASON_MAX = REVIEW_REASON_MAX;
 
 const BASE = "/club-enrollments";
 

@@ -95,8 +95,20 @@ describe("InstitutionalCertificateRequestActionDialog", () => {
       await user.click(screen.getByRole("button", { name: /rechazar/i }));
 
       expect(
-        await screen.findByText(/motivo de rechazo es obligatorio/i),
+        await screen.findByText(/escribe al menos 5 caracteres/i),
       ).toBeInTheDocument();
+      expect(mockReject).not.toHaveBeenCalled();
+    });
+
+    it("refuses a 4-character or whitespace-padded reason and shows the counter", async () => {
+      const user = userEvent.setup();
+      renderDialog();
+
+      await user.type(screen.getByLabelText(/motivo/i), "  abcd  ");
+      expect(screen.getByText("8/500")).toBeInTheDocument();
+      await user.click(screen.getByRole("button", { name: /rechazar/i }));
+
+      expect(await screen.findByText(/escribe al menos 5 caracteres/i)).toBeInTheDocument();
       expect(mockReject).not.toHaveBeenCalled();
     });
 

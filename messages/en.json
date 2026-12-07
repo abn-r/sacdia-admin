@@ -2976,7 +2976,7 @@
           "hideHistory": "Hide history",
           "commentLabel": "Comment",
           "commentPlaceholder": "Write a comment",
-          "commentHint": "Optional when approving; required when rejecting.",
+          "commentHint": "Optional when approving. Required when rejecting: {min} to {max} characters.",
           "reasonRequired": "Write the reason for rejecting (at least {min} characters).",
           "approve": "Approve specialty",
           "reject": "Reject",
@@ -11043,7 +11043,11 @@
       "section_placeholder": "Select section",
       "load_error_permission": "You do not have permission to view requests for this section.",
       "load_error_scope": "This section is outside your coordination scope. Pick another one.",
-      "load_error_generic": "Could not load membership requests."
+      "load_error_generic": "Could not load membership requests.",
+      "section_search_placeholder": "Search club or section",
+      "section_search_empty": "No club matches your search.",
+      "section_search_loading": "Searching…",
+      "section_search_error": "Search failed. Try again."
     },
     "queue": {
       "all_sections": "All my sections",
@@ -13061,7 +13065,7 @@
     },
     "actionDialog": {
       "reasonRequired": "A rejection reason is required",
-      "reasonMax": "Maximum 1000 characters",
+      "reasonMax": "Maximum {max} characters",
       "commentMax": "Maximum 1000 characters",
       "revisionConflict": "The request was modified by another reviewer. Reload the page and try again.",
       "decisionImmutable": "This request already has a final decision and cannot be modified.",

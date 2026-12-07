@@ -14,6 +14,7 @@ import {
 } from "@/components/ui/alert-dialog";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import { REVIEW_REASON_MAX, REVIEW_REASON_MIN } from "@/lib/review/reason";
 
 export interface ReasonDialogProps {
   open: boolean;
@@ -38,8 +39,8 @@ export function ReasonDialog({
   description,
   label,
   placeholder,
-  min = 5,
-  max = 500,
+  min = REVIEW_REASON_MIN,
+  max = REVIEW_REASON_MAX,
   confirmLabel,
   tone = "destructive",
   pending = false,

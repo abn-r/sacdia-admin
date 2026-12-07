@@ -24,10 +24,12 @@ import { getEvidenceDetail, type EvidenceDetail } from "@/lib/api/evidence-revie
 import { reviewValidation, type PendingValidation } from "@/lib/api/validation";
 import { formatCalendarDate, useFormatDate } from "@/lib/format-locale";
 import { toast } from "sonner";
+import { ReasonFieldHint } from "@/components/shared/reason-field-hint";
+import { REVIEW_REASON_MAX, REVIEW_REASON_MIN } from "@/lib/review/reason";
 import { ValidationHistoryList } from "./validation-history-list";
 
-export const REJECT_REASON_MIN = 5;
-export const REVIEW_COMMENT_MAX = 500;
+export const REJECT_REASON_MIN = REVIEW_REASON_MIN;
+export const REVIEW_COMMENT_MAX = REVIEW_REASON_MAX;
 
 export function validationMemberName(v: PendingValidation): string {
   const u = v.user;
@@ -183,13 +185,13 @@ function SheetBody({
             aria-describedby={`${commentId}-hint`}
             disabled={pending !== null}
           />
-          <p
+          <ReasonFieldHint
             id={`${commentId}-hint`}
-            role={commentError ? "alert" : undefined}
-            className={commentError ? "text-xs text-destructive" : "text-xs text-muted-foreground"}
-          >
-            {commentError ? t("reasonRequired", { min: REJECT_REASON_MIN }) : t("commentHint")}
-          </p>
+            value={comment}
+            invalid={commentError}
+            hint={t("commentHint", { min: REJECT_REASON_MIN, max: REVIEW_COMMENT_MAX })}
+            error={t("reasonRequired", { min: REJECT_REASON_MIN })}
+          />
         </div>
       </div>
 

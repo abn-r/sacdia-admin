@@ -2976,7 +2976,7 @@
           "hideHistory": "Masquer l'historique",
           "commentLabel": "Commentaire",
           "commentPlaceholder": "Écrivez un commentaire",
-          "commentHint": "Facultatif à l'approbation ; obligatoire au rejet.",
+          "commentHint": "Facultatif à l'approbation. Obligatoire au rejet : de {min} à {max} caractères.",
           "reasonRequired": "Écrivez le motif du rejet (au moins {min} caractères).",
           "approve": "Approuver la spécialité",
           "reject": "Rejeter",
@@ -11043,7 +11043,11 @@
       "section_placeholder": "Sélectionner une section",
       "load_error_permission": "Vous n’avez pas la permission de voir les demandes de cette section.",
       "load_error_scope": "Cette section est hors de votre périmètre de coordination. Choisissez-en une autre.",
-      "load_error_generic": "Impossible de charger les demandes d’adhésion."
+      "load_error_generic": "Impossible de charger les demandes d’adhésion.",
+      "section_search_placeholder": "Rechercher un club ou une section",
+      "section_search_empty": "Aucun club ne correspond à la recherche.",
+      "section_search_loading": "Recherche…",
+      "section_search_error": "La recherche a échoué. Réessayez."
     },
     "queue": {
       "all_sections": "Toutes mes sections",
@@ -13061,7 +13065,7 @@
     },
     "actionDialog": {
       "reasonRequired": "Le motif du rejet est obligatoire",
-      "reasonMax": "1000 caractères maximum",
+      "reasonMax": "Maximum {max} caractères",
       "commentMax": "1000 caractères maximum",
       "revisionConflict": "La demande a été modifiée par un autre réviseur. Rechargez la page et réessayez.",
       "decisionImmutable": "Cette demande a déjà reçu une décision finale et ne peut plus être modifiée.",
