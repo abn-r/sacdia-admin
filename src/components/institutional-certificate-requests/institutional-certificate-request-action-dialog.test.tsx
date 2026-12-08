@@ -4,6 +4,7 @@ import { cleanup, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { NextIntlClientProvider } from "next-intl";
 import messages from "../../../messages/es.json";
+import { ApiError } from "@/lib/api/client";
 
 // ─── API mocks ────────────────────────────────────────────────────────────────
 
@@ -184,8 +185,12 @@ describe("InstitutionalCertificateRequestActionDialog", () => {
   describe("revision conflict", () => {
     it("shows conflict error inline and does not call onSuccess", async () => {
       const user = userEvent.setup();
+      // The backend sends the code apart; its message is already translated.
       mockApprove.mockRejectedValue(
-        new Error("CERTIFICATE_IMPORT_REVISION_CONFLICT"),
+        new ApiError("La solicitud cambió.", 409, {
+          code: "CERTIFICATE_IMPORT_REVISION_CONFLICT",
+          message: "La solicitud cambió.",
+        }),
       );
       const { onSuccess } = renderDialog({
         action: "approve",
@@ -200,6 +205,80 @@ describe("InstitutionalCertificateRequestActionDialog", () => {
       ).toBeInTheDocument();
       expect(mockToastSuccess).not.toHaveBeenCalled();
       expect(onSuccess).not.toHaveBeenCalled();
+    });
+  });
+
+  describe("approval blocked by the backend", () => {
+    function rejectApprove(code: string, message: string) {
+      mockApprove.mockRejectedValue(
+        new ApiError(message, 400, { code, message }),
+      );
+    }
+
+    it("explains a missing date of birth inside the dialog and keeps it open", async () => {
+      const user = userEvent.setup();
+      rejectApprove(
+        "CERTIFICATE_IMPORT_BIRTHDAY_REQUIRED",
+        "Falta la fecha de nacimiento completa. No se puede acreditar la clase.",
+      );
+      const { onSuccess, onOpenChange } = renderDialog({
+        action: "approve",
+        title: "Aprobar",
+        description: "Desc.",
+      });
+
+      await user.type(screen.getByRole("textbox"), "Revisado");
+      await user.click(screen.getByRole("button", { name: /aprobar validación/i }));
+
+      const alert = await screen.findByRole("alert");
+      expect(alert).toHaveTextContent(/agregarla en su perfil/i);
+      expect(screen.getByRole("textbox")).toHaveValue("Revisado");
+      expect(mockToastError).not.toHaveBeenCalled();
+      expect(onSuccess).not.toHaveBeenCalled();
+      expect(onOpenChange).not.toHaveBeenCalled();
+    });
+
+    it("explains a class without a minimum age", async () => {
+      const user = userEvent.setup();
+      rejectApprove("CERTIFICATE_IMPORT_CLASS_MINIMUM_AGE_REQUIRED", "x");
+      renderDialog({ action: "approve", title: "Aprobar", description: "Desc." });
+
+      await user.click(screen.getByRole("button", { name: /aprobar validación/i }));
+
+      expect(await screen.findByRole("alert")).toHaveTextContent(/catálogo de clases/i);
+    });
+
+    it("shows the backend's own message for a code it does not explain", async () => {
+      const user = userEvent.setup();
+      rejectApprove(
+        "CERTIFICATE_IMPORT_AGE_BELOW_MINIMUM",
+        "Al inicio del año eclesiástico la persona tenía 9 años y la clase exige 10.",
+      );
+      renderDialog({ action: "approve", title: "Aprobar", description: "Desc." });
+
+      await user.click(screen.getByRole("button", { name: /aprobar validación/i }));
+
+      expect(await screen.findByRole("alert")).toHaveTextContent(/tenía 9 años/i);
+      expect(mockToastError).not.toHaveBeenCalled();
+    });
+
+    it("clears the error when the dialog is retried successfully", async () => {
+      const user = userEvent.setup();
+      rejectApprove("CERTIFICATE_IMPORT_DATE_REQUIRED", "x");
+      const { onSuccess } = renderDialog({
+        action: "approve",
+        title: "Aprobar",
+        description: "Desc.",
+      });
+
+      await user.click(screen.getByRole("button", { name: /aprobar validación/i }));
+      expect(await screen.findByRole("alert")).toHaveTextContent(/fecha del certificado/i);
+
+      mockApprove.mockResolvedValueOnce({ status: "APPROVED" });
+      await user.click(screen.getByRole("button", { name: /aprobar validación/i }));
+
+      await waitFor(() => expect(onSuccess).toHaveBeenCalled());
+      expect(screen.queryByRole("alert")).not.toBeInTheDocument();
     });
   });
 });

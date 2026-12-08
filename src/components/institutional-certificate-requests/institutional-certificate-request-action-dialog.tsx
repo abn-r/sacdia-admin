@@ -27,7 +27,7 @@ import {
   FormLabel,
   FormMessage,
 } from "@/components/ui/form";
-import { ApiError } from "@/lib/api/client";
+import { getActionErrorMessage, getApiErrorCode } from "@/lib/api/action-error";
 import {
   approveInstitutionalCertificateRequest,
   rejectInstitutionalCertificateRequest,
@@ -40,22 +40,25 @@ type FormValues = {
   reason: string;
 };
 
-// Backend error codes that indicate a revision conflict or immutable decision
-const REVISION_CONFLICT_CODE = "CERTIFICATE_IMPORT_REVISION_CONFLICT";
-const DECISION_IMMUTABLE_CODE = "CERTIFICATE_IMPORT_DECISION_IMMUTABLE";
+/**
+ * Backend codes the dialog explains in its own words, keyed to
+ * `institutional_certificate_requests.actionDialog`. They stay inline in the
+ * dialog: a toast disappears before the reviewer can act on it.
+ */
+type InlineErrorKey =
+  | "revisionConflict"
+  | "decisionImmutable"
+  | "birthdayRequired"
+  | "dateRequired"
+  | "classMinimumAgeRequired";
 
-function extractErrorMessage(error: unknown): string {
-  if (error instanceof Error) return error.message;
-  return String(error ?? "");
-}
-
-function isRevisionConflict(error: unknown): boolean {
-  return extractErrorMessage(error).includes(REVISION_CONFLICT_CODE);
-}
-
-function isDecisionImmutable(error: unknown): boolean {
-  return extractErrorMessage(error).includes(DECISION_IMMUTABLE_CODE);
-}
+const INLINE_ERROR_KEYS: Record<string, InlineErrorKey> = {
+  CERTIFICATE_IMPORT_REVISION_CONFLICT: "revisionConflict",
+  CERTIFICATE_IMPORT_DECISION_IMMUTABLE: "decisionImmutable",
+  CERTIFICATE_IMPORT_BIRTHDAY_REQUIRED: "birthdayRequired",
+  CERTIFICATE_IMPORT_DATE_REQUIRED: "dateRequired",
+  CERTIFICATE_IMPORT_CLASS_MINIMUM_AGE_REQUIRED: "classMinimumAgeRequired",
+};
 
 function trimOptional(value?: string): string | undefined {
   const trimmed = value?.trim();
@@ -87,7 +90,7 @@ export function InstitutionalCertificateRequestActionDialog({
   const t = useTranslations("institutional_certificate_requests.actionDialog");
   const tReason = useTranslations("shared.kit.reason");
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [conflictError, setConflictError] = useState<string | null>(null);
+  const [submitError, setSubmitError] = useState<string | null>(null);
   const isReject = action === "reject";
 
   const schema = useMemo(
@@ -114,14 +117,14 @@ export function InstitutionalCertificateRequestActionDialog({
     if (isSubmitting) return;
     if (!nextOpen) {
       form.reset();
-      setConflictError(null);
+      setSubmitError(null);
     }
     onOpenChange(nextOpen);
   }
 
   const submit = form.handleSubmit(async (values) => {
     setIsSubmitting(true);
-    setConflictError(null);
+    setSubmitError(null);
 
     try {
       if (isReject) {
@@ -141,17 +144,10 @@ export function InstitutionalCertificateRequestActionDialog({
       form.reset();
       onSuccess();
     } catch (error) {
-      if (isRevisionConflict(error)) {
-        // Show conflict inline — do not close, do not show success
-        setConflictError(t("revisionConflict"));
-        return;
-      }
-      if (isDecisionImmutable(error)) {
-        setConflictError(t("decisionImmutable"));
-        return;
-      }
-      const message = error instanceof ApiError ? error.message : t("genericError");
-      toast.error(message);
+      // Keep the dialog open and say why, with what to do next.
+      const code = getApiErrorCode(error);
+      const key = code ? INLINE_ERROR_KEYS[code] : undefined;
+      setSubmitError(key ? t(key) : getActionErrorMessage(error, t("genericError")));
     } finally {
       setIsSubmitting(false);
     }
@@ -172,13 +168,13 @@ export function InstitutionalCertificateRequestActionDialog({
           <DialogDescription>{description}</DialogDescription>
         </DialogHeader>
 
-        {conflictError && (
+        {submitError && (
           <div
             role="alert"
             className="flex items-start gap-2 rounded-lg border border-destructive/30 bg-destructive/10 px-3 py-2 text-sm text-destructive"
           >
             <AlertCircle className="mt-0.5 shrink-0" aria-hidden="true" />
-            <span>{conflictError}</span>
+            <span>{submitError}</span>
           </div>
         )}
 

@@ -13143,6 +13143,9 @@ export interface IntlMessages {
       commentMax: string;
       revisionConflict: string;
       decisionImmutable: string;
+      birthdayRequired: string;
+      dateRequired: string;
+      classMinimumAgeRequired: string;
       reasonLabel: string;
       reasonPlaceholder: string;
       commentLabel: string;
