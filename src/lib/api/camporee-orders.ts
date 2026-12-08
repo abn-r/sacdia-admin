@@ -24,6 +24,7 @@ import {
   type CamporeeOrderProductOption,
   type CamporeeOrderProofDownload,
   type CamporeeOrderProofUploadResult,
+  type CamporeeOrderReviewQueueView,
   type CamporeeOrderSettings,
   type CreateCamporeeOrderLineInput,
   type CreateCamporeeOrderProductInput,
@@ -276,8 +277,12 @@ export async function listCamporeeOrders(
   return unwrapApiData<CamporeeOrder[]>(payload);
 }
 
-export async function getCamporeeOrdersReviewQueue(): Promise<CamporeeOrder[]> {
-  const payload = await apiRequest<unknown>("/camporee-orders/review-queue");
+export async function getCamporeeOrdersReviewQueue(
+  view?: CamporeeOrderReviewQueueView,
+): Promise<CamporeeOrder[]> {
+  const payload = await apiRequest<unknown>("/camporee-orders/review-queue", {
+    params: view ? { view } : undefined,
+  });
   return unwrapApiData<CamporeeOrder[]>(payload);
 }
 

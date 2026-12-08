@@ -230,9 +230,11 @@ describe("filterSidebarItems", () => {
       "annual-folders-rankings",
       "annual-folders-ranking-config",
     ]);
-    expect(subs(4, "campamentos")?.slice(0, 2)).toEqual([
+    expect(subs(4, "campamentos")).toEqual([
       "campamentos-list-local",
+      "campamentos-pedidos-bandeja",
       "campamentos-plantillas",
+      "campamentos-pedidos-catalogo",
     ]);
     expect(sidebarItems[3]!.items.map((item) => item.id).slice(0, 3)).toEqual([
       "finances",

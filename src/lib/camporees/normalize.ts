@@ -1,4 +1,5 @@
 import type { Camporee } from "@/lib/api/camporees";
+import { isCamporeePhase } from "@/lib/camporees/phase";
 
 export type CamporeeKind = "local" | "union";
 
@@ -111,6 +112,8 @@ export function normalizeCamporee(
     registration_cost: toOptionalNumber(raw.registration_cost),
     active: raw.active !== false,
     club_registration_closed_at: toIsoTimestamp(raw.club_registration_closed_at),
+    club_registration_opens_at: toIsoTimestamp(raw.club_registration_opens_at),
+    phase: isCamporeePhase(raw.phase) ? raw.phase : undefined,
     club_registration_closed_by: toText(raw.club_registration_closed_by),
     local_field:
       kind === "local" && localField && typeof localField === "object"

@@ -3764,7 +3764,6 @@ export interface IntlMessages {
       club_enrollments_review: string;
       role_requirements: string;
       campamentos_plantillas: string;
-      campamentos_judges: string;
       campamentos_pedidos_catalogo: string;
       campamentos_pedidos_bandeja: string;
       notifications_categories: string;
@@ -7769,6 +7768,277 @@ export interface IntlMessages {
     success: {
       member_registered: string;
       member_removed: string;
+    };
+    phase: {
+      label: {
+        preparation: string;
+        registration_open: string;
+        registration_closed: string;
+        in_progress: string;
+        finished: string;
+      };
+      help: {
+        preparation: string;
+        registration_open: string;
+        registration_closed: string;
+        in_progress: string;
+        finished: string;
+      };
+      chipAria: string;
+      sheetTitle: string;
+      sheetDescription: string;
+      now: string;
+      footnote: string;
+      since: string;
+      until: string;
+      range: string;
+    };
+    hub: {
+      filterLabel: string;
+      filterCurrent: string;
+      filterDone: string;
+      filterAll: string;
+      scopeLabel: string;
+      scopeAll: string;
+      scopeLocal: string;
+      scopeUnion: string;
+      searchLabel: string;
+      searchPlaceholder: string;
+      colCamporee: string;
+      colOrganizer: string;
+      colDates: string;
+      colSections: string;
+      colPhase: string;
+      colEnrolled: string;
+      colPending: string;
+      colOpen: string;
+      fieldsCount: string;
+      sectionsCount: string;
+      peopleCount: string;
+      pendingTitle: string;
+      groupInProgress: string;
+      groupRegistration: string;
+      groupPreparation: string;
+      groupFinished: string;
+      loading: string;
+      emptyTitle: string;
+      emptyDescription: string;
+      noResultsTitle: string;
+      noResultsDescription: string;
+      clearFilters: string;
+      errorTitle: string;
+      partialLocal: string;
+      partialUnion: string;
+      newCamporee: string;
+      newLocal: string;
+      newUnion: string;
+      readOnlyLead: string;
+      readOnlyBody: string;
+    };
+    panel: {
+      tabs: {
+        ahora: string;
+        inscripciones: string;
+        programa: string;
+        logistica: string;
+        puntuacion: string;
+        datos: string;
+      };
+      views: {
+        summary: string;
+        pending: string;
+        members: string;
+        clubs: string;
+        payments: string;
+        agenda: string;
+        staff: string;
+        merchandise: string;
+        orders: string;
+      };
+      lead: {
+        preparation: {
+          title: string;
+          sub: string;
+          subNoDate: string;
+        };
+        registration_open: {
+          title: string;
+          sub: string;
+          subNoDate: string;
+        };
+        registration_closed: {
+          title: string;
+          sub: string;
+        };
+        in_progress: {
+          title: string;
+          sub: string;
+          subNoDay: string;
+        };
+        finished: {
+          title: string;
+          sub: string;
+        };
+      };
+      checklist: {
+        title: string;
+        dates: string;
+        datesSet: string;
+        datesMissing: string;
+        venues: string;
+        staff: string;
+        people: string;
+        unpublished: string;
+        ofTotal: string;
+        articles: string;
+        hint: string;
+      };
+      pending: {
+        title: string;
+        noneTitle: string;
+        noneText: string;
+        lateMember: string;
+        lateClub: string;
+        latePayment: string;
+        judgeGaps: string;
+        judgeGapsHint: string;
+        ordersToReview: string;
+        ordersHint: string;
+        unpaidPlans: string;
+        unpaidPlansHint: string;
+      };
+      sections: {
+        title: string;
+        preparationTitle: string;
+        preparationText: string;
+        emptyTitle: string;
+        emptyText: string;
+        frozenOn: string;
+        manage: string;
+        countOf: string;
+        showLess: string;
+        showAll: string;
+        approved: string;
+        pending: string;
+        rejected: string;
+      };
+      dates: {
+        title: string;
+        opens: string;
+        clubDeadline: string;
+        frozen: string;
+        notYet: string;
+        memberDeadline: string;
+        paymentDeadline: string;
+        agendaFrom: string;
+        from: string;
+        notSet: string;
+      };
+      data: {
+        title: string;
+        edit: string;
+        dates: string;
+        place: string;
+        openMap: string;
+        sections: string;
+        cost: string;
+        free: string;
+        description: string;
+      };
+      money: {
+        title: string;
+        open: string;
+        paidMembers: string;
+        collected: string;
+        ordersToReview: string;
+        latePayments: string;
+        hint: string;
+      };
+      venues: {
+        title: string;
+        add: string;
+        loadFailed: string;
+        emptyTitle: string;
+        emptyText: string;
+        unionVenue: string;
+        capacity: string;
+        events: string;
+      };
+      staff: {
+        title: string;
+        manage: string;
+        loadFailed: string;
+        emptyTitle: string;
+        emptyText: string;
+        hint: string;
+      };
+      orders: {
+        title: string;
+        openTray: string;
+        seeOrders: string;
+        unavailableTitle: string;
+        unavailableText: string;
+        toReview: string;
+        toDeliver: string;
+        delivered: string;
+        consultHint: string;
+      };
+      agendaToday: {
+        title: string;
+        full: string;
+        emptyTitle: string;
+        emptyText: string;
+        pts: string;
+      };
+      gate: {
+        label: string;
+        title: string;
+        bodyOpen: string;
+        bodyNotOpen: string;
+      };
+      roster: {
+        title: string;
+        viewAll: string;
+        loadFailed: string;
+        emptyTitle: string;
+        emptyText: string;
+        assignments: string;
+        unassigned: string;
+        countOf: string;
+      };
+      progress: {
+        title: string;
+        register: string;
+        emptyTitle: string;
+        emptyText: string;
+        meter: string;
+        startsOn: string;
+        notStarted: string;
+        sheetTitle: string;
+        sheetDescription: string;
+      };
+      standings: {
+        title: string;
+        viewFull: string;
+        emptyTitle: string;
+        emptyText: string;
+        partial: string;
+        byEvent: string;
+      };
+      assign: {
+        title: string;
+        hint: string;
+        colEvent: string;
+        colJudges: string;
+        eventMeta: string;
+        coverageAll: string;
+        coverageNone: string;
+        coverageGaps: string;
+        sheetTitle: string;
+      };
+      supplies: {
+        title: string;
+      };
     };
   };
   resources: {
@@ -13067,6 +13337,77 @@ export interface IntlMessages {
       ordersClosed: string;
       productScopeInvalid: string;
       optionForbidden: string;
+    };
+    inbox: {
+      views: {
+        review: string;
+        deliver: string;
+        rejected: string;
+        waiting: string;
+        closed: string;
+      };
+      viewLabel: string;
+      loading: string;
+      errorTitle: string;
+      searchLabel: string;
+      searchPlaceholder: string;
+      camporeeFilter: string;
+      allCamporees: string;
+      camporeeFallback: string;
+      today: string;
+      yesterday: string;
+      articles: string;
+      cols: {
+        order: string;
+        issuedBy: string;
+        received: string;
+      };
+      empty: {
+        reviewTitle: string;
+        reviewDescription: string;
+        otherTitle: string;
+        otherDescription: string;
+      };
+      sheet: {
+        rejectReason: string;
+        rejectedNoReason: string;
+        proofFile: string;
+        proofUploaded: string;
+        viewProof: string;
+        compareHint: string;
+        linesHint: string;
+        size: string;
+        pieces: string;
+        orderBlock: string;
+        issuedBy: string;
+        section: string;
+        collects: string;
+        deliveredNote: string;
+        opensNext: string;
+        reject: string;
+        approve: string;
+        authorize: string;
+        deliver: string;
+        close: string;
+      };
+      reject: {
+        title: string;
+        description: string;
+        label: string;
+        confirm: string;
+      };
+      authorize: {
+        title: string;
+        description: string;
+        label: string;
+        confirm: string;
+      };
+      toasts: {
+        approved: string;
+        rejected: string;
+        authorized: string;
+        delivered: string;
+      };
     };
   };
   payment_obligations: {

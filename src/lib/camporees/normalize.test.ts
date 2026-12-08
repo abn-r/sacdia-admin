@@ -87,3 +87,11 @@ describe("extractPagedList", () => {
     expect(paged.page).toBe(1);
   });
 });
+
+describe("normalizeCamporee phase", () => {
+  it("keeps a valid API phase and drops unknown values", () => {
+    expect(normalizeCamporee({ ...localRaw, phase: "in_progress" }, "local").phase).toBe("in_progress");
+    expect(normalizeCamporee({ ...localRaw, phase: "weird" }, "local").phase).toBeUndefined();
+    expect(normalizeCamporee(localRaw, "local").phase).toBeUndefined();
+  });
+});

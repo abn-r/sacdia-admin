@@ -97,7 +97,29 @@ export type CreatePaymentPayload = {
 
 export type UpdatePaymentPayload = Partial<CreatePaymentPayload>;
 
-export type Camporee = {
+/**
+ * Lifecycle phase published by the API on local and union camporees. The
+ * backend computes it (source of truth); see `derivePhase` for the fallback.
+ */
+export type CamporeePhase =
+  | "preparation"
+  | "registration_open"
+  | "registration_closed"
+  | "in_progress"
+  | "finished";
+
+/** Optional list/detail counters; shown as "—" while the API does not send them. */
+export type CamporeeCounters = {
+  enrolled_clubs_count?: number | null;
+  enrolled_people_count?: number | null;
+  pending_count?: number | null;
+  /** Union camporees: local fields taking part. */
+  local_fields_count?: number | null;
+};
+
+export type Camporee = CamporeeCounters & {
+  phase?: CamporeePhase;
+  club_registration_opens_at?: string | null;
   camporee_id?: number;
   local_camporee_id?: number;
   id?: number;
@@ -388,7 +410,9 @@ export async function removeCamporeePaymentVoucher(
 
 // ─── Union camporees ───────────────────────────────────────────────────────────
 
-export type UnionCamporee = {
+export type UnionCamporee = CamporeeCounters & {
+  phase?: CamporeePhase;
+  club_registration_opens_at?: string | null;
   union_camporee_id?: number;
   id?: number;
   name: string;

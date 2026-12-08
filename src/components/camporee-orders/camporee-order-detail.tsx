@@ -66,6 +66,10 @@ interface CamporeeOrderDetailProps {
   showReviewActions?: boolean;
 }
 
+/** Product rule: a decision reason has 5–500 characters (backend DTO matches). */
+const REASON_MIN = 5;
+const REASON_MAX = 500;
+
 export function CamporeeOrderDetail({
   orderId,
   open,
@@ -164,7 +168,7 @@ export function CamporeeOrderDetail({
   };
 
   const reject = async () => {
-    if (!orderId || !rejectReason.trim()) return;
+    if (!orderId || rejectReason.trim().length < REASON_MIN) return;
     setActing(true);
     try {
       await rejectCamporeeOrder(orderId, rejectReason.trim());
@@ -181,7 +185,7 @@ export function CamporeeOrderDetail({
   };
 
   const authorizeWithoutProof = async () => {
-    if (!orderId || !authorizeReason.trim()) return;
+    if (!orderId || authorizeReason.trim().length < REASON_MIN) return;
     setActing(true);
     try {
       await authorizeCamporeeOrderWithoutProof(orderId, authorizeReason.trim());
@@ -465,6 +469,7 @@ export function CamporeeOrderDetail({
           </DialogHeader>
           <Textarea
             value={rejectReason}
+            maxLength={REASON_MAX}
             onChange={(event) => setRejectReason(event.target.value)}
             placeholder={t("detail.rejectPlaceholder")}
             rows={3}
@@ -476,7 +481,7 @@ export function CamporeeOrderDetail({
             <Button
               type="button"
               variant="destructive"
-              disabled={!rejectReason.trim() || acting}
+              disabled={rejectReason.trim().length < REASON_MIN || acting}
               onClick={() => void reject()}
             >
               {t("detail.confirmReject")}
@@ -497,6 +502,7 @@ export function CamporeeOrderDetail({
           </Alert>
           <Textarea
             value={authorizeReason}
+            maxLength={REASON_MAX}
             onChange={(event) => setAuthorizeReason(event.target.value)}
             placeholder={t("detail.authorizePlaceholder")}
             rows={3}
@@ -508,7 +514,7 @@ export function CamporeeOrderDetail({
             <Button
               type="button"
               variant="secondary"
-              disabled={!authorizeReason.trim() || acting}
+              disabled={authorizeReason.trim().length < REASON_MIN || acting}
               onClick={() => void authorizeWithoutProof()}
             >
               {t("detail.confirmAuthorize")}

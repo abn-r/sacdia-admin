@@ -157,16 +157,6 @@ export const campamentosScreens: ScreenDefinition[] = [
     ],
   },
   {
-    // `camporee-scoring.controller.ts`: judges GET = camporee_events:read,
-    // candidates / POST / PATCH / DELETE = camporee_events:update.
-    id: "campamentos-judges",
-    surfaces: ["admin"],
-    viewAny: { permissions: [CAMPOREE_EVENTS_READ] },
-    capabilities: [
-      { id: "manage", kind: "button", gate: { permissions: [CAMPOREE_EVENTS_UPDATE] } },
-    ],
-  },
-  {
     // `camporee-orders/catalog.controller.ts`
     id: "campamentos-pedidos-catalogo",
     surfaces: ["admin"],

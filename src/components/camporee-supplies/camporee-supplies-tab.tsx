@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import { useFormatQuantity } from "@/lib/format-locale";
 import { toast } from "sonner";
-import { Inbox, Loader2, RefreshCw } from "lucide-react";
+import { ChevronDown, Inbox, Loader2, RefreshCw } from "lucide-react";
 
 import {
   AlertDialog,
@@ -17,6 +17,7 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { StatusBadge, type StatusIntent } from "@/components/ui/status-badge";
@@ -317,7 +318,205 @@ export function CamporeeSuppliesTab({
       ) : (
         <>
           <section className="space-y-3">
-            <h3 className="text-sm font-medium">{t("catalog.title")}</h3>
+            <h3 className="text-sm font-medium">{t("plans.title")}</h3>
+            <p className="text-muted-foreground text-sm">{t("plans.hint")}</p>
+            {plans.length === 0 ? (
+              <EmptyState icon={Inbox} title={t("plans.empty")} />
+            ) : (
+              <div className="overflow-x-auto rounded-lg border">
+                {/* Fits the half-width Logística column: the folio rides under the club. */}
+                <table className="w-full text-sm">
+                  <thead className="bg-muted/40 text-left">
+                    <tr>
+                      <th className="px-3 py-2 font-medium">{t("plans.colClub")}</th>
+                      <th className="px-3 py-2 font-medium">{t("plans.colStatus")}</th>
+                      <th className="px-3 py-2 text-right font-medium">{t("plans.colNet")}</th>
+                      <th className="px-3 py-2 font-medium">
+                        <span className="sr-only">{t("actions.openDetail")}</span>
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {plans.map((plan) => {
+                      const principal = plan.payments.find((row) => row.kind === "PRINCIPAL");
+                      return (
+                        <tr key={plan.plan_id} className="border-t">
+                          <td className="px-3 py-2">
+                            {plan.club_name}
+                            <span className="block font-mono text-[13px] text-muted-foreground">
+                              {principal?.folio_reference ?? "—"}
+                            </span>
+                          </td>
+                          <td className="px-3 py-2">
+                            <StatusBadge
+                              intent={PLAN_STATUS_INTENT[plan.status]}
+                              label={t(`status.${plan.status}`)}
+                              size="sm"
+                            />
+                          </td>
+                          <td className="px-3 py-2 text-right tabular-nums">
+                            {formatSupplyCentavos(plan.net_centavos)}
+                          </td>
+                          <td className="px-3 py-2 text-right">
+                            <Button
+                              type="button"
+                              size="sm"
+                              variant="secondary"
+                              onClick={() => setSelectedPlanId(plan.plan_id)}
+                            >
+                              {t("actions.openDetail")}
+                            </Button>
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+            )}
+
+            {selectedPlan && (
+              <div className="space-y-4 rounded-lg border p-4">
+                <div className="flex items-center justify-between gap-2">
+                  <h4 className="text-sm font-medium">
+                    {selectedPlan.club_name} · {t(`status.${selectedPlan.status}`)}
+                  </h4>
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="ghost"
+                    onClick={() => setSelectedPlanId(null)}
+                  >
+                    {t("actions.close")}
+                  </Button>
+                </div>
+
+                <div className="overflow-x-auto">
+                  <table className="w-full text-sm">
+                    <thead className="text-left">
+                      <tr>
+                        <th className="px-2 py-1 font-medium">{t("plans.colDate")}</th>
+                        <th className="px-2 py-1 font-medium">{t("plans.colSlot")}</th>
+                        <th className="px-2 py-1 font-medium">{t("plans.colProduct")}</th>
+                        <th className="px-2 py-1 font-medium">{t("plans.colQty")}</th>
+                        <th className="px-2 py-1 font-medium">{t("plans.colDelivered")}</th>
+                        {canDeliver && (
+                          <th className="sticky right-0 bg-background px-2 py-1 font-medium" />
+                        )}
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {selectedPlan.lines.map((line) => (
+                        <tr key={line.line_id} className="border-t">
+                          <td className="whitespace-nowrap px-2 py-2">{line.date}</td>
+                          <td className="px-2 py-2">
+                            {line.slot_label} {line.deliver_time}
+                          </td>
+                          <td className="px-2 py-2">{line.product_name}</td>
+                          <td className="px-2 py-2">{formatQty(line.qty)}</td>
+                          <td className="px-2 py-2">{formatQty(line.delivered_qty)}</td>
+                          {canDeliver && (
+                            <td className="sticky right-0 bg-background px-2 py-2">
+                              {isSupplyLineFullyDelivered(line) ? (
+                                <span className="text-muted-foreground text-xs">
+                                  {t("plans.lineDelivered")}
+                                </span>
+                              ) : (
+                                <div className="space-y-1">
+                                  <div className="flex flex-wrap items-center gap-2">
+                                    <Input
+                                      aria-label={t("plans.deliverQty")}
+                                      aria-invalid={deliverErrors[line.line_id] ? true : undefined}
+                                      className="w-24"
+                                      inputMode="decimal"
+                                      value={deliverQty[line.line_id] ?? ""}
+                                      disabled={pendingKeys[`deliver:${line.line_id}`] === true}
+                                      onChange={(event) => {
+                                        setDeliverError(line.line_id, null);
+                                        setDeliverQty((current) => ({
+                                          ...current,
+                                          [line.line_id]: event.target.value,
+                                        }));
+                                      }}
+                                    />
+                                    <Button
+                                      type="button"
+                                      size="sm"
+                                      loading={pendingKeys[`deliver:${line.line_id}`] === true}
+                                      onClick={() => void deliver(line)}
+                                    >
+                                      {t("actions.deliver")}
+                                    </Button>
+                                  </div>
+                                  {deliverErrors[line.line_id] ? (
+                                    <p role="alert" className="text-destructive text-xs">
+                                      {deliverErrors[line.line_id]}
+                                    </p>
+                                  ) : null}
+                                </div>
+                              )}
+                            </td>
+                          )}
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+
+                <table className="w-full text-sm">
+                  <thead className="text-left">
+                    <tr>
+                      <th className="px-2 py-1 font-medium">{t("plans.colFolio")}</th>
+                      <th className="px-2 py-1 font-medium">{t("plans.colKind")}</th>
+                      <th className="px-2 py-1 font-medium">{t("plans.colTotal")}</th>
+                      <th className="px-2 py-1 font-medium">{t("plans.colPayStatus")}</th>
+                      {canReviewPay && <th className="px-2 py-1 font-medium" />}
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {selectedPlan.payments.map((payment) => (
+                      <tr key={payment.payment_id} className="border-t">
+                        <td className="px-2 py-2 font-mono">{payment.folio_reference}</td>
+                        <td className="px-2 py-2">{t(`kind.${payment.kind}`)}</td>
+                        <td className="px-2 py-2">
+                          {formatSupplyCentavos(payment.total_centavos)}
+                        </td>
+                        <td className="px-2 py-2">
+                          <StatusBadge
+                            intent={PAYMENT_STATUS_INTENT[payment.status]}
+                            label={t(`payStatus.${payment.status}`)}
+                            size="sm"
+                          />
+                        </td>
+                        {canReviewPay && (
+                          <td className="px-2 py-2 text-right">
+                            {payment.status === "ISSUED" && (
+                              <Button
+                                type="button"
+                                size="sm"
+                                onClick={() => setPayingPayment(payment)}
+                              >
+                                {t("actions.markPaid")}
+                              </Button>
+                            )}
+                          </td>
+                        )}
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </section>
+
+          {/* Setup, not daily work: folded under the plans (approved V2 mockup). */}
+          <Collapsible asChild>
+          <section className="space-y-3">
+            <CollapsibleTrigger className="group flex w-full items-center justify-between rounded-sm text-left text-sm font-medium focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none">
+              {t("catalog.title")}
+              <ChevronDown className="size-4 text-muted-foreground transition-transform group-data-[state=open]:rotate-180" aria-hidden />
+            </CollapsibleTrigger>
+            <CollapsibleContent className="space-y-3">
             <p className="text-muted-foreground text-sm">{t("catalog.hint")}</p>
             <div className="flex flex-wrap items-end gap-3">
               <div className="space-y-1">
@@ -502,195 +701,9 @@ export function CamporeeSuppliesTab({
                 </tbody>
               </table>
             </div>
+            </CollapsibleContent>
           </section>
-
-          <section className="space-y-3">
-            <h3 className="text-sm font-medium">{t("plans.title")}</h3>
-            <p className="text-muted-foreground text-sm">{t("plans.hint")}</p>
-            {plans.length === 0 ? (
-              <EmptyState icon={Inbox} title={t("plans.empty")} />
-            ) : (
-              <div className="overflow-x-auto rounded-lg border">
-                <table className="w-full min-w-[640px] text-sm">
-                  <thead className="bg-muted/40 text-left">
-                    <tr>
-                      <th className="px-3 py-2 font-medium">{t("plans.colClub")}</th>
-                      <th className="px-3 py-2 font-medium">{t("plans.colStatus")}</th>
-                      <th className="px-3 py-2 font-medium">{t("plans.colNet")}</th>
-                      <th className="px-3 py-2 font-medium">{t("plans.colFolio")}</th>
-                      <th className="px-3 py-2 font-medium" />
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {plans.map((plan) => {
-                      const principal = plan.payments.find((row) => row.kind === "PRINCIPAL");
-                      return (
-                        <tr key={plan.plan_id} className="border-t">
-                          <td className="px-3 py-2">{plan.club_name}</td>
-                          <td className="px-3 py-2">
-                            <StatusBadge
-                              intent={PLAN_STATUS_INTENT[plan.status]}
-                              label={t(`status.${plan.status}`)}
-                              size="sm"
-                            />
-                          </td>
-                          <td className="px-3 py-2">
-                            {formatSupplyCentavos(plan.net_centavos)}
-                          </td>
-                          <td className="px-3 py-2 font-mono">
-                            {principal?.folio_reference ?? "—"}
-                          </td>
-                          <td className="px-3 py-2 text-right">
-                            <Button
-                              type="button"
-                              size="sm"
-                              variant="secondary"
-                              onClick={() => setSelectedPlanId(plan.plan_id)}
-                            >
-                              {t("actions.openDetail")}
-                            </Button>
-                          </td>
-                        </tr>
-                      );
-                    })}
-                  </tbody>
-                </table>
-              </div>
-            )}
-
-            {selectedPlan && (
-              <div className="space-y-4 rounded-lg border p-4">
-                <div className="flex items-center justify-between gap-2">
-                  <h4 className="text-sm font-medium">
-                    {selectedPlan.club_name} · {t(`status.${selectedPlan.status}`)}
-                  </h4>
-                  <Button
-                    type="button"
-                    size="sm"
-                    variant="ghost"
-                    onClick={() => setSelectedPlanId(null)}
-                  >
-                    {t("actions.close")}
-                  </Button>
-                </div>
-
-                <div className="overflow-x-auto">
-                  <table className="w-full text-sm">
-                    <thead className="text-left">
-                      <tr>
-                        <th className="px-2 py-1 font-medium">{t("plans.colDate")}</th>
-                        <th className="px-2 py-1 font-medium">{t("plans.colSlot")}</th>
-                        <th className="px-2 py-1 font-medium">{t("plans.colProduct")}</th>
-                        <th className="px-2 py-1 font-medium">{t("plans.colQty")}</th>
-                        <th className="px-2 py-1 font-medium">{t("plans.colDelivered")}</th>
-                        {canDeliver && (
-                          <th className="sticky right-0 bg-background px-2 py-1 font-medium" />
-                        )}
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {selectedPlan.lines.map((line) => (
-                        <tr key={line.line_id} className="border-t">
-                          <td className="whitespace-nowrap px-2 py-2">{line.date}</td>
-                          <td className="px-2 py-2">
-                            {line.slot_label} {line.deliver_time}
-                          </td>
-                          <td className="px-2 py-2">{line.product_name}</td>
-                          <td className="px-2 py-2">{formatQty(line.qty)}</td>
-                          <td className="px-2 py-2">{formatQty(line.delivered_qty)}</td>
-                          {canDeliver && (
-                            <td className="sticky right-0 bg-background px-2 py-2">
-                              {isSupplyLineFullyDelivered(line) ? (
-                                <span className="text-muted-foreground text-xs">
-                                  {t("plans.lineDelivered")}
-                                </span>
-                              ) : (
-                                <div className="space-y-1">
-                                  <div className="flex flex-wrap items-center gap-2">
-                                    <Input
-                                      aria-label={t("plans.deliverQty")}
-                                      aria-invalid={deliverErrors[line.line_id] ? true : undefined}
-                                      className="w-24"
-                                      inputMode="decimal"
-                                      value={deliverQty[line.line_id] ?? ""}
-                                      disabled={pendingKeys[`deliver:${line.line_id}`] === true}
-                                      onChange={(event) => {
-                                        setDeliverError(line.line_id, null);
-                                        setDeliverQty((current) => ({
-                                          ...current,
-                                          [line.line_id]: event.target.value,
-                                        }));
-                                      }}
-                                    />
-                                    <Button
-                                      type="button"
-                                      size="sm"
-                                      loading={pendingKeys[`deliver:${line.line_id}`] === true}
-                                      onClick={() => void deliver(line)}
-                                    >
-                                      {t("actions.deliver")}
-                                    </Button>
-                                  </div>
-                                  {deliverErrors[line.line_id] ? (
-                                    <p role="alert" className="text-destructive text-xs">
-                                      {deliverErrors[line.line_id]}
-                                    </p>
-                                  ) : null}
-                                </div>
-                              )}
-                            </td>
-                          )}
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-
-                <table className="w-full text-sm">
-                  <thead className="text-left">
-                    <tr>
-                      <th className="px-2 py-1 font-medium">{t("plans.colFolio")}</th>
-                      <th className="px-2 py-1 font-medium">{t("plans.colKind")}</th>
-                      <th className="px-2 py-1 font-medium">{t("plans.colTotal")}</th>
-                      <th className="px-2 py-1 font-medium">{t("plans.colPayStatus")}</th>
-                      {canReviewPay && <th className="px-2 py-1 font-medium" />}
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {selectedPlan.payments.map((payment) => (
-                      <tr key={payment.payment_id} className="border-t">
-                        <td className="px-2 py-2 font-mono">{payment.folio_reference}</td>
-                        <td className="px-2 py-2">{t(`kind.${payment.kind}`)}</td>
-                        <td className="px-2 py-2">
-                          {formatSupplyCentavos(payment.total_centavos)}
-                        </td>
-                        <td className="px-2 py-2">
-                          <StatusBadge
-                            intent={PAYMENT_STATUS_INTENT[payment.status]}
-                            label={t(`payStatus.${payment.status}`)}
-                            size="sm"
-                          />
-                        </td>
-                        {canReviewPay && (
-                          <td className="px-2 py-2 text-right">
-                            {payment.status === "ISSUED" && (
-                              <Button
-                                type="button"
-                                size="sm"
-                                onClick={() => setPayingPayment(payment)}
-                              >
-                                {t("actions.markPaid")}
-                              </Button>
-                            )}
-                          </td>
-                        )}
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            )}
-          </section>
+          </Collapsible>
 
           <section className="space-y-3">
             <h3 className="text-sm font-medium">{t("reports.kitchen")}</h3>

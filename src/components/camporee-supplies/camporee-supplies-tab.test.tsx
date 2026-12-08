@@ -164,6 +164,9 @@ describe("CamporeeSuppliesTab", () => {
 
     expect(await screen.findByText("INS20260001")).toBeInTheDocument();
     expect(screen.getByText("Panteras")).toBeInTheDocument();
+    // Catalog setup is folded under the plans; open it to see the products.
+    expect(screen.queryByText("Hielo")).not.toBeInTheDocument();
+    await userEvent.setup().click(screen.getByRole("button", { name: "Catálogo y horarios" }));
     expect(screen.getByText("Hielo")).toBeInTheDocument();
     expect(screen.queryByText("PED20260001")).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: /enviar plan/i })).not.toBeInTheDocument();

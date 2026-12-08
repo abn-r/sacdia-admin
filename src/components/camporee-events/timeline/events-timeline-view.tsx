@@ -50,7 +50,9 @@ export function EventsTimelineView({ camporeeId, data, readonly = false }: Props
   const noEvents = data.events.length === 0;
 
   return (
-    <div className="space-y-4">
+    // Sized by its container, not the viewport: the camporee detail shows the
+    // program in a half-width column.
+    <div className="@container space-y-4">
       <EventsToolbar
         data={data}
         camporeeId={camporeeId}
@@ -77,7 +79,7 @@ export function EventsTimelineView({ camporeeId, data, readonly = false }: Props
         </EmptyState>
       ) : (
         <>
-          <DataTableShell className="hidden md:block">
+          <DataTableShell className="hidden @3xl:block">
             <Table>
               <TableHeader>
                 <TableRow>
@@ -109,7 +111,7 @@ export function EventsTimelineView({ camporeeId, data, readonly = false }: Props
             </Table>
           </DataTableShell>
 
-          <div className="md:hidden">
+          <div className="@3xl:hidden">
             {groups.map(({ day, events }) => (
               <EventDayCard
                 key={day.id}

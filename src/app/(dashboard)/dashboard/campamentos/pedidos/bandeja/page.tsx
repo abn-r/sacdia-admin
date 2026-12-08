@@ -23,6 +23,10 @@ export default async function CamporeeOrderReviewPage({
   const t = await getTranslations("camporee_orders");
   const params = await searchParams;
   const rawOrderId = params.orderId;
+  const rawView = params.view;
+  const rawQuery = params.q;
+  const initialView = typeof rawView === "string" ? rawView : null;
+  const initialQuery = typeof rawQuery === "string" ? rawQuery : null;
   const orderId =
     typeof rawOrderId === "string" && rawOrderId.trim().length > 0
       ? rawOrderId.trim()
@@ -49,7 +53,11 @@ export default async function CamporeeOrderReviewPage({
         title={t("reviewPage.title")}
         description={t("reviewPage.description")}
       />
-      <CamporeeOrderReviewTray initialOrderId={orderId} />
+      <CamporeeOrderReviewTray
+        initialOrderId={orderId}
+        initialView={initialView}
+        initialQuery={initialQuery}
+      />
     </div>
   );
 }

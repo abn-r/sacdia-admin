@@ -3734,9 +3734,8 @@
       "service_credentials_review": "Counselor credentials",
       "club_enrollments_review": "Annual registrations",
       "role_requirements": "Role requirements",
-      "campamentos_plantillas": "Templates",
-      "campamentos_judges": "Judges",
-      "campamentos_pedidos_catalogo": "Order catalog",
+      "campamentos_plantillas": "Event templates",
+      "campamentos_pedidos_catalogo": "Item catalog",
       "campamentos_pedidos_bandeja": "Order inbox",
       "notifications_categories": "Categories",
       "catalogs_certifications": "Master Guide certifications",
@@ -3781,7 +3780,7 @@
       "reports_quarterly": "Quarterly reports",
       "reports_annual": "Annual reports",
       "campamentos": "Camporees",
-      "campamentos_list": "List",
+      "campamentos_list": "Camporees",
       "campamentos_list_local": "Local field",
       "campamentos_list_union": "Union",
       "materials": "Materials",
@@ -7740,6 +7739,277 @@
     "success": {
       "member_registered": "Member registered",
       "member_removed": "Member removed"
+    },
+    "phase": {
+      "label": {
+        "preparation": "Preparation",
+        "registration_open": "Registration open",
+        "registration_closed": "Registration closed",
+        "in_progress": "In progress",
+        "finished": "Finished"
+      },
+      "help": {
+        "preparation": "Details, venues, staff and events. Clubs cannot enroll yet.",
+        "registration_open": "Directors enroll their section and issue payment orders for their members.",
+        "registration_closed": "Sections are frozen. Judges and rubrics are assigned now.",
+        "in_progress": "Judges score from the app; the field hands out orders and supplies.",
+        "finished": "Read-only: results, standings and transactions."
+      },
+      "chipAria": "Phase: {phase}. See all phases",
+      "sheetTitle": "Camporee phases",
+      "sheetDescription": "The phase is calculated from the dates, in the camporee's time zone.",
+      "now": "Now",
+      "footnote": "Closing registration manually takes precedence over the date. It can only be reopened while no judges are assigned and there are no scores.",
+      "since": "From {date}",
+      "until": "Until {date}",
+      "range": "{start} – {end}"
+    },
+    "hub": {
+      "filterLabel": "Filter by phase",
+      "filterCurrent": "Upcoming and in progress",
+      "filterDone": "Finished",
+      "filterAll": "All",
+      "scopeLabel": "Scope",
+      "scopeAll": "Local and union",
+      "scopeLocal": "Local only",
+      "scopeUnion": "Union only",
+      "searchLabel": "Search camporee",
+      "searchPlaceholder": "Search by name or place",
+      "colCamporee": "Camporee",
+      "colOrganizer": "Organizer",
+      "colDates": "Dates",
+      "colSections": "Sections",
+      "colPhase": "Phase",
+      "colEnrolled": "Enrolled",
+      "colPending": "To review",
+      "colOpen": "Open",
+      "fieldsCount": "{count} fields",
+      "sectionsCount": "{count, plural, one {# section} other {# sections}}",
+      "peopleCount": "{count, plural, one {# person} other {# people}}",
+      "pendingTitle": "To review",
+      "groupInProgress": "In progress",
+      "groupRegistration": "Registration",
+      "groupPreparation": "Preparation",
+      "groupFinished": "Finished",
+      "loading": "Loading camporees",
+      "emptyTitle": "No camporees yet",
+      "emptyDescription": "When your field or union creates one, it will show up here with its phase and enrollment.",
+      "noResultsTitle": "No camporee matches",
+      "noResultsDescription": "Try another name or remove the filters.",
+      "clearFilters": "Remove filters",
+      "errorTitle": "We could not load the camporees",
+      "partialLocal": "We could not load the local camporees. The list is incomplete.",
+      "partialUnion": "We could not load the union camporees. The list is incomplete.",
+      "newCamporee": "New camporee",
+      "newLocal": "Local camporee",
+      "newUnion": "Union camporee",
+      "readOnlyLead": "Read-only.",
+      "readOnlyBody": "This camporee is organized by {owner}; you can view it but not edit it."
+    },
+    "panel": {
+      "tabs": {
+        "ahora": "Now",
+        "inscripciones": "Registrations",
+        "programa": "Program",
+        "logistica": "Logistics",
+        "puntuacion": "Scoring",
+        "datos": "Details"
+      },
+      "views": {
+        "summary": "Summary",
+        "pending": "To approve",
+        "members": "Members",
+        "clubs": "Sections",
+        "payments": "Payments",
+        "agenda": "Agenda",
+        "staff": "Staff",
+        "merchandise": "Orders",
+        "orders": "Payment orders"
+      },
+      "lead": {
+        "preparation": {
+          "title": "Preparation",
+          "sub": "Registration opens on {date}",
+          "subNoDate": "Set the dates to open registration"
+        },
+        "registration_open": {
+          "title": "Registration open",
+          "sub": "Closes on {date} · {count, plural, one {# section enrolled} other {# sections enrolled}}",
+          "subNoDate": "{count, plural, one {# section enrolled} other {# sections enrolled}}"
+        },
+        "registration_closed": {
+          "title": "Registration closed",
+          "sub": "{count, plural, one {# section frozen} other {# sections frozen}} · starts on {date}"
+        },
+        "in_progress": {
+          "title": "Today, {date}",
+          "sub": "Day {day} of {days} · {members, plural, one {# participant} other {# participants}}",
+          "subNoDay": "{members, plural, one {# participant} other {# participants}}"
+        },
+        "finished": {
+          "title": "Finished",
+          "sub": "{range} · read only"
+        }
+      },
+      "checklist": {
+        "title": "Before opening registration",
+        "dates": "Registration and payment dates",
+        "datesSet": "Set",
+        "datesMissing": "Missing",
+        "venues": "Venues",
+        "staff": "Staff",
+        "people": "{count, plural, one {# person} other {# people}}",
+        "unpublished": "Unpublished events",
+        "ofTotal": "{count} of {total}",
+        "articles": "Articles offered",
+        "hint": "An event needs a staff member in charge before it can be published."
+      },
+      "pending": {
+        "title": "Needs attention",
+        "noneTitle": "Nothing pending",
+        "noneText": "No late registrations or payments are waiting.",
+        "lateMember": "Late registration",
+        "lateClub": "Section to approve",
+        "latePayment": "Late payment",
+        "judgeGaps": "{count, plural, one {# event with sections without a judge} other {# events with sections without a judge}}",
+        "judgeGapsHint": "Assign a primary judge to every section",
+        "ordersToReview": "{count, plural, one {# order to review} other {# orders to review}}",
+        "ordersHint": "Article payment proofs",
+        "unpaidPlans": "{count, plural, one {# unpaid supply plan} other {# unpaid supply plans}}",
+        "unpaidPlansHint": "They freeze when each day starts"
+      },
+      "sections": {
+        "title": "Enrolled sections",
+        "preparationTitle": "Registration has not opened yet",
+        "preparationText": "Directors enroll their section from the app. You will see each section and its status here.",
+        "emptyTitle": "No sections enrolled",
+        "emptyText": "When a club enrolls its section, it will appear here.",
+        "frozenOn": "Frozen on {date}",
+        "manage": "Manage",
+        "countOf": "{shown} of {total}",
+        "showLess": "Show less",
+        "showAll": "Show all {count}",
+        "approved": "Approved",
+        "pending": "To approve",
+        "rejected": "Rejected"
+      },
+      "dates": {
+        "title": "Registration dates",
+        "opens": "Club registration opens",
+        "clubDeadline": "Club deadline",
+        "frozen": "Sections frozen",
+        "notYet": "Not yet",
+        "memberDeadline": "Member deadline",
+        "paymentDeadline": "Payment deadline",
+        "agendaFrom": "Agenda visible in the app",
+        "from": "from {date}",
+        "notSet": "Not set"
+      },
+      "data": {
+        "title": "Camporee details",
+        "edit": "Edit",
+        "dates": "Dates",
+        "place": "Place",
+        "openMap": "Open in Maps",
+        "sections": "Sections",
+        "cost": "Registration per person",
+        "free": "Free",
+        "description": "Description"
+      },
+      "money": {
+        "title": "Registration payments",
+        "open": "Open payments",
+        "paidMembers": "Members with approved payment",
+        "collected": "Collected",
+        "ordersToReview": "Payment orders to review",
+        "latePayments": "Late payments waiting",
+        "hint": "Each club issues its orders from the app; the local field reviews them in Finances › Payment orders."
+      },
+      "venues": {
+        "title": "Venues",
+        "add": "Add venue",
+        "loadFailed": "We could not load the venues",
+        "emptyTitle": "No venues yet",
+        "emptyText": "Add the places where the events will take place.",
+        "unionVenue": "Union venue",
+        "capacity": "Capacity {count}",
+        "events": "{count, plural, =0 {No events} one {# event} other {# events}}"
+      },
+      "staff": {
+        "title": "Staff",
+        "manage": "Manage",
+        "loadFailed": "We could not load the staff",
+        "emptyTitle": "No staff yet",
+        "emptyText": "Add the people who organize the camporee agenda.",
+        "hint": "Staff organize the agenda. Who scores is set in Scoring."
+      },
+      "orders": {
+        "title": "Article orders",
+        "openTray": "Open the tray",
+        "seeOrders": "See orders",
+        "unavailableTitle": "We could not load the orders",
+        "unavailableText": "Try again in a few minutes.",
+        "toReview": "To review",
+        "toDeliver": "Paid, to deliver",
+        "delivered": "Delivered",
+        "consultHint": "The local field collects and reviews orders; you can only consult them."
+      },
+      "agendaToday": {
+        "title": "Today's agenda",
+        "full": "See agenda",
+        "emptyTitle": "No events today",
+        "emptyText": "There are no events on the agenda for this day.",
+        "pts": "{points} pts"
+      },
+      "gate": {
+        "label": "Judges",
+        "title": "Club registration must be closed first",
+        "bodyOpen": "Judges, rubrics and scores work on frozen sections. Close registration once all sections are in; today there are {count}.",
+        "bodyNotOpen": "Judges, rubrics and scores work on frozen sections. Registration has not opened yet."
+      },
+      "roster": {
+        "title": "Camporee judges",
+        "viewAll": "View all",
+        "loadFailed": "We could not load the judges",
+        "emptyTitle": "No judges yet",
+        "emptyText": "Add judges from Scoring.",
+        "assignments": "{count, plural, one {# assignment} other {# assignments}}",
+        "unassigned": "Unassigned",
+        "countOf": "{shown} of {total}"
+      },
+      "progress": {
+        "title": "Scoring progress",
+        "register": "Enter score",
+        "emptyTitle": "No scoring events",
+        "emptyText": "Turn on scoring in an event and define its rubrics.",
+        "meter": "{done} of {total}",
+        "startsOn": "Starts on {date}",
+        "notStarted": "Not started yet",
+        "sheetTitle": "Enter score",
+        "sheetDescription": "Manual score by the local field: who entered it and why is recorded."
+      },
+      "standings": {
+        "title": "Standings",
+        "viewFull": "View full table",
+        "emptyTitle": "No scores yet",
+        "emptyText": "The table fills in when judges submit the first score, from {date}.",
+        "partial": "Partial result",
+        "byEvent": "Score by event"
+      },
+      "assign": {
+        "title": "Judge assignment",
+        "hint": "Only the primary judge submits the score from the app",
+        "colEvent": "Scored event",
+        "colJudges": "Primary judge per section",
+        "eventMeta": "{rubrics, plural, one {# rubric} other {# rubrics}} · {points} pts",
+        "coverageAll": "All sections",
+        "coverageNone": "No judges",
+        "coverageGaps": "{count} without judge",
+        "sheetTitle": "Judges · {event}"
+      },
+      "supplies": {
+        "title": "Kitchen supplies"
+      }
     }
   },
   "resources": {
@@ -12855,7 +13125,7 @@
     },
     "reviewPage": {
       "title": "Order review tray",
-      "description": "Review merchandise order payment proofs"
+      "description": "Payment proofs and item deliveries for the camporees of your field."
     },
     "gate": {
       "forbiddenTitle": "Access restricted",
@@ -13038,6 +13308,77 @@
       "ordersClosed": "Order window has closed",
       "productScopeInvalid": "Choose the product's owner territory",
       "optionForbidden": "The size is invalid, already exists, or already has orders and cannot be renamed."
+    },
+    "inbox": {
+      "views": {
+        "review": "To review",
+        "deliver": "To deliver",
+        "rejected": "Rejected",
+        "waiting": "Awaiting payment",
+        "closed": "Closed"
+      },
+      "viewLabel": "View",
+      "loading": "Loading orders",
+      "errorTitle": "We couldn't load the tray",
+      "searchLabel": "Search orders",
+      "searchPlaceholder": "Folio, club or person",
+      "camporeeFilter": "Camporee",
+      "allCamporees": "All camporees",
+      "camporeeFallback": "Camporee {id}",
+      "today": "Today {time}",
+      "yesterday": "Yesterday {time}",
+      "articles": "{count, plural, one {# item} other {# items}}",
+      "cols": {
+        "order": "Order",
+        "issuedBy": "Issued by",
+        "received": "Received"
+      },
+      "empty": {
+        "reviewTitle": "All reviewed",
+        "reviewDescription": "No proofs left to review. Paid orders move to \"To deliver\".",
+        "otherTitle": "Nothing in this view",
+        "otherDescription": "Try another view or search by folio."
+      },
+      "sheet": {
+        "rejectReason": "Rejection reason:",
+        "rejectedNoReason": "Proof rejected. The club can upload another proof.",
+        "proofFile": "Proof {folio}",
+        "proofUploaded": "Uploaded {date}",
+        "viewProof": "View",
+        "compareHint": "Compare the amount on the proof with the total: <b>{total}</b>.",
+        "linesHint": "{count, plural, one {# line} other {# lines}} in each member's name",
+        "size": "size {size}",
+        "pieces": "{count} pieces",
+        "orderBlock": "Order",
+        "issuedBy": "Issued by",
+        "section": "Section",
+        "collects": "Collected by",
+        "deliveredNote": "The director hands each item to its member from the app.",
+        "opensNext": "When done, the next one opens",
+        "reject": "Reject…",
+        "approve": "Approve payment",
+        "authorize": "Authorize without proof…",
+        "deliver": "Delivered to the section",
+        "close": "Close"
+      },
+      "reject": {
+        "title": "Reject the proof for {folio}?",
+        "description": "The club can upload another proof. The reason is required and the club will see it in the app.",
+        "label": "What needs fixing",
+        "confirm": "Reject"
+      },
+      "authorize": {
+        "title": "Authorize {folio} without proof?",
+        "description": "The order becomes paid for {amount} with no file. Who authorized it is recorded.",
+        "label": "Reason for the exception",
+        "confirm": "Authorize"
+      },
+      "toasts": {
+        "approved": "Payment approved: {folio}. Moves to \"To deliver\".",
+        "rejected": "Proof rejected: {folio}.",
+        "authorized": "{folio} authorized without proof.",
+        "delivered": "{folio} delivered to the section."
+      }
     }
   },
   "payment_obligations": {

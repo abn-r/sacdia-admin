@@ -197,7 +197,24 @@ export type CamporeeOrder = {
   lines: CamporeeOrderLine[];
   summary: CamporeeOrderSummaryItem[];
   distribution_status: CamporeeOrderDistributionStatus;
+  /** Display names resolved by the API in the same query (null when unknown). */
+  club_name?: string | null;
+  section_name?: string | null;
+  camporee_name?: string | null;
+  issued_by_name?: string | null;
+  /** From the latest proof when it is REJECTED; null otherwise. */
+  rejection_reason?: string | null;
+  rejected_at?: string | null;
+  rejected_by_name?: string | null;
 };
+
+/** `view` of `GET /camporee-orders/review-queue`. */
+export type CamporeeOrderReviewQueueView =
+  | "review"
+  | "deliver"
+  | "awaiting_payment"
+  | "rejected"
+  | "closed";
 
 export type CamporeeOrderListFilters = {
   camporee_id?: number;

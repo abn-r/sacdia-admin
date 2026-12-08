@@ -50,8 +50,12 @@ import { Label } from "@/components/ui/label";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { UserAvatar } from "@/components/users/user-avatar";
-import { DataTableShell } from "@/components/shared/data-table-shell";
-import { EmptyState } from "@/components/shared/empty-state";
+import {
+  Group,
+  GroupLabel,
+  LabelButton,
+  StateRow,
+} from "@/components/camporees/camporee-panel-ui";
 import {
   addCamporeeJudgeAction,
   removeCamporeeJudgeAction,
@@ -450,126 +454,105 @@ export function CamporeeJudgesPanel({
   }
 
   return (
-    <section className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-2.5">
-          <div>
-            <h3 className="text-base font-semibold tracking-tight">{t("rosterTitle")}</h3>
-            <p className="text-xs text-muted-foreground">
-              {t("rosterSubtitle", { count: judgeList.length })}
-            </p>
-          </div>
-        </div>
+    <section>
+      <GroupLabel
+        aside={
+          canEdit ? (
+            <LabelButton onClick={() => setAddOpen(true)}>{t("addButton")}</LabelButton>
+          ) : undefined
+        }
+      >
+        {t("rosterTitle")}
+        <span className="ml-1.5 font-normal tabular-nums">{judgeList.filter((j) => j.active).length}</span>
+      </GroupLabel>
 
-        <div className="flex items-center gap-2">
-          <StatusBadge
-            intent={judgeList.length > 0 ? "success" : "neutral"}
-            size="sm"
-            label={t("rosterCount", { count: judgeList.length })}
-          />
-          {canEdit && (
-            <Button
-              type="button"
-              size="sm"
-              className="gap-1.5 rounded-full"
-              onClick={() => setAddOpen(true)}
-            >
-              <UserPlus className="size-4" aria-hidden />
-              {t("addButton")}
-            </Button>
-          )}
-        </div>
-      </div>
+      {judgeCandidatesError && (
+        <p className="mb-2 text-sm text-destructive" role="alert">
+          {judgeCandidatesError}
+        </p>
+      )}
+      {rowError && <p className="mb-2 text-sm text-destructive">{rowError}</p>}
 
-      {rowError && <p className="text-sm text-destructive">{rowError}</p>}
-
-      <DataTableShell>
+      <Group>
         {judgeList.length === 0 ? (
-          <div className="p-8">
-            <EmptyState
-              icon={UserPlus}
-              title={t("emptyRosterTitle")}
-              description={t("emptyRosterDescription")}
-              variant="no-results"
-            />
-          </div>
+          <StateRow icon={UserPlus} title={t("emptyRosterTitle")} text={t("emptyRosterDescription")} />
         ) : (
-          <ul className="divide-y divide-border/60">
-            {judgeList.map((judge) => {
-              const candidate = candidateByUserId.get(judge.user_id);
-              const displayName = judge.name || candidate?.full_name || judge.user_id;
-              const email = judge.email ?? candidate?.email ?? null;
-              const image = judge.user_image ?? candidate?.user_image ?? null;
-              const isActive = judge.active;
+          <ul className="divide-y">
+          {judgeList.map((judge) => {
+            const candidate = candidateByUserId.get(judge.user_id);
+            const displayName = judge.name || candidate?.full_name || judge.user_id;
+            const email = judge.email ?? candidate?.email ?? null;
+            const image = judge.user_image ?? candidate?.user_image ?? null;
+            const isActive = judge.active;
 
-              return (
-                <li
-                  key={judge.camporee_judge_id}
-                  className="flex items-center gap-3 px-4 py-3.5 transition-colors duration-150 hover:bg-muted/40 active:bg-muted/60"
-                >
-                  <UserAvatar
-                    src={image}
-                    name={displayName}
-                    email={email}
-                    size={40}
+            return (
+              <li
+                key={judge.camporee_judge_id}
+                className="flex items-center gap-3 px-4 py-3.5 transition-colors duration-150 hover:bg-muted/40 active:bg-muted/60"
+              >
+                <UserAvatar
+                  src={image}
+                  name={displayName}
+                  email={email}
+                  size={40}
+                />
+                <div className="min-w-0 flex-1">
+                  <p className="truncate text-sm font-medium tracking-tight">
+                    {displayName}
+                  </p>
+                  <p className="truncate text-xs text-muted-foreground">
+                    {email || "—"}
+                  </p>
+                  {judge.notes ? (
+                    <p className="mt-0.5 truncate text-2xs text-muted-foreground/80">
+                      {judge.notes}
+                    </p>
+                  ) : null}
+                </div>
+                {/* Only the exception is marked: an active judge needs no badge. */}
+                {!isActive && (
+                  <StatusBadge
+                    intent="neutral"
+                    size="xs"
+                    label={judge.status || t("statusInactive")}
                   />
-                  <div className="min-w-0 flex-1">
-                    <p className="truncate text-sm font-medium tracking-tight">
-                      {displayName}
-                    </p>
-                    <p className="truncate text-xs text-muted-foreground">
-                      {email || "—"}
-                    </p>
-                    {judge.notes ? (
-                      <p className="mt-0.5 truncate text-2xs text-muted-foreground/80">
-                        {judge.notes}
-                      </p>
-                    ) : null}
-                  </div>
-                  {/* Only the exception is marked: an active judge needs no badge. */}
-                  {!isActive && (
-                    <StatusBadge
-                      intent="neutral"
-                      size="xs"
-                      label={judge.status || t("statusInactive")}
-                    />
-                  )}
-                  {canEdit && (
-                    <DropdownMenu>
-                      <DropdownMenuTrigger asChild>
-                        <Button
-                          type="button"
-                          variant="ghost"
-                          size="icon-sm"
-                          className="shrink-0"
-                          disabled={isPending}
-                          aria-label={t("rowActions")}
-                        >
-                          <MoreHorizontal className="size-4" aria-hidden />
-                        </Button>
-                      </DropdownMenuTrigger>
-                      <DropdownMenuContent align="end" className="w-44">
-                        <DropdownMenuItem onSelect={() => openEdit(judge)}>
-                          <Pencil className="size-4" aria-hidden />
-                          {t("editNotes")}
-                        </DropdownMenuItem>
-                        <DropdownMenuItem
-                          variant="destructive"
-                          disabled={isPending}
-                          onSelect={() => setRemovingJudge(judge)}
-                        >
-                          <Trash2 className="size-4" aria-hidden />
-                          {t("removeJudge")}
-                        </DropdownMenuItem>
-                      </DropdownMenuContent>
-                    </DropdownMenu>
-                  )}
-                </li>
-              );
-            })}
-          </ul>
+                )}
+                {canEdit && (
+                  <DropdownMenu>
+                    <DropdownMenuTrigger asChild>
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="icon-sm"
+                        className="shrink-0"
+                        disabled={isPending}
+                        aria-label={t("rowActions")}
+                      >
+                        <MoreHorizontal className="size-4" aria-hidden />
+                      </Button>
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent align="end" className="w-44">
+                      <DropdownMenuItem onSelect={() => openEdit(judge)}>
+                        <Pencil className="size-4" aria-hidden />
+                        {t("editNotes")}
+                      </DropdownMenuItem>
+                      <DropdownMenuItem
+                        variant="destructive"
+                        disabled={isPending}
+                        onSelect={() => setRemovingJudge(judge)}
+                      >
+                        <Trash2 className="size-4" aria-hidden />
+                        {t("removeJudge")}
+                      </DropdownMenuItem>
+                    </DropdownMenuContent>
+                  </DropdownMenu>
+                )}
+              </li>
+            );
+          })}
+        </ul>
         )}
-      </DataTableShell>
+      </Group>
 
       {/* Add judge modal — closes on success with toast feedback */}
       <Dialog open={addOpen} onOpenChange={handleAddOpenChange}>

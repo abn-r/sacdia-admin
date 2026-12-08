@@ -168,8 +168,20 @@ describe("camporee-orders API client", () => {
 
     const result = await getCamporeeOrdersReviewQueue();
 
-    expect(mockApiRequest).toHaveBeenCalledWith("/camporee-orders/review-queue");
+    expect(mockApiRequest).toHaveBeenCalledWith("/camporee-orders/review-queue", {
+      params: undefined,
+    });
     expect(result[0]?.status).toBe("PROOF_SUBMITTED");
+  });
+
+  it("asks the review queue for one view", async () => {
+    mockApiRequest.mockResolvedValue({ status: "success", data: [], counts: {} });
+
+    await getCamporeeOrdersReviewQueue("awaiting_payment");
+
+    expect(mockApiRequest).toHaveBeenCalledWith("/camporee-orders/review-queue", {
+      params: { view: "awaiting_payment" },
+    });
   });
 
   it("unwraps order detail statuses used by admin review", async () => {
