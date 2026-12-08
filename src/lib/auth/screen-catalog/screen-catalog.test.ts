@@ -263,14 +263,38 @@ describe("users screen", () => {
     expect(
       canCapability(buildUser(["super-admin"], []), "users", "update_admin"),
     ).toBe(true);
-    // `users.update_admin_fields` is published for super-admin and admin only.
+    // The backend publishes `users.update_admin_fields` for assistant-admin too
+    // (it manages users like admin, decision 2026-11-05).
     expect(
       canCapability(
         buildUser(["assistant-admin"], ["users:update_admin"]),
         "users",
         "update_admin",
       ),
-    ).toBe(false);
+    ).toBe(true);
+  });
+
+  it("lets assistant-admin enter Usuarios like admin", () => {
+    const assistant = buildUser(["assistant-admin"], ["users:read", "users:read_detail"]);
+    expect(canViewScreen(assistant, "users")).toBe(true);
+    expect(canCapability(assistant, "users", "view_detail")).toBe(true);
+  });
+
+  it("gates the roles group and the history by admin scope, not by territory roles", () => {
+    const readRoles = ["roles:read", "users:read_detail"];
+    for (const role of ["admin", "assistant-admin"]) {
+      const user = buildUser([role], readRoles);
+      expect(canCapability(user, "users", "roles.read"), role).toBe(true);
+      expect(canCapability(user, "users", "history.read"), role).toBe(true);
+      // Assigning global roles stays super-admin only.
+      expect(canCapability(user, "users", "roles.mutate_global"), role).toBe(false);
+    }
+    expect(canCapability(buildUser(["super-admin"], []), "users", "roles.mutate_global")).toBe(true);
+    for (const role of ["director-lf", "director-union", "director-dia"]) {
+      const user = buildUser([role], readRoles);
+      expect(canCapability(user, "users", "roles.read"), role).toBe(false);
+      expect(canCapability(user, "users", "history.read"), role).toBe(false);
+    }
   });
 
   it("accepts the legacy OR for sensitive families", () => {

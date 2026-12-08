@@ -34,7 +34,6 @@ import {
   isGlobalCategoryRole,
   type SystemRoleGroups,
 } from "@/lib/users/role-buckets";
-import { PLATFORM_ADMIN_ROLES } from "@/lib/auth/roles";
 import { useCanCapability } from "@/lib/auth/screen-catalog/use-screen-access";
 import type { Role, UserRole } from "@/lib/rbac/types";
 
@@ -42,17 +41,6 @@ interface UserRolesPanelProps {
   userId: string;
   initialUserRoles: UserRole[];
   allRoles: Role[];
-}
-
-/** Platform administration roles: data about role rows (`PLATFORM_ADMIN_ROLES`). */
-const PLATFORM_ADMIN_ROLE_SET: ReadonlySet<string> = new Set(PLATFORM_ADMIN_ROLES);
-
-/**
- * Platform administration roles are granted and revoked only by an actor
- * holding `rbac.mutate_global_roles` (backend RBAC_ROLE_SUPER_ADMIN_ONLY).
- */
-function canMutateRole(roleName: string, canMutateGlobalRoles: boolean): boolean {
-  return canMutateGlobalRoles || !PLATFORM_ADMIN_ROLE_SET.has(roleName);
 }
 
 const ROLE_VARIANT_MAP: Record<string, "default" | "destructive" | "secondary" | "outline"> = {
@@ -71,7 +59,9 @@ export function UserRolesPanel({
   allRoles,
 }: UserRolesPanelProps) {
   const t = useTranslations("rbac");
-  const actorIsSuperAdmin = useCanCapability("users", "roles.mutate_global");
+  // Assigning and removing global roles is super-admin only (backend
+  // `@GlobalRoles(SUPER_ADMIN)`); everyone else who reaches this panel reads it.
+  const canMutate = useCanCapability("users", "roles.mutate_global");
   const translateRole = useRoleLabel();
   const [userRoles, setUserRoles] = useState<UserRole[]>(initialUserRoles);
   const [addDialogOpen, setAddDialogOpen] = useState(false);
@@ -86,12 +76,9 @@ export function UserRolesPanel({
 
   const assignedRoleIds = new Set(systemUserRoles.map((ur) => ur.roles.role_id));
 
-  const availableRoles = systemAssignableRoles.filter(
-    (r) =>
-      r.active &&
-      !assignedRoleIds.has(r.role_id) &&
-      canMutateRole(r.role_name, actorIsSuperAdmin),
-  );
+  const availableRoles = canMutate
+    ? systemAssignableRoles.filter((r) => r.active && !assignedRoleIds.has(r.role_id))
+    : [];
 
   const filteredRoles = availableRoles.filter(
     (r) =>
@@ -199,6 +186,9 @@ export function UserRolesPanel({
           )}
         </CardHeader>
         <CardContent>
+          {!canMutate ? (
+            <p className="mb-3 text-muted-foreground text-xs">{t("userRolesPanel.readOnlyNote")}</p>
+          ) : null}
           {systemUserRoles.length === 0 ? (
             <div className="flex flex-col items-center gap-3 py-6 text-center">
               <ShieldAlert className="size-8 text-muted-foreground/40" />
@@ -222,7 +212,7 @@ export function UserRolesPanel({
               groups={systemRoleGroups}
               isPending={isPending}
               onRemove={setRoleToRemove}
-              actorIsSuperAdmin={actorIsSuperAdmin}
+              canRemove={canMutate}
               t={t}
               translateRole={translateRole}
             />
@@ -350,14 +340,14 @@ function SystemRoleGroupsList({
   groups,
   isPending,
   onRemove,
-  actorIsSuperAdmin,
+  canRemove,
   t,
   translateRole,
 }: {
   groups: SystemRoleGroups;
   isPending: boolean;
   onRemove: (role: UserRole) => void;
-  actorIsSuperAdmin: boolean;
+  canRemove: boolean;
   t: RbacTranslator;
   translateRole: RoleTranslator;
 }) {
@@ -398,7 +388,7 @@ function SystemRoleGroupsList({
                 className="gap-1.5 pr-1 text-xs"
               >
                 {translateRole(ur.roles.role_name)}
-                {canMutateRole(ur.roles.role_name, actorIsSuperAdmin) ? (
+                {canRemove ? (
                 <button
                   type="button"
                   onClick={() => onRemove(ur)}

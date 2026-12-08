@@ -39,6 +39,9 @@ const users = [
     paternal_last_name: "Núñez",
     active: true,
     roles: ["coordinator"],
+    club_assignments: [
+      { role_name: "member", status: "active", club_name: "Club Orión", section_name: "Conquistadores" },
+    ],
     post_registration: { complete: true },
     created_at: "2026-04-02T10:00:00Z",
   },
@@ -49,7 +52,12 @@ const users = [
     paternal_last_name: "Cárdenas",
     active: true,
     roles: [],
-    post_registration: { complete: false },
+    post_registration: {
+      complete: false,
+      profile_picture_complete: true,
+      personal_info_complete: true,
+      club_selection_complete: false,
+    },
     created_at: "2026-11-09T10:00:00Z",
   },
   {
@@ -59,13 +67,23 @@ const users = [
     paternal_last_name: "Montes",
     active: false,
     roles: [],
-    post_registration: { complete: true },
+    post_registration: { complete: false },
     created_at: "2026-11-12T10:00:00Z",
+  },
+  {
+    user_id: "u-4",
+    email: null,
+    name: "Lía",
+    paternal_last_name: "Reyes",
+    active: true,
+    roles: [],
+    post_registration: { complete: true },
+    created_at: "2026-11-14T10:00:00Z",
   },
 ];
 
 async function renderTable(props: Partial<React.ComponentProps<typeof UsersTable>> = {}) {
-  const ui = await UsersTable({ users, showAdministrativeCompletion: true, ...props });
+  const ui = await UsersTable({ users, ...props });
   return render(
     <NextIntlClientProvider locale="es" messages={baseMessages as never}>
       {ui}
@@ -76,18 +94,34 @@ async function renderTable(props: Partial<React.ComponentProps<typeof UsersTable
 describe("UsersTable", () => {
   afterEach(cleanup);
 
-  it("marks only the exceptions: Pendiente and Inactivo, never Activo or Completo", async () => {
+  it("shows Activa as plain text and every other state as a chip with one state per row", async () => {
     await renderTable();
     const table = screen.getByRole("table");
-    expect(within(table).getAllByText("Pendiente")).toHaveLength(1);
-    expect(within(table).getAllByText("Inactivo")).toHaveLength(1);
-    expect(within(table).queryByText("Activo")).not.toBeInTheDocument();
-    expect(within(table).queryByText("Completo")).not.toBeInTheDocument();
+    // Paola and Lía are active (plain text), Sofía has 2 of 3, Iker is deactivated.
+    expect(within(table).getAllByText("Activa")).toHaveLength(2);
+    expect(within(table).getAllByText("Post-registro 2 de 3")).toHaveLength(1);
+    // Deactivated wins over the unfinished post-registration.
+    expect(within(table).getAllByText("Desactivada")).toHaveLength(1);
+    expect(within(table).queryByText(/Post-registro 0 de 3/)).not.toBeInTheDocument();
+  });
+
+  it("shows club and section of the main assignment", async () => {
+    await renderTable();
+    const table = screen.getByRole("table");
+    expect(within(table).getByText("Club Orión")).toBeInTheDocument();
+    expect(within(table).getByText("Conquistadores")).toBeInTheDocument();
+  });
+
+  it("a person without email never shows a dash: the chip says whose account they use", async () => {
+    await renderTable();
+    const table = screen.getByRole("table");
+    expect(within(table).getAllByText("Sin correo · usa la cuenta del tutor")).toHaveLength(1);
+    expect(within(table).getByText("paola.nunez@correo.test")).toBeInTheDocument();
   });
 
   it("gives every row one actions menu", async () => {
     await renderTable();
-    expect(within(screen.getByRole("table")).getAllByRole("button", { name: /Acciones de/ })).toHaveLength(3);
+    expect(within(screen.getByRole("table")).getAllByRole("button", { name: /Acciones de/ })).toHaveLength(4);
   });
 
   it("dates rows with the panel locale", async () => {

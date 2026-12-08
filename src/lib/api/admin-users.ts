@@ -59,6 +59,10 @@ export type AdminUser = {
     name?: string | null;
   } | null;
   roles?: string[];
+  /** Global (system) roles only; `roles` mixes them with club roles. */
+  global_roles?: string[];
+  /** Latest active operational enrollment, or null. */
+  current_class?: { name?: string | null; asset_code?: string | null } | null;
   club_assignments?: Array<{
     assignment_id?: string | null;
     role_name?: string | null;
@@ -258,7 +262,22 @@ export type AdminUserDetail = AdminUser & {
    * `false` (no resend action).
    */
   invitation_pending?: boolean;
+  /**
+   * How the person signs in: `password` first, then social providers
+   * (`google`, `apple`). Absent while the backend is behind (unknown).
+   */
+  sign_in_methods?: string[];
+  /** The class the person is enrolled in now (summary "Clase actual"); null when none. */
+  current_enrollment?: AdminCurrentEnrollment | null;
   scope?: ScopeMeta | null;
+};
+
+export type AdminCurrentEnrollment = {
+  enrollment_id: number;
+  class_id: number;
+  class_name: string | null;
+  ecclesiastical_year_id: number;
+  investiture_status: string;
 };
 
 export type AdminUsersResult = {
@@ -662,12 +681,22 @@ function normalizeAdminUser(item: Record<string, unknown>): AdminUser | null {
           }
         : null,
     roles: uniqueRoles,
+    global_roles: Array.isArray(item.global_roles)
+      ? item.global_roles.map(pickString).filter((role): role is string => Boolean(role))
+      : [],
+    current_class: normalizeCurrentClass(item.current_class),
     club_assignments: normalizeClubAssignments(item.club_assignments),
     users_roles: usersRoles,
     post_registration: normalizePostRegistration(item.post_registration),
     created_at: pickString(item.created_at) ?? pickString(item.createdAt),
     updated_at: pickString(item.updated_at) ?? pickString(item.updatedAt),
   };
+}
+
+function normalizeCurrentClass(value: unknown): AdminUser["current_class"] {
+  const record = asRecord(value);
+  const name = pickString(record?.name);
+  return name ? { name, asset_code: pickString(record?.asset_code) } : null;
 }
 
 function extractRawUsersList(payload: unknown): unknown[] {
@@ -912,6 +941,25 @@ function normalizeFamilyAccess(value: unknown): AdminFamilyAccess | null {
   };
 }
 
+function normalizeCurrentEnrollment(value: unknown): AdminCurrentEnrollment | null {
+  const record = asRecord(value);
+  if (!record) {
+    return null;
+  }
+  const enrollmentId = pickNumber(record.enrollment_id);
+  const classId = pickNumber(record.class_id);
+  if (enrollmentId === null || classId === null) {
+    return null;
+  }
+  return {
+    enrollment_id: enrollmentId,
+    class_id: classId,
+    class_name: pickString(record.class_name),
+    ecclesiastical_year_id: pickNumber(record.ecclesiastical_year_id) ?? 0,
+    investiture_status: pickString(record.investiture_status) ?? "IN_PROGRESS",
+  };
+}
+
 function normalizeDetailPayload(payload: unknown): AdminUserDetail | null {
   const record = readRecordAtPath(payload, ["data"]) ?? asRecord(payload);
   if (!record) {
@@ -945,6 +993,10 @@ function normalizeDetailPayload(payload: unknown): AdminUserDetail | null {
     guardianships: normalizeGuardianships(record.guardianships),
     family_access: normalizeFamilyAccess(record.family_access),
     invitation_pending: pickBoolean(record.invitation_pending) === true,
+    sign_in_methods: Array.isArray(record.sign_in_methods)
+      ? record.sign_in_methods.filter((method): method is string => typeof method === "string")
+      : undefined,
+    current_enrollment: normalizeCurrentEnrollment(record.current_operational_enrollment),
     scope: normalizeScope(record.scope),
   };
 }
@@ -1269,6 +1321,130 @@ export async function listAdminUserSessionsFromClient(
       },
     ];
   });
+}
+
+/**
+ * GET /admin/users/:userId/mfa/status
+ * Whether the person has two-step verification enrolled. `users:update_admin`.
+ */
+export async function getAdminUserMfaStatusFromClient(userId: string): Promise<boolean> {
+  const payload = await apiRequestFromClient<unknown>(
+    `/admin/users/${encodeURIComponent(userId)}/mfa/status`,
+  );
+  const data = asRecord(unwrapData<unknown>(payload));
+  return data?.mfaEnabled === true;
+}
+
+/**
+ * DELETE /admin/users/:userId/mfa
+ * Admin override: the person enrolls again at the next panel sign-in. 400
+ * `ADMIN_USER_MFA_NOT_ENABLED` when there is nothing to reset; 403
+ * `GUARD_PERMISSION_DENIED` for a peer, a higher tier or the own account.
+ */
+export async function resetAdminUserMfaFromClient(userId: string): Promise<void> {
+  await apiRequestFromClient<unknown>(`/admin/users/${encodeURIComponent(userId)}/mfa`, {
+    method: "DELETE",
+  });
+}
+
+/**
+ * POST /admin/users/:userId/password
+ * Sets a new password without the current one; the sessions stay open. 404 is
+ * "no credential account" (Google sign-in), 400 the password rule. The
+ * password is sent once and never stored by the client.
+ */
+export async function setAdminUserPasswordFromClient(
+  userId: string,
+  newPassword: string,
+): Promise<void> {
+  await apiRequestFromClient<unknown>(`/admin/users/${encodeURIComponent(userId)}/password`, {
+    method: "POST",
+    body: { newPassword },
+  });
+}
+
+/**
+ * DELETE /admin/users/:userId/sessions
+ * Closes every open session; answers how many were revoked.
+ */
+export async function revokeAllAdminUserSessionsFromClient(userId: string): Promise<number> {
+  const payload = await apiRequestFromClient<unknown>(
+    `/admin/users/${encodeURIComponent(userId)}/sessions`,
+    { method: "DELETE" },
+  );
+  const data = asRecord(unwrapData<unknown>(payload));
+  return typeof data?.revokedCount === "number" ? data.revokedCount : 0;
+}
+
+// ─── History ────────────────────────────────────────────────────────────────
+
+export type AdminUserHistoryActor = {
+  user_id: string;
+  name: string | null;
+  paternal_last_name: string | null;
+};
+
+/** Whitelisted facts of an event: `fields` is a comma-joined string of column names, `count` an integer. */
+export type AdminUserHistoryDetails = Record<string, string | number | boolean | null>;
+
+export type AdminUserHistoryItem = {
+  audit_log_id: string;
+  /** Stable event code the panel words; unknown codes get a generic label. */
+  kind: string;
+  actor: AdminUserHistoryActor | null;
+  created_at: string;
+  details: AdminUserHistoryDetails | null;
+};
+
+export type AdminUserHistoryPage = {
+  items: AdminUserHistoryItem[];
+  next_cursor: string | null;
+};
+
+/**
+ * GET /admin/users/:userId/history?limit=&cursor=
+ * Super-admin, admin and assistant-admin only (403 for territory roles); 400
+ * VALIDATION_FAILED on a bad cursor; 404 ADMIN_USER_NOT_FOUND outside scope.
+ */
+export async function getAdminUserHistoryFromClient(
+  userId: string,
+  opts: { limit?: number; cursor?: string | null } = {},
+): Promise<AdminUserHistoryPage> {
+  const params = new URLSearchParams();
+  if (opts.limit) params.set("limit", String(opts.limit));
+  if (opts.cursor) params.set("cursor", opts.cursor);
+  const qs = params.toString();
+  const payload = await apiRequestFromClient<unknown>(
+    `/admin/users/${encodeURIComponent(userId)}/history${qs ? `?${qs}` : ""}`,
+  );
+  const data = asRecord(unwrapData<unknown>(payload));
+  const rows = Array.isArray(data?.items) ? data.items : [];
+  const items = rows.flatMap((item): AdminUserHistoryItem[] => {
+    const row = asRecord(item);
+    const id = row ? pickString(row.audit_log_id) : null;
+    const createdAt = row ? pickString(row.created_at) : null;
+    if (!row || !id || !createdAt) {
+      return [];
+    }
+    const actor = asRecord(row.actor);
+    const details = asRecord(row.details);
+    return [
+      {
+        audit_log_id: id,
+        kind: pickString(row.kind) ?? "",
+        actor: actor
+          ? {
+              user_id: pickString(actor.user_id) ?? "",
+              name: pickString(actor.name),
+              paternal_last_name: pickString(actor.paternal_last_name),
+            }
+          : null,
+        created_at: createdAt,
+        details: details ? (details as AdminUserHistoryDetails) : null,
+      },
+    ];
+  });
+  return { items, next_cursor: pickString(data?.next_cursor) };
 }
 
 export type UpdateAdminUserPayload = {

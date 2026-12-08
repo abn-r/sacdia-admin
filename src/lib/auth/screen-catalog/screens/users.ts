@@ -7,6 +7,7 @@ import {
   GUARDIANSHIP_UPDATE,
   POST_REGISTRATION_READ,
   REGISTRATION_COMPLETE,
+  ROLES_READ,
   USERS_BULK_CREATE,
   USERS_CREATE,
   USERS_READ,
@@ -62,6 +63,20 @@ export const usersScreen: ScreenDefinition = {
       id: "update_admin",
       kind: "section",
       gate: capabilityAccess("users.update_admin_fields", [USERS_UPDATE_ADMIN]),
+    },
+    {
+      // GET /admin/rbac/users/:userId/roles is `@GlobalRoles('admin', 'super-admin')`
+      // + `roles:read`; territory roles get 403, so they never see the roles group.
+      id: "roles.read",
+      kind: "section",
+      gate: capabilityAccess("users.update_admin_fields", [ROLES_READ]),
+    },
+    {
+      // GET /admin/users/:userId/history: class-level admin fence (admin,
+      // assistant-admin, super-admin) + `users:read_detail`.
+      id: "history.read",
+      kind: "section",
+      gate: capabilityAccess("users.update_admin_fields", [USERS_READ_DETAIL]),
     },
     {
       // POST/DELETE /admin/rbac/users/:userId/roles for platform admin roles

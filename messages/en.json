@@ -1684,16 +1684,20 @@
             "alreadyAccepted": "This person already accepted their invitation.",
             "cooldown": "Wait a minute before resending again, or the hourly limit was reached.",
             "unavailable": "Email sending is unavailable right now.",
-            "forbidden": "You don't have permission to resend this invitation.",
+            "forbidden": "You cannot manage this account: it holds a role equal to or above yours.",
             "notFound": "We couldn't find this user. Refresh the list.",
-            "generic": "We couldn't resend the invitation."
+            "generic": "We couldn't resend the invitation.",
+            "notApplicable": "This person has no email: they sign in with their guardian's account, so there is no invitation to resend."
           },
           "deactivateTitle": "Deactivate {name}'s account?",
           "deactivateDescription": "They won't be able to sign in to the app or the panel. Their roles and records are kept, and you can reactivate the account from their detail page.",
           "deactivateConfirm": "Deactivate account",
           "deactivateSuccess": "{name}'s account was deactivated.",
           "deactivateFailed": "We couldn't deactivate {name}'s account. Try again."
-        }
+        },
+        "noEmailChip": "No email · uses the guardian's account",
+        "noSection": "No section",
+        "noClub": "No club"
       },
       "new": {
         "personSummary": "{name} · {email}",
@@ -1802,15 +1806,7 @@
     },
     "userDetail": {
       "tabsLabel": "User sections",
-      "aside": {
-        "moreClubs": "+{count} more",
-        "postUnavailable": "Unavailable",
-        "postComplete": "Complete",
-        "postNotApplicable": "Not applicable",
-        "postPending": "{count, plural, one {# step missing} other {# steps missing}}"
-      },
       "actions": {
-        "assignRole": "Assign system role",
         "deactivate": "Deactivate account…",
         "reactivate": "Reactivate account…"
       },
@@ -1828,19 +1824,7 @@
         "sectionTitle": "Access",
         "sectionDescription": "Every change asks for confirmation.",
         "activeLabel": "Active account",
-        "activeDescription": "If you turn it off, they cannot sign in to the app or the panel.",
-        "confirm": {
-          "activeOn": {
-            "title": "Reactivate the account",
-            "description": "This person will be able to sign in again with the roles they have.",
-            "confirm": "Reactivate account"
-          },
-          "activeOff": {
-            "title": "Deactivate the account",
-            "description": "They will not be able to sign in to the app or the panel. Their roles and records are kept.",
-            "confirm": "Deactivate account"
-          }
-        }
+        "activeDescription": "If you turn it off, they cannot sign in to the app or the panel."
       },
       "errors": {
         "rolesTitle": "We could not load the roles",
@@ -1864,6 +1848,244 @@
         "forceConfirm": "Force complete",
         "readonlyNotice": "You do not have permission to force post-registration steps.",
         "invitationTitle": "Invitation"
+      },
+      "status": {
+        "inactive": "Deactivated",
+        "invitationPending": "Invitation pending",
+        "postRegistration": "Post-registration {step} of 3",
+        "consentPending": "Consent not verified",
+        "active": "Active"
+      },
+      "header": {
+        "moreActions": "More actions",
+        "ageYears": "{count, plural, one {# year old} other {# years old}}",
+        "minor": "Minor",
+        "familyProfile": "Family profile"
+      },
+      "summary": {
+        "club": "Club and role",
+        "noClub": "No club",
+        "noClubHint": "Holds no role in a club",
+        "class": "Current class",
+        "classUnknown": "Unnamed class",
+        "noClass": "No class",
+        "noClassHint": "Not enrolled this year",
+        "account": "Account",
+        "familyAccount": "Family profile: their guardian signs in",
+        "registeredOn": "Joined {date}",
+        "accountGroup": {
+          "on": "Up to date",
+          "todo": "To complete",
+          "off": "No access"
+        },
+        "contact": "Contact",
+        "contactViaGuardian": "Contact through their guardian",
+        "noContact": "No guardian on file",
+        "noContactHint": "There is nobody to contact"
+      },
+      "investiture": {
+        "chipLabel": "Investiture: {state}. See all states",
+        "title": "Investiture states",
+        "description": "How a class moves toward investiture.",
+        "current": "Current state",
+        "states": {
+          "IN_PROGRESS": "Is taking the class and handing in requirements.",
+          "SUBMITTED_FOR_VALIDATION": "The club sent the folder for review.",
+          "CLUB_APPROVED": "The club leadership approved the requirements.",
+          "COORDINATOR_APPROVED": "Coordination reviewed and approved the requirements.",
+          "FIELD_APPROVED": "The local field validated it: ready to invest.",
+          "APPROVED": "The requirements were approved.",
+          "INVESTIDO": "Received the class investiture.",
+          "REJECTED": "The field asked for corrections; it goes back to the club.",
+          "EXPIRED": "The enrollment expired without being completed."
+        }
+      },
+      "tabs": {
+        "perfil": "Profile",
+        "formacion": "Club and training",
+        "cuenta": "Account and security",
+        "historial": "History",
+        "consentPending": "A guardian consent is not verified"
+      },
+      "profile": {
+        "noEmail": "No email",
+        "noEmailFamily": "No email · signs in through their guardian's account",
+        "healthTitle": "Health and emergency",
+        "healthHidden": "Shown only when you need it: blood type, allergies, illnesses, medications and contacts.",
+        "healthLocked": "Your role does not include medical information."
+      },
+      "confidential": {
+        "label": "Confidential",
+        "hide": "Hide",
+        "show": "Show",
+        "hiddenTitle": "Medical information hidden.",
+        "lockedTitle": "No access to health data."
+      },
+      "actionErrors": {
+        "outranked": "You cannot manage this account: it holds a role equal to or above yours.",
+        "selfDeactivate": "You cannot deactivate your own account.",
+        "invitationNotApplicable": "This person has no email: there is no invitation to resend.",
+        "forbidden": "You do not have permission to make this change.",
+        "notFound": "We could not find this person in your scope. Refresh the page.",
+        "generic": "The action could not be completed. Try again.",
+        "mfaNotEnabled": "This person does not have two-step verification active.",
+        "noCredential": "They have no password to reset.",
+        "weakPassword": "The password does not meet the rules. Use Generate to create a valid one."
+      },
+      "history": {
+        "today": "Today",
+        "yesterday": "Yesterday",
+        "system": "System",
+        "aRole": "a role",
+        "loadMore": "Show more",
+        "emptyTitle": "Nothing recorded yet",
+        "emptyDescription": "Changes to the account, its roles and its family will appear here.",
+        "fields": {
+          "active": "active account",
+          "access_app": "app access",
+          "access_panel": "panel access",
+          "approval_status": "approval"
+        },
+        "events": {
+          "accountActivated": "reactivated the account.",
+          "accountDeactivated": "deactivated the account.",
+          "updatedFields": "updated the account: <b>{fields}</b>.",
+          "updated": "updated the account.",
+          "approved": "approved the account.",
+          "rejected": "rejected the account.",
+          "sessionRevoked": "signed out one session of the account.",
+          "sessionsRevokedAll": "{count, plural, =0 {signed out all sessions of the account.} one {signed out the open session of the account.} other {signed out the # open sessions of the account.}}",
+          "mfaReset": "reset the two-step verification.",
+          "passwordSet": "set a new password.",
+          "roleAssigned": "assigned the <b>{role}</b> role.",
+          "roleRevoked": "removed the <b>{role}</b> role.",
+          "familyAdultClaimIssued": "issued a code for an adult to claim the family profile.",
+          "familyAdultClaimRedeemed": "redeemed the claim code of the family profile.",
+          "familyMajorityFrozen": "froze the family profile on reaching the age of majority.",
+          "familyMajorityReleased": "released the family profile on reaching the age of majority.",
+          "familyMajorityBackfillReleased": "released the family profile in the age-of-majority catch-up.",
+          "familyPendingGuardianThawed": "reactivated the access that was waiting for a guardian.",
+          "familyReleaseCompleted": "completed the release of the family profile.",
+          "familyReleaseEmailSet": "recorded the person's own email when releasing their profile.",
+          "familyReleaseThawed": "unfroze the released family profile.",
+          "familyOther": "recorded a change in the family profile.",
+          "generic": "recorded a change in the account."
+        }
+      },
+      "security": {
+        "sectionTitle": "Account security",
+        "sectionDescription": "Administrator actions on how this person signs in.",
+        "blockedLabel": "Password, verification and sessions",
+        "blocked": {
+          "self": "Your own account is managed from your profile.",
+          "outranked": "They hold a role at your level or above: a super admin manages it.",
+          "territory": "The union administrator manages them."
+        },
+        "loading": "Loading…",
+        "loadError": "Could not load.",
+        "retry": "Retry",
+        "password": {
+          "label": "Password",
+          "description": "You can set a new one if they forgot it.",
+          "action": "Reset…",
+          "socialOnly": "No password: they sign in with {providers}.",
+          "noMethod": "No password and no other way to sign in on record.",
+          "dialogTitle": "Reset password",
+          "dialogDescription": "You set a new password for {name}. They do not need the old one.",
+          "field": "New password",
+          "generate": "Generate",
+          "copy": "Copy password",
+          "hint": "At least 12 characters, with an uppercase letter, a lowercase letter, a number and a symbol (@ $ ! % * ? &). Share it through a secure channel.",
+          "tooShort": "Type at least 12 characters, or use Generate.",
+          "tooLong": "The password cannot exceed 128 characters.",
+          "weak": "Include an uppercase letter, a lowercase letter, a number and a symbol (@ $ ! % * ? &), and start with a letter, a number or one of those symbols.",
+          "cancel": "Cancel",
+          "save": "Save password",
+          "doneTitle": "Password updated",
+          "doneDescription": "{name} can now sign in with the new password. Their open sessions stay active until you close them.",
+          "closeSessions": "Close open sessions",
+          "done": "Done",
+          "saved": "{name}'s password updated.",
+          "sessionsClosed": "Sessions closed."
+        },
+        "mfa": {
+          "label": "Two-step verification",
+          "active": "Active on the panel.",
+          "inactive": "Not set up.",
+          "chipActive": "Active",
+          "chipInactive": "Inactive",
+          "action": "Reset…",
+          "confirmTitle": "Reset two-step verification?",
+          "confirmDescription": "{name} will have to set it up again the next time they sign in to the panel. Use it if they lost their phone or code app.",
+          "confirm": "Reset verification",
+          "done": "Two-step verification reset."
+        },
+        "sessions": {
+          "label": "Open sessions",
+          "count": "{count, plural, one {# device signed in.} other {# devices signed in.}}",
+          "none": "None.",
+          "action": "Close all…",
+          "confirmTitle": "{count, plural, one {Close {name}'s session?} other {Close {name}'s # sessions?}}",
+          "confirmDescription": "They will have to sign in again on each device. Their password does not change.",
+          "confirm": "Close sessions",
+          "done": "Sessions closed."
+        }
+      },
+      "personalEdit": {
+        "action": "Edit",
+        "actionLabel": "Edit personal data",
+        "title": "Edit personal data",
+        "name": "First name",
+        "paternal": "Paternal last name",
+        "maternal": "Maternal last name",
+        "birthday": "Birth date",
+        "gender": "Gender",
+        "genderUnset": "Not set",
+        "genderM": "Male",
+        "genderF": "Female",
+        "baptism": "Baptized",
+        "baptismDate": "Baptism date",
+        "familyNotice": "Family profile: no email or phone of their own. They are reached through their guardian.",
+        "emailNote": "The email is not changed from here: it is how they sign in to the app.",
+        "cancel": "Cancel",
+        "save": "Save changes",
+        "saved": "Data saved.",
+        "saveFailed": "The data could not be saved. Try again.",
+        "errors": {
+          "required": "This field is required.",
+          "tooLong": "At most 100 characters.",
+          "invalidDate": "Enter a valid date.",
+          "futureDate": "The date cannot be in the future.",
+          "baptismDateRequired": "Enter the baptism date."
+        }
+      },
+      "healthEdit": {
+        "action": "Edit",
+        "actionLabel": "Edit health and emergency",
+        "title": "Edit health and emergency",
+        "description": "{name} · confidential",
+        "blood": "Blood type",
+        "bloodUnset": "Not recorded",
+        "allergies": "Allergies",
+        "diseases": "Conditions",
+        "medicines": "Medications",
+        "search": "Search the catalog",
+        "noMatches": "No matches.",
+        "catalogEmpty": "The catalog is empty.",
+        "selected": "{count, plural, =0 {None selected} one {# selected} other {# selected}}",
+        "severity": "Severity of {name}",
+        "severityLevels": {
+          "leve": "Mild",
+          "media": "Moderate",
+          "alta": "Severe"
+        },
+        "loading": "Loading health data…",
+        "loadError": "The health data could not be loaded. Try again.",
+        "retry": "Retry",
+        "cancel": "Cancel",
+        "save": "Save changes",
+        "saved": "Health updated.",
+        "saveFailed": "The health data could not be saved. Check the data and save again."
       }
     },
     "community": {
@@ -5929,7 +6151,8 @@
       "remove": "Remove",
       "administrativeGroup": "Administrative",
       "operationalGroup": "Operational",
-      "otherGroup": "Other"
+      "otherGroup": "Other",
+      "readOnlyNote": "Only a super admin assigns or removes system roles."
     },
     "pages": {
       "root": {
@@ -7703,25 +7926,11 @@
       "ariaLabel": "User list",
       "columns": {
         "user": "User",
-        "roles": "Roles",
-        "location": "Location",
+        "roles": "System role",
         "status": "Status",
-        "access": "Access",
-        "postRegistration": "Post-registration",
-        "registrationDate": "Registration date"
-      },
-      "fields": {
-        "location": "Location",
-        "registrationDate": "Registration date"
-      },
-      "status": {
-        "active": "Active",
-        "inactive": "Inactive"
-      },
-      "postReg": {
-        "complete": "Post-registration",
-        "pending": "Pending",
-        "completeDesktop": "Complete"
+        "registrationDate": "Registration date",
+        "club": "Club and section",
+        "position": "Office or class"
       },
       "noRole": "No role",
       "pendingRole": "{role} (pending)",
@@ -7895,7 +8104,9 @@
       "resend_invitation_already_accepted": "The person already accepted the invitation. We refreshed the view.",
       "resend_invitation_rate_limited": "Wait a moment before resending the invitation again.",
       "resend_invitation_unavailable": "The email could not be sent: the email service is unavailable. Try again later.",
-      "resend_invitation_failed": "Could not resend the invitation. Try again."
+      "resend_invitation_failed": "Could not resend the invitation. Try again.",
+      "resend_invitation_not_applicable": "This person has no email: they sign in with their guardian's account, so there is no invitation to resend.",
+      "resend_invitation_forbidden": "You cannot manage this account: it holds a role equal to or above yours."
     },
     "pages": {
       "list": {
@@ -7970,33 +8181,8 @@
       },
       "detail": {
         "title": "User detail",
-        "subtitle": "Complete information, access, health, and activity for this user.",
-        "back": "Back",
         "restrictedTitle": "Restricted access",
         "restrictedDescription": "You need resolved global authorization to query data for other users.",
-        "statusActive": "Active",
-        "statusInactive": "Inactive",
-        "heroMeta": {
-          "labelStatus": "Status",
-          "labelClub": "Club",
-          "labelSection": "Section",
-          "labelClubRole": "Club role",
-          "labelSystemRole": "System role"
-        },
-        "ageYears": "{count, plural, one {# year} other {# years}}",
-        "approvalApproved": "Review approved",
-        "approvalPending": "No review",
-        "approvalRejected": "Review rejected",
-        "tabResumen": "Summary",
-        "tabPersonalData": "Personal data",
-        "tabHealth": "Health",
-        "tabRolesAccess": "Roles & access",
-        "tabInfo": "Information",
-        "tabPostRegistration": "Post-registration",
-        "tabSecurity": "Security",
-        "tabSessions": "Sessions",
-        "tabHonors": "Honors",
-        "tabClasses": "Classes",
         "honorsTab": {
           "colImage": "Image",
           "colHonor": "Honor",
@@ -8050,57 +8236,24 @@
             "EXPIRED": "Expired"
           }
         },
-        "postRegistrationUnavailable": "Could not retrieve post-registration status. The user may not have started the process or there may be a connectivity error.",
         "tenure": {
           "years": "{count, plural, one {# year} other {# years}}",
           "months": "{count, plural, one {# month} other {# months}}",
           "days": "{count, plural, one {# day} other {# days}}"
         },
-        "stats": {
-          "tenureLabel": "Time in SACDIA",
-          "tenureRegisteredOn": "Registered on {date}",
-          "classesLabel": "Classes",
-          "classesActive": "Active enrollments",
-          "rolesLabel": "Roles",
-          "rolesEmpty": "No roles",
-          "rolesRbacNote": "RBAC view",
-          "lastUpdateLabel": "Last update",
-          "panelEnabled": "Panel enabled",
-          "panelDisabled": "Panel disabled",
-          "auditTracking": "Audit tracking"
-        },
         "sidebar": {
-          "title": "Access & status",
-          "status": "Status",
-          "approval": "Administrative review",
-          "roles": "Roles",
-          "mfa": "MFA",
-          "assignments": "Assignments",
-          "enabled": "Enabled",
-          "disabled": "Disabled",
-          "yes": "Yes",
-          "no": "No",
-          "dash": "—"
+          "yes": "Yes"
         },
         "sections": {
-          "identityTitle": "Identity",
           "locationTitle": "Location",
           "fullDataTitle": "Full data",
-          "rolesAccessTitle": "Roles & access",
-          "scopeTitle": "Scope",
-          "rolesLabel": "Active roles",
-          "rolesEmpty": "This user has no assigned roles.",
           "contactsTitle": "Emergency contacts",
           "contactsEmpty": "No emergency contacts registered.",
           "contactsMissingPayload": "Could not load contacts.",
-          "pastoralTitle": "Club roles",
-          "pastoralEmpty": "No club roles registered.",
-          "healthTitle": "Health",
           "healthBlockTitle": "Medical information",
           "healthEmpty": "No medical information registered."
         },
         "fields": {
-          "fullName": "Full name",
           "name": "First name",
           "paternalLastName": "Last name (paternal)",
           "maternalLastName": "Last name (maternal)",
@@ -8110,22 +8263,14 @@
           "baptismYes": "Yes, on {date}",
           "baptismNo": "No",
           "email": "Email",
-          "phone": "Phone",
           "country": "Country",
           "union": "Union",
           "localField": "Local field",
           "district": "District",
           "church": "Church",
-          "club": "Club",
-          "section": "Section",
           "internalId": "Internal identifier",
           "registrationDate": "Registration date",
           "lastUpdate": "Last update",
-          "role": "Role",
-          "scopeType": "Scope type",
-          "scopeLocalFieldId": "Local field",
-          "scopeUnionId": "Union",
-          "relationship": "Relationship",
           "bloodType": "Blood type",
           "bloodUnspecified": "Not specified",
           "allergies": "Allergies",
@@ -8135,12 +8280,6 @@
         "contacts": {
           "principal": "Primary",
           "call": "Call"
-        },
-        "access": {
-          "activeLabel": "Status",
-          "activeSub": "Enabled to sign in",
-          "dependentLabel": "No own access",
-          "dependentSub": "Managed by their guardian"
         },
         "deletedAccount": "Deleted account",
         "anonymizedAccount": "Personal data anonymized",

@@ -25,6 +25,13 @@ export const PLATFORM_ADMIN_ROLES = [
 ] as const satisfies readonly GlobalRoleName[];
 
 /**
+ * Role whose ACCOUNT a super-admin may manage even though no tier can create
+ * it (backend `accountManageableRoles`). The rest of the manageable set is
+ * `authorization.assignable_global_roles`.
+ */
+export const ASSISTANT_ADMIN_ROLE = "assistant-admin" as const satisfies GlobalRoleName;
+
+/**
  * Display order (highest to lowest) of the global roles an actor may assign
  * when creating a user. The actual set comes from
  * `authorization.assignable_global_roles`; this only orders it.

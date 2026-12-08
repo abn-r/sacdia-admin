@@ -3,15 +3,17 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { cleanup, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { renderWithIntl, ud } from "@/components/users/detail/test-utils";
+import { ApiError } from "@/lib/api/client";
 
 const { mockApiRequest, mockRefresh } = vi.hoisted(() => ({
   mockApiRequest: vi.fn(),
   mockRefresh: vi.fn(),
 }));
 
-vi.mock("@/lib/api/client", () => ({
-  apiRequestFromClient: mockApiRequest,
-}));
+vi.mock("@/lib/api/client", async () => {
+  const actual = await vi.importActual<typeof import("@/lib/api/client")>("@/lib/api/client");
+  return { ...actual, apiRequestFromClient: mockApiRequest };
+});
 
 vi.mock("next/navigation", () => ({
   useRouter: () => ({ refresh: mockRefresh, push: vi.fn(), replace: vi.fn() }),
@@ -25,7 +27,8 @@ function renderToggles(canManage: boolean, active = true) {
   return renderWithIntl(
     <UserAccessToggles
       userId="user-1"
-      initialActive={active}
+      fullName="Mateo Herrera"
+      active={active}
       canManage={canManage}
     />,
   );
@@ -77,7 +80,7 @@ describe("UserAccessToggles", () => {
 
     await user.click(screen.getByRole("switch", { name: ud("access.activeLabel") }));
     await user.click(
-      await screen.findByRole("button", { name: ud("access.confirm.activeOn.confirm") }),
+      await screen.findByRole("button", { name: ud("reactivate.confirm") }),
     );
 
     await waitFor(() =>
@@ -108,7 +111,33 @@ describe("UserAccessToggles", () => {
 
     await user.click(screen.getByRole("switch", { name: ud("access.activeLabel") }));
 
-    expect(await screen.findByText(ud("access.confirm.activeOff.title"))).toBeInTheDocument();
+    expect(await screen.findByText(ud("deactivate.title").replace("{name}", "Mateo Herrera"))).toBeInTheDocument();
+  });
+
+  it("says the target outranks the viewer on 403 GUARD_PERMISSION_DENIED", async () => {
+    mockApiRequest.mockRejectedValueOnce(
+      new ApiError("denied", 403, { code: "GUARD_PERMISSION_DENIED" }),
+    );
+    const user = userEvent.setup();
+    renderToggles(true, true);
+
+    await user.click(screen.getByRole("switch", { name: ud("access.activeLabel") }));
+    await user.click(await screen.findByRole("button", { name: ud("deactivate.confirm") }));
+
+    expect(await screen.findByRole("alert")).toHaveTextContent(ud("actionErrors.outranked"));
+  });
+
+  it("says why on 403 ADMIN_USER_CANNOT_DEACTIVATE_SELF", async () => {
+    mockApiRequest.mockRejectedValueOnce(
+      new ApiError("self", 403, { code: "ADMIN_USER_CANNOT_DEACTIVATE_SELF" }),
+    );
+    const user = userEvent.setup();
+    renderToggles(true, true);
+
+    await user.click(screen.getByRole("switch", { name: ud("access.activeLabel") }));
+    await user.click(await screen.findByRole("button", { name: ud("deactivate.confirm") }));
+
+    expect(await screen.findByRole("alert")).toHaveTextContent(ud("actionErrors.selfDeactivate"));
   });
 
   it("keeps the dialog open with an inline error when the PATCH fails", async () => {
@@ -118,7 +147,7 @@ describe("UserAccessToggles", () => {
 
     await user.click(screen.getByRole("switch", { name: ud("access.activeLabel") }));
     await user.click(
-      await screen.findByRole("button", { name: ud("access.confirm.activeOn.confirm") }),
+      await screen.findByRole("button", { name: ud("reactivate.confirm") }),
     );
 
     expect(await screen.findByRole("alert")).toHaveTextContent(

@@ -1684,16 +1684,20 @@
             "alreadyAccepted": "Cette personne a déjà accepté son invitation.",
             "cooldown": "Attendez une minute avant de renvoyer, ou la limite horaire est atteinte.",
             "unavailable": "L'envoi d'e-mails est indisponible pour le moment.",
-            "forbidden": "Vous n'avez pas la permission de renvoyer cette invitation.",
+            "forbidden": "Vous ne pouvez pas gérer ce compte : il a un rôle égal ou supérieur au vôtre.",
             "notFound": "Utilisateur introuvable. Actualisez la liste.",
-            "generic": "Impossible de renvoyer l'invitation."
+            "generic": "Impossible de renvoyer l'invitation.",
+            "notApplicable": "Cette personne n'a pas de courriel : elle se connecte avec le compte de son tuteur, il n'y a pas d'invitation à renvoyer."
           },
           "deactivateTitle": "Désactiver le compte de {name} ?",
           "deactivateDescription": "Cette personne ne pourra plus se connecter à l'app ni au panneau. Ses fonctions et ses données sont conservées, et vous pouvez réactiver le compte depuis sa fiche.",
           "deactivateConfirm": "Désactiver le compte",
           "deactivateSuccess": "Le compte de {name} a été désactivé.",
           "deactivateFailed": "Impossible de désactiver le compte de {name}. Réessayez."
-        }
+        },
+        "noEmailChip": "Sans courriel · utilise le compte du tuteur",
+        "noSection": "Sans section",
+        "noClub": "Sans club"
       },
       "new": {
         "personSummary": "{name} · {email}",
@@ -1802,15 +1806,7 @@
     },
     "userDetail": {
       "tabsLabel": "Sections de l'utilisateur",
-      "aside": {
-        "moreClubs": "+{count} de plus",
-        "postUnavailable": "Indisponible",
-        "postComplete": "Terminé",
-        "postNotApplicable": "Sans objet",
-        "postPending": "{count, plural, one {# étape manquante} other {# étapes manquantes}}"
-      },
       "actions": {
-        "assignRole": "Attribuer un rôle système",
         "deactivate": "Désactiver le compte…",
         "reactivate": "Réactiver le compte…"
       },
@@ -1828,19 +1824,7 @@
         "sectionTitle": "Accès",
         "sectionDescription": "Chaque modification demande une confirmation.",
         "activeLabel": "Compte actif",
-        "activeDescription": "Si vous le désactivez, la personne ne peut plus se connecter à l'app ni au panneau.",
-        "confirm": {
-          "activeOn": {
-            "title": "Réactiver le compte",
-            "description": "Cette personne pourra de nouveau se connecter avec les rôles qu'elle a.",
-            "confirm": "Réactiver le compte"
-          },
-          "activeOff": {
-            "title": "Désactiver le compte",
-            "description": "Cette personne ne pourra plus se connecter à l'app ni au panneau. Ses fonctions et ses données sont conservées.",
-            "confirm": "Désactiver le compte"
-          }
-        }
+        "activeDescription": "Si vous le désactivez, la personne ne peut plus se connecter à l'app ni au panneau."
       },
       "errors": {
         "rolesTitle": "Impossible de charger les rôles",
@@ -1864,6 +1848,244 @@
         "forceConfirm": "Forcer la fin",
         "readonlyNotice": "Vous n'avez pas l'autorisation de forcer les étapes de l'après-inscription.",
         "invitationTitle": "Invitation"
+      },
+      "status": {
+        "inactive": "Désactivé",
+        "invitationPending": "Invitation en attente",
+        "postRegistration": "Post-inscription {step} sur 3",
+        "consentPending": "Consentement non vérifié",
+        "active": "Actif"
+      },
+      "header": {
+        "moreActions": "Plus d'actions",
+        "ageYears": "{count, plural, one {# an} other {# ans}}",
+        "minor": "Mineur",
+        "familyProfile": "Profil familial"
+      },
+      "summary": {
+        "club": "Club et poste",
+        "noClub": "Sans club",
+        "noClubHint": "N'a pas de poste dans un club",
+        "class": "Classe actuelle",
+        "classUnknown": "Classe sans nom",
+        "noClass": "Sans classe",
+        "noClassHint": "Non inscrit cette année",
+        "account": "Compte",
+        "familyAccount": "Profil familial : son tuteur se connecte",
+        "registeredOn": "Inscrit le {date}",
+        "accountGroup": {
+          "on": "À jour",
+          "todo": "À compléter",
+          "off": "Sans accès"
+        },
+        "contact": "Contact",
+        "contactViaGuardian": "Contact via son tuteur",
+        "noContact": "Aucun tuteur enregistré",
+        "noContactHint": "Personne à contacter"
+      },
+      "investiture": {
+        "chipLabel": "Investiture : {state}. Voir tous les états",
+        "title": "États de l'investiture",
+        "description": "Comment une classe progresse jusqu'à l'investiture.",
+        "current": "État actuel",
+        "states": {
+          "IN_PROGRESS": "Suit la classe et remet ses exigences.",
+          "SUBMITTED_FOR_VALIDATION": "Le club a envoyé le dossier pour révision.",
+          "CLUB_APPROVED": "La direction du club a approuvé les exigences.",
+          "COORDINATOR_APPROVED": "La coordination a révisé et approuvé les exigences.",
+          "FIELD_APPROVED": "Le champ local a validé : prêt pour l'investiture.",
+          "APPROVED": "Les exigences ont été approuvées.",
+          "INVESTIDO": "A reçu l'investiture de la classe.",
+          "REJECTED": "Le champ a demandé des corrections ; retour au club.",
+          "EXPIRED": "L'inscription a expiré sans être complétée."
+        }
+      },
+      "tabs": {
+        "perfil": "Profil",
+        "formacion": "Club et formation",
+        "cuenta": "Compte et sécurité",
+        "historial": "Historique",
+        "consentPending": "Un consentement de tuteur n'est pas vérifié"
+      },
+      "profile": {
+        "noEmail": "Sans courriel",
+        "noEmailFamily": "Sans courriel · se connecte via le compte de son tuteur",
+        "healthTitle": "Santé et urgence",
+        "healthHidden": "Affichées uniquement au besoin : groupe sanguin, allergies, maladies, médicaments et contacts.",
+        "healthLocked": "Votre rôle n'inclut pas les informations médicales."
+      },
+      "confidential": {
+        "label": "Confidentiel",
+        "hide": "Masquer",
+        "show": "Afficher",
+        "hiddenTitle": "Informations médicales masquées.",
+        "lockedTitle": "Aucun accès aux données de santé."
+      },
+      "actionErrors": {
+        "outranked": "Vous ne pouvez pas gérer ce compte : il a un rôle égal ou supérieur au vôtre.",
+        "selfDeactivate": "Vous ne pouvez pas désactiver votre propre compte.",
+        "invitationNotApplicable": "Cette personne n'a pas de courriel : il n'y a pas d'invitation à renvoyer.",
+        "forbidden": "Vous n'avez pas la permission d'effectuer ce changement.",
+        "notFound": "Nous n'avons pas trouvé cette personne dans votre périmètre. Actualisez la page.",
+        "generic": "L'action n'a pas pu être effectuée. Réessayez.",
+        "mfaNotEnabled": "Cette personne n'a pas activé la vérification en deux étapes.",
+        "noCredential": "La personne n'a pas de mot de passe à réinitialiser.",
+        "weakPassword": "Le mot de passe ne respecte pas les règles. Utilisez Générer pour en créer un valide."
+      },
+      "history": {
+        "today": "Aujourd'hui",
+        "yesterday": "Hier",
+        "system": "Système",
+        "aRole": "un rôle",
+        "loadMore": "Voir plus",
+        "emptyTitle": "Rien d'enregistré pour l'instant",
+        "emptyDescription": "Les changements du compte, de ses rôles et de sa famille apparaîtront ici.",
+        "fields": {
+          "active": "compte actif",
+          "access_app": "accès à l'app",
+          "access_panel": "accès au panneau",
+          "approval_status": "approbation"
+        },
+        "events": {
+          "accountActivated": "a réactivé le compte.",
+          "accountDeactivated": "a désactivé le compte.",
+          "updatedFields": "a mis à jour le compte : <b>{fields}</b>.",
+          "updated": "a mis à jour le compte.",
+          "approved": "a approuvé le compte.",
+          "rejected": "a rejeté le compte.",
+          "sessionRevoked": "a fermé une session du compte.",
+          "sessionsRevokedAll": "{count, plural, =0 {a fermé toutes les sessions du compte.} one {a fermé la session ouverte du compte.} other {a fermé les # sessions ouvertes du compte.}}",
+          "mfaReset": "a réinitialisé la vérification en deux étapes.",
+          "passwordSet": "a défini un nouveau mot de passe.",
+          "roleAssigned": "a attribué le rôle <b>{role}</b>.",
+          "roleRevoked": "a retiré le rôle <b>{role}</b>.",
+          "familyAdultClaimIssued": "a émis un code pour qu'un adulte réclame le profil familial.",
+          "familyAdultClaimRedeemed": "a utilisé le code de réclamation du profil familial.",
+          "familyMajorityFrozen": "a gelé le profil familial à la majorité.",
+          "familyMajorityReleased": "a libéré le profil familial à la majorité.",
+          "familyMajorityBackfillReleased": "a libéré le profil familial lors de la régularisation de la majorité.",
+          "familyPendingGuardianThawed": "a réactivé l'accès qui attendait un tuteur.",
+          "familyReleaseCompleted": "a terminé la libération du profil familial.",
+          "familyReleaseEmailSet": "a enregistré le courriel propre de la personne en libérant son profil.",
+          "familyReleaseThawed": "a dégelé le profil familial libéré.",
+          "familyOther": "a enregistré un changement dans le profil familial.",
+          "generic": "a enregistré un changement dans le compte."
+        }
+      },
+      "security": {
+        "sectionTitle": "Sécurité du compte",
+        "sectionDescription": "Actions d'administrateur sur la façon dont cette personne se connecte.",
+        "blockedLabel": "Mot de passe, vérification et sessions",
+        "blocked": {
+          "self": "Votre propre compte se gère depuis votre profil.",
+          "outranked": "Cette personne a un rôle de votre niveau ou supérieur : un super admin le gère.",
+          "territory": "L'administrateur de l'union les gère."
+        },
+        "loading": "Chargement…",
+        "loadError": "Impossible de charger.",
+        "retry": "Réessayer",
+        "password": {
+          "label": "Mot de passe",
+          "description": "Vous pouvez en définir un nouveau si la personne l'a oublié.",
+          "action": "Réinitialiser…",
+          "socialOnly": "Pas de mot de passe : la personne se connecte avec {providers}.",
+          "noMethod": "Pas de mot de passe ni d'autre moyen de connexion enregistré.",
+          "dialogTitle": "Réinitialiser le mot de passe",
+          "dialogDescription": "Vous définissez un nouveau mot de passe pour {name}. L'ancien n'est pas nécessaire.",
+          "field": "Nouveau mot de passe",
+          "generate": "Générer",
+          "copy": "Copier le mot de passe",
+          "hint": "12 caractères minimum, avec une majuscule, une minuscule, un chiffre et un symbole (@ $ ! % * ? &). Transmettez-le par un canal sûr.",
+          "tooShort": "Saisissez au moins 12 caractères, ou utilisez Générer.",
+          "tooLong": "Le mot de passe ne peut pas dépasser 128 caractères.",
+          "weak": "Incluez une majuscule, une minuscule, un chiffre et un symbole (@ $ ! % * ? &), et commencez par une lettre, un chiffre ou l'un de ces symboles.",
+          "cancel": "Annuler",
+          "save": "Enregistrer le mot de passe",
+          "doneTitle": "Mot de passe mis à jour",
+          "doneDescription": "{name} peut maintenant se connecter avec le nouveau mot de passe. Ses sessions ouvertes restent actives tant que vous ne les fermez pas.",
+          "closeSessions": "Fermer les sessions ouvertes",
+          "done": "Terminé",
+          "saved": "Mot de passe de {name} mis à jour.",
+          "sessionsClosed": "Sessions fermées."
+        },
+        "mfa": {
+          "label": "Vérification en deux étapes",
+          "active": "Active sur le panneau.",
+          "inactive": "Non activée.",
+          "chipActive": "Active",
+          "chipInactive": "Inactive",
+          "action": "Réinitialiser…",
+          "confirmTitle": "Réinitialiser la vérification en deux étapes ?",
+          "confirmDescription": "{name} devra la configurer à nouveau à sa prochaine connexion au panneau. À utiliser si la personne a perdu son téléphone ou son app de codes.",
+          "confirm": "Réinitialiser la vérification",
+          "done": "Vérification en deux étapes réinitialisée."
+        },
+        "sessions": {
+          "label": "Sessions ouvertes",
+          "count": "{count, plural, one {# appareil connecté.} other {# appareils connectés.}}",
+          "none": "Aucune.",
+          "action": "Tout fermer…",
+          "confirmTitle": "{count, plural, one {Fermer la session de {name} ?} other {Fermer les # sessions de {name} ?}}",
+          "confirmDescription": "La personne devra se reconnecter sur chaque appareil. Son mot de passe ne change pas.",
+          "confirm": "Fermer les sessions",
+          "done": "Sessions fermées."
+        }
+      },
+      "personalEdit": {
+        "action": "Modifier",
+        "actionLabel": "Modifier les données personnelles",
+        "title": "Modifier les données personnelles",
+        "name": "Prénom",
+        "paternal": "Nom de famille paternel",
+        "maternal": "Nom de famille maternel",
+        "birthday": "Naissance",
+        "gender": "Genre",
+        "genderUnset": "Non défini",
+        "genderM": "Masculin",
+        "genderF": "Féminin",
+        "baptism": "Baptisé",
+        "baptismDate": "Date du baptême",
+        "familyNotice": "Profil familial : pas de courriel ni de téléphone propres. On le joint par son tuteur.",
+        "emailNote": "Le courriel ne se change pas d'ici : c'est avec lui que la personne se connecte à l'app.",
+        "cancel": "Annuler",
+        "save": "Enregistrer les modifications",
+        "saved": "Données enregistrées.",
+        "saveFailed": "Les données n'ont pas pu être enregistrées. Réessayez.",
+        "errors": {
+          "required": "Ce champ est obligatoire.",
+          "tooLong": "100 caractères maximum.",
+          "invalidDate": "Saisissez une date valide.",
+          "futureDate": "La date ne peut pas être dans le futur.",
+          "baptismDateRequired": "Indiquez la date du baptême."
+        }
+      },
+      "healthEdit": {
+        "action": "Modifier",
+        "actionLabel": "Modifier la santé et l'urgence",
+        "title": "Modifier la santé et l'urgence",
+        "description": "{name} · confidentiel",
+        "blood": "Groupe sanguin",
+        "bloodUnset": "Non renseigné",
+        "allergies": "Allergies",
+        "diseases": "Maladies",
+        "medicines": "Médicaments",
+        "search": "Rechercher dans le catalogue",
+        "noMatches": "Aucun résultat.",
+        "catalogEmpty": "Le catalogue est vide.",
+        "selected": "{count, plural, =0 {Aucune sélection} one {# sélectionné} other {# sélectionnés}}",
+        "severity": "Gravité : {name}",
+        "severityLevels": {
+          "leve": "Légère",
+          "media": "Moyenne",
+          "alta": "Élevée"
+        },
+        "loading": "Chargement des données de santé…",
+        "loadError": "Les données de santé n'ont pas pu être chargées. Réessayez.",
+        "retry": "Réessayer",
+        "cancel": "Annuler",
+        "save": "Enregistrer les modifications",
+        "saved": "Santé mise à jour.",
+        "saveFailed": "La santé n'a pas pu être enregistrée. Vérifiez les données et enregistrez à nouveau."
       }
     },
     "community": {
@@ -5929,7 +6151,8 @@
       "remove": "Retirer",
       "administrativeGroup": "Administratifs",
       "operationalGroup": "Opérationnels",
-      "otherGroup": "Autres"
+      "otherGroup": "Autres",
+      "readOnlyNote": "Seul un super admin attribue ou retire les rôles système."
     },
     "pages": {
       "root": {
@@ -7703,25 +7926,11 @@
       "ariaLabel": "Liste des utilisateurs",
       "columns": {
         "user": "Utilisateur",
-        "roles": "Rôles",
-        "location": "Localisation",
+        "roles": "Rôle système",
         "status": "Statut",
-        "access": "Accès",
-        "postRegistration": "Post-inscription",
-        "registrationDate": "Date d'inscription"
-      },
-      "fields": {
-        "location": "Localisation",
-        "registrationDate": "Date d'inscription"
-      },
-      "status": {
-        "active": "Actif",
-        "inactive": "Inactif"
-      },
-      "postReg": {
-        "complete": "Post-inscription",
-        "pending": "En attente",
-        "completeDesktop": "Complet"
+        "registrationDate": "Date d'inscription",
+        "club": "Club et section",
+        "position": "Fonction ou classe"
       },
       "noRole": "Sans rôle",
       "pendingRole": "{role} (en attente)",
@@ -7895,7 +8104,9 @@
       "resend_invitation_already_accepted": "La personne a déjà accepté l'invitation. Nous avons actualisé la vue.",
       "resend_invitation_rate_limited": "Patientez un instant avant de renvoyer l'invitation.",
       "resend_invitation_unavailable": "L'e-mail n'a pas pu être envoyé : le service d'e-mail est indisponible. Réessayez plus tard.",
-      "resend_invitation_failed": "Impossible de renvoyer l'invitation. Réessayez."
+      "resend_invitation_failed": "Impossible de renvoyer l'invitation. Réessayez.",
+      "resend_invitation_not_applicable": "Cette personne n'a pas de courriel : elle se connecte avec le compte de son tuteur, il n'y a pas d'invitation à renvoyer.",
+      "resend_invitation_forbidden": "Vous ne pouvez pas gérer ce compte : il a un rôle égal ou supérieur au vôtre."
     },
     "pages": {
       "list": {
@@ -7970,33 +8181,8 @@
       },
       "detail": {
         "title": "Détail de l'utilisateur",
-        "subtitle": "Informations complètes, accès, santé et activité de l'utilisateur.",
-        "back": "Retour",
         "restrictedTitle": "Accès restreint",
         "restrictedDescription": "Vous avez besoin d'une autorisation globale résolue pour consulter les données d'autres utilisateurs.",
-        "statusActive": "Actif",
-        "statusInactive": "Inactif",
-        "heroMeta": {
-          "labelStatus": "Statut",
-          "labelClub": "Club",
-          "labelSection": "Section",
-          "labelClubRole": "Rôle dans le club",
-          "labelSystemRole": "Rôle système"
-        },
-        "ageYears": "{count, plural, one {# an} other {# ans}}",
-        "approvalApproved": "Révision approuvée",
-        "approvalPending": "Aucune révision",
-        "approvalRejected": "Révision rejetée",
-        "tabResumen": "Résumé",
-        "tabPersonalData": "Données personnelles",
-        "tabHealth": "Santé",
-        "tabRolesAccess": "Rôles et accès",
-        "tabInfo": "Informations",
-        "tabPostRegistration": "Post-inscription",
-        "tabSecurity": "Sécurité",
-        "tabSessions": "Sessions",
-        "tabHonors": "Spécialités",
-        "tabClasses": "Classes",
         "honorsTab": {
           "colImage": "Image",
           "colHonor": "Spécialité",
@@ -8050,57 +8236,24 @@
             "EXPIRED": "Expirée"
           }
         },
-        "postRegistrationUnavailable": "Impossible de récupérer le statut post-inscription. L'utilisateur n'a peut-être pas commencé le processus ou il y a une erreur de connectivité.",
         "tenure": {
           "years": "{count, plural, one {# an} other {# ans}}",
           "months": "{count, plural, one {# mois} other {# mois}}",
           "days": "{count, plural, one {# jour} other {# jours}}"
         },
-        "stats": {
-          "tenureLabel": "Temps dans SACDIA",
-          "tenureRegisteredOn": "Inscrit le {date}",
-          "classesLabel": "Classes",
-          "classesActive": "Inscriptions actives",
-          "rolesLabel": "Rôles",
-          "rolesEmpty": "Aucun rôle",
-          "rolesRbacNote": "Vue RBAC",
-          "lastUpdateLabel": "Dernière mise à jour",
-          "panelEnabled": "Panneau activé",
-          "panelDisabled": "Panneau désactivé",
-          "auditTracking": "Traçabilité"
-        },
         "sidebar": {
-          "title": "Accès et statut",
-          "status": "Statut",
-          "approval": "Révision administrative",
-          "roles": "Rôles",
-          "mfa": "MFA",
-          "assignments": "Affectations",
-          "enabled": "Activé",
-          "disabled": "Désactivé",
-          "yes": "Oui",
-          "no": "Non",
-          "dash": "—"
+          "yes": "Oui"
         },
         "sections": {
-          "identityTitle": "Identité",
           "locationTitle": "Localisation",
           "fullDataTitle": "Données complètes",
-          "rolesAccessTitle": "Rôles et accès",
-          "scopeTitle": "Portée",
-          "rolesLabel": "Rôles actifs",
-          "rolesEmpty": "Cet utilisateur n'a aucun rôle assigné.",
           "contactsTitle": "Contacts d'urgence",
           "contactsEmpty": "Aucun contact d'urgence enregistré.",
           "contactsMissingPayload": "Impossible de charger les contacts.",
-          "pastoralTitle": "Rôles de club",
-          "pastoralEmpty": "Aucun rôle de club enregistré.",
-          "healthTitle": "Santé",
           "healthBlockTitle": "Informations médicales",
           "healthEmpty": "Aucune information médicale enregistrée."
         },
         "fields": {
-          "fullName": "Nom complet",
           "name": "Prénom",
           "paternalLastName": "Nom paternel",
           "maternalLastName": "Nom maternel",
@@ -8110,22 +8263,14 @@
           "baptismYes": "Oui, le {date}",
           "baptismNo": "Non",
           "email": "Email",
-          "phone": "Téléphone",
           "country": "Pays",
           "union": "Union",
           "localField": "Champ local",
           "district": "District",
           "church": "Église",
-          "club": "Club",
-          "section": "Section",
           "internalId": "Identifiant interne",
           "registrationDate": "Date d'inscription",
           "lastUpdate": "Dernière mise à jour",
-          "role": "Rôle",
-          "scopeType": "Type de portée",
-          "scopeLocalFieldId": "Champ local",
-          "scopeUnionId": "Union",
-          "relationship": "Lien de parenté",
           "bloodType": "Groupe sanguin",
           "bloodUnspecified": "Non spécifié",
           "allergies": "Allergies",
@@ -8135,12 +8280,6 @@
         "contacts": {
           "principal": "Principal",
           "call": "Appeler"
-        },
-        "access": {
-          "activeLabel": "Statut",
-          "activeSub": "Activé pour se connecter",
-          "dependentLabel": "Pas d'accès propre",
-          "dependentSub": "Géré par son tuteur"
         },
         "deletedAccount": "Compte supprimé",
         "anonymizedAccount": "Données personnelles anonymisées",

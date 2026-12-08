@@ -1684,16 +1684,20 @@
             "alreadyAccepted": "Esa persona ya aceptó su invitación.",
             "cooldown": "Espera un minuto antes de reenviar otra vez, o llegaste al límite por hora.",
             "unavailable": "El envío de correos no está disponible por ahora.",
-            "forbidden": "No tienes permiso para reenviar esta invitación.",
+            "forbidden": "No puedes gestionar esta cuenta: tiene un rol igual o superior al tuyo.",
             "notFound": "No encontramos a este usuario. Actualiza la lista.",
-            "generic": "No pudimos reenviar la invitación."
+            "generic": "No pudimos reenviar la invitación.",
+            "notApplicable": "Esta persona no tiene correo: entra con la cuenta de su tutor, no hay invitación que reenviar."
           },
           "deactivateTitle": "¿Desactivar la cuenta de {name}?",
           "deactivateDescription": "No podrá entrar a la app ni al panel. Sus cargos y registros se conservan, y puedes reactivarla desde su detalle.",
           "deactivateConfirm": "Desactivar cuenta",
           "deactivateSuccess": "Cuenta de {name} desactivada.",
           "deactivateFailed": "No pudimos desactivar la cuenta de {name}. Inténtalo de nuevo."
-        }
+        },
+        "noEmailChip": "Sin correo · usa la cuenta del tutor",
+        "noSection": "Sin sección",
+        "noClub": "Sin club"
       },
       "new": {
         "personSummary": "{name} · {email}",
@@ -1802,15 +1806,7 @@
     },
     "userDetail": {
       "tabsLabel": "Secciones del usuario",
-      "aside": {
-        "moreClubs": "+{count} más",
-        "postUnavailable": "No disponible",
-        "postComplete": "Completo",
-        "postNotApplicable": "No aplica",
-        "postPending": "{count, plural, one {Falta # paso} other {Faltan # pasos}}"
-      },
       "actions": {
-        "assignRole": "Asignar rol de sistema",
         "deactivate": "Desactivar cuenta…",
         "reactivate": "Reactivar cuenta…"
       },
@@ -1828,19 +1824,7 @@
         "sectionTitle": "Accesos",
         "sectionDescription": "Cada cambio pide confirmación.",
         "activeLabel": "Cuenta activa",
-        "activeDescription": "Si la apagas, no podrá entrar a la app ni al panel.",
-        "confirm": {
-          "activeOn": {
-            "title": "Reactivar la cuenta",
-            "description": "La persona podrá volver a entrar con los roles que tenga.",
-            "confirm": "Reactivar cuenta"
-          },
-          "activeOff": {
-            "title": "Desactivar la cuenta",
-            "description": "No podrá entrar a la app ni al panel. Sus cargos y registros se conservan.",
-            "confirm": "Desactivar cuenta"
-          }
-        }
+        "activeDescription": "Si la apagas, no podrá entrar a la app ni al panel."
       },
       "errors": {
         "rolesTitle": "No pudimos cargar los roles",
@@ -1864,6 +1848,244 @@
         "forceConfirm": "Forzar completo",
         "readonlyNotice": "No tienes permiso para forzar pasos del post-registro.",
         "invitationTitle": "Invitación"
+      },
+      "status": {
+        "inactive": "Desactivada",
+        "invitationPending": "Invitación pendiente",
+        "postRegistration": "Post-registro {step} de 3",
+        "consentPending": "Consentimiento sin verificar",
+        "active": "Activa"
+      },
+      "header": {
+        "moreActions": "Más acciones",
+        "ageYears": "{count, plural, one {# año} other {# años}}",
+        "minor": "Menor de edad",
+        "familyProfile": "Perfil familiar"
+      },
+      "summary": {
+        "club": "Club y cargo",
+        "noClub": "Sin club",
+        "noClubHint": "No tiene un cargo en un club",
+        "class": "Clase actual",
+        "classUnknown": "Clase sin nombre",
+        "noClass": "Sin clase",
+        "noClassHint": "No está inscrita este año",
+        "account": "Cuenta",
+        "familyAccount": "Perfil familiar: entra su tutor",
+        "registeredOn": "Alta el {date}",
+        "accountGroup": {
+          "on": "Al día",
+          "todo": "Por completar",
+          "off": "Sin acceso"
+        },
+        "contact": "Contacto",
+        "contactViaGuardian": "Contacto por su tutor",
+        "noContact": "Sin tutor registrado",
+        "noContactHint": "No hay a quién contactar"
+      },
+      "investiture": {
+        "chipLabel": "Investidura: {state}. Ver todos los estados",
+        "title": "Estados de la investidura",
+        "description": "Así avanza una clase hasta la investidura.",
+        "current": "Estado actual",
+        "states": {
+          "IN_PROGRESS": "Cursa la clase y entrega sus requisitos.",
+          "SUBMITTED_FOR_VALIDATION": "El club envió la carpeta para revisión.",
+          "CLUB_APPROVED": "La directiva del club aprobó los requisitos.",
+          "COORDINATOR_APPROVED": "Coordinación revisó y aprobó los requisitos.",
+          "FIELD_APPROVED": "El campo local validó: lista para investir.",
+          "APPROVED": "Los requisitos quedaron aprobados.",
+          "INVESTIDO": "Recibió la investidura de la clase.",
+          "REJECTED": "El campo pidió correcciones; vuelve al club.",
+          "EXPIRED": "La inscripción venció sin completarse."
+        }
+      },
+      "tabs": {
+        "perfil": "Perfil",
+        "formacion": "Club y formación",
+        "cuenta": "Cuenta y seguridad",
+        "historial": "Historial",
+        "consentPending": "Hay un consentimiento de tutor sin verificar"
+      },
+      "profile": {
+        "noEmail": "Sin correo",
+        "noEmailFamily": "Sin correo · entra por la cuenta de su tutor",
+        "healthTitle": "Salud y emergencia",
+        "healthHidden": "Se muestra solo cuando la necesitas: tipo de sangre, alergias, enfermedades, medicamentos y contactos.",
+        "healthLocked": "Tu rol no incluye información médica."
+      },
+      "confidential": {
+        "label": "Confidencial",
+        "hide": "Ocultar",
+        "show": "Mostrar",
+        "hiddenTitle": "Información médica oculta.",
+        "lockedTitle": "Sin acceso a datos de salud."
+      },
+      "actionErrors": {
+        "outranked": "No puedes gestionar esta cuenta: tiene un rol igual o superior al tuyo.",
+        "selfDeactivate": "No puedes desactivar tu propia cuenta.",
+        "invitationNotApplicable": "Esta persona no tiene correo: no hay invitación que reenviar.",
+        "forbidden": "No tienes permiso para hacer este cambio.",
+        "notFound": "No encontramos a esta persona en tu alcance. Actualiza la página.",
+        "generic": "No se pudo completar la acción. Inténtalo de nuevo.",
+        "mfaNotEnabled": "Esta persona no tiene la verificación en dos pasos activa.",
+        "noCredential": "No tiene una contraseña que restablecer.",
+        "weakPassword": "La contraseña no cumple las reglas. Usa Generar para crear una válida."
+      },
+      "history": {
+        "today": "Hoy",
+        "yesterday": "Ayer",
+        "system": "Sistema",
+        "aRole": "un rol",
+        "loadMore": "Ver más",
+        "emptyTitle": "Sin movimientos todavía",
+        "emptyDescription": "Aquí aparecerán los cambios de la cuenta, sus roles y su familia.",
+        "fields": {
+          "active": "cuenta activa",
+          "access_app": "acceso a la app",
+          "access_panel": "acceso al panel",
+          "approval_status": "aprobación"
+        },
+        "events": {
+          "accountActivated": "reactivó la cuenta.",
+          "accountDeactivated": "desactivó la cuenta.",
+          "updatedFields": "actualizó la cuenta: <b>{fields}</b>.",
+          "updated": "actualizó la cuenta.",
+          "approved": "aprobó la cuenta.",
+          "rejected": "rechazó la cuenta.",
+          "sessionRevoked": "cerró una sesión de la cuenta.",
+          "sessionsRevokedAll": "{count, plural, =0 {cerró todas las sesiones de la cuenta.} one {cerró la sesión abierta de la cuenta.} other {cerró las # sesiones abiertas de la cuenta.}}",
+          "mfaReset": "reinició la verificación en dos pasos.",
+          "passwordSet": "definió una contraseña nueva.",
+          "roleAssigned": "asignó el rol <b>{role}</b>.",
+          "roleRevoked": "quitó el rol <b>{role}</b>.",
+          "familyAdultClaimIssued": "emitió un código para que un adulto reclame el perfil familiar.",
+          "familyAdultClaimRedeemed": "canjeó el código de reclamo del perfil familiar.",
+          "familyMajorityFrozen": "congeló el perfil familiar al llegar a la mayoría de edad.",
+          "familyMajorityReleased": "liberó el perfil familiar al llegar a la mayoría de edad.",
+          "familyMajorityBackfillReleased": "liberó el perfil familiar en la regularización de mayoría de edad.",
+          "familyPendingGuardianThawed": "reactivó el acceso que esperaba a un tutor.",
+          "familyReleaseCompleted": "completó la liberación del perfil familiar.",
+          "familyReleaseEmailSet": "registró el correo propio de la persona al liberar su perfil.",
+          "familyReleaseThawed": "descongeló el perfil familiar liberado.",
+          "familyOther": "registró un cambio en el perfil familiar.",
+          "generic": "registró un cambio en la cuenta."
+        }
+      },
+      "security": {
+        "sectionTitle": "Seguridad de la cuenta",
+        "sectionDescription": "Acciones de administrador sobre cómo entra esta persona.",
+        "blockedLabel": "Contraseña, verificación y sesiones",
+        "blocked": {
+          "self": "Tu propia cuenta se gestiona desde tu perfil.",
+          "outranked": "Tiene un rol de tu mismo nivel o superior: lo gestiona un super admin.",
+          "territory": "Los gestiona el administrador de la unión."
+        },
+        "loading": "Cargando…",
+        "loadError": "No se pudo cargar.",
+        "retry": "Reintentar",
+        "password": {
+          "label": "Contraseña",
+          "description": "Puedes definir una nueva si la olvidó.",
+          "action": "Restablecer…",
+          "socialOnly": "No tiene contraseña: entra con {providers}.",
+          "noMethod": "No tiene contraseña ni otra forma de entrar registrada.",
+          "dialogTitle": "Restablecer contraseña",
+          "dialogDescription": "Defines una contraseña nueva para {name}. No necesita la anterior.",
+          "field": "Contraseña nueva",
+          "generate": "Generar",
+          "copy": "Copiar contraseña",
+          "hint": "Mínimo 12 caracteres, con una mayúscula, una minúscula, un número y un símbolo (@ $ ! % * ? &). Compártela por un medio seguro.",
+          "tooShort": "Escribe al menos 12 caracteres, o usa Generar.",
+          "tooLong": "La contraseña no puede pasar de 128 caracteres.",
+          "weak": "Incluye una mayúscula, una minúscula, un número y un símbolo (@ $ ! % * ? &), y empieza con una letra, un número o uno de esos símbolos.",
+          "cancel": "Cancelar",
+          "save": "Guardar contraseña",
+          "doneTitle": "Contraseña actualizada",
+          "doneDescription": "{name} ya puede entrar con la contraseña nueva. Sus sesiones abiertas siguen activas hasta que las cierres.",
+          "closeSessions": "Cerrar sesiones abiertas",
+          "done": "Listo",
+          "saved": "Contraseña de {name} actualizada.",
+          "sessionsClosed": "Sesiones cerradas."
+        },
+        "mfa": {
+          "label": "Verificación en dos pasos",
+          "active": "Activa en el panel.",
+          "inactive": "No la ha activado.",
+          "chipActive": "Activa",
+          "chipInactive": "Inactiva",
+          "action": "Reiniciar…",
+          "confirmTitle": "¿Reiniciar la verificación en dos pasos?",
+          "confirmDescription": "{name} tendrá que configurarla otra vez la próxima vez que entre al panel. Úsalo si perdió su teléfono o su app de códigos.",
+          "confirm": "Reiniciar verificación",
+          "done": "Verificación en dos pasos reiniciada."
+        },
+        "sessions": {
+          "label": "Sesiones abiertas",
+          "count": "{count, plural, one {# dispositivo con sesión iniciada.} other {# dispositivos con sesión iniciada.}}",
+          "none": "Ninguna.",
+          "action": "Cerrar todas…",
+          "confirmTitle": "{count, plural, one {¿Cerrar la sesión de {name}?} other {¿Cerrar las # sesiones de {name}?}}",
+          "confirmDescription": "Tendrá que iniciar sesión de nuevo en cada dispositivo. Su contraseña no cambia.",
+          "confirm": "Cerrar sesiones",
+          "done": "Sesiones cerradas."
+        }
+      },
+      "personalEdit": {
+        "action": "Editar",
+        "actionLabel": "Editar datos personales",
+        "title": "Editar datos personales",
+        "name": "Nombre",
+        "paternal": "Apellido paterno",
+        "maternal": "Apellido materno",
+        "birthday": "Nacimiento",
+        "gender": "Género",
+        "genderUnset": "Sin definir",
+        "genderM": "Masculino",
+        "genderF": "Femenino",
+        "baptism": "Bautizado",
+        "baptismDate": "Fecha de bautismo",
+        "familyNotice": "Perfil familiar: no lleva correo ni teléfono propios. Se contacta por su tutor.",
+        "emailNote": "El correo no se cambia desde aquí: es con el que entra a la app.",
+        "cancel": "Cancelar",
+        "save": "Guardar cambios",
+        "saved": "Datos guardados.",
+        "saveFailed": "No se pudieron guardar los datos. Inténtalo de nuevo.",
+        "errors": {
+          "required": "Este dato es obligatorio.",
+          "tooLong": "Máximo 100 caracteres.",
+          "invalidDate": "Escribe una fecha válida.",
+          "futureDate": "La fecha no puede ser futura.",
+          "baptismDateRequired": "Indica la fecha de bautismo."
+        }
+      },
+      "healthEdit": {
+        "action": "Editar",
+        "actionLabel": "Editar salud y emergencia",
+        "title": "Editar salud y emergencia",
+        "description": "{name} · confidencial",
+        "blood": "Tipo de sangre",
+        "bloodUnset": "Sin registrar",
+        "allergies": "Alergias",
+        "diseases": "Enfermedades",
+        "medicines": "Medicamentos",
+        "search": "Buscar en el catálogo",
+        "noMatches": "Sin coincidencias.",
+        "catalogEmpty": "El catálogo está vacío.",
+        "selected": "{count, plural, =0 {Ninguna seleccionada} one {# seleccionada} other {# seleccionadas}}",
+        "severity": "Severidad de {name}",
+        "severityLevels": {
+          "leve": "Leve",
+          "media": "Media",
+          "alta": "Alta"
+        },
+        "loading": "Cargando datos de salud…",
+        "loadError": "No se pudieron cargar los datos de salud. Inténtalo de nuevo.",
+        "retry": "Reintentar",
+        "cancel": "Cancelar",
+        "save": "Guardar cambios",
+        "saved": "Salud actualizada.",
+        "saveFailed": "No se pudo guardar la salud. Revisa los datos y vuelve a guardar."
       }
     },
     "community": {
@@ -5929,7 +6151,8 @@
       "remove": "Remover",
       "administrativeGroup": "Administrativos",
       "operationalGroup": "Operativos",
-      "otherGroup": "Otros"
+      "otherGroup": "Otros",
+      "readOnlyNote": "Solo un super admin asigna o quita roles del sistema."
     },
     "pages": {
       "root": {
@@ -7703,25 +7926,11 @@
       "ariaLabel": "Lista de usuarios",
       "columns": {
         "user": "Usuario",
-        "roles": "Roles",
-        "location": "Ubicación",
+        "roles": "Rol del sistema",
         "status": "Estado",
-        "access": "Accesos",
-        "postRegistration": "Post-registro",
-        "registrationDate": "Fecha de alta"
-      },
-      "fields": {
-        "location": "Ubicación",
-        "registrationDate": "Fecha de alta"
-      },
-      "status": {
-        "active": "Activo",
-        "inactive": "Inactivo"
-      },
-      "postReg": {
-        "complete": "Post-registro",
-        "pending": "Pendiente",
-        "completeDesktop": "Completo"
+        "registrationDate": "Fecha de alta",
+        "club": "Club y sección",
+        "position": "Cargo o clase"
       },
       "noRole": "Sin rol",
       "pendingRole": "{role} (pendiente)",
@@ -7895,7 +8104,9 @@
       "resend_invitation_already_accepted": "La persona ya aceptó la invitación. Actualizamos la vista.",
       "resend_invitation_rate_limited": "Espera un momento antes de reenviar la invitación de nuevo.",
       "resend_invitation_unavailable": "No se pudo enviar el correo: el servicio de correo no está disponible. Inténtalo más tarde.",
-      "resend_invitation_failed": "No se pudo reenviar la invitación. Inténtalo de nuevo."
+      "resend_invitation_failed": "No se pudo reenviar la invitación. Inténtalo de nuevo.",
+      "resend_invitation_not_applicable": "Esta persona no tiene correo: entra con la cuenta de su tutor, no hay invitación que reenviar.",
+      "resend_invitation_forbidden": "No puedes gestionar esta cuenta: tiene un rol igual o superior al tuyo."
     },
     "pages": {
       "list": {
@@ -7970,33 +8181,8 @@
       },
       "detail": {
         "title": "Detalle de usuario",
-        "subtitle": "Información completa, accesos, salud y actividad del usuario.",
-        "back": "Volver",
         "restrictedTitle": "Acceso restringido",
         "restrictedDescription": "Necesitas autorización global resuelta para consultar datos de terceros.",
-        "statusActive": "Activo",
-        "statusInactive": "Inactivo",
-        "heroMeta": {
-          "labelStatus": "Estado",
-          "labelClub": "Club",
-          "labelSection": "Sección",
-          "labelClubRole": "Rol en club",
-          "labelSystemRole": "Rol del sistema"
-        },
-        "ageYears": "{count, plural, one {# año} other {# años}}",
-        "approvalApproved": "Revisión aprobada",
-        "approvalPending": "Sin revisión",
-        "approvalRejected": "Revisión rechazada",
-        "tabResumen": "Resumen",
-        "tabPersonalData": "Datos personales",
-        "tabHealth": "Salud",
-        "tabRolesAccess": "Roles y accesos",
-        "tabInfo": "Información",
-        "tabPostRegistration": "Post-registro",
-        "tabSecurity": "Seguridad",
-        "tabSessions": "Sesiones",
-        "tabHonors": "Especialidades",
-        "tabClasses": "Clases",
         "honorsTab": {
           "colImage": "Imagen",
           "colHonor": "Especialidad",
@@ -8050,57 +8236,24 @@
             "EXPIRED": "Expirada"
           }
         },
-        "postRegistrationUnavailable": "No se pudo obtener el estado del post-registro. El usuario puede no haber iniciado el proceso o puede haber un error de conectividad.",
         "tenure": {
           "years": "{count, plural, one {# año} other {# años}}",
           "months": "{count, plural, one {# mes} other {# meses}}",
           "days": "{count, plural, one {# día} other {# días}}"
         },
-        "stats": {
-          "tenureLabel": "Tiempo en SACDIA",
-          "tenureRegisteredOn": "Registrado el {date}",
-          "classesLabel": "Clases",
-          "classesActive": "Inscripciones activas",
-          "rolesLabel": "Roles",
-          "rolesEmpty": "Sin roles",
-          "rolesRbacNote": "Vista de RBAC",
-          "lastUpdateLabel": "Última actualización",
-          "panelEnabled": "Panel habilitado",
-          "panelDisabled": "Panel deshabilitado",
-          "auditTracking": "Trazabilidad"
-        },
         "sidebar": {
-          "title": "Acceso y estado",
-          "status": "Estado",
-          "approval": "Revisión administrativa",
-          "roles": "Roles",
-          "mfa": "MFA",
-          "assignments": "Asignaciones",
-          "enabled": "Habilitado",
-          "disabled": "Deshabilitado",
-          "yes": "Sí",
-          "no": "No",
-          "dash": "—"
+          "yes": "Sí"
         },
         "sections": {
-          "identityTitle": "Identidad",
           "locationTitle": "Ubicación",
           "fullDataTitle": "Datos completos",
-          "rolesAccessTitle": "Roles y accesos",
-          "scopeTitle": "Alcance",
-          "rolesLabel": "Roles activos",
-          "rolesEmpty": "El usuario no tiene roles asignados.",
           "contactsTitle": "Contactos de emergencia",
           "contactsEmpty": "Sin contactos de emergencia registrados.",
           "contactsMissingPayload": "No se pudieron cargar los contactos.",
-          "pastoralTitle": "Roles de club",
-          "pastoralEmpty": "Sin roles de club registrados.",
-          "healthTitle": "Salud",
           "healthBlockTitle": "Información médica",
           "healthEmpty": "Sin información médica registrada."
         },
         "fields": {
-          "fullName": "Nombre completo",
           "name": "Nombre",
           "paternalLastName": "Apellido paterno",
           "maternalLastName": "Apellido materno",
@@ -8110,22 +8263,14 @@
           "baptismYes": "Sí, el {date}",
           "baptismNo": "No",
           "email": "Correo",
-          "phone": "Teléfono",
           "country": "País",
           "union": "Unión",
           "localField": "Campo local",
           "district": "Distrito",
           "church": "Iglesia",
-          "club": "Club",
-          "section": "Sección",
           "internalId": "Identificador interno",
           "registrationDate": "Fecha de alta",
           "lastUpdate": "Última actualización",
-          "role": "Rol",
-          "scopeType": "Tipo de alcance",
-          "scopeLocalFieldId": "Campo local",
-          "scopeUnionId": "Unión",
-          "relationship": "Parentesco",
           "bloodType": "Tipo de sangre",
           "bloodUnspecified": "Sin especificar",
           "allergies": "Alergias",
@@ -8135,12 +8280,6 @@
         "contacts": {
           "principal": "Principal",
           "call": "Llamar"
-        },
-        "access": {
-          "activeLabel": "Estado",
-          "activeSub": "Habilitado para iniciar sesión",
-          "dependentLabel": "Sin acceso propio",
-          "dependentSub": "Gestionado por su tutor"
         },
         "deletedAccount": "Cuenta eliminada",
         "anonymizedAccount": "Datos personales anonimizados",

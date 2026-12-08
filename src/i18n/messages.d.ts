@@ -1716,6 +1716,7 @@ export interface IntlMessages {
             forbidden: string;
             notFound: string;
             generic: string;
+            notApplicable: string;
           };
           deactivateTitle: string;
           deactivateDescription: string;
@@ -1723,6 +1724,9 @@ export interface IntlMessages {
           deactivateSuccess: string;
           deactivateFailed: string;
         };
+        noEmailChip: string;
+        noSection: string;
+        noClub: string;
       };
       new: {
         personSummary: string;
@@ -1831,15 +1835,7 @@ export interface IntlMessages {
     };
     userDetail: {
       tabsLabel: string;
-      aside: {
-        moreClubs: string;
-        postUnavailable: string;
-        postComplete: string;
-        postNotApplicable: string;
-        postPending: string;
-      };
       actions: {
-        assignRole: string;
         deactivate: string;
         reactivate: string;
       };
@@ -1858,18 +1854,6 @@ export interface IntlMessages {
         sectionDescription: string;
         activeLabel: string;
         activeDescription: string;
-        confirm: {
-          activeOn: {
-            title: string;
-            description: string;
-            confirm: string;
-          };
-          activeOff: {
-            title: string;
-            description: string;
-            confirm: string;
-          };
-        };
       };
       errors: {
         rolesTitle: string;
@@ -1893,6 +1877,244 @@ export interface IntlMessages {
         forceConfirm: string;
         readonlyNotice: string;
         invitationTitle: string;
+      };
+      status: {
+        inactive: string;
+        invitationPending: string;
+        postRegistration: string;
+        consentPending: string;
+        active: string;
+      };
+      header: {
+        moreActions: string;
+        ageYears: string;
+        minor: string;
+        familyProfile: string;
+      };
+      summary: {
+        club: string;
+        noClub: string;
+        noClubHint: string;
+        class: string;
+        classUnknown: string;
+        noClass: string;
+        noClassHint: string;
+        account: string;
+        familyAccount: string;
+        registeredOn: string;
+        accountGroup: {
+          on: string;
+          todo: string;
+          off: string;
+        };
+        contact: string;
+        contactViaGuardian: string;
+        noContact: string;
+        noContactHint: string;
+      };
+      investiture: {
+        chipLabel: string;
+        title: string;
+        description: string;
+        current: string;
+        states: {
+          IN_PROGRESS: string;
+          SUBMITTED_FOR_VALIDATION: string;
+          CLUB_APPROVED: string;
+          COORDINATOR_APPROVED: string;
+          FIELD_APPROVED: string;
+          APPROVED: string;
+          INVESTIDO: string;
+          REJECTED: string;
+          EXPIRED: string;
+        };
+      };
+      tabs: {
+        perfil: string;
+        formacion: string;
+        cuenta: string;
+        historial: string;
+        consentPending: string;
+      };
+      profile: {
+        noEmail: string;
+        noEmailFamily: string;
+        healthTitle: string;
+        healthHidden: string;
+        healthLocked: string;
+      };
+      confidential: {
+        label: string;
+        hide: string;
+        show: string;
+        hiddenTitle: string;
+        lockedTitle: string;
+      };
+      actionErrors: {
+        outranked: string;
+        selfDeactivate: string;
+        invitationNotApplicable: string;
+        forbidden: string;
+        notFound: string;
+        generic: string;
+        mfaNotEnabled: string;
+        noCredential: string;
+        weakPassword: string;
+      };
+      history: {
+        today: string;
+        yesterday: string;
+        system: string;
+        aRole: string;
+        loadMore: string;
+        emptyTitle: string;
+        emptyDescription: string;
+        fields: {
+          active: string;
+          access_app: string;
+          access_panel: string;
+          approval_status: string;
+        };
+        events: {
+          accountActivated: string;
+          accountDeactivated: string;
+          updatedFields: string;
+          updated: string;
+          approved: string;
+          rejected: string;
+          sessionRevoked: string;
+          sessionsRevokedAll: string;
+          mfaReset: string;
+          passwordSet: string;
+          roleAssigned: string;
+          roleRevoked: string;
+          familyAdultClaimIssued: string;
+          familyAdultClaimRedeemed: string;
+          familyMajorityFrozen: string;
+          familyMajorityReleased: string;
+          familyMajorityBackfillReleased: string;
+          familyPendingGuardianThawed: string;
+          familyReleaseCompleted: string;
+          familyReleaseEmailSet: string;
+          familyReleaseThawed: string;
+          familyOther: string;
+          generic: string;
+        };
+      };
+      security: {
+        sectionTitle: string;
+        sectionDescription: string;
+        blockedLabel: string;
+        blocked: {
+          self: string;
+          outranked: string;
+          territory: string;
+        };
+        loading: string;
+        loadError: string;
+        retry: string;
+        password: {
+          label: string;
+          description: string;
+          action: string;
+          socialOnly: string;
+          noMethod: string;
+          dialogTitle: string;
+          dialogDescription: string;
+          field: string;
+          generate: string;
+          copy: string;
+          hint: string;
+          tooShort: string;
+          tooLong: string;
+          weak: string;
+          cancel: string;
+          save: string;
+          doneTitle: string;
+          doneDescription: string;
+          closeSessions: string;
+          done: string;
+          saved: string;
+          sessionsClosed: string;
+        };
+        mfa: {
+          label: string;
+          active: string;
+          inactive: string;
+          chipActive: string;
+          chipInactive: string;
+          action: string;
+          confirmTitle: string;
+          confirmDescription: string;
+          confirm: string;
+          done: string;
+        };
+        sessions: {
+          label: string;
+          count: string;
+          none: string;
+          action: string;
+          confirmTitle: string;
+          confirmDescription: string;
+          confirm: string;
+          done: string;
+        };
+      };
+      personalEdit: {
+        action: string;
+        actionLabel: string;
+        title: string;
+        name: string;
+        paternal: string;
+        maternal: string;
+        birthday: string;
+        gender: string;
+        genderUnset: string;
+        genderM: string;
+        genderF: string;
+        baptism: string;
+        baptismDate: string;
+        familyNotice: string;
+        emailNote: string;
+        cancel: string;
+        save: string;
+        saved: string;
+        saveFailed: string;
+        errors: {
+          required: string;
+          tooLong: string;
+          invalidDate: string;
+          futureDate: string;
+          baptismDateRequired: string;
+        };
+      };
+      healthEdit: {
+        action: string;
+        actionLabel: string;
+        title: string;
+        description: string;
+        blood: string;
+        bloodUnset: string;
+        allergies: string;
+        diseases: string;
+        medicines: string;
+        search: string;
+        noMatches: string;
+        catalogEmpty: string;
+        selected: string;
+        severity: string;
+        severityLevels: {
+          leve: string;
+          media: string;
+          alta: string;
+        };
+        loading: string;
+        loadError: string;
+        retry: string;
+        cancel: string;
+        save: string;
+        saved: string;
+        saveFailed: string;
       };
     };
     community: {
@@ -5959,6 +6181,7 @@ export interface IntlMessages {
       administrativeGroup: string;
       operationalGroup: string;
       otherGroup: string;
+      readOnlyNote: string;
     };
     pages: {
       root: {
@@ -7733,24 +7956,10 @@ export interface IntlMessages {
       columns: {
         user: string;
         roles: string;
-        location: string;
         status: string;
-        access: string;
-        postRegistration: string;
         registrationDate: string;
-      };
-      fields: {
-        location: string;
-        registrationDate: string;
-      };
-      status: {
-        active: string;
-        inactive: string;
-      };
-      postReg: {
-        complete: string;
-        pending: string;
-        completeDesktop: string;
+        club: string;
+        position: string;
       };
       noRole: string;
       pendingRole: string;
@@ -7925,6 +8134,8 @@ export interface IntlMessages {
       resend_invitation_rate_limited: string;
       resend_invitation_unavailable: string;
       resend_invitation_failed: string;
+      resend_invitation_not_applicable: string;
+      resend_invitation_forbidden: string;
     };
     pages: {
       list: {
@@ -7999,33 +8210,8 @@ export interface IntlMessages {
       };
       detail: {
         title: string;
-        subtitle: string;
-        back: string;
         restrictedTitle: string;
         restrictedDescription: string;
-        statusActive: string;
-        statusInactive: string;
-        heroMeta: {
-          labelStatus: string;
-          labelClub: string;
-          labelSection: string;
-          labelClubRole: string;
-          labelSystemRole: string;
-        };
-        ageYears: string;
-        approvalApproved: string;
-        approvalPending: string;
-        approvalRejected: string;
-        tabResumen: string;
-        tabPersonalData: string;
-        tabHealth: string;
-        tabRolesAccess: string;
-        tabInfo: string;
-        tabPostRegistration: string;
-        tabSecurity: string;
-        tabSessions: string;
-        tabHonors: string;
-        tabClasses: string;
         honorsTab: {
           colImage: string;
           colHonor: string;
@@ -8079,57 +8265,24 @@ export interface IntlMessages {
             EXPIRED: string;
           };
         };
-        postRegistrationUnavailable: string;
         tenure: {
           years: string;
           months: string;
           days: string;
         };
-        stats: {
-          tenureLabel: string;
-          tenureRegisteredOn: string;
-          classesLabel: string;
-          classesActive: string;
-          rolesLabel: string;
-          rolesEmpty: string;
-          rolesRbacNote: string;
-          lastUpdateLabel: string;
-          panelEnabled: string;
-          panelDisabled: string;
-          auditTracking: string;
-        };
         sidebar: {
-          title: string;
-          status: string;
-          approval: string;
-          roles: string;
-          mfa: string;
-          assignments: string;
-          enabled: string;
-          disabled: string;
           yes: string;
-          no: string;
-          dash: string;
         };
         sections: {
-          identityTitle: string;
           locationTitle: string;
           fullDataTitle: string;
-          rolesAccessTitle: string;
-          scopeTitle: string;
-          rolesLabel: string;
-          rolesEmpty: string;
           contactsTitle: string;
           contactsEmpty: string;
           contactsMissingPayload: string;
-          pastoralTitle: string;
-          pastoralEmpty: string;
-          healthTitle: string;
           healthBlockTitle: string;
           healthEmpty: string;
         };
         fields: {
-          fullName: string;
           name: string;
           paternalLastName: string;
           maternalLastName: string;
@@ -8139,22 +8292,14 @@ export interface IntlMessages {
           baptismYes: string;
           baptismNo: string;
           email: string;
-          phone: string;
           country: string;
           union: string;
           localField: string;
           district: string;
           church: string;
-          club: string;
-          section: string;
           internalId: string;
           registrationDate: string;
           lastUpdate: string;
-          role: string;
-          scopeType: string;
-          scopeLocalFieldId: string;
-          scopeUnionId: string;
-          relationship: string;
           bloodType: string;
           bloodUnspecified: string;
           allergies: string;
@@ -8164,12 +8309,6 @@ export interface IntlMessages {
         contacts: {
           principal: string;
           call: string;
-        };
-        access: {
-          activeLabel: string;
-          activeSub: string;
-          dependentLabel: string;
-          dependentSub: string;
         };
         deletedAccount: string;
         anonymizedAccount: string;

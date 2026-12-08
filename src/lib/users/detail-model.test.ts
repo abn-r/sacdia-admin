@@ -1,10 +1,9 @@
 import { describe, expect, it } from "vitest";
 import type { PostRegistrationStatus } from "@/lib/api/post-registration";
 import {
-  accessChangeId,
   applicablePostRegistrationSteps,
   availableUserDetailTabs,
-  isRiskyAccessChange,
+  legacyUserDetailTabRedirect,
   isStepForceable,
   resolveUserDetailTab,
   summarizePostRegistration,
@@ -22,38 +21,64 @@ function status(overrides: Partial<PostRegistrationStatus> = {}): PostRegistrati
 }
 
 describe("availableUserDetailTabs", () => {
-  it("hides health and post-registration without their gates", () => {
-    expect(availableUserDetailTabs({ canSeeHealth: false, canSeePostRegistration: false })).toEqual([
-      "summary",
-      "data",
-      "access",
-      "honors",
-      "classes",
+  it("hides the history without its gate", () => {
+    expect(availableUserDetailTabs({ canSeeHistory: false })).toEqual([
+      "perfil",
+      "formacion",
+      "cuenta",
     ]);
   });
 
-  it("shows every tab with every gate", () => {
-    expect(
-      availableUserDetailTabs({ canSeeHealth: true, canSeePostRegistration: true }),
-    ).toEqual(["summary", "data", "health", "access", "honors", "classes", "post-registration"]);
+  it("shows the four tabs with the history gate", () => {
+    expect(availableUserDetailTabs({ canSeeHistory: true })).toEqual([
+      "perfil",
+      "formacion",
+      "cuenta",
+      "historial",
+    ]);
   });
 });
 
 describe("resolveUserDetailTab", () => {
-  const tabs = availableUserDetailTabs({ canSeeHealth: false, canSeePostRegistration: true });
+  const tabs = availableUserDetailTabs({ canSeeHistory: false });
 
-  it("defaults to the summary", () => {
-    expect(resolveUserDetailTab(undefined, tabs)).toBe("summary");
+  it("defaults to the profile", () => {
+    expect(resolveUserDetailTab(undefined, tabs)).toBe("perfil");
   });
 
   it("honors a visible tab, including from an array", () => {
-    expect(resolveUserDetailTab("access", tabs)).toBe("access");
-    expect(resolveUserDetailTab(["post-registration", "x"], tabs)).toBe("post-registration");
+    expect(resolveUserDetailTab("cuenta", tabs)).toBe("cuenta");
+    expect(resolveUserDetailTab(["formacion", "x"], tabs)).toBe("formacion");
   });
 
   it("a gated or unknown tab falls back instead of widening access", () => {
-    expect(resolveUserDetailTab("health", tabs)).toBe("summary");
-    expect(resolveUserDetailTab("nope", tabs)).toBe("summary");
+    expect(resolveUserDetailTab("historial", tabs)).toBe("perfil");
+    expect(resolveUserDetailTab("nope", tabs)).toBe("perfil");
+  });
+});
+
+describe("legacyUserDetailTabRedirect", () => {
+  it.each([
+    ["summary", "perfil"],
+    ["data", "perfil"],
+    ["health", "perfil"],
+    ["honors", "formacion"],
+    ["classes", "formacion"],
+    ["access", "cuenta"],
+    ["post-registration", "cuenta"],
+  ])("%s redirects to %s", (legacy, next) => {
+    expect(legacyUserDetailTabRedirect(legacy)).toBe(next);
+  });
+
+  it("reads the first value of an array", () => {
+    expect(legacyUserDetailTabRedirect(["access", "x"])).toBe("cuenta");
+  });
+
+  it("does not redirect the new tabs, unknown values or a missing tab", () => {
+    expect(legacyUserDetailTabRedirect("perfil")).toBeNull();
+    expect(legacyUserDetailTabRedirect("historial")).toBeNull();
+    expect(legacyUserDetailTabRedirect("toString")).toBeNull();
+    expect(legacyUserDetailTabRedirect(undefined)).toBeNull();
   });
 });
 
@@ -96,18 +121,6 @@ describe("summarizePostRegistration", () => {
     expect(isStepForceable("profilePicture")).toBe(true);
     expect(isStepForceable("personalInfo")).toBe(true);
     expect(isStepForceable("clubSelection")).toBe(false);
-  });
-});
-
-describe("access changes", () => {
-  it("maps a field and direction to the copy id", () => {
-    expect(accessChangeId("active", true)).toBe("activeOn");
-    expect(accessChangeId("active", false)).toBe("activeOff");
-  });
-
-  it("turning something off is the risky direction", () => {
-    expect(isRiskyAccessChange(false)).toBe(true);
-    expect(isRiskyAccessChange(true)).toBe(false);
   });
 });
 
