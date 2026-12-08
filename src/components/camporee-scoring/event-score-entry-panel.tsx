@@ -94,7 +94,7 @@ export function EventScoreEntryPanel({
     scoringEvents[0]?.camporee_event_id ?? null,
   );
   const [selectedJudgeId, setSelectedJudgeId] = useState<string>(ALL_JUDGES);
-  const [selectedSectionId, setSelectedSectionId] = useState<number | null>(() => {
+  const [pickedSectionId, setSelectedSectionId] = useState<number | null>(() => {
     const firstEventId = scoringEvents[0]?.camporee_event_id;
     if (!firstEventId) return null;
     return targetsByEvent[firstEventId]?.[0]?.club_section_id ?? null;
@@ -107,10 +107,17 @@ export function EventScoreEntryPanel({
   );
 
   const rubrics = selectedEventId ? rubricsByEvent[selectedEventId] ?? [] : [];
-  const allTargets = selectedEventId ? targetsByEvent[selectedEventId] ?? [] : [];
-  const eventAssignments = selectedEventId
-    ? (assignmentsByEvent[selectedEventId] ?? []).filter((item) => item.active)
-    : [];
+  const allTargets = useMemo(
+    () => (selectedEventId ? targetsByEvent[selectedEventId] ?? [] : []),
+    [selectedEventId, targetsByEvent],
+  );
+  const eventAssignments = useMemo(
+    () =>
+      selectedEventId
+        ? (assignmentsByEvent[selectedEventId] ?? []).filter((item) => item.active)
+        : [],
+    [assignmentsByEvent, selectedEventId],
+  );
 
   const judgeSectionIds = useMemo(() => {
     if (selectedJudgeId === ALL_JUDGES) return null;
@@ -125,6 +132,14 @@ export function EventScoreEntryPanel({
     if (!judgeSectionIds) return allTargets;
     return allTargets.filter((target) => judgeSectionIds.has(target.club_section_id));
   }, [allTargets, judgeSectionIds]);
+
+  // The picked section only counts while the judge filter still shows it;
+  // otherwise the first visible section is the selected one.
+  const selectedSectionId = visibleTargets.some(
+    (target) => target.club_section_id === pickedSectionId,
+  )
+    ? pickedSectionId
+    : (visibleTargets[0]?.club_section_id ?? null);
 
   const totalMax = rubrics.reduce((total, rubric) => total + Number(rubric.max_points || 0), 0);
 
@@ -216,19 +231,6 @@ export function EventScoreEntryPanel({
       cancelled = true;
     };
   }, [scoreKey, selectedEventId, selectedSectionId]);
-
-  useEffect(() => {
-    if (visibleTargets.length === 0) {
-      setSelectedSectionId(null);
-      return;
-    }
-    const stillVisible = visibleTargets.some(
-      (target) => target.club_section_id === selectedSectionId,
-    );
-    if (!stillVisible) {
-      setSelectedSectionId(visibleTargets[0]?.club_section_id ?? null);
-    }
-  }, [selectedSectionId, visibleTargets]);
 
   function handleEventChange(eventId: number) {
     const nextTargets = targetsByEvent[eventId] ?? [];

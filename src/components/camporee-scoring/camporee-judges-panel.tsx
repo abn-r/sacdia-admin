@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState, useTransition, type FormEvent } from "react";
+import { useMemo, useState, useTransition, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import {
   Check,
@@ -305,21 +305,7 @@ export function CamporeeJudgesPanel({
   const [rowError, setRowError] = useState<string | null>(null);
   const [removingJudge, setRemovingJudge] = useState<CamporeeJudge | null>(null);
 
-  useEffect(() => {
-    if (!pickerOpen) setSearch("");
-  }, [pickerOpen]);
-
-  useEffect(() => {
-    if (!addOpen) {
-      setSelectedUserId("");
-      setNotes("");
-      setPickerOpen(false);
-      setSearch("");
-      setAddError(null);
-    }
-  }, [addOpen]);
-
-  const judgeList = Array.isArray(judges) ? judges : [];
+  const judgeList = useMemo(() => (Array.isArray(judges) ? judges : []), [judges]);
 
   const candidateByUserId = useMemo(() => {
     const map = new Map<string, CamporeeJudgeCandidate>();
@@ -372,8 +358,22 @@ export function CamporeeJudgesPanel({
     setEditError(null);
   }
 
+  function handlePickerOpenChange(open: boolean) {
+    setPickerOpen(open);
+    if (!open) setSearch("");
+  }
+
+  function resetAddForm() {
+    setSelectedUserId("");
+    setNotes("");
+    setPickerOpen(false);
+    setSearch("");
+    setAddError(null);
+  }
+
   function handleAddOpenChange(open: boolean) {
     if (!open && isAddPending) return;
+    if (!open) resetAddForm();
     setAddOpen(open);
   }
 
@@ -398,11 +398,7 @@ export function CamporeeJudgesPanel({
       }
 
       toast.success(result.success ?? t("addSuccess"));
-      setSelectedUserId("");
-      setNotes("");
-      setPickerOpen(false);
-      setSearch("");
-      setAddError(null);
+      resetAddForm();
       setAddOpen(false);
       router.refresh();
     });
@@ -573,7 +569,7 @@ export function CamporeeJudgesPanel({
 
             <div className="space-y-2">
               <Label htmlFor="judge-user">{t("userLabel")}</Label>
-              <Popover open={pickerOpen} onOpenChange={setPickerOpen}>
+              <Popover open={pickerOpen} onOpenChange={handlePickerOpenChange}>
                 <PopoverTrigger asChild>
                   <Button
                     id="judge-user"
@@ -616,7 +612,7 @@ export function CamporeeJudgesPanel({
                               onSelect={() => {
                                 setSelectedUserId(candidate.user_id);
                                 setAddError(null);
-                                setPickerOpen(false);
+                                handlePickerOpenChange(false);
                               }}
                               className="min-w-0 items-start gap-2 py-2"
                             >

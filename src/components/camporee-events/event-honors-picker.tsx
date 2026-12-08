@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { Check, ChevronsUpDown, Loader2, X } from "lucide-react";
 
 import { CatalogThumbnail } from "@/components/shared/catalog-thumbnail";
@@ -49,14 +49,11 @@ export function EventHonorsPicker({ value, onChange }: EventHonorsPickerProps) {
   const [error, setError] = useState<string | null>(null);
   const [loaded, setLoaded] = useState(false);
 
-  useEffect(() => {
-    if (!open || loaded) return;
-    let cancelled = false;
+  function loadCatalog() {
     setLoading(true);
     setError(null);
     listAdminHonorsCatalog()
       .then((rows) => {
-        if (cancelled) return;
         setCatalog(
           rows
             .filter((row) => row.active !== false)
@@ -66,15 +63,17 @@ export function EventHonorsPicker({ value, onChange }: EventHonorsPickerProps) {
         setLoaded(true);
       })
       .catch(() => {
-        if (!cancelled) setError("No se pudo cargar el catálogo de especialidades.");
+        setError("No se pudo cargar el catálogo de especialidades.");
       })
       .finally(() => {
-        if (!cancelled) setLoading(false);
+        setLoading(false);
       });
-    return () => {
-      cancelled = true;
-    };
-  }, [open, loaded]);
+  }
+
+  function handleOpenChange(next: boolean) {
+    setOpen(next);
+    if (next && !loaded && !loading) loadCatalog();
+  }
 
   const selectedIds = useMemo(
     () => new Set(value.map((item) => item.honor_id)),
@@ -128,7 +127,7 @@ export function EventHonorsPicker({ value, onChange }: EventHonorsPickerProps) {
         </ul>
       )}
 
-      <Popover open={open} onOpenChange={setOpen}>
+      <Popover open={open} onOpenChange={handleOpenChange}>
         <PopoverTrigger asChild>
           <Button
             type="button"
