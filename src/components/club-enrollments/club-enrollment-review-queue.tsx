@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useQuery } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
@@ -23,6 +23,7 @@ import { DataTablePagination } from "@/components/shared/data-table-pagination";
 import { DataTableShell } from "@/components/shared/data-table-shell";
 import { EmptyState } from "@/components/shared/empty-state";
 import { ErrorStateTableRow } from "@/components/shared/error-state";
+import { PageHeader } from "@/components/shared/page-header";
 import { StaleDataNotice } from "@/components/shared/stale-data-notice";
 import { UrlTabs, useUrlTab, type UrlTabItem } from "@/components/shared/url-tabs";
 import { errorStateFromError } from "@/lib/api/error-state";
@@ -46,6 +47,10 @@ import { listLocalFields } from "@/lib/api/geography";
 import { unwrapApiData } from "@/lib/api/unwrap";
 import { pickYearOptions } from "@/lib/ecclesiastical-year-options";
 import { useFormatDate } from "@/lib/format-locale";
+import { QueueAge } from "@/components/review-queues/queue-age";
+import { QueueFinding } from "@/components/review-queues/queue-finding";
+import { useQueueNavigation } from "@/components/review-queues/use-queue-navigation";
+import { queueTiming } from "@/lib/review-queues/timing";
 
 const SEARCH_DEBOUNCE_MS = 300;
 const DEFAULT_LIMIT = 20;
@@ -65,6 +70,12 @@ const HIDE_NARROW = "md:max-xl:hidden";
 const ACTIONS_CLASS = "w-px whitespace-nowrap";
 const HEAD_CLASS = "h-9 px-3 text-xs font-medium text-muted-foreground";
 const CATALOG_STALE_MS = 5 * 60_000;
+/** Clicks on these inside a row act on themselves, not on the row. */
+const ROW_IGNORE = "button, a, input, label, [role='checkbox']";
+
+/** No deadline: the age is only how long the registration has waited. */
+const timingOf = (item: ClubEnrollmentItem) =>
+  queueTiming({ sentAt: item.submitted_at ?? item.created_at });
 
 function toId(value: string): number | null {
   const parsed = Number(value);
@@ -76,9 +87,17 @@ function personName(person: { user_id: string; name: string | null } | null): st
   return person.name?.trim() || person.user_id;
 }
 
-export function ClubEnrollmentReviewQueue() {
+interface ClubEnrollmentReviewQueueProps {
+  /** With a title the queue renders its own header, so the finding can follow the loaded counts. */
+  title?: string;
+  /** Static description: what the header says until the counts load. */
+  description?: string;
+}
+
+export function ClubEnrollmentReviewQueue({ title, description }: ClubEnrollmentReviewQueueProps = {}) {
   const t = useTranslations("club_enrollments");
   const tq = useTranslations("queues.requests.enrollments");
+  const tk = useTranslations("queues.kit");
   const formatDate = useFormatDate();
   const roleLabel = useEnrollmentRoleLabel();
 
@@ -96,7 +115,9 @@ export function ClubEnrollmentReviewQueue() {
   const [yearChoice, setYearChoice] = useState<string | undefined>(undefined);
   const [localFieldId, setLocalFieldId] = useState(ALL);
   const [clubTypeId, setClubTypeId] = useState(ALL);
-  const [selected, setSelected] = useState<ClubEnrollmentItem | null>(null);
+  const [openId, setOpenId] = useState<string | null>(null);
+  // Last version of the open registration, so the sheet keeps it while the page refetches.
+  const [openRow, setOpenRow] = useState<ClubEnrollmentItem | null>(null);
 
   useEffect(() => {
     const handle = window.setTimeout(() => {
@@ -214,6 +235,16 @@ export function ClubEnrollmentReviewQueue() {
   const reviewed = status !== "pending_validation";
   const loading = !yearReady || query.isPending;
 
+  const items = useMemo(() => data?.items ?? [], [data]);
+  const orderedIds = useMemo(() => items.map((row) => row.enrollment_id), [items]);
+  const selected = openId === null ? null : (items.find((row) => row.enrollment_id === openId) ?? openRow);
+
+  function openSheet(id: string | null) {
+    setOpenId(id);
+    setOpenRow(id === null ? null : (items.find((row) => row.enrollment_id === id) ?? null));
+  }
+  const navigation = useQueueNavigation(orderedIds, openId, openSheet);
+
   function clearFilters() {
     setSearchInput("");
     setSearch("");
@@ -222,8 +253,19 @@ export function ClubEnrollmentReviewQueue() {
     setPage(1);
   }
 
+  const header = title ? (
+    <PageHeader
+      className="mb-2"
+      title={title}
+      description={
+        counts ? <QueueFinding pending={counts.pending} /> : description
+      }
+    />
+  ) : null;
+
   return (
     <div className="space-y-4">
+      {header}
       {query.isError && data ? <StaleDataNotice at={query.dataUpdatedAt} onRetry={() => void query.refetch()} /> : null}
 
       <UrlTabs tabs={tabItems} defaultValue="pending" ariaLabel={t("tabs.label")} />
@@ -353,7 +395,11 @@ export function ClubEnrollmentReviewQueue() {
                     <TableHead className={`${HEAD_CLASS} ${HIDE_NARROW}`}>{t("table.localField")}</TableHead>
                   )}
                   <TableHead className={HEAD_CLASS}>{t("table.director")}</TableHead>
-                  <TableHead className={HEAD_CLASS}>{t("table.submitted")}</TableHead>
+                  {reviewed ? (
+                    <TableHead className={HEAD_CLASS}>{t("table.submitted")}</TableHead>
+                  ) : (
+                    <TableHead className={`${HEAD_CLASS} text-right`}>{tk("columns.sent")}</TableHead>
+                  )}
                   {reviewed ? (
                     <>
                       <TableHead className={HEAD_CLASS}>{t("table.reviewer")}</TableHead>
@@ -371,6 +417,7 @@ export function ClubEnrollmentReviewQueue() {
                     reviewed={reviewed}
                     showLocalField={!singleLocalField}
                     submitted={formatDate(item.submitted_at ?? item.created_at)}
+                    selected={openId === item.enrollment_id}
                     reviewer={
                       item.reviewed_by
                         ? `${personName(item.reviewed_by)}${
@@ -380,7 +427,7 @@ export function ClubEnrollmentReviewQueue() {
                     }
                     reviewedAt={item.reviewed_at ? formatDate(item.reviewed_at) : "—"}
                     actionLabel={reviewed ? t("table.view") : t("table.review")}
-                    onOpen={() => setSelected(item)}
+                    onOpen={() => openSheet(item.enrollment_id)}
                   />
                 ))}
               </TableBody>
@@ -404,8 +451,9 @@ export function ClubEnrollmentReviewQueue() {
         <ClubEnrollmentReviewSheet
           item={selected}
           open
+          navigation={navigation}
           onOpenChange={(open) => {
-            if (!open) setSelected(null);
+            if (!open) openSheet(null);
           }}
         />
       ) : null}
@@ -450,6 +498,7 @@ function EnrollmentRow({
   reviewed,
   showLocalField,
   submitted,
+  selected,
   reviewer,
   reviewedAt,
   actionLabel,
@@ -459,6 +508,7 @@ function EnrollmentRow({
   reviewed: boolean;
   showLocalField: boolean;
   submitted: string;
+  selected: boolean;
   reviewer: string;
   reviewedAt: string;
   actionLabel: string;
@@ -466,7 +516,14 @@ function EnrollmentRow({
 }) {
   const muted = "px-3 py-2.5 align-middle text-sm text-muted-foreground tabular-nums max-md:p-0 max-md:text-[13px]";
   return (
-    <TableRow className="hover:bg-muted/30 max-md:flex max-md:flex-wrap max-md:items-center max-md:gap-x-3 max-md:gap-y-1 max-md:px-4 max-md:py-3">
+    <TableRow
+      data-state={selected ? "selected" : undefined}
+      onClick={(event) => {
+        if ((event.target as HTMLElement).closest(ROW_IGNORE)) return;
+        onOpen();
+      }}
+      className="cursor-pointer hover:bg-muted/30 max-md:flex max-md:flex-wrap max-md:items-center max-md:gap-x-3 max-md:gap-y-1 max-md:px-4 max-md:py-3"
+    >
       <TableCell className="min-w-40 px-3 py-2.5 align-middle max-md:order-1 max-md:min-w-0 max-md:max-w-none max-md:flex-1 max-md:p-0">
         <button
           type="button"
@@ -481,7 +538,13 @@ function EnrollmentRow({
         <TableCell className={`${muted} ${HIDE_NARROW} max-md:order-3`}>{item.local_field.name}</TableCell>
       ) : null}
       <TableCell className={`${muted} max-md:order-4`}>{personName(item.board.director)}</TableCell>
-      <TableCell className={`${muted} max-md:order-5`}>{submitted}</TableCell>
+      {reviewed ? (
+        <TableCell className={`${muted} max-md:order-5`}>{submitted}</TableCell>
+      ) : (
+        <TableCell className="px-3 py-2.5 text-right align-middle text-sm max-md:order-5 max-md:p-0 max-md:text-[13px]">
+          <QueueAge timing={timingOf(item)} />
+        </TableCell>
+      )}
       {reviewed ? (
         <>
           <TableCell className={`${muted} max-md:order-6`}>{reviewer}</TableCell>

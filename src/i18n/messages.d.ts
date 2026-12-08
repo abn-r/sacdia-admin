@@ -3325,6 +3325,41 @@ export interface IntlMessages {
         enrollmentNone: string;
       };
     };
+    kit: {
+      age: {
+        today: string;
+        yesterday: string;
+        daysAgo: string;
+        late: string;
+        expiresIn: string;
+        slaHint: string;
+        lateHint: string;
+        expiresHint: string;
+      };
+      finding: {
+        loading: string;
+        pending: string;
+        in: string;
+        late: string;
+        sla: string;
+      };
+      sort: {
+        label: string;
+        old: string;
+        due: string;
+        new: string;
+      };
+      sheet: {
+        previous: string;
+        next: string;
+        previousKey: string;
+        nextKey: string;
+        position: string;
+      };
+      columns: {
+        sent: string;
+      };
+    };
   };
   access: {
     page: {

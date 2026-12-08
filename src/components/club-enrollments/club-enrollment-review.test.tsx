@@ -280,6 +280,52 @@ describe("ClubEnrollmentReviewQueue", () => {
     expect(await screen.findByText("Club Águilas")).toBeInTheDocument();
   });
 
+  it("pending rows show the age under «Enviada»; the history tabs keep the date", async () => {
+    mockList.mockResolvedValue(
+      page([item("e1", "Club Águilas", { submitted_at: new Date(Date.now() - 4 * 86_400_000).toISOString() })]),
+    );
+    renderWithProviders(<ClubEnrollmentReviewQueue />);
+    await screen.findByText("Club Águilas");
+    expect(screen.getByRole("columnheader", { name: "Enviada" })).toBeInTheDocument();
+    expect(screen.queryByRole("columnheader", { name: m.table.submitted })).toBeNull();
+    expect(screen.getByText(/^Hace 4 d/)).toBeInTheDocument();
+  });
+
+  it("the header finding follows the pending count of the whole scope", async () => {
+    renderWithProviders(<ClubEnrollmentReviewQueue title="Registros anuales de club" description="Descripción fija" />);
+    expect(screen.getByText("Descripción fija")).toBeInTheDocument();
+    await screen.findByText("Club Águilas");
+    expect(await screen.findByText("3 pendientes")).toBeInTheDocument();
+    expect(screen.queryByText("Descripción fija")).toBeNull();
+  });
+
+  it("opens the sheet from the row and walks the page rows with previous and next", async () => {
+    const user = userEvent.setup();
+    renderWithProviders(<ClubEnrollmentReviewQueue />);
+    await screen.findByText("Club Águilas");
+
+    await user.click(within(screen.getByRole("table")).getAllByText("Campo Norte")[0] as HTMLElement);
+    const sheet = await screen.findByRole("dialog");
+    expect(within(sheet).getByRole("heading", { name: "Club Águilas" })).toBeInTheDocument();
+    expect(within(sheet).getByText("1 de 2")).toBeInTheDocument();
+    await user.click(within(sheet).getByRole("button", { name: "Siguiente" }));
+    expect(within(screen.getByRole("dialog")).getByRole("heading", { name: "Club Halcones" })).toBeInTheDocument();
+    expect(within(screen.getByRole("dialog")).getByRole("button", { name: "Siguiente" })).toBeDisabled();
+  });
+
+  it("approving from the sheet opens the next registration instead of closing", async () => {
+    const user = userEvent.setup();
+    mockApprove.mockResolvedValue(item("e1", "Club Águilas", { status: "active" }));
+    renderWithProviders(<ClubEnrollmentReviewQueue />);
+    await screen.findByText("Club Águilas");
+    await user.click(screen.getByRole("button", { name: `${m.table.review}: Club Águilas` }));
+    await user.click(await screen.findByRole("button", { name: m.detail.approve.action }));
+    await waitFor(() => expect(mockApprove).toHaveBeenCalledWith("e1"));
+    await waitFor(() =>
+      expect(within(screen.getByRole("dialog")).getByRole("heading", { name: "Club Halcones" })).toBeInTheDocument(),
+    );
+  });
+
   it("opens the sheet of the clicked row", async () => {
     const user = userEvent.setup();
     renderWithProviders(<ClubEnrollmentReviewQueue />);

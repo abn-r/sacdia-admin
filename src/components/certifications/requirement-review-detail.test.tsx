@@ -145,6 +145,41 @@ function renderDetail(overrides: Partial<React.ComponentProps<typeof Requirement
   return { onOpenChange, onChanged };
 }
 
+describe("RequirementReviewDetail navigation", () => {
+  it("advances to the next requirement after a decision instead of closing", async () => {
+    mockPermissions.add("certifications:review");
+    mockGetRequirementDetail.mockResolvedValue(STUB_DETAIL);
+    mockApproveRequirement.mockResolvedValue({});
+    const advance = vi.fn();
+    const onOpenChange = vi.fn();
+    const onChanged = vi.fn();
+    render(
+      <NextIntlClientProvider locale="es" messages={messages}>
+        <RequirementReviewDetailSheet
+          progressId={1000}
+          open
+          onOpenChange={onOpenChange}
+          onChanged={onChanged}
+          navigation={{
+            hasPrev: false,
+            hasNext: true,
+            prev: vi.fn(),
+            next: vi.fn(),
+            position: { index: 1, total: 2 },
+            advance,
+          }}
+        />
+      </NextIntlClientProvider>,
+    );
+    await screen.findByText("Describe tu experiencia");
+    await userEvent.click(screen.getByRole("button", { name: "Aprobar" }));
+    await waitFor(() => expect(advance).toHaveBeenCalled());
+    expect(onChanged).toHaveBeenCalled();
+    expect(onOpenChange).not.toHaveBeenCalled();
+    cleanup();
+  });
+});
+
 describe("RequirementReviewDetail", () => {
   const openSpy = vi.fn();
 

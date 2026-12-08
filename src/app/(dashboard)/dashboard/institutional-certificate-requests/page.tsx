@@ -10,6 +10,7 @@ import {
   type PaginatedInstitutionalCertificateRequests,
 } from "@/lib/api/institutional-certificate-requests";
 import { errorStateFromError } from "@/lib/api/error-state";
+import { QueueFinding } from "@/components/review-queues/queue-finding";
 import { requireAdminUser } from "@/lib/auth/session";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -42,7 +43,7 @@ export default async function InstitutionalCertificateRequestsPage() {
     <div className="flex flex-col gap-6">
       <PageHeader
         title={t("title")}
-        description={failure ? tGm("description") : tGm("finding", { count: pending })}
+        description={failure ? tGm("description") : <QueueFinding pending={pending} />}
       />
 
       {failure && <ErrorState {...failure} retry />}

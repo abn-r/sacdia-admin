@@ -5,6 +5,7 @@ import {
   screen,
   waitFor,
   cleanup,
+  within,
 } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { NextIntlClientProvider } from "next-intl";
@@ -64,8 +65,11 @@ vi.mock("@/lib/api/certification-reviews", async (importOriginal) => {
   };
 });
 
+const navReplace = vi.fn();
 vi.mock("next/navigation", () => ({
-  useRouter: () => ({ refresh: vi.fn(), push: vi.fn(), replace: vi.fn() }),
+  useRouter: () => ({ refresh: vi.fn(), push: vi.fn(), replace: navReplace }),
+  usePathname: () => "/dashboard/certifications/reviews",
+  useSearchParams: () => new URLSearchParams(),
 }));
 
 vi.mock("sonner", () => ({
@@ -93,6 +97,23 @@ const STUB_ITEM: TrayItem = {
     name: "Ana",
     paternal_last_name: "López",
   },
+};
+
+const DAY = 86_400_000;
+const daysAgo = (n: number) => new Date(Date.now() - n * DAY).toISOString();
+const OLDER: TrayItem = {
+  ...STUB_ITEM,
+  progress_id: 1001,
+  section_name: "Sección 2",
+  submitted_at: daysAgo(30),
+  participant: { user_id: "user-2", name: "Bruno", paternal_last_name: "Salas" },
+};
+const NEWER: TrayItem = {
+  ...STUB_ITEM,
+  progress_id: 1002,
+  section_name: "Sección 3",
+  submitted_at: daysAgo(1),
+  participant: { user_id: "user-3", name: "Carla", paternal_last_name: "Vega" },
 };
 
 function renderTray() {
@@ -158,6 +179,81 @@ describe("RequirementReviewTray", () => {
       expect(mockGetRequirementDetail).toHaveBeenCalledWith(1000);
     });
     expect(await screen.findByRole("dialog")).toHaveTextContent("Sección 1");
+  });
+});
+
+describe("RequirementReviewTray queue behaviour", () => {
+  beforeEach(() => {
+    navReplace.mockReset();
+    mockGetRequirementTray.mockReset();
+    mockGetRequirementDetail.mockReset();
+    mockGetRequirementTray.mockResolvedValue([NEWER, OLDER]);
+    mockGetRequirementDetail.mockImplementation((id: number) =>
+      Promise.resolve({
+        ...(id === 1001 ? OLDER : NEWER),
+        lock_version: 1,
+        components: [],
+        history: [],
+      }),
+    );
+  });
+  afterEach(() => cleanup());
+
+  it("has one Enviada column with the age and orders the oldest first", async () => {
+    renderTray();
+    await screen.findByText("Bruno Salas");
+    expect(screen.getByRole("columnheader", { name: "Enviada" })).toBeInTheDocument();
+    expect(screen.queryByRole("columnheader", { name: "Fecha de envío" })).not.toBeInTheDocument();
+    const rows = screen.getAllByRole("row").slice(1);
+    expect(rows[0]).toHaveTextContent("Bruno Salas");
+    expect(rows[0]).toHaveTextContent("Hace 30 d");
+    expect(rows[1]).toHaveTextContent("Ayer");
+    // No deadline: never amber.
+    expect(rows[0]!.querySelector("[data-late]")).toBeNull();
+  });
+
+  it("offers the sort without the deadline option and keeps it in the URL", async () => {
+    const user = userEvent.setup();
+    renderTray();
+    await screen.findByText("Bruno Salas");
+    const select = screen.getByLabelText("Ordenar");
+    expect(screen.queryByRole("option", { name: "Atrasadas primero" })).not.toBeInTheDocument();
+    await user.selectOptions(select, "new");
+    expect(navReplace).toHaveBeenCalledWith("/dashboard/certifications/reviews?sort=new", { scroll: false });
+  });
+
+  it("opens the review from anywhere on the row and walks the tray with previous and next", async () => {
+    const user = userEvent.setup();
+    renderTray();
+    await screen.findByText("Bruno Salas");
+
+    await user.click(screen.getByText("Bruno Salas"));
+    await waitFor(() => expect(mockGetRequirementDetail).toHaveBeenCalledWith(1001));
+    const sheet = await screen.findByRole("dialog");
+    expect(await within(sheet).findByText("1 de 2")).toBeInTheDocument();
+    expect(within(sheet).getByRole("button", { name: "Anterior" })).toBeDisabled();
+
+    await user.click(within(sheet).getByRole("button", { name: "Siguiente" }));
+    await waitFor(() => expect(mockGetRequirementDetail).toHaveBeenCalledWith(1002));
+    expect(await within(screen.getByRole("dialog")).findByText("2 de 2")).toBeInTheDocument();
+    expect(within(screen.getByRole("dialog")).getByRole("button", { name: "Siguiente" })).toBeDisabled();
+  });
+
+  it("moves on to the next requirement after approving instead of closing", async () => {
+    const user = userEvent.setup();
+    mockApproveRequirement.mockResolvedValue({});
+    renderTray();
+    await screen.findByText("Bruno Salas");
+
+    await user.click(screen.getByText("Bruno Salas"));
+    const sheet = await screen.findByRole("dialog");
+    const approve = await within(sheet).findByRole("button", { name: "Aprobar" });
+    await waitFor(() => expect(approve).toBeEnabled());
+    await user.click(approve);
+
+    await waitFor(() => expect(mockApproveRequirement).toHaveBeenCalledWith(1001, 1));
+    await waitFor(() => expect(mockGetRequirementDetail).toHaveBeenCalledWith(1002));
+    expect(screen.getByRole("dialog")).toBeInTheDocument();
   });
 });
 

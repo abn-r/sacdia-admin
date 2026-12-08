@@ -8,6 +8,7 @@ import type { MembershipReviewMode } from "@/lib/auth/membership-review-mode";
 import { hasCapability as userHasCapability } from "@/lib/auth/permission-utils";
 import { CLUB_MEMBERS_APPROVE, CONSENT_VERIFY } from "@/lib/auth/permissions";
 import type { AuthUser } from "@/lib/auth/types";
+import type { MembershipPendingSection } from "@/lib/api/review-queues";
 
 /**
  * `mode` is the review mode that applies to THAT section: `approve` only where
@@ -19,6 +20,8 @@ export type ReviewSectionOption = {
   club_section_id: number;
   label: string;
   mode: MembershipReviewMode;
+  /** Requests waiting for the viewer in this section (the membership badge, per section). */
+  pending?: number;
 };
 
 export type ReviewSectionOptions = {
@@ -283,4 +286,43 @@ export async function loadReviewSectionOptions(
   }
 
   return { sections: [...merged.values()], available: true, coordinatorQueue, searchable: withUnscopedList };
+}
+
+/**
+ * Marks each option with what waits in it (`GET /review-queues/membership-sections`)
+ * and puts the sections with pending requests first (most pending first; the
+ * rest keep their order), so the page opens where the badge points.
+ *
+ * `addMissing`: a section with pending requests that the picker did not list is
+ * added with the backend's label and mode. Only for viewers who reach every club
+ * (`searchable`): their list is the first page of clubs. For club-role holders
+ * and coordinators the picker sources are authoritative (the active assignment
+ * only), so a section outside them is never offered.
+ */
+export function withPendingSections(
+  sections: ReviewSectionOption[],
+  pending: MembershipPendingSection[],
+  options: { addMissing?: boolean } = {},
+): ReviewSectionOption[] {
+  const counts = new Map(pending.map((row) => [row.club_section_id, row]));
+  const marked = sections.map((section) => {
+    const row = counts.get(section.club_section_id);
+    return row ? { ...section, pending: row.pending } : section;
+  });
+  if (options.addMissing) {
+    const listed = new Set(sections.map((section) => section.club_section_id));
+    for (const row of pending) {
+      if (listed.has(row.club_section_id)) continue;
+      marked.push({
+        club_section_id: row.club_section_id,
+        label: `${row.club_name ?? "Club"} · ${row.club_type_name ?? "Sección"}`,
+        mode: row.mode,
+        pending: row.pending,
+      });
+    }
+  }
+  return marked
+    .map((section, index) => ({ section, index }))
+    .sort((a, b) => (b.section.pending ?? 0) - (a.section.pending ?? 0) || a.index - b.index)
+    .map(({ section }) => section);
 }

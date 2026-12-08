@@ -17,6 +17,7 @@ import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
 import { ReviewSheet } from "@/components/requests/review-sheet";
+import type { QueueNavigation } from "@/components/review-queues/use-queue-navigation";
 import { useConsentErrorMessage } from "@/components/membership/use-consent-error-message";
 import {
   approveMembershipRequest,
@@ -42,6 +43,8 @@ interface MembershipRequestSheetProps {
   canReview: boolean;
   /** Open straight on the reason form. */
   startRejecting?: boolean;
+  /** Previous/next over the table rows; a decision then opens the next one. */
+  navigation?: QueueNavigation;
   onOpenChange: (open: boolean) => void;
   /** The list changed (approved, rejected or found stale): refresh it. */
   onDone: () => void;
@@ -56,6 +59,7 @@ export function MembershipRequestSheet({
   request,
   canReview,
   startRejecting = false,
+  navigation,
   onOpenChange,
   onDone,
 }: MembershipRequestSheetProps) {
@@ -74,6 +78,16 @@ export function MembershipRequestSheet({
   const [ageChecked, setAgeChecked] = useState(false);
   const [ageBusy, setAgeBusy] = useState(false);
   const [ageError, setAgeError] = useState<string | null>(null);
+  const [shownId, setShownId] = useState(request.assignment_id);
+
+  // Moving to another request starts its review from scratch.
+  if (shownId !== request.assignment_id) {
+    setShownId(request.assignment_id);
+    setAgeDialogOpen(false);
+    setAgeChecked(false);
+    setAgeBusy(false);
+    setAgeError(null);
+  }
 
   /** Stale list: the server wants the age confirmed. Re-sync, say so, close. */
   function handleAgeConfirmationRequired() {
@@ -90,7 +104,8 @@ export function MembershipRequestSheet({
       toast.success(t("toasts.approved", { name }));
       setAgeDialogOpen(false);
       onDone();
-      onOpenChange(false);
+      if (navigation) navigation.advance();
+      else onOpenChange(false);
     } catch (error) {
       setAgeDialogOpen(false);
       if (getConsentErrorCode(error) === "MR_DECLARED_AGE_CONFIRMATION_REQUIRED") {
@@ -113,6 +128,8 @@ export function MembershipRequestSheet({
     <ReviewSheet
       open
       onOpenChange={onOpenChange}
+      {...(navigation ? { navigation } : {})}
+      itemKey={request.assignment_id}
       title={tq("title", { name })}
       description={tq("description", { date: request.created_at ? formatDate(request.created_at) : "—" })}
       startRejecting={startRejecting}

@@ -6,7 +6,8 @@ import { getTransferRequests, type TransferRequest } from "@/lib/api/requests";
 import { errorStateFromError } from "@/lib/api/error-state";
 import { requireAdminUser } from "@/lib/auth/session";
 import { canCapability } from "@/lib/auth/screen-catalog";
-import { LONG_WAIT_DAYS, isLongWait } from "@/lib/requests/waiting";
+import { QueueFinding } from "@/components/review-queues/queue-finding";
+import { QUEUE_SLA_DAYS, countLate, queueTiming } from "@/lib/review-queues/timing";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("queues.requests.transfers");
@@ -28,14 +29,13 @@ export default async function TransferRequestsPage() {
 
   // The finding, not an explanation: what waits and for how long.
   const pending = (requests ?? []).filter((request) => request.status === "PENDING");
-  const longWait = pending.filter((request) => isLongWait(request.created_at)).length;
-  const description = failure
-    ? t("finding.unknown")
-    : longWait > 0
-      ? t("finding.longWait", { count: longWait, days: LONG_WAIT_DAYS })
-      : pending.length > 0
-        ? t("finding.pending", { count: pending.length })
-        : t("finding.none");
+  const slaDays = QUEUE_SLA_DAYS.transfers;
+  const late = countLate(pending, (request) => queueTiming({ sentAt: request.created_at }, { slaDays }));
+  const description = failure ? (
+    t("finding.unknown")
+  ) : (
+    <QueueFinding pending={pending.length} late={late} slaDays={slaDays} />
+  );
 
   return (
     <div className="space-y-6">

@@ -3295,6 +3295,41 @@
         "rejectAction": "Rejeitar…",
         "enrollmentNone": "Não é criada: é validação institucional"
       }
+    },
+    "kit": {
+      "age": {
+        "today": "Hoje",
+        "yesterday": "Ontem",
+        "daysAgo": "Há {count} d",
+        "late": "{count} d · atrasada",
+        "expiresIn": "{count, plural, =0 {Vence hoje} other {Vence em # d}}",
+        "slaHint": "Prazo da fila: {sla} dias.",
+        "lateHint": "Aguardando há {days} dias; o prazo desta fila é de {sla}.",
+        "expiresHint": "Vence em {date}; se ninguém decidir, é cancelada."
+      },
+      "finding": {
+        "loading": "Carregando…",
+        "pending": "{count, plural, one {# pendente} other {# pendentes}}",
+        "in": "em {where}",
+        "late": "{count, plural, one {# atrasada} other {# atrasadas}}",
+        "sla": "prazo de {days} dias"
+      },
+      "sort": {
+        "label": "Ordenar",
+        "old": "Mais antigas primeiro",
+        "due": "Atrasadas primeiro",
+        "new": "Mais recentes primeiro"
+      },
+      "sheet": {
+        "previous": "Anterior",
+        "next": "Próxima",
+        "previousKey": "Anterior (K)",
+        "nextKey": "Próxima (J)",
+        "position": "{index} de {total}"
+      },
+      "columns": {
+        "sent": "Enviada"
+      }
     }
   },
   "access": {

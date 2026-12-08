@@ -24,12 +24,14 @@ import { ReviewSheet } from "@/components/requests/review-sheet";
 import {
   ALL_FILTER,
   QUEUE_PAGE_SIZE,
-  WaitingTime,
   personName,
   useQueueTabs,
-  waitingDays,
   type QueueTab,
 } from "@/components/requests/queue-kit";
+import { QueueAge } from "@/components/review-queues/queue-age";
+import { QueueSortSelect, useQueueSort } from "@/components/review-queues/queue-sort";
+import { useQueueNavigation, type QueueNavigation } from "@/components/review-queues/use-queue-navigation";
+import { QUEUE_SLA_DAYS, queueTiming, sortQueueRows } from "@/lib/review-queues/timing";
 import {
   QueueEmpty,
   QueueFilterRow,
@@ -50,6 +52,10 @@ import { useFormatDate } from "@/lib/format-locale";
 import { useRoleLabel } from "@/lib/auth/role-labels";
 
 const HEAD = "h-9 px-3 text-xs font-medium text-muted-foreground";
+const SLA_DAYS = QUEUE_SLA_DAYS.assignments;
+const timingOf = (row: AssignmentRequest) => queueTiming({ sentAt: row.created_at }, { slaDays: SLA_DAYS });
+/** Clicks on these inside a row act on themselves, not on the row. */
+const ROW_IGNORE = "button, a, input, label, [role='checkbox']";
 const STATUS_INTENTS = { PENDING: "warning", REJECTED: "destructive", APPROVED: "success" } as const;
 
 interface AssignmentsQueueProps {
@@ -62,6 +68,7 @@ interface AssignmentsQueueProps {
 export function AssignmentsQueue({ initialRequests, initialFailure, canReview }: AssignmentsQueueProps) {
   const t = useTranslations("queues.requests.assignments");
   const tc = useTranslations("queues.requests.common");
+  const tk = useTranslations("queues.kit");
   const tStatus = useTranslations("requests.status");
   const roleLabel = useRoleLabel();
   const formatDate = useFormatDate();
@@ -80,7 +87,10 @@ export function AssignmentsQueue({ initialRequests, initialFailure, canReview }:
   const [search, setSearch] = useState("");
   const [role, setRole] = useState(ALL_FILTER);
   const [section, setSection] = useState(ALL_FILTER);
-  const [sheet, setSheet] = useState<AssignmentRequest | null>(null);
+  const [sort, setSort] = useQueueSort();
+  const [openId, setOpenId] = useState<string | null>(null);
+  // Last version of the open request, so the sheet keeps it while the list refreshes.
+  const [openRow, setOpenRow] = useState<AssignmentRequest | null>(null);
 
   const roleOptions = useMemo(() => {
     const names = new Set<string>();
@@ -96,19 +106,31 @@ export function AssignmentsQueue({ initialRequests, initialFailure, canReview }:
 
   const filtered = useMemo(() => {
     const needle = search.trim().toLowerCase();
-    return inTab
+    const rows = inTab
       .filter((row) => role === ALL_FILTER || row.role_to_assign === role)
       .filter((row) => section === ALL_FILTER || row.section?.name === section)
-      .filter((row) => !needle || personName(row.target_user).toLowerCase().includes(needle))
-      .sort((a, b) =>
-        active === "pending"
-          ? new Date(a.created_at).getTime() - new Date(b.created_at).getTime()
-          : new Date(b.reviewed_at ?? b.created_at).getTime() -
-            new Date(a.reviewed_at ?? a.created_at).getTime(),
-      );
-  }, [inTab, role, section, search, active]);
+      .filter((row) => !needle || personName(row.target_user).toLowerCase().includes(needle));
+    return active === "pending"
+      ? sortQueueRows(rows, sort, timingOf)
+      : rows.sort(
+          (a, b) =>
+            new Date(b.reviewed_at ?? b.created_at).getTime() - new Date(a.reviewed_at ?? a.created_at).getTime(),
+        );
+  }, [inTab, role, section, search, active, sort]);
 
-  const paged = usePagedSlice(filtered, QUEUE_PAGE_SIZE, `${active}|${search}|${role}|${section}`);
+  const paged = usePagedSlice(filtered, QUEUE_PAGE_SIZE, `${active}|${search}|${role}|${section}|${sort}`);
+  const orderedIds = useMemo(() => filtered.map((row) => String(row.request_id)), [filtered]);
+  const rowsById = useMemo(
+    () => new Map((data.rows ?? []).map((row) => [String(row.request_id), row] as const)),
+    [data.rows],
+  );
+  const openRequest = openId === null ? null : (rowsById.get(openId) ?? openRow);
+
+  function openSheet(id: string | null) {
+    setOpenId(id);
+    setOpenRow(id === null ? null : (rowsById.get(id) ?? null));
+  }
+  const navigation = useQueueNavigation(orderedIds, openId, openSheet);
   const isFiltered = search.trim().length > 0 || role !== ALL_FILTER || section !== ALL_FILTER;
   const pendingTab = active === "pending";
   const showStatus = active === "all";
@@ -131,6 +153,8 @@ export function AssignmentsQueue({ initialRequests, initialFailure, canReview }:
   async function review(request: AssignmentRequest, payload: { action: "approved" | "rejected"; comment?: string }) {
     await reviewAssignmentRequest(request.request_id, payload);
     toast.success(payload.action === "approved" ? t("toasts.approved") : t("toasts.rejected"));
+    // Sidebar count and page finding are server-rendered.
+    router.refresh();
     data.refetch();
   }
 
@@ -177,6 +201,7 @@ export function AssignmentsQueue({ initialRequests, initialFailure, canReview }:
           allLabel={t("filters.allSections")}
           options={sectionOptions}
         />
+        {pendingTab ? <QueueSortSelect value={sort} onChange={setSort} /> : null}
       </QueueFilterRow>
 
       {data.failure ? (
@@ -225,7 +250,7 @@ export function AssignmentsQueue({ initialRequests, initialFailure, canReview }:
                   <TableHead className={HEAD}>{t("columns.role")}</TableHead>
                   <TableHead className={HEAD}>{t("columns.section")}</TableHead>
                   <TableHead className={HEAD}>{t("columns.requestedBy")}</TableHead>
-                  {pendingTab ? <TableHead className={`${HEAD} text-right`}>{tc("columns.wait")}</TableHead> : null}
+                  {pendingTab ? <TableHead className={`${HEAD} text-right`}>{tk("columns.sent")}</TableHead> : null}
                   {showReviewed ? <TableHead className={HEAD}>{tc("columns.reviewed")}</TableHead> : null}
                   {showStatus ? <TableHead className={HEAD}>{tc("columns.status")}</TableHead> : null}
                   <TableHead className={`${HEAD} text-right`}>
@@ -237,27 +262,36 @@ export function AssignmentsQueue({ initialRequests, initialFailure, canReview }:
                 {paged.slice.map((row) => {
                   const name = personName(row.target_user);
                   const reviewable = row.status === "PENDING" && canReview;
+                  const id = String(row.request_id);
                   return (
-                    <TableRow key={String(row.request_id)} className="hover:bg-muted/30">
+                    <TableRow
+                      key={id}
+                      className="cursor-pointer hover:bg-muted/30"
+                      data-state={openId === id ? "selected" : undefined}
+                      onClick={(event) => {
+                        if ((event.target as HTMLElement).closest(ROW_IGNORE)) return;
+                        openSheet(id);
+                      }}
+                    >
                       <TableCell className="px-3 py-2.5 align-middle">
                         <button
                           type="button"
-                          onClick={() => setSheet(row)}
+                          onClick={() => openSheet(String(row.request_id))}
                           className="rounded-sm text-left text-sm font-medium hover:underline focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none"
                         >
                           {name}
                         </button>
                       </TableCell>
                       <TableCell className="px-3 py-2.5 align-middle text-sm">{roleName(row)}</TableCell>
-                      <TableCell className="px-3 py-2.5 align-middle text-sm text-muted-foreground">
+                      <TableCell className="min-w-36 whitespace-normal px-3 py-2.5 align-middle text-sm text-muted-foreground">
                         {row.section?.name ?? "—"}
                       </TableCell>
-                      <TableCell className="px-3 py-2.5 align-middle text-sm text-muted-foreground">
+                      <TableCell className="min-w-28 whitespace-normal px-3 py-2.5 align-middle text-sm text-muted-foreground">
                         {personName(row.requested_by)}
                       </TableCell>
                       {pendingTab ? (
                         <TableCell className="px-3 py-2.5 text-right align-middle text-sm">
-                          <WaitingTime createdAt={row.created_at} />
+                          <QueueAge timing={timingOf(row)} />
                         </TableCell>
                       ) : null}
                       {showReviewed ? (
@@ -271,7 +305,7 @@ export function AssignmentsQueue({ initialRequests, initialFailure, canReview }:
                           size="sm"
                           variant={reviewable ? "soft" : "outline"}
                           aria-label={`${reviewable ? tc("review") : tc("view")}: ${name}`}
-                          onClick={() => setSheet(row)}
+                          onClick={() => openSheet(String(row.request_id))}
                         >
                           {reviewable ? tc("review") : tc("view")}
                         </Button>
@@ -286,12 +320,12 @@ export function AssignmentsQueue({ initialRequests, initialFailure, canReview }:
           <ul className="divide-y md:hidden" aria-label={t("listLabel")}>
             {paged.slice.map((row) => (
               <li key={String(row.request_id)}>
-                <button type="button" className="w-full py-3 text-left" onClick={() => setSheet(row)}>
+                <button type="button" className="w-full py-3 text-left" onClick={() => openSheet(String(row.request_id))}>
                   <span className="flex items-center justify-between gap-3">
                     <span className="truncate text-sm font-medium">{personName(row.target_user)}</span>
                     {pendingTab ? (
                       <span className="shrink-0 text-[13px]">
-                        <WaitingTime createdAt={row.created_at} />
+                        <QueueAge timing={timingOf(row)} />
                       </span>
                     ) : (
                       statusOf(row.status)
@@ -316,15 +350,15 @@ export function AssignmentsQueue({ initialRequests, initialFailure, canReview }:
         </>
       )}
 
-      {sheet ? (
+      {openRequest ? (
         <AssignmentSheet
-          key={String(sheet.request_id)}
-          request={sheet}
+          request={openRequest}
           canReview={canReview}
+          navigation={navigation}
           onOpenChange={(open) => {
-            if (!open) setSheet(null);
+            if (!open) openSheet(null);
           }}
-          onReview={(payload) => review(sheet, payload)}
+          onReview={(payload) => review(openRequest, payload)}
         />
       ) : null}
     </div>
@@ -334,11 +368,13 @@ export function AssignmentsQueue({ initialRequests, initialFailure, canReview }:
 function AssignmentSheet({
   request,
   canReview,
+  navigation,
   onOpenChange,
   onReview,
 }: {
   request: AssignmentRequest;
   canReview: boolean;
+  navigation: QueueNavigation;
   onOpenChange: (open: boolean) => void;
   onReview: (payload: { action: "approved" | "rejected"; comment?: string }) => Promise<void>;
 }) {
@@ -350,6 +386,7 @@ function AssignmentSheet({
   const name = personName(request.target_user);
   const pending = request.status === "PENDING";
   const reviewable = pending && canReview;
+  const timing = timingOf(request);
   const reviewer = (request as AssignmentRequestDetail).reviewed_by ?? null;
   const role = request.role_to_assign ? roleLabel(request.role_to_assign) : "—";
 
@@ -357,12 +394,14 @@ function AssignmentSheet({
     <ReviewSheet
       open
       onOpenChange={onOpenChange}
+      navigation={navigation}
+      itemKey={request.request_id}
       title={t("title", { name })}
       description={
         pending
           ? t("sent", {
               date: formatDate(request.created_at),
-              wait: tc("waiting", { count: waitingDays(request.created_at) }),
+              wait: tc("waiting", { count: timing.kind === "age" ? timing.days : 0 }),
             })
           : t("sentOnly", { date: formatDate(request.created_at) })
       }

@@ -8,8 +8,9 @@ import messages from "../../../messages/es.json";
 import type { AnnualFolderEvaluationQueueItem } from "@/lib/api/annual-folders";
 
 let search = "";
+const mockPush = vi.hoisted(() => vi.fn());
 vi.mock("next/navigation", () => ({
-  useRouter: () => ({ replace: vi.fn(), push: vi.fn() }),
+  useRouter: () => ({ replace: vi.fn(), push: mockPush }),
   usePathname: () => "/dashboard/clubs/evidence-folders",
   useSearchParams: () => new URLSearchParams(search),
 }));
@@ -94,7 +95,9 @@ describe("EvidenceFolderQueue", () => {
     await waitFor(() => expect(within(tabs).getByRole("tab", { name: /Por evaluar\s*45/ })).toBeInTheDocument());
     expect(within(tabs).getByRole("tab", { name: /Por confirmar en unión\s*2/ })).toBeInTheDocument();
     expect(within(tabs).getByRole("tab", { name: /Evaluadas\s*19/ })).toBeInTheDocument();
-    expect(screen.getByText("45 carpetas por evaluar")).toBeInTheDocument();
+    // The finding is the total of the active tab; the queue has no deadline, so nothing is late.
+    expect(screen.getByText("45 pendientes")).toBeInTheDocument();
+    expect(screen.queryByText(/atrasada/)).not.toBeInTheDocument();
   });
 
   it("pages through the API instead of hiding everything past the first 50", async () => {
@@ -121,6 +124,32 @@ describe("EvidenceFolderQueue", () => {
       "href",
       "/dashboard/clubs/evidence-folders/f1",
     );
+  });
+
+  it("shows one Enviada column with the age of the latest submission, never late", async () => {
+    renderQueue();
+    const table = await screen.findByRole("table");
+    await within(table).findByText("Club Orión 1");
+    expect(within(table).getByRole("columnheader", { name: "Enviada" })).toBeInTheDocument();
+    expect(within(table).queryByRole("columnheader", { name: "Último envío" })).not.toBeInTheDocument();
+    const row = screen.getAllByRole("row")[1] as HTMLElement;
+    expect(row).toHaveTextContent(/Hace \d+ d/);
+    expect(table.querySelector("[data-late]")).toBeNull();
+    // Server-paginated: the server order stays, no sort select.
+    expect(screen.queryByLabelText("Ordenar")).not.toBeInTheDocument();
+  });
+
+  it("opens the folder from anywhere on the row, but not when a link or button is clicked", async () => {
+    const user = userEvent.setup();
+    renderQueue();
+    await within(await screen.findByRole("table")).findByText("Club Orión 1");
+    const row = screen.getAllByRole("row")[1] as HTMLElement;
+    await user.click(within(row).getByText("3 de 6"));
+    expect(mockPush).toHaveBeenCalledWith("/dashboard/clubs/evidence-folders/f1");
+
+    mockPush.mockClear();
+    await user.click(within(row).getByRole("link", { name: "Evaluar" }));
+    expect(mockPush).not.toHaveBeenCalled();
   });
 
   it("opens the union tab from the URL and links with the union focus", async () => {

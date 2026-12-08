@@ -8,7 +8,9 @@ import { MembershipRequestsClientPage } from "@/components/membership/membership
 import {
   loadReviewSectionOptions,
   resolveClubGrantSections,
+  withPendingSections,
 } from "@/lib/membership/section-options";
+import { fetchMembershipPendingSections } from "@/lib/api/review-queues";
 import { resolveMembershipReviewMode } from "@/lib/auth/membership-review-mode";
 import { canCapability } from "@/lib/auth/screen-catalog";
 import { requireAdminUser } from "@/lib/auth/session";
@@ -23,10 +25,19 @@ export default async function MembershipRequestsPage() {
   const t = await getTranslations("requests");
   // Picker sources: the viewer's own club grants (approve / consent:verify) and, for
   // a reviewer who may also be a coordinator, their assigned sections (verify-only).
-  const result = await loadReviewSectionOptions(mode, {
-    clubGrants: resolveClubGrantSections(user),
-    includeCoordinatorScope: canCapability(user, "requests-membership", "verify_consent"),
-  });
+  // Pending per section (the sidebar badge, broken down) orders the picker and
+  // picks the section the page opens on. Optional: without it the picker keeps
+  // its own order.
+  const [result, pending] = await Promise.all([
+    loadReviewSectionOptions(mode, {
+      clubGrants: resolveClubGrantSections(user),
+      includeCoordinatorScope: canCapability(user, "requests-membership", "verify_consent"),
+    }),
+    fetchMembershipPendingSections().catch(() => []),
+  ]);
+  const sections = result.available
+    ? withPendingSections(result.sections, pending, { addMissing: result.searchable })
+    : result.sections;
   const header = mode === "verify-only" ? "pageConsentVerify" : "pageMembership";
 
   return (
@@ -44,7 +55,7 @@ export default async function MembershipRequestsPage() {
         />
       )}
 
-      {result.available && result.sections.length === 0 && (
+      {result.available && sections.length === 0 && (
         <EmptyState
           icon={UserPlus}
           title={t(`${header}.emptyTitle`)}
@@ -52,9 +63,9 @@ export default async function MembershipRequestsPage() {
         />
       )}
 
-      {result.available && result.sections.length > 0 && (
+      {result.available && sections.length > 0 && (
         <MembershipRequestsClientPage
-          sections={result.sections}
+          sections={sections}
           mode={mode}
           coordinatorQueue={result.coordinatorQueue}
           searchable={result.searchable}

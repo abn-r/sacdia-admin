@@ -332,7 +332,7 @@ function NavLinkItem({ item, isActive, showIconFallback }: NavLinkItemProps) {
         >
           <NavLinkIcon item={item} showFallback={showIconFallback} />
           <span>{item.title}</span>
-          <QueueCount count={counts[item.id] ?? 0} className="ml-auto" />
+          <QueueCount count={counts[item.id]} showZero className="ml-auto" />
         </Link>
       </SidebarMenuButton>
       <NavItemBadge badge={item.badge} />
@@ -517,26 +517,33 @@ function NavSubItemEntry({
         >
           {SubIcon && <SubIcon />}
           <span>{subItem.title}</span>
-          <QueueCount count={counts[subItem.id] ?? 0} className="ml-auto" />
+          <QueueCount count={counts[subItem.id]} showZero className="ml-auto" />
         </Link>
       </SidebarMenuSubButton>
     </SidebarMenuSubItem>
   );
 }
 
-/** Pending-work pill for action queues. Neutral: it counts work, it does not judge it. */
+/**
+ * Pending-work pill for action queues. Neutral: it counts work, it does not
+ * judge it. A queue leaf (`showZero`) keeps a dimmed 0 so every queue the actor
+ * can open shows its count; `undefined` (queue not open to the actor or counts
+ * not loaded) shows nothing.
+ */
 function QueueCount({
   count,
+  showZero = false,
   className,
   hideClassName,
 }: {
-  count: number;
+  count: number | undefined;
+  showZero?: boolean;
   className?: string;
   hideClassName?: string;
 }) {
   const t = useTranslations("nav.a11y");
 
-  if (count <= 0) return null;
+  if (count === undefined || count < 0 || (count === 0 && !showZero)) return null;
 
   return (
     <>
@@ -544,6 +551,7 @@ function QueueCount({
         aria-hidden="true"
         className={cn(
           "inline-flex h-5 min-w-5 flex-none! items-center justify-center rounded-full bg-muted px-1.5 text-xs font-medium text-foreground tabular-nums group-data-[collapsible=icon]:hidden",
+          count === 0 && "bg-transparent font-normal text-muted-foreground",
           className,
           hideClassName,
         )}

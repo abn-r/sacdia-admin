@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
 import { FileSearch, Search } from "lucide-react";
@@ -23,6 +23,7 @@ import { DataTableShell } from "@/components/shared/data-table-shell";
 import { EmptyState } from "@/components/shared/empty-state";
 import { ErrorState } from "@/components/shared/error-state";
 import { RowActions, RowActionsHead } from "@/components/shared/row-actions";
+import { PageHeader } from "@/components/shared/page-header";
 import { StaleDataNotice } from "@/components/shared/stale-data-notice";
 import { UrlTabs, useUrlTab } from "@/components/shared/url-tabs";
 import { errorStateFromError } from "@/lib/api/error-state";
@@ -38,6 +39,10 @@ import {
   type ServiceCredentialReviewStatus,
 } from "@/lib/api/service-credentials";
 import { useFormatDate } from "@/lib/format-locale";
+import { QueueAge } from "@/components/review-queues/queue-age";
+import { QueueFinding } from "@/components/review-queues/queue-finding";
+import { useQueueNavigation } from "@/components/review-queues/use-queue-navigation";
+import { queueTiming } from "@/lib/review-queues/timing";
 
 const SEARCH_DEBOUNCE_MS = 300;
 const DEFAULT_LIMIT = 20;
@@ -52,6 +57,11 @@ const TABS: ReadonlyArray<{
 ];
 
 const HEAD_CLASS = "h-9 px-3 text-xs font-medium text-muted-foreground";
+/** Clicks on these inside a row act on themselves, not on the row. */
+const ROW_IGNORE = "button, a, input, label, [role='checkbox']";
+
+/** No deadline: the age is only how long the constancia has waited. */
+const timingOf = (item: ServiceCredentialReviewItem) => queueTiming({ sentAt: item.created_at });
 
 function initials(name: string | null): string {
   const parts = (name ?? "").trim().split(/\s+/).filter(Boolean);
@@ -61,8 +71,16 @@ function initials(name: string | null): string {
     .join("");
 }
 
-export function ServiceCredentialReviewQueue() {
+interface ServiceCredentialReviewQueueProps {
+  /** With a title the queue renders its own header, so the finding can follow the loaded counts. */
+  title?: string;
+  /** Static description: what the header says until the counts load. */
+  description?: string;
+}
+
+export function ServiceCredentialReviewQueue({ title, description }: ServiceCredentialReviewQueueProps = {}) {
   const t = useTranslations("service_credentials");
+  const tk = useTranslations("queues.kit");
   const formatDate = useFormatDate();
   const roleLabel = useRoleLabel();
 
@@ -110,11 +128,20 @@ export function ServiceCredentialReviewQueue() {
   }
 
   const isFiltered = search.length > 0;
+  const orderedIds = useMemo(() => (data?.items ?? []).map((row) => row.credential_id), [data]);
+  const navigation = useQueueNavigation(orderedIds, selectedId, setSelectedId);
   const emptyKey = status === "PENDING_REVIEW" ? "pending" : status === "APPROVED" ? "approved" : "rejected";
   const reviewed = status !== "PENDING_REVIEW";
 
   return (
     <div className="space-y-4">
+      {title ? (
+        <PageHeader
+          className="mb-2"
+          title={title}
+          description={counts ? <QueueFinding pending={counts.pending} /> : description}
+        />
+      ) : null}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <UrlTabs
           ariaLabel={t("tabs.label")}
@@ -206,10 +233,14 @@ export function ServiceCredentialReviewQueue() {
                       <TableHead className={HEAD_CLASS}>{t("table.person")}</TableHead>
                       <TableHead className={HEAD_CLASS}>{t("table.club")}</TableHead>
                       <TableHead className={HEAD_CLASS}>{t("table.completed")}</TableHead>
-                      <TableHead className={HEAD_CLASS}>{t("table.submitted")}</TableHead>
                       {reviewed ? (
-                        <TableHead className={HEAD_CLASS}>{t("table.reviewer")}</TableHead>
-                      ) : null}
+                        <>
+                          <TableHead className={HEAD_CLASS}>{t("table.submitted")}</TableHead>
+                          <TableHead className={HEAD_CLASS}>{t("table.reviewer")}</TableHead>
+                        </>
+                      ) : (
+                        <TableHead className={`${HEAD_CLASS} text-right`}>{tk("columns.sent")}</TableHead>
+                      )}
                       <RowActionsHead className="w-28" />
                     </TableRow>
                   </TableHeader>
@@ -218,6 +249,7 @@ export function ServiceCredentialReviewQueue() {
                       <CredentialRow
                         key={item.credential_id}
                         item={item}
+                        selected={selectedId === item.credential_id}
                         reviewed={reviewed}
                         completed={formatDate(item.completed_at)}
                         submitted={formatDate(item.created_at)}
@@ -255,6 +287,7 @@ export function ServiceCredentialReviewQueue() {
       <ServiceCredentialReviewSheet
         credentialId={selectedId}
         open={selectedId !== null}
+        navigation={navigation}
         onOpenChange={(open) => {
           if (!open) setSelectedId(null);
         }}
@@ -265,6 +298,7 @@ export function ServiceCredentialReviewQueue() {
 
 function CredentialRow({
   item,
+  selected,
   reviewed,
   completed,
   submitted,
@@ -273,6 +307,7 @@ function CredentialRow({
   onOpen,
 }: {
   item: ServiceCredentialReviewItem;
+  selected: boolean;
   reviewed: boolean;
   completed: string;
   submitted: string;
@@ -283,7 +318,14 @@ function CredentialRow({
   const name = item.user.name?.trim() || item.user.user_id;
   const muted = "px-3 py-2.5 align-middle text-sm text-muted-foreground tabular-nums max-md:p-0 max-md:text-[13px]";
   return (
-    <TableRow className="hover:bg-muted/30 max-md:flex max-md:flex-wrap max-md:items-center max-md:gap-x-3 max-md:gap-y-1 max-md:px-4 max-md:py-3">
+    <TableRow
+      data-state={selected ? "selected" : undefined}
+      onClick={(event) => {
+        if ((event.target as HTMLElement).closest(ROW_IGNORE)) return;
+        onOpen();
+      }}
+      className="cursor-pointer hover:bg-muted/30 max-md:flex max-md:flex-wrap max-md:items-center max-md:gap-x-3 max-md:gap-y-1 max-md:px-4 max-md:py-3"
+    >
       <TableCell className="px-3 py-2.5 align-middle max-md:order-1 max-md:min-w-0 max-md:flex-1 max-md:p-0">
         <div className="flex min-w-0 items-center gap-2.5">
           <Avatar size="sm">
@@ -301,10 +343,16 @@ function CredentialRow({
       </TableCell>
       <TableCell className={`${muted} max-md:order-3`}>{item.club_name ?? "—"}</TableCell>
       <TableCell className={`${muted} max-md:order-5`}>{completed}</TableCell>
-      <TableCell className={`${muted} max-md:order-6`}>{submitted}</TableCell>
       {reviewed ? (
-        <TableCell className={`${muted} max-md:order-7`}>{reviewer}</TableCell>
-      ) : null}
+        <>
+          <TableCell className={`${muted} max-md:order-6`}>{submitted}</TableCell>
+          <TableCell className={`${muted} max-md:order-7`}>{reviewer}</TableCell>
+        </>
+      ) : (
+        <TableCell className="px-3 py-2.5 text-right align-middle text-sm max-md:order-6 max-md:p-0 max-md:text-[13px]">
+          <QueueAge timing={timingOf(item)} />
+        </TableCell>
+      )}
       <TableCell className="px-3 py-2.5 align-middle max-md:order-2 max-md:p-0">
         <RowActions
           label={name}

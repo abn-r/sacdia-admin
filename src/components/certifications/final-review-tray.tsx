@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 import { ClipboardCheck, ExternalLink } from "lucide-react";
@@ -16,8 +17,9 @@ import { ErrorStateTableRow } from "@/components/shared/error-state";
 import { ReasonDialog } from "@/components/shared/reason-dialog";
 import { RowActions, RowActionsHead } from "@/components/shared/row-actions";
 import { StaleDataNotice } from "@/components/shared/stale-data-notice";
+import { QueueAge } from "@/components/review-queues/queue-age";
+import { queueTiming } from "@/lib/review-queues/timing";
 import { errorStateFromError, type ErrorStateFromError } from "@/lib/api/error-state";
-import { useFormatDateTime } from "@/lib/format-locale";
 import { useToastError } from "@/lib/feedback/toast-retry";
 import {
   approveCloseoutEvidence,
@@ -61,7 +63,8 @@ const KNOWN_STATUSES = ["SUBMITTED_FOR_FINAL_REVIEW", "APPROVED", "CHANGES_REQUE
  */
 export function FinalReviewTray({ onCount }: { onCount?: (count: number) => void }) {
   const t = useTranslations("certification_reviews");
-  const formatDateTime = useFormatDateTime();
+  const tk = useTranslations("queues.kit");
+  const router = useRouter();
   const toastError = useToastError();
   const { canCapability } = useScreenAccess();
   const canApprove = canCapability("certifications-reviews", "approve");
@@ -118,6 +121,7 @@ export function FinalReviewTray({ onCount }: { onCount?: (count: number) => void
       await approveCloseoutEvidence(item.enrollment_id);
       toast.success(t("toasts.closeoutApproved"));
       await load();
+      router.refresh();
     } catch (error) {
       toast.error(getCertificationReviewErrorMessage(error, t));
     } finally {
@@ -133,6 +137,7 @@ export function FinalReviewTray({ onCount }: { onCount?: (count: number) => void
       toast.success(t("toasts.closeoutChangesRequested"));
       setReturnTarget(null);
       await load();
+      router.refresh();
     } catch (error) {
       toast.error(getCertificationReviewErrorMessage(error, t));
     } finally {
@@ -147,6 +152,7 @@ export function FinalReviewTray({ onCount }: { onCount?: (count: number) => void
       await certify(certifyTarget.enrollment_id);
       toast.success(t("toasts.certified"));
       await load();
+      router.refresh();
     } catch (error) {
       // ConfirmDialog keeps itself open and shows this message inline.
       throw new Error(getCertificationReviewErrorMessage(error, t));
@@ -172,7 +178,7 @@ export function FinalReviewTray({ onCount }: { onCount?: (count: number) => void
                 <TableHead>{t("final.colParticipant")}</TableHead>
                 <TableHead>{t("final.colCertification")}</TableHead>
                 <TableHead>{t("final.colStatus")}</TableHead>
-                <TableHead>{t("final.colSubmitted")}</TableHead>
+                <TableHead className="text-right">{tk("columns.sent")}</TableHead>
                 <RowActionsHead className="w-64" />
               </TableRow>
             </TableHeader>
@@ -223,7 +229,7 @@ export function FinalReviewTray({ onCount }: { onCount?: (count: number) => void
                     return (
                       <TableRow key={item.enrollment_id}>
                         <TableCell className="font-medium">{name}</TableCell>
-                        <TableCell>
+                        <TableCell className="min-w-48 whitespace-normal">
                           <div>{item.certification_name}</div>
                           {item.closeout_evidence ? (
                             <div className="text-muted-foreground text-xs">
@@ -242,8 +248,9 @@ export function FinalReviewTray({ onCount }: { onCount?: (count: number) => void
                             size="sm"
                           />
                         </TableCell>
-                        <TableCell className="whitespace-nowrap text-muted-foreground text-sm tabular-nums">
-                          {item.submitted_at ? formatDateTime(item.submitted_at) : "—"}
+                        <TableCell className="whitespace-nowrap text-right text-sm">
+                          {/* No deadline for final closings: age only. */}
+                          <QueueAge timing={queueTiming({ sentAt: item.submitted_at })} />
                         </TableCell>
                         <TableCell>
                           <RowActions

@@ -3295,6 +3295,41 @@
         "rejectAction": "Rejeter…",
         "enrollmentNone": "Non créée : c'est une validation institutionnelle"
       }
+    },
+    "kit": {
+      "age": {
+        "today": "Aujourd’hui",
+        "yesterday": "Hier",
+        "daysAgo": "Il y a {count} j",
+        "late": "{count} j · en retard",
+        "expiresIn": "{count, plural, =0 {Expire aujourd’hui} other {Expire dans # j}}",
+        "slaHint": "Délai de la file : {sla} jours.",
+        "lateHint": "En attente depuis {days} jours ; le délai de cette file est de {sla}.",
+        "expiresHint": "Expire le {date} ; sans décision, elle est annulée."
+      },
+      "finding": {
+        "loading": "Chargement…",
+        "pending": "{count, plural, one {# en attente} other {# en attente}}",
+        "in": "dans {where}",
+        "late": "{count, plural, one {# en retard} other {# en retard}}",
+        "sla": "délai de {days} jours"
+      },
+      "sort": {
+        "label": "Trier",
+        "old": "Plus anciennes d’abord",
+        "due": "En retard d’abord",
+        "new": "Plus récentes d’abord"
+      },
+      "sheet": {
+        "previous": "Précédente",
+        "next": "Suivante",
+        "previousKey": "Précédente (K)",
+        "nextKey": "Suivante (J)",
+        "position": "{index} sur {total}"
+      },
+      "columns": {
+        "sent": "Envoyée"
+      }
     }
   },
   "access": {

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
@@ -21,6 +22,8 @@ import {
   SheetTitle,
 } from "@/components/ui/sheet";
 import { ErrorState } from "@/components/shared/error-state";
+import { QueueSheetNav } from "@/components/review-queues/queue-sheet-nav";
+import type { QueueNavigation } from "@/components/review-queues/use-queue-navigation";
 import { errorStateFromError } from "@/lib/api/error-state";
 import {
   classifyServiceCredentialError,
@@ -48,6 +51,8 @@ type Props = {
   credentialId: string | null;
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  /** Previous/next over the rows of the current page; a decision opens the next one. */
+  navigation?: QueueNavigation;
 };
 
 const SCREEN_ID = "service-credentials-review";
@@ -60,12 +65,13 @@ function displayName(detail: ServiceCredentialReviewDetail): string {
  * Side sheet with the file, the metadata and the review actions. The detail is
  * always refetched on open (`gcTime: 0`): its signed file URL lives 15 minutes.
  */
-export function ServiceCredentialReviewSheet({ credentialId, open, onOpenChange }: Props) {
+export function ServiceCredentialReviewSheet({ credentialId, open, onOpenChange, navigation }: Props) {
   const t = useTranslations("service_credentials");
   const formatDate = useFormatDate();
   const roleLabel = useRoleLabel();
   const errorMessage = useServiceCredentialErrorMessage();
   const queryClient = useQueryClient();
+  const router = useRouter();
   const { canCapability } = useScreenAccess();
   const canApprove = canCapability(SCREEN_ID, "approve");
   const canReject = canCapability(SCREEN_ID, "reject");
@@ -78,6 +84,19 @@ export function ServiceCredentialReviewSheet({ credentialId, open, onOpenChange 
   const [reason, setReason] = useState("");
   const [reasonTouched, setReasonTouched] = useState(false);
   const [rejectError, setRejectError] = useState<string | null>(null);
+
+  const [shownId, setShownId] = useState(credentialId);
+  // Moving to another constancia starts its review from scratch.
+  if (shownId !== credentialId) {
+    setShownId(credentialId);
+    setExpiresAt("");
+    setExpiresError(null);
+    setActionError(null);
+    setRejecting(false);
+    setReason("");
+    setReasonTouched(false);
+    setRejectError(null);
+  }
 
   const query = useQuery({
     queryKey: serviceCredentialDetailKey(credentialId ?? ""),
@@ -107,6 +126,18 @@ export function ServiceCredentialReviewSheet({ credentialId, open, onOpenChange 
 
   function refreshList() {
     void queryClient.invalidateQueries({ queryKey: SERVICE_CREDENTIALS_LIST_KEY });
+    // Sidebar count is server-rendered.
+    router.refresh();
+  }
+
+  /** After a decision: on to the next constancia, or close when none is left. */
+  function afterDecision() {
+    if (navigation) {
+      resetLocalState();
+      navigation.advance();
+    } else {
+      handleOpenChange(false);
+    }
   }
 
   /** 404: gone from the scope, close. 409: someone reviewed it, reload the detail. */
@@ -130,7 +161,7 @@ export function ServiceCredentialReviewSheet({ credentialId, open, onOpenChange 
     onSuccess: () => {
       toast.success(t("toasts.approved"));
       refreshList();
-      handleOpenChange(false);
+      afterDecision();
     },
     onError: (error) => {
       if (!handleStaleError(error)) setActionError(errorMessage(error));
@@ -143,7 +174,7 @@ export function ServiceCredentialReviewSheet({ credentialId, open, onOpenChange 
     onSuccess: () => {
       toast.success(t("toasts.rejected"));
       refreshList();
-      handleOpenChange(false);
+      afterDecision();
     },
     onError: (error) => {
       if (!handleStaleError(error)) setRejectError(errorMessage(error));
@@ -188,7 +219,8 @@ export function ServiceCredentialReviewSheet({ credentialId, open, onOpenChange 
     <>
       <Sheet open={open} onOpenChange={handleOpenChange}>
         <SheetContent className="flex w-full flex-col gap-0 p-0 sm:max-w-2xl">
-          <SheetHeader className="border-b pr-14">
+          {navigation ? <QueueSheetNav navigation={navigation} disabled={busy} /> : null}
+          <SheetHeader className={`border-b ${navigation ? "pr-40" : "pr-14"}`}>
             <SheetTitle>{t("detail.title")}</SheetTitle>
             <SheetDescription>
               {detail

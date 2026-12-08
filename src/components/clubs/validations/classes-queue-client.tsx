@@ -4,6 +4,8 @@ import { useTranslations } from "next-intl";
 import { HonorInstructorProposalsQueue } from "@/components/honor-instructor-proposals/honor-instructor-proposals-queue";
 import { useHonorInstructorProposals } from "@/components/honor-instructor-proposals/use-honor-instructor-proposals";
 import { PageHeader } from "@/components/shared/page-header";
+import { QueueFinding } from "@/components/review-queues/queue-finding";
+import { QUEUE_SLA_DAYS, countLate, queueTiming } from "@/lib/review-queues/timing";
 import { UrlTabs, useUrlTab } from "@/components/shared/url-tabs";
 import type { PaginatedEvidenceItems } from "@/lib/api/evidence-review";
 import type { PendingValidation } from "@/lib/api/validation";
@@ -47,11 +49,26 @@ export function ClassesQueueClient({
     instructors: canProposals && proposals.data ? proposals.data.total : undefined,
   };
 
-  const summary = [
-    counts.pending !== undefined ? t("summary.pending", { count: counts.pending }) : null,
-    counts.evidence !== undefined ? t("summary.evidence", { count: counts.evidence }) : null,
-    counts.instructors !== undefined ? t("summary.instructors", { count: counts.instructors }) : null,
-  ].filter((part): part is string => part !== null);
+  // The finding is about the active tab: what waits there and, where the queue has a deadline, how much is late.
+  const honorsSla = QUEUE_SLA_DAYS.honors;
+  const evidenceSla = QUEUE_SLA_DAYS.evidence;
+  const lateHonors = pending?.ok
+    ? countLate(pending.data, (v) => queueTiming({ sentAt: v.submitted_at }, { slaDays: honorsSla }))
+    : 0;
+  // Oldest first from the server, so the loaded page holds every late item up to its size.
+  const lateEvidence = evidence?.ok
+    ? countLate(evidence.data.data, (item) => queueTiming({ sentAt: item.submitted_at }, { slaDays: evidenceSla }))
+    : 0;
+  const finding =
+    active === "pending" ? (
+      <QueueFinding pending={counts.pending} late={lateHonors} slaDays={honorsSla} />
+    ) : active === "evidence" ? (
+      <QueueFinding pending={counts.evidence} late={lateEvidence} slaDays={evidenceSla} />
+    ) : active === "instructors" ? (
+      <QueueFinding pending={counts.instructors} />
+    ) : (
+      t("description")
+    );
 
   const labels: Record<ClassesTab, string> = {
     pending: t("tabs.pending"),
@@ -68,7 +85,7 @@ export function ClassesQueueClient({
 
   return (
     <div className="space-y-6">
-      <PageHeader title={t("title")} description={summary.length > 0 ? summary.join(" · ") : t("description")} />
+      <PageHeader title={t("title")} description={finding} />
 
       <UrlTabs
         ariaLabel={t("tabsLabel")}

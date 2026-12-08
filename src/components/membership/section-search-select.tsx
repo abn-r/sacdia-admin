@@ -20,6 +20,7 @@ import { searchClubSectionOptions, type ReviewSectionOption } from "@/lib/member
 /** Minimal shape the picker needs; `mode` is optional for callers that default it. */
 type PickerOption = Pick<ReviewSectionOption, "club_section_id" | "label"> & {
   mode?: ReviewSectionOption["mode"] | undefined;
+  pending?: number | undefined;
 };
 
 const SEARCH_DEBOUNCE_MS = 300;
@@ -69,6 +70,7 @@ export function SectionSearchSelect({
   onChange,
 }: SectionSearchSelectProps) {
   const t = useTranslations("membership.client");
+  const tFinding = useTranslations("queues.kit.finding");
   const [open, setOpen] = useState(false);
   const [term, setTerm] = useState("");
   const [picked, setPicked] = useState<PickerOption | null>(null);
@@ -167,10 +169,16 @@ export function SectionSearchSelect({
                     value={String(option.club_section_id)}
                     onSelect={() => select(option.club_section_id, option)}
                   >
-                    <span className="truncate">{splitLabel(option.label).type}</span>
+                    {/* flex-1: CommandItem appends its own hidden ml-auto icon, which would split the free space. */}
+                    <span className="min-w-0 flex-1 truncate">{splitLabel(option.label).type}</span>
+                    {option.pending ? (
+                      <span className="shrink-0 text-xs tabular-nums text-muted-foreground">
+                        {tFinding("pending", { count: option.pending })}
+                      </span>
+                    ) : null}
                     <Check
                       className={cn(
-                        "ml-auto size-3.5",
+                        "size-3.5",
                         value === option.club_section_id ? "opacity-100" : "opacity-0",
                       )}
                     />

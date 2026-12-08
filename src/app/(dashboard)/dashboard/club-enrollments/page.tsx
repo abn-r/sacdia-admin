@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 
 import { PageAccessForbidden } from "@/components/shared/page-access-forbidden";
-import { PageHeader } from "@/components/shared/page-header";
 import { ClubEnrollmentReviewQueue } from "@/components/club-enrollments/club-enrollment-review-queue";
 import { canViewScreen } from "@/lib/auth/screen-catalog";
 import { requireAdminUser } from "@/lib/auth/session";
@@ -21,9 +20,6 @@ export default async function ClubEnrollmentsReviewPage() {
   const t = await getTranslations("club_enrollments.page");
 
   return (
-    <div className="space-y-6">
-      <PageHeader title={t("title")} description={t("description")} />
-      <ClubEnrollmentReviewQueue />
-    </div>
+    <ClubEnrollmentReviewQueue title={t("title")} description={t("description")} />
   );
 }

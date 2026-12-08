@@ -13,7 +13,12 @@ vi.mock("next-intl", async (importOriginal) => ({
 }));
 
 const refresh = vi.fn();
-vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh }) }));
+const replace = vi.fn();
+vi.mock("next/navigation", () => ({
+  useRouter: () => ({ refresh, replace }),
+  usePathname: () => "/dashboard/clubs/validations",
+  useSearchParams: () => new URLSearchParams("tab=pending"),
+}));
 
 const mockReview = vi.fn();
 const mockHistory = vi.fn();
@@ -38,13 +43,16 @@ global.ResizeObserver = class ResizeObserver {
 
 import { PendingHonorsTab } from "./pending-honors-tab";
 
-function validation(id: number, member: string, honor: string): PendingValidation {
+const DAY = 86_400_000;
+const daysAgo = (n: number) => new Date(Date.now() - n * DAY).toISOString();
+
+function validation(id: number, member: string, honor: string, days = 12): PendingValidation {
   return {
     validation_id: id,
     entity_type: "honor",
     entity_id: id,
     status: "PENDING_REVIEW",
-    submitted_at: "2026-11-12T10:00:00Z",
+    submitted_at: daysAgo(days),
     user: { user_id: `u-${id}`, first_name: member, last_name: "Prueba" },
     entity: { id, name: honor },
   };
@@ -103,7 +111,59 @@ describe("PendingHonorsTab", () => {
 
     await waitFor(() => expect(mockReview).toHaveBeenCalledWith("honor", 10, { action: "APPROVED" }));
     await waitFor(() => expect(refresh).toHaveBeenCalled());
+    // Last item of the list: nothing to advance to, so the sheet closes.
     await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+  });
+
+  it("advances to the next honor after a decision instead of closing", async () => {
+    renderTab([validation(10, "Emiliano", "Nudos y amarras", 12), validation(11, "Camila", "Cocina", 3)]);
+    await userEvent.click(screen.getAllByRole("button", { name: "review" })[0]!);
+    const sheet = await screen.findByRole("dialog");
+    await userEvent.type(within(sheet).getByRole("textbox"), "Buen trabajo");
+    await userEvent.click(within(sheet).getByRole("button", { name: "approve" }));
+
+    await waitFor(() => expect(mockReview).toHaveBeenCalledWith("honor", 10, { action: "APPROVED", comment: "Buen trabajo" }));
+    // The sheet now shows the second honor (its detail is fetched) and starts with an empty comment.
+    await waitFor(() => expect(mockDetail).toHaveBeenCalledWith("honor", 11));
+    expect(screen.getByRole("dialog")).toBeInTheDocument();
+    expect(within(screen.getByRole("dialog")).getByRole("textbox")).toHaveValue("");
+  });
+
+  it("opens the sheet from anywhere on the row and walks the list with previous and next", async () => {
+    renderTab([validation(10, "Emiliano", "Nudos y amarras", 12), validation(11, "Camila", "Cocina", 3)]);
+    const row = screen.getAllByText("Emiliano Prueba")[0]!.closest("tr") as HTMLElement;
+    await userEvent.click(within(row).getByText("Emiliano Prueba"));
+    const sheet = await screen.findByRole("dialog");
+    expect(within(sheet).getByText("position")).toBeInTheDocument();
+    expect(within(sheet).getByRole("button", { name: "previous" })).toBeDisabled();
+    await userEvent.click(within(sheet).getByRole("button", { name: "next" }));
+    await waitFor(() => expect(mockDetail).toHaveBeenLastCalledWith("honor", 11));
+    expect(within(screen.getByRole("dialog")).getByRole("button", { name: "next" })).toBeDisabled();
+    await userEvent.keyboard("k");
+    await waitFor(() => expect(within(screen.getByRole("dialog")).getByRole("button", { name: "next" })).toBeEnabled());
+  });
+
+  it("shows one Enviada column with the age, late in amber from 7 days, and no separate date column", () => {
+    renderTab([validation(10, "Emiliano", "Nudos y amarras", 12), validation(11, "Camila", "Cocina", 3)]);
+    expect(screen.getByRole("columnheader", { name: "columns.sent" })).toBeInTheDocument();
+    expect(screen.queryByRole("columnheader", { name: "columns.submitted" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("columnheader", { name: "columns.wait" })).not.toBeInTheDocument();
+    const [late, recent] = screen.getAllByText(/^(late|daysAgo)/).filter((el) => el.closest("table"));
+    expect(late).toHaveAttribute("data-late", "true");
+    expect(late).toHaveClass("text-warning");
+    expect(recent).not.toHaveAttribute("data-late");
+  });
+
+  it("orders oldest first by default and lets the user change the order in the URL", async () => {
+    renderTab([validation(11, "Camila", "Cocina", 3), validation(10, "Emiliano", "Nudos y amarras", 12)]);
+    const names = () =>
+      screen
+        .getAllByRole("row")
+        .slice(1)
+        .map((row) => row.textContent ?? "");
+    expect(names()[0]).toContain("Emiliano");
+    await userEvent.selectOptions(screen.getByLabelText("label"), "new");
+    expect(replace).toHaveBeenCalledWith("/dashboard/clubs/validations?tab=pending&sort=new", { scroll: false });
   });
 
   it("requires a reason to reject, inside the sheet", async () => {

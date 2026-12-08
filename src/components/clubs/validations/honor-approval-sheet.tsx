@@ -26,6 +26,8 @@ import { formatCalendarDate, useFormatDate } from "@/lib/format-locale";
 import { toast } from "sonner";
 import { ReasonFieldHint } from "@/components/shared/reason-field-hint";
 import { REVIEW_REASON_MAX, REVIEW_REASON_MIN } from "@/lib/review/reason";
+import { QueueSheetNav } from "@/components/review-queues/queue-sheet-nav";
+import type { QueueNavigation } from "@/components/review-queues/use-queue-navigation";
 import { ValidationHistoryList } from "./validation-history-list";
 
 export const REJECT_REASON_MIN = REVIEW_REASON_MIN;
@@ -40,6 +42,8 @@ export function validationMemberName(v: PendingValidation): string {
 interface HonorApprovalSheetProps {
   validation: PendingValidation | null;
   onOpenChange: (open: boolean) => void;
+  /** Previous/next over the visible list; a decision opens the next item instead of closing. */
+  navigation?: QueueNavigation;
   /** Called after a successful approve or reject. */
   onResolved: (validation: PendingValidation) => void;
 }
@@ -48,7 +52,7 @@ interface HonorApprovalSheetProps {
  * Review sheet of a submitted honor (queue A): requirements met, instructor and
  * completion date before deciding. Reject lives here, with a required reason.
  */
-export function HonorApprovalSheet({ validation, onOpenChange, onResolved }: HonorApprovalSheetProps) {
+export function HonorApprovalSheet({ validation, onOpenChange, navigation, onResolved }: HonorApprovalSheetProps) {
   return (
     <Sheet open={validation !== null} onOpenChange={onOpenChange}>
       <SheetContent className="w-full sm:max-w-lg">
@@ -57,6 +61,7 @@ export function HonorApprovalSheet({ validation, onOpenChange, onResolved }: Hon
             key={String(validation.validation_id)}
             validation={validation}
             onClose={() => onOpenChange(false)}
+            {...(navigation ? { navigation } : {})}
             onResolved={onResolved}
           />
         )}
@@ -68,10 +73,12 @@ export function HonorApprovalSheet({ validation, onOpenChange, onResolved }: Hon
 function SheetBody({
   validation,
   onClose,
+  navigation,
   onResolved,
 }: {
   validation: PendingValidation;
   onClose: () => void;
+  navigation?: QueueNavigation;
   onResolved: (validation: PendingValidation) => void;
 }) {
   const t = useTranslations("queues.classes.pending.sheet");
@@ -114,7 +121,8 @@ function SheetBody({
           : t("rejectedToast", { honor: honorName }),
       );
       onResolved(validation);
-      onClose();
+      if (navigation) navigation.advance();
+      else onClose();
     } catch (error) {
       toastError({
         title: error instanceof ApiError && error.message ? error.message : t("decideError"),
@@ -129,7 +137,8 @@ function SheetBody({
 
   return (
     <>
-      <SheetHeader>
+      {navigation ? <QueueSheetNav navigation={navigation} disabled={pending !== null} /> : null}
+      <SheetHeader className={navigation ? "pr-40" : undefined}>
         <SheetTitle>{t("title", { honor: honorName, member })}</SheetTitle>
         <SheetDescription>
           {submitted ? t("submittedOn", { date: submitted }) : t("submittedUnknown")}

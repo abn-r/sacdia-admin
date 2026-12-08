@@ -87,18 +87,22 @@ describe("RequestsListClientPage", () => {
     cleanup();
     mockSearch.value = "";
     mockPush.mockReset();
+    mockReplace.mockReset();
   });
 
   it("states the finding in the header and splits Por autorizar from Resueltas with counts", () => {
     renderPage();
 
-    expect(screen.getByText("2 secciones esperan tu autorización")).toBeInTheDocument();
+    // Pending people (5 + 2), those in a request past the 7-day deadline (5), and the deadline.
+    expect(screen.getByText("7 pendientes")).toBeInTheDocument();
+    expect(screen.getByText("5 atrasadas")).toBeInTheDocument();
+    expect(screen.getByText(/plazo de 7 días/)).toBeInTheDocument();
     expect(screen.getByRole("tab", { name: /Por autorizar/ })).toHaveAttribute("aria-selected", "true");
     expect(screen.getByRole("tab", { name: /Por autorizar/ })).toHaveTextContent("2");
     expect(screen.getByRole("tab", { name: /Resueltas/ })).toHaveTextContent("1");
   });
 
-  it("lists pending sections soonest first, with how many people are still undecided and the waiting time", () => {
+  it("lists pending sections oldest first, with the people still undecided and one Enviada age column", () => {
     renderPage({
       requests: [
         { ...base, people: new Array(5).fill(null).map((_, i) => ({ person_id: `p${i}` })) as never },
@@ -109,16 +113,48 @@ describe("RequestsListClientPage", () => {
     const table = screen.getAllByRole("table")[0] as HTMLElement;
     const rows = within(table).getAllByRole("row").slice(1);
 
+    expect(within(table).getByRole("columnheader", { name: "Enviada" })).toBeInTheDocument();
     expect(rows).toHaveLength(2);
-    expect(within(rows[0] as HTMLElement).getByText("Club Orión")).toBeInTheDocument();
-    expect(within(rows[1] as HTMLElement).getByText("5 de 5")).toBeInTheDocument();
-    // Cedros was submitted 8 days ago, Orión 21 hours ago.
-    expect(within(rows[1] as HTMLElement).getByText("Hace 8 días")).toBeInTheDocument();
-    expect(within(rows[0] as HTMLElement).getByText("Hoy")).toBeInTheDocument();
-    expect(within(rows[1] as HTMLElement).getByRole("link", { name: "Revisar" })).toHaveAttribute(
+    // Cedros was submitted 8 days ago (past the 7-day deadline), Orión 21 hours ago.
+    expect(within(rows[0] as HTMLElement).getByText("Club Cedros")).toBeInTheDocument();
+    expect(within(rows[0] as HTMLElement).getByText("5 de 5")).toBeInTheDocument();
+    const late = within(rows[0] as HTMLElement).getByText(/8 d · atrasada/);
+    expect(late).toHaveAttribute("data-late", "true");
+    expect(within(rows[1] as HTMLElement).getByText("Club Orión")).toBeInTheDocument();
+    expect(within(rows[1] as HTMLElement).getByText("Hoy")).not.toHaveAttribute("data-late");
+    expect(within(rows[0] as HTMLElement).getByRole("link", { name: "Revisar" })).toHaveAttribute(
       "href",
       "/dashboard/investiture-requests/req-later",
     );
+  });
+
+  it("orders by the chosen sort and keeps it in the URL", async () => {
+    const user = userEvent.setup();
+    renderPage();
+    await user.selectOptions(screen.getByLabelText("Ordenar"), "new");
+    expect(mockReplace).toHaveBeenCalledWith("/dashboard/investiture-requests?sort=new", { scroll: false });
+  });
+
+  it("sorts the most recent first when asked", () => {
+    mockSearch.value = "sort=new";
+    renderPage();
+    const table = screen.getAllByRole("table")[0] as HTMLElement;
+    const rows = within(table).getAllByRole("row").slice(1);
+    expect(within(rows[0] as HTMLElement).getByText("Club Orión")).toBeInTheDocument();
+  });
+
+  it("opens the detail from anywhere on the row, but the review link keeps its own behaviour", async () => {
+    const user = userEvent.setup();
+    renderPage();
+    const table = screen.getAllByRole("table")[0] as HTMLElement;
+    const row = within(table).getByText("Club Cedros").closest("tr") as HTMLElement;
+
+    await user.click(within(row).getByText("Distrito Sur"));
+    expect(mockPush).toHaveBeenCalledWith("/dashboard/investiture-requests/req-later");
+
+    mockPush.mockReset();
+    await user.click(within(row).getByRole("link", { name: "Revisar" }));
+    expect(mockPush).not.toHaveBeenCalled();
   });
 
   it("shows the resolved ones under the Resueltas tab with their result", () => {
