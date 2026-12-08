@@ -137,7 +137,7 @@ export async function CamporeeFormView({
         title={camporee ? camporee.name : title}
         description={isEdit ? title : undefined}
         breadcrumbs={[
-          { label: tl("title"), href: union ? `${LIST_HREF}?tab=union` : LIST_HREF },
+          { label: tl("title"), href: union ? `${LIST_HREF}?scope=union` : LIST_HREF },
           ...(camporee && camporee.camporee_id
             ? [{ label: camporee.name, href: cancelHref }]
             : []),

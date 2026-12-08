@@ -61,7 +61,7 @@ export function CamporeeDetailActions({
         onOpenChange={setDeleteOpen}
         kind={kind}
         camporee={camporee}
-        redirectTo={kind === "union" ? "/dashboard/campamentos?tab=union" : "/dashboard/campamentos"}
+        redirectTo={kind === "union" ? "/dashboard/campamentos?scope=union" : "/dashboard/campamentos"}
       />
     </>
   );

@@ -49,7 +49,7 @@ export default async function CamporeesPage({ searchParams }: { searchParams: Se
   if (!canLocal && !canUnion) return <PageAccessForbidden title={tl("title")} />;
 
   const sp = await searchParams;
-  const scopeParam = sp.scope ?? sp.tab;
+  const scopeParam = sp.scope;
   const initialScope: CamporeeScopeFilter =
     scopeParam === "union" && canUnion ? "union" : scopeParam === "local" && canLocal ? "local" : "all";
 

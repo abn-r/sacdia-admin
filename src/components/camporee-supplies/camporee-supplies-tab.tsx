@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import { useFormatQuantity } from "@/lib/format-locale";
 import { toast } from "sonner";
-import { ChevronDown, Inbox, Loader2, RefreshCw } from "lucide-react";
+import { ChevronDown, Inbox, RefreshCw } from "lucide-react";
 
 import {
   AlertDialog,
