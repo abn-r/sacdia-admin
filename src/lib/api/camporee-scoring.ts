@@ -183,8 +183,11 @@ export interface CamporeeLeaderboardRow {
 export interface CamporeeLeaderboard {
   scope: { type: "local" | "union"; camporeeId: number };
   /**
-   * `full` for administrative roles; `district` = a pastor's districts, ranked
-   * among themselves; `own` = only the caller's sections, no positions.
+   * `full` = every section with its position (super-admin, or an
+   * administrative role whose territory owns the camporee); `district` = a
+   * pastor's districts, ranked among themselves; `own` = only the caller's
+   * sections (for a local field in its union's camporee, its own clubs), no
+   * positions.
    */
   visibility?: "full" | "district" | "own";
   rows: CamporeeLeaderboardRow[];

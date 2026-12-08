@@ -7160,7 +7160,10 @@
       "colPercent": "%",
       "colCoverage": "Coverage",
       "coverageEvents": "{scored} of {total, plural, one {# event scored} other {# events scored}}",
-      "sectionFallback": "Section {id}"
+      "sectionFallback": "Section {id}",
+      "visibilityFull": "You see {count, plural, one {# section} other {all # sections}} with their position.",
+      "visibilityDistrict": "You see the sections of your districts, ranked among themselves.",
+      "visibilityOwn": "You see only the sections that concern you, without position."
     },
     "scoreBreakdown": {
       "title": "Breakdown by event",

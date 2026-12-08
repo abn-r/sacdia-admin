@@ -7160,7 +7160,10 @@
       "colPercent": "%",
       "colCoverage": "Cobertura",
       "coverageEvents": "{scored} de {total, plural, one {# prova pontuada} other {# provas pontuadas}}",
-      "sectionFallback": "Seção {id}"
+      "sectionFallback": "Seção {id}",
+      "visibilityFull": "Você vê {count, plural, one {# seção} other {as # seções}} com sua posição.",
+      "visibilityDistrict": "Você vê as seções dos seus distritos, com a posição entre elas.",
+      "visibilityOwn": "Você vê apenas as seções que lhe correspondem, sem posição."
     },
     "scoreBreakdown": {
       "title": "Detalhamento por evento",

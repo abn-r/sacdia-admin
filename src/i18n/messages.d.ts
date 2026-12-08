@@ -7190,6 +7190,9 @@ export interface IntlMessages {
       colCoverage: string;
       coverageEvents: string;
       sectionFallback: string;
+      visibilityFull: string;
+      visibilityDistrict: string;
+      visibilityOwn: string;
     };
     scoreBreakdown: {
       title: string;

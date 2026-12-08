@@ -7160,7 +7160,10 @@
       "colPercent": "%",
       "colCoverage": "Couverture",
       "coverageEvents": "{scored} sur {total, plural, one {# épreuve notée} other {# épreuves notées}}",
-      "sectionFallback": "Section {id}"
+      "sectionFallback": "Section {id}",
+      "visibilityFull": "Vous voyez {count, plural, one {# section} other {les # sections}} avec leur rang.",
+      "visibilityDistrict": "Vous voyez les sections de vos districts, classées entre elles.",
+      "visibilityOwn": "Vous ne voyez que les sections qui vous concernent, sans rang."
     },
     "scoreBreakdown": {
       "title": "Détail par épreuve",
