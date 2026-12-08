@@ -31,7 +31,11 @@ export interface CamporeeLeaderboardProps {
    */
   events?: BackendCamporeeEvent[];
   targetsByEvent?: Record<number, CamporeeScoringTarget[]>;
-  /** Adds the «Pos.» column (the detail's Tabla de posiciones). Off keeps the old results view. */
+  /**
+   * Adds the «Pos.» column and the visibility note (the detail's Tabla de
+   * posiciones). The column only shows when the API sends positions: the
+   * `own` view has `rank: null` and never gets one made up.
+   */
   showRank?: boolean;
 }
 
@@ -63,6 +67,16 @@ export function CamporeeLeaderboard({
     return <EmptyState icon={Trophy} title={t("emptyTitle")} description={t("emptyDescription")} />;
   }
 
+  const visibility = leaderboard?.visibility;
+  const withRank = showRank && rows.some((row) => row.rank != null);
+  const visibilityNote = !showRank
+    ? null
+    : visibility === "own"
+      ? t("visibilityOwn")
+      : visibility === "district"
+        ? t("visibilityDistrict")
+        : t("visibilityFull", { count: rows.length });
+
   const rowModel = rows.map((row) => {
     const section = coverage?.get(row.club_section_id);
     const scorable = section?.scorableEvents ?? 0;
@@ -88,7 +102,7 @@ export function CamporeeLeaderboard({
         <Table>
           <TableHeader>
             <TableRow>
-              {showRank && <TableHead className="w-12">{t("colRank")}</TableHead>}
+              {withRank && <TableHead className="w-12">{t("colRank")}</TableHead>}
               <TableHead>{tRes("colSection")}</TableHead>
               <TableHead className="text-right">{tRes("colPoints")}</TableHead>
               <TableHead className="text-right">{tRes("colPercent")}</TableHead>
@@ -96,11 +110,11 @@ export function CamporeeLeaderboard({
             </TableRow>
           </TableHeader>
           <TableBody>
-            {rowModel.map((item, index) => (
+            {rowModel.map((item) => (
               <TableRow key={item.row.club_section_id}>
-                {showRank && (
+                {withRank && (
                   <TableCell className="tabular-nums text-muted-foreground">
-                    {item.row.rank ?? index + 1}
+                    {item.row.rank ?? "—"}
                   </TableCell>
                 )}
                 <TableCell>
@@ -134,12 +148,12 @@ export function CamporeeLeaderboard({
       </DataTableShell>
 
       <ul className="md:hidden">
-        {rowModel.map((item, index) => (
+        {rowModel.map((item) => (
           <li key={item.row.club_section_id} className="space-y-1 border-b py-3 last:border-b-0">
             <div className="flex items-start justify-between gap-2">
               <span className="font-medium">
-                {showRank && (
-                  <span className="mr-2 tabular-nums text-muted-foreground">{item.row.rank ?? index + 1}</span>
+                {withRank && (
+                  <span className="mr-2 tabular-nums text-muted-foreground">{item.row.rank ?? "—"}</span>
                 )}
                 {item.club}
               </span>
@@ -163,6 +177,7 @@ export function CamporeeLeaderboard({
         ))}
       </ul>
 
+      {visibilityNote && <p className="text-[13px] text-muted-foreground">{visibilityNote}</p>}
       <p className="text-[13px] text-muted-foreground">{tRes("orderHint")}</p>
     </div>
   );

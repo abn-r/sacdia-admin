@@ -135,4 +135,29 @@ describe("CamporeeLeaderboard", () => {
       expect(screen.queryByRole("columnheader", { name: "Eventos calificados" })).toBeNull();
     });
   });
+
+  describe("Tabla de posiciones (showRank)", () => {
+    it("shows positions and says how many sections the caller sees", () => {
+      renderLeaderboard({ ...leaderboard, visibility: "full" }, { showRank: true });
+
+      expect(screen.getByRole("columnheader", { name: "Pos." })).toBeInTheDocument();
+      expect(screen.getByText("Ves las 2 secciones con su posición.")).toBeInTheDocument();
+    });
+
+    it("never numbers the own view, which comes without positions", () => {
+      renderLeaderboard(
+        {
+          ...leaderboard,
+          visibility: "own",
+          rows: leaderboard.rows.map((row) => ({ ...row, rank: null })),
+        },
+        { showRank: true },
+      );
+
+      expect(screen.queryByRole("columnheader", { name: "Pos." })).toBeNull();
+      expect(
+        screen.getByText("Ves solo las secciones que te corresponden, sin posición."),
+      ).toBeInTheDocument();
+    });
+  });
 });

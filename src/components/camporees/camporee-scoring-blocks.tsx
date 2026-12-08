@@ -208,6 +208,8 @@ export function StandingsTop({
   const t = useTranslations("camporees.panel.standings");
   const locale = useLocale();
   const rows = orderResults(leaderboard?.rows ?? []).slice(0, top);
+  // The `own` view has no positions (`rank: null`); never number it.
+  const withRank = rows.some((row) => row.rank != null);
   return (
     <section>
       <GroupLabel aside={<LabelLink href={href("puntuacion")}>{t("viewFull")}</LabelLink>}>{t("title")}</GroupLabel>
@@ -219,17 +221,19 @@ export function StandingsTop({
             text={t("emptyText", { date: formatCalendarDate(startDate, locale, "short") })}
           />
         ) : (
-          rows.map((row, index) => (
+          rows.map((row) => (
             <InfoRow
               key={row.club_section_id}
               icon={undefined}
               title={
                 <span className="flex items-center gap-3">
-                  <span className="w-5 text-right text-muted-foreground tabular-nums">{row.rank ?? index + 1}</span>
+                  {withRank && (
+                    <span className="w-5 text-right text-muted-foreground tabular-nums">{row.rank ?? "—"}</span>
+                  )}
                   <span className="truncate">{row.club_name ?? "—"}</span>
                 </span>
               }
-              subtitle={<span className="pl-8">{row.section_name ?? ""}</span>}
+              subtitle={<span className={withRank ? "pl-8" : undefined}>{row.section_name ?? ""}</span>}
               end={<span className="font-medium tabular-nums">{formatTabularNumber(row.total_awarded_points)}</span>}
             />
           ))
