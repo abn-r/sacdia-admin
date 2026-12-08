@@ -243,7 +243,7 @@ describe("QuarterlyReportDetailClient", () => {
   it("narrative lists only entries with text, with the month name as term", () => {
     wrap(<QuarterlyReportDetailClient report={quarterly} {...DEFAULTS} />);
 
-    expect(screen.getByRole("heading", { name: "Lo que contó el club" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Lo que contó la sección" })).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "Participación en la iglesia" })).toBeInTheDocument();
     expect(screen.queryByRole("heading", { name: "Servicio a la comunidad" })).not.toBeInTheDocument();
     expect(screen.getByText("Campamento de primavera")).toBeInTheDocument();
@@ -419,6 +419,12 @@ describe("QuarterlyReportDetailClient", () => {
       wrap(<QuarterlyReportDetailClient report={sectionReport} {...DEFAULTS} />);
 
       expect(screen.getByText("Conquistadores")).toBeInTheDocument();
+    });
+
+    it("says the finances are the section's own movements", () => {
+      wrap(<QuarterlyReportDetailClient report={sectionReport} {...DEFAULTS} />);
+
+      expect(screen.getByText("Solo movimientos de Conquistadores")).toBeInTheDocument();
     });
 
     it("hides the section switcher when the club has a single section", () => {

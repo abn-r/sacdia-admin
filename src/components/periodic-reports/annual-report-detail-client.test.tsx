@@ -193,7 +193,7 @@ describe("AnnualReportDetailClient", () => {
   it("narrative lists only entries with text, with the month name as term", () => {
     wrap(<AnnualReportDetailClient report={annual} {...DEFAULTS} />);
 
-    expect(screen.getByRole("heading", { name: "Lo que contó el club" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Lo que contó la sección" })).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "Servicio a la comunidad" })).toBeInTheDocument();
     expect(screen.queryByRole("heading", { name: "Logros del año" })).not.toBeInTheDocument();
     expect(screen.getByText("Limpieza del parque")).toBeInTheDocument();

@@ -22,7 +22,33 @@ vi.mock("next/navigation", () => ({
 }));
 
 vi.mock("@/components/shared/selectors/club-select", () => ({
-  ClubSelect: ({ placeholder }: { placeholder?: string }) => <div>{placeholder}</div>,
+  ClubSelect: ({ placeholder, onChange }: { placeholder?: string; onChange: (id: number | null) => void }) => (
+    <div>
+      {placeholder}
+      <button type="button" onClick={() => onChange(9)}>
+        pick club 9
+      </button>
+    </div>
+  ),
+}));
+
+vi.mock("@/components/shared/selectors/club-section-select", () => ({
+  ClubSectionSelect: ({
+    clubId,
+    onChange,
+  }: {
+    clubId: number | null;
+    onChange: (id: number | null) => void;
+  }) => (
+    <div data-testid="section-select" data-club={clubId ?? ""}>
+      <button type="button" onClick={() => onChange(3)}>
+        pick section 3
+      </button>
+      <button type="button" onClick={() => onChange(null)}>
+        reset section
+      </button>
+    </div>
+  ),
 }));
 vi.mock("@/components/shared/selectors/ecclesiastical-year-select", () => ({
   EcclesiasticalYearSelect: ({ placeholder }: { placeholder?: string }) => <div>{placeholder}</div>,
@@ -119,5 +145,29 @@ describe("AnnualReportsListClient", () => {
     const list = screen.getByRole("list", { name: "Informes" });
     expect(within(list).getByRole("link", { name: "Club Águilas" })).toBeInTheDocument();
     expect(within(list).getByText("En curso")).toBeInTheDocument();
+  });
+  it("filters by section of the chosen club", () => {
+    renderList(page([]), { club_id: "4" });
+    expect(screen.getByTestId("section-select").getAttribute("data-club")).toBe("4");
+    fireEvent.click(screen.getByText("pick section 3"));
+    expect(pushMock).toHaveBeenCalledTimes(1);
+    const url = String(pushMock.mock.calls[0]?.[0]);
+    expect(url).toContain("club_id=4");
+    expect(url).toContain("club_section_id=3");
+  });
+
+  it("clears the section in the same update when the club changes", () => {
+    renderList(page([]), { club_id: "4", club_section_id: "3" });
+    fireEvent.click(screen.getByText("pick club 9"));
+    expect(pushMock).toHaveBeenCalledTimes(1);
+    const url = String(pushMock.mock.calls[0]?.[0]);
+    expect(url).toContain("club_id=9");
+    expect(url).not.toContain("club_section_id");
+  });
+
+  it("ignores the selector's own reset when no section is filtered", () => {
+    renderList(page([]), { club_id: "9" });
+    fireEvent.click(screen.getByText("reset section"));
+    expect(pushMock).not.toHaveBeenCalled();
   });
 });

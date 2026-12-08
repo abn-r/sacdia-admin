@@ -12,6 +12,7 @@ import { EmptyState } from "@/components/shared/empty-state";
 import { ErrorStateTableRow } from "@/components/shared/error-state";
 import { ListFilterField } from "@/components/shared/list-filters-shell";
 import { RowActions, RowActionsHead } from "@/components/shared/row-actions";
+import { ClubSectionSelect } from "@/components/shared/selectors/club-section-select";
 import { ClubSelect } from "@/components/shared/selectors/club-select";
 import { EcclesiasticalYearSelect } from "@/components/shared/selectors/ecclesiastical-year-select";
 import { reportSectionName } from "@/lib/periodic-reports/report-sections";
@@ -50,6 +51,7 @@ const ALL = "all";
 
 export type AnnualReportsSearchParams = {
   club_id?: string;
+  club_section_id?: string;
   ecclesiastical_year_id?: string;
   status?: string;
   page?: string;
@@ -83,11 +85,17 @@ export function AnnualReportsListClient({
   const limit = data?.limit ?? 20;
   const totalPages = Math.max(1, Math.ceil(total / limit));
   const hasFilters = Boolean(
-    searchParams.club_id || searchParams.ecclesiastical_year_id || searchParams.status,
+    searchParams.club_id ||
+      searchParams.club_section_id || searchParams.ecclesiastical_year_id || searchParams.status,
   );
 
   function applyFilter(key: keyof AnnualReportsSearchParams, value: string | undefined) {
-    const next: AnnualReportsSearchParams = { ...searchParams, [key]: value };
+    applyFilters({ [key]: value });
+  }
+
+  /** One URL update for several keys: a new club clears its section in the same push. */
+  function applyFilters(patch: Partial<AnnualReportsSearchParams>) {
+    const next: AnnualReportsSearchParams = { ...searchParams, ...patch };
     delete next.page;
     const query = new URLSearchParams();
     for (const [name, val] of Object.entries(next)) {
@@ -124,8 +132,24 @@ export function AnnualReportsListClient({
         <ListFilterField id="annual-filter-club" label={t("common.filters.club")} className="w-[240px]">
           <ClubSelect
             value={searchParams.club_id ? Number(searchParams.club_id) : null}
-            onChange={(clubId) => applyFilter("club_id", clubId == null ? undefined : String(clubId))}
+            onChange={(clubId) =>
+              applyFilters({ club_id: clubId == null ? undefined : String(clubId), club_section_id: undefined })
+            }
             placeholder={t("common.filters.clubAll")}
+          />
+        </ListFilterField>
+
+        <ListFilterField id="annual-filter-section" label={t("common.filters.section")} className="w-[200px]">
+          <ClubSectionSelect
+            clubId={searchParams.club_id ? Number(searchParams.club_id) : null}
+            value={searchParams.club_section_id ? Number(searchParams.club_section_id) : null}
+            onChange={(sectionId) => {
+              // The selector clears itself when the club changes; the club filter already did.
+              if (sectionId == null && !searchParams.club_section_id) return;
+              applyFilter("club_section_id", sectionId == null ? undefined : String(sectionId));
+            }}
+            placeholder={t("common.filters.sectionAll")}
+            activeOnly={false}
           />
         </ListFilterField>
 

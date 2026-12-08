@@ -14067,6 +14067,8 @@
         "title": "Filtres",
         "club": "Club",
         "clubAll": "Tous les clubs",
+        "section": "Section",
+        "sectionAll": "Toutes les sections",
         "status": "Statut",
         "statusAll": "Tous les statuts"
       },
@@ -14238,7 +14240,8 @@
         "result": "Résultat de la période",
         "totalBalance": "Solde cumulé à la clôture",
         "transactions": "Mouvements enregistrés",
-        "openingBalance": "Solde au début de la période"
+        "openingBalance": "Solde au début de la période",
+        "sectionOnly": "Seulement les mouvements de {name}"
       },
       "meetings": {
         "title": "Réunions et participation",
@@ -14259,7 +14262,7 @@
         "hint": "Dans l'année"
       },
       "narrative": {
-        "title": "Ce que le club a raconté",
+        "title": "Ce que la section a raconté",
         "hint": "Tiré de chaque rapport mensuel",
         "hintShort": "De chaque rapport mensuel",
         "empty": "Aucun rapport mensuel de la période ne contient de texte.",

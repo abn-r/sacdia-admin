@@ -14096,6 +14096,8 @@ export interface IntlMessages {
         title: string;
         club: string;
         clubAll: string;
+        section: string;
+        sectionAll: string;
         status: string;
         statusAll: string;
       };
@@ -14268,6 +14270,7 @@ export interface IntlMessages {
         totalBalance: string;
         transactions: string;
         openingBalance: string;
+        sectionOnly: string;
       };
       meetings: {
         title: string;

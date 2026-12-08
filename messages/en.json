@@ -14067,6 +14067,8 @@
         "title": "Filters",
         "club": "Club",
         "clubAll": "All clubs",
+        "section": "Section",
+        "sectionAll": "All sections",
         "status": "Status",
         "statusAll": "All statuses"
       },
@@ -14238,7 +14240,8 @@
         "result": "Result of the period",
         "totalBalance": "Balance at period end",
         "transactions": "Recorded transactions",
-        "openingBalance": "Balance at period start"
+        "openingBalance": "Balance at period start",
+        "sectionOnly": "Only {name} transactions"
       },
       "meetings": {
         "title": "Meetings and participation",
@@ -14259,7 +14262,7 @@
         "hint": "This year"
       },
       "narrative": {
-        "title": "What the club reported",
+        "title": "What the section reported",
         "hint": "Taken from each monthly report",
         "hintShort": "From each monthly report",
         "empty": "No monthly report of the period includes text.",
