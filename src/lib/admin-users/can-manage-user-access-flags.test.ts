@@ -18,10 +18,10 @@ describe("canManageUserAccessFlags", () => {
     expect(canManageUserAccessFlags(buildUser(["super-admin"], []))).toBe(true);
   });
 
-  it("hides Accesos from assistant-admin (users.update_admin_fields is super-admin/admin only)", () => {
+  it("lets assistant-admin manage like admin (users.update_admin_fields, decision 2026-11-05)", () => {
     expect(
       canManageUserAccessFlags(buildUser(["assistant-admin"], UPDATE_ADMIN)),
-    ).toBe(false);
+    ).toBe(true);
   });
 
   it("hides Accesos from local-field directors even with users:update_admin", () => {

@@ -38,6 +38,8 @@ function renderActions(props: Partial<React.ComponentProps<typeof UsersListRowAc
         name="Mateo Herrera"
         active
         isDeleted={false}
+        hasEmail
+        isSelf={false}
         postRegistrationComplete={false}
         {...props}
       />
@@ -87,6 +89,47 @@ describe("UsersListRowActions", () => {
     expect(screen.queryByRole("menuitem", { name: "Reenviar invitación" })).not.toBeInTheDocument();
   });
 
+  it("does not offer resend without an email (minor or family profile)", async () => {
+    const user = userEvent.setup();
+    renderActions({ hasEmail: false });
+    await openMenu(user);
+    await screen.findByRole("menuitem", { name: "Ver detalle" });
+    expect(screen.queryByRole("menuitem", { name: "Reenviar invitación" })).not.toBeInTheDocument();
+  });
+
+  it("never offers deactivation on the viewer's own row", async () => {
+    const user = userEvent.setup();
+    renderActions({ isSelf: true });
+    await openMenu(user);
+    await screen.findByRole("menuitem", { name: "Ver detalle" });
+    expect(screen.queryByRole("menuitem", { name: "Desactivar cuenta…" })).not.toBeInTheDocument();
+  });
+
+  it("translates the not-applicable and tier errors on resend", async () => {
+    const user = userEvent.setup();
+    renderActions();
+    mockResend.mockRejectedValue(
+      new ApiError("bad", 400, { code: "ADMIN_USER_INVITATION_NOT_APPLICABLE" }),
+    );
+    await openMenu(user);
+    await user.click(await screen.findByRole("menuitem", { name: "Reenviar invitación" }));
+    await waitFor(() =>
+      expect(toastErrorFn).toHaveBeenCalledWith(
+        "Esta persona no tiene correo: entra con la cuenta de su tutor, no hay invitación que reenviar.",
+        expect.anything(),
+      ),
+    );
+    mockResend.mockRejectedValue(new ApiError("no", 403, { code: "GUARD_PERMISSION_DENIED" }));
+    await openMenu(user);
+    await user.click(await screen.findByRole("menuitem", { name: "Reenviar invitación" }));
+    await waitFor(() =>
+      expect(toastErrorFn).toHaveBeenCalledWith(
+        "No puedes gestionar esta cuenta: tiene un rol igual o superior al tuyo.",
+        expect.anything(),
+      ),
+    );
+  });
+
   it("resends the invitation and confirms with a toast", async () => {
     const user = userEvent.setup();
     renderActions();
@@ -119,6 +162,19 @@ describe("UsersListRowActions", () => {
     await user.click(screen.getByRole("button", { name: "Desactivar cuenta" }));
     await waitFor(() => expect(mockDeactivate).toHaveBeenCalledWith("u-1"));
     await waitFor(() => expect(mockRefresh).toHaveBeenCalled());
+  });
+
+  it("says why when the target outranks the viewer", async () => {
+    mockDeactivate.mockRejectedValue(new ApiError("no", 403, { code: "GUARD_PERMISSION_DENIED" }));
+    const user = userEvent.setup();
+    renderActions();
+    await openMenu(user);
+    await user.click(await screen.findByRole("menuitem", { name: "Desactivar cuenta…" }));
+    await user.click(await screen.findByRole("button", { name: "Desactivar cuenta" }));
+
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "No puedes gestionar esta cuenta: tiene un rol igual o superior al tuyo.",
+    );
   });
 
   it("keeps the dialog open with the failure inline when deactivation fails", async () => {

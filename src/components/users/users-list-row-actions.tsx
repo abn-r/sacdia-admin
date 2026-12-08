@@ -8,6 +8,8 @@ import { toast } from "sonner";
 import { RowActions } from "@/components/shared/row-actions";
 import { ConfirmDialog } from "@/components/shared/confirm-dialog";
 import { ApiError } from "@/lib/api/client";
+import { getApiErrorCode } from "@/lib/api/action-error";
+import { userActionErrorKey } from "@/lib/users/action-errors";
 import { resendAdminUserInvitationFromClient } from "@/lib/api/admin-users";
 import { useScreenAccess } from "@/lib/auth/screen-catalog/use-screen-access";
 import { useToastError } from "@/lib/feedback/toast-retry";
@@ -20,6 +22,10 @@ export interface UsersListRowActionsProps {
   name: string;
   active: boolean;
   isDeleted: boolean;
+  /** The row has an email: a minor or family profile without one cannot be invited. */
+  hasEmail: boolean;
+  /** The viewer's own row: deactivating yourself is refused by the backend. */
+  isSelf: boolean;
   postRegistrationComplete: boolean | null;
 }
 
@@ -29,16 +35,19 @@ export function UsersListRowActions({
   name,
   active,
   isDeleted,
+  hasEmail,
+  isSelf,
   postRegistrationComplete,
 }: UsersListRowActionsProps) {
   const t = useTranslations("people.users.list.rowActions");
+  const tErrors = useTranslations("people.userDetail.actionErrors");
   const router = useRouter();
   const toastError = useToastError();
   const { canCapability } = useScreenAccess();
   const [confirmingDeactivate, setConfirmingDeactivate] = useState(false);
 
   const flags = resolveUserRowActions(
-    { active, isDeleted, postRegistrationComplete },
+    { active, isDeleted, hasEmail, isSelf, postRegistrationComplete },
     {
       canViewDetail: canCapability("users", "view_detail"),
       canCreate: canCapability("users", "create"),
@@ -51,7 +60,10 @@ export function UsersListRowActions({
       await resendAdminUserInvitationFromClient(userId);
       toast.success(t("resendSuccess", { name }));
     } catch (error) {
-      const failure = resendInvitationFailure(error instanceof ApiError ? error.status : null);
+      const failure = resendInvitationFailure(
+        error instanceof ApiError ? error.status : null,
+        getApiErrorCode(error),
+      );
       toastError({
         title: t(`resendFailure.${failure}`),
         ...(failure === "generic" || failure === "unavailable" ? { onRetry: () => void resend() } : {}),
@@ -62,9 +74,15 @@ export function UsersListRowActions({
   async function deactivate() {
     try {
       await deactivateAdminUserFromClient(userId);
-    } catch {
-      // The dialog stays open and shows this inline.
-      throw new Error(t("deactivateFailed", { name }));
+    } catch (error) {
+      // The dialog stays open and shows this inline. A tier or self-deactivation
+      // refusal says why instead of a generic failure.
+      const reason = userActionErrorKey(error);
+      throw new Error(
+        reason === "outranked" || reason === "selfDeactivate" || reason === "forbidden"
+          ? tErrors(reason)
+          : t("deactivateFailed", { name }),
+      );
     }
     toast.success(t("deactivateSuccess", { name }));
     router.refresh();

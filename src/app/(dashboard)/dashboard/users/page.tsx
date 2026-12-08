@@ -22,7 +22,6 @@ import { requireAdminUser } from "@/lib/auth/session";
 import { canCapability } from "@/lib/auth/screen-catalog";
 import { hasActiveUsersFilters } from "@/lib/users/list-filters";
 import { usersListErrorState } from "@/lib/users/list-error";
-import { canViewAdministrativeCompletion } from "@/lib/auth/permission-utils";
 import { readAuthorizationTerritory } from "@/lib/auth/territory-scope";
 import { extractAssignableGlobalRoles } from "@/lib/users/assignable-roles";
 import type { AuthUser } from "@/lib/auth/types";
@@ -71,7 +70,6 @@ async function UsersContent({
       territoryLevel: readAuthorizationTerritory(currentUser).level,
     },
   );
-  const showAdministrativeCompletion = canViewAdministrativeCompletion(currentUser);
 
   // A failed load is an error inside the table frame, never an empty list.
   if (!result.endpointAvailable) {
@@ -80,7 +78,7 @@ async function UsersContent({
         <UsersFilters scope={scope} roles={roleOptions} />
         <UsersTable
           users={[]}
-          showAdministrativeCompletion={showAdministrativeCompletion}
+          currentUserId={currentUser.id}
           error={usersListErrorState(result)}
         />
       </div>
@@ -123,7 +121,7 @@ async function UsersContent({
       <UsersFilters scope={scope} roles={roleOptions} />
       <UsersTable
         users={result.items}
-        showAdministrativeCompletion={showAdministrativeCompletion}
+        currentUserId={currentUser.id}
       />
       {meta && (
         <DataTablePagination
@@ -153,8 +151,9 @@ function UsersListSkeleton() {
               <Skeleton className="h-4 w-40" />
               <Skeleton className="h-3 w-56" />
             </div>
-            <Skeleton className="hidden h-5 w-16 md:block" />
-            <Skeleton className="h-5 w-14" />
+            <Skeleton className="hidden h-4 w-32 md:block" />
+            <Skeleton className="hidden h-4 w-24 md:block" />
+            <Skeleton className="h-5 w-16" />
           </div>
         ))}
       </DataTableShell>

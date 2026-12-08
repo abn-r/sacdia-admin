@@ -15,7 +15,11 @@ export type UserRowActionCaps = {
 
 export type UserRowActionSubject = {
   active?: boolean | null;
+  /** Row has an email; a minor or family profile has none and cannot be invited. */
+  hasEmail?: boolean | null;
   isDeleted?: boolean | null;
+  /** The viewer's own row: the backend refuses self-deactivation, so it is never offered. */
+  isSelf?: boolean | null;
   /** `post_registration.complete`; `null`/`undefined` when the list did not say. */
   postRegistrationComplete?: boolean | null;
 };
@@ -35,15 +39,22 @@ export function resolveUserRowActions(
   return {
     view: caps.canViewDetail,
     // The list does not carry `invitation_pending` (only the detail does). An
-    // invitation can only be pending while post-registration is incomplete, so
-    // that is the narrowest safe superset; the API answers 409 for the rest.
+    // invitation needs an email (the API answers 400
+    // ADMIN_USER_INVITATION_NOT_APPLICABLE without one) and can only be pending
+    // while post-registration is incomplete, so that is the narrowest safe
+    // superset; the API answers 409 for the rest.
     resendInvitation:
-      caps.canCreate && !deleted && active && user.postRegistrationComplete !== true,
-    deactivate: caps.canUpdateAdmin && !deleted && active,
+      caps.canCreate &&
+      !deleted &&
+      active &&
+      user.hasEmail === true &&
+      user.postRegistrationComplete !== true,
+    deactivate: caps.canUpdateAdmin && !deleted && active && user.isSelf !== true,
   };
 }
 
 export type ResendInvitationFailure =
+  | "notApplicable"
   | "alreadyAccepted"
   | "cooldown"
   | "unavailable"
@@ -51,8 +62,17 @@ export type ResendInvitationFailure =
   | "notFound"
   | "generic";
 
-/** Maps the resend endpoint's status codes (409, 429, 503, 403, 404) to a message key. */
-export function resendInvitationFailure(status: number | null | undefined): ResendInvitationFailure {
+/**
+ * Maps the resend endpoint's failures to a message key: 400
+ * `ADMIN_USER_INVITATION_NOT_APPLICABLE` (no email: minor or family profile),
+ * 403 (the target's tier is equal or above the actor's), 404, 409, 429, 503.
+ */
+export function resendInvitationFailure(
+  status: number | null | undefined,
+  code?: string,
+): ResendInvitationFailure {
+  if (code === "ADMIN_USER_INVITATION_NOT_APPLICABLE") return "notApplicable";
+  if (code === "GUARD_PERMISSION_DENIED") return "forbidden";
   switch (status) {
     case 409:
       return "alreadyAccepted";

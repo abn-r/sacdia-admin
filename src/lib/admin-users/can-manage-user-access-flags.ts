@@ -6,7 +6,8 @@ import type { AuthUser } from "@/lib/auth/types";
  * Roles-tab switches, Resumen read-only grid, and sticky aside rows.
  * Same gate as PATCH `/admin/users/:userId`: `users:update_admin` plus
  * `@GlobalRoles('admin', 'super-admin')`. `assistant-admin` satisfies the
- * `admin` alias. Super-admin bypasses the permission check.
+ * `admin` alias and the backend publishes `users.update_admin_fields` for it.
+ * Super-admin bypasses the permission check.
  */
 export function canManageUserAccessFlags(
   user: AuthUser | null | undefined,

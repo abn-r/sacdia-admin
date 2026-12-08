@@ -2,12 +2,15 @@
 
 import { useCallback } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { AlertCircle } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 export interface UrlTabItem {
   value: string;
   label: string;
   count?: number;
+  /** Something in this tab needs attention: shows an alert icon with this accessible label. */
+  alertLabel?: string;
   /** Overrides the computed URL (e.g. when the tab changes the path). */
   href?: string;
 }
@@ -70,6 +73,9 @@ export function UrlTabs({ param = "tab", tabs, defaultValue, className, ariaLabe
             )}
           >
             {tab.label}
+            {tab.alertLabel !== undefined && (
+              <AlertCircle role="img" aria-label={tab.alertLabel} className="size-3.5 text-warning" />
+            )}
             {tab.count !== undefined && (
               <span
                 className={cn(

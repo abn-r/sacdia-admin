@@ -4,46 +4,56 @@ import {
   type PostRegistrationStatus,
 } from "@/lib/api/post-registration";
 
-/** Tab ids of the user detail (`?tab=`). `summary` is the default and leaves the URL clean. */
-export const USER_DETAIL_TABS = [
-  "summary",
-  "data",
-  "health",
-  "access",
-  "honors",
-  "classes",
-  "post-registration",
-] as const;
+/** Tab ids of the user detail (`?tab=`). `perfil` is the default and leaves the URL clean. */
+export const USER_DETAIL_TABS = ["perfil", "formacion", "cuenta", "historial"] as const;
 
 export type UserDetailTab = (typeof USER_DETAIL_TABS)[number];
 
-export const USER_DETAIL_DEFAULT_TAB: UserDetailTab = "summary";
+export const USER_DETAIL_DEFAULT_TAB: UserDetailTab = "perfil";
+
+/** Tab values of the 7-tab profile, still found in bookmarks and old links. */
+export const LEGACY_USER_DETAIL_TABS: Readonly<Record<string, UserDetailTab>> = {
+  summary: "perfil",
+  data: "perfil",
+  health: "perfil",
+  honors: "formacion",
+  classes: "formacion",
+  access: "cuenta",
+  "post-registration": "cuenta",
+};
 
 export interface UserDetailTabGates {
-  /** `users:health.read`. */
-  canSeeHealth: boolean;
-  /** Administrative completion read gate (post-registration). */
-  canSeePostRegistration: boolean;
+  /** `users.history.read`: super-admin, admin and assistant-admin. */
+  canSeeHistory: boolean;
 }
 
 /** Tabs the actor may open, in display order. A gated tab never appears. */
 export function availableUserDetailTabs(gates: UserDetailTabGates): UserDetailTab[] {
-  return USER_DETAIL_TABS.filter((tab) => {
-    if (tab === "health") return gates.canSeeHealth;
-    if (tab === "post-registration") return gates.canSeePostRegistration;
-    return true;
-  });
+  return USER_DETAIL_TABS.filter((tab) => (tab === "historial" ? gates.canSeeHistory : true));
+}
+
+function firstValue(raw: string | string[] | undefined): string | undefined {
+  return Array.isArray(raw) ? raw[0] : raw;
+}
+
+/** The new tab an old `?tab=` value maps to, or null when the value is not a legacy one. */
+export function legacyUserDetailTabRedirect(
+  raw: string | string[] | undefined,
+): UserDetailTab | null {
+  const value = firstValue(raw);
+  if (value === undefined) return null;
+  return Object.hasOwn(LEGACY_USER_DETAIL_TABS, value) ? LEGACY_USER_DETAIL_TABS[value]! : null;
 }
 
 /**
  * Resolves the raw `?tab=` value. Unknown values and tabs the actor cannot see
- * fall back to the summary, so a hand-typed URL never widens what is shown.
+ * fall back to the profile, so a hand-typed URL never widens what is shown.
  */
 export function resolveUserDetailTab(
   raw: string | string[] | undefined,
   available: readonly UserDetailTab[],
 ): UserDetailTab {
-  const value = Array.isArray(raw) ? raw[0] : raw;
+  const value = firstValue(raw);
   const found = available.find((tab) => tab === value);
   return found ?? USER_DETAIL_DEFAULT_TAB;
 }
@@ -86,28 +96,6 @@ export function summarizePostRegistration(
   );
   if (status.complete || missing.length === 0) return { state: "complete", missing: [] };
   return { state: "pending", missing };
-}
-
-/**
- * Only `active` is a switch. `access_app` and `access_panel` stay in the
- * database but gate nothing (QA R5-05): the panel admits any global role other
- * than `user` (`admin_panel.access`), panel-only accounts are
- * `onboarding_mode = panel_only`, and `active = false` locks an account out.
- */
-export type AccessField = "active";
-
-/** Ids of the confirmation copy (`people.userDetail.access.confirm.<id>`). */
-export type AccessChangeId =
-  | "activeOn"
-  | "activeOff";
-
-export function accessChangeId(field: AccessField, next: boolean): AccessChangeId {
-  return `${field}${next ? "On" : "Off"}` as AccessChangeId;
-}
-
-/** Turning an access off, or deactivating the account, is the risky direction. */
-export function isRiskyAccessChange(next: boolean): boolean {
-  return !next;
 }
 
 export type SectionLoad<T> =

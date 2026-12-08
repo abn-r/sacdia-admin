@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { DetailSection, DetailField, DetailCols2, DetailChipList } from "./section";
 
 export interface HealthBlockProps {
@@ -13,6 +14,8 @@ export interface HealthBlockProps {
   diseases: string[];
   medicines: string[];
   hasPayload: boolean;
+  /** Header action (e.g. «Editar»). */
+  action?: ReactNode;
 }
 
 export function HealthBlock({
@@ -28,9 +31,10 @@ export function HealthBlock({
   diseases,
   medicines,
   hasPayload,
+  action,
 }: HealthBlockProps) {
   return (
-    <DetailSection num={num} title={title}>
+    <DetailSection num={num} title={title} action={action}>
       {!hasPayload ? (
         <p className="text-sm text-muted-foreground">{emptyMessage}</p>
       ) : (

@@ -215,9 +215,9 @@ export function deriveCapabilities(input: DeriveCapabilitiesInput): CapabilityKe
   grant("users.create_in_scope", input.assignableGlobalRoles.length > 0);
   grant(
     "users.manage_in_scope",
-    anyOf(g, ["admin", "super-admin", ...FIELD, ...UNION, ...DIVISION]),
+    anyOf(g, ["admin", "assistant-admin", "super-admin", ...FIELD, ...UNION, ...DIVISION]),
   );
-  grant("users.update_admin_fields", anyOf(g, ["super-admin", "admin"]));
+  grant("users.update_admin_fields", anyOf(g, ["super-admin", "admin", "assistant-admin"]));
 
   return [...out].sort();
 }

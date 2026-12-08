@@ -96,17 +96,25 @@ describe("UserRolesPanel", () => {
     expect(screen.queryByText("Administrativos")).not.toBeInTheDocument();
   });
 
-  it("hides the remove action on admin roles without rbac.mutate_global_roles", () => {
+  it("is read-only without rbac.mutate_global_roles: no assign, no remove, with a note", () => {
     renderPanel([makeUserRole("admin"), makeUserRole("pastor")]);
 
-    const removeButtons = screen.getAllByRole("button", { name: /quitar|remover/i });
-    expect(removeButtons).toHaveLength(1);
-    expect(removeButtons[0].getAttribute("title")).toContain("Pastor");
+    expect(screen.queryByRole("button", { name: /quitar|remover/i })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Asignar rol" })).not.toBeInTheDocument();
+    expect(screen.getByText(/Solo un super admin asigna o quita/)).toBeInTheDocument();
   });
 
-  it("lets an actor with rbac.mutate_global_roles remove admin roles", () => {
+  it("read-only keeps showing the roles that are assigned", () => {
+    renderPanel([makeUserRole("admin"), makeUserRole("pastor")]);
+
+    expect(screen.getByText("Administrador")).toBeInTheDocument();
+    expect(screen.getByText("Pastor")).toBeInTheDocument();
+  });
+
+  it("lets an actor with rbac.mutate_global_roles remove every system role and assign", () => {
     renderPanel([makeUserRole("admin"), makeUserRole("pastor")], true);
 
     expect(screen.getAllByRole("button", { name: /quitar|remover/i })).toHaveLength(2);
+    expect(screen.getByRole("button", { name: "Asignar rol" })).toBeInTheDocument();
   });
 });

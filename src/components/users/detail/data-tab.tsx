@@ -9,6 +9,8 @@ export interface DataTabField {
 
 export interface DataTabGroup {
   title: string;
+  /** Action of the group header (e.g. «Editar»). */
+  action?: ReactNode;
   /** Two columns; fields are split in half in order. */
   fields: DataTabField[];
 }
@@ -24,7 +26,7 @@ export function UserDetailDataTab({ groups }: { groups: DataTabGroup[] }) {
         const half = Math.ceil(group.fields.length / 2);
         const columns = [group.fields.slice(0, half), group.fields.slice(half)];
         return (
-          <DetailSection key={group.title} title={group.title}>
+          <DetailSection key={group.title} title={group.title} action={group.action}>
             <DetailCols2>
               {columns.map((column, idx) => (
                 <div key={idx}>

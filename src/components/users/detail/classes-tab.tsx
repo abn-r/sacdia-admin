@@ -32,6 +32,11 @@ interface UserDetailClassesTabProps {
   userId: string;
   locale: string;
   clubAssignments?: unknown[];
+  /**
+   * Enrollments the page already loaded (the summary needs them too). `null` =
+   * that load failed; `undefined` = load them here.
+   */
+  enrollments?: UserClassEnrollment[] | null;
 }
 
 function investitureStatusLabelKey(status: string): string {
@@ -73,18 +78,21 @@ export async function UserDetailClassesTab({
   userId,
   locale,
   clubAssignments = [],
+  enrollments: preloaded,
 }: UserDetailClassesTabProps) {
   const t = await getTranslations("users.pages.detail.classesTab");
   const clubByYear = buildClubLabelByYear(clubAssignments);
 
-  let enrollments: UserClassEnrollment[] = [];
-  let errorMessage: string | null = null;
+  let enrollments: UserClassEnrollment[] = preloaded ?? [];
+  let errorMessage: string | null = preloaded === null ? t("loadError") : null;
 
-  try {
-    enrollments = await getUserClassEnrollments(userId);
-  } catch (error) {
-    errorMessage =
-      error instanceof ApiError ? error.message : t("loadError");
+  if (preloaded === undefined) {
+    try {
+      enrollments = await getUserClassEnrollments(userId);
+    } catch (error) {
+      errorMessage =
+        error instanceof ApiError ? error.message : t("loadError");
+    }
   }
 
   if (errorMessage) {

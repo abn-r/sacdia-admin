@@ -36,6 +36,22 @@ describe("admin user detail invitation_pending", () => {
   });
 });
 
+describe("admin user detail sign_in_methods", () => {
+  beforeEach(() => mockApiRequest.mockReset());
+
+  it("keeps the methods the backend sends, strings only", async () => {
+    mockApiRequest.mockResolvedValueOnce({
+      data: { user_id: "u1", sign_in_methods: ["password", "google", 7] },
+    });
+    expect((await getAdminUserDetail("u1")).sign_in_methods).toEqual(["password", "google"]);
+  });
+
+  it("leaves it unknown when the backend does not send it", async () => {
+    mockApiRequest.mockResolvedValueOnce({ data: { user_id: "u1" } });
+    expect((await getAdminUserDetail("u1")).sign_in_methods).toBeUndefined();
+  });
+});
+
 describe("resendAdminUserInvitationFromClient", () => {
   beforeEach(() => mockApiRequestFromClient.mockReset());
 
