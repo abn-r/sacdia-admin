@@ -22,6 +22,10 @@ if (!Element.prototype.scrollIntoView) {
   Element.prototype.scrollIntoView = () => {};
 }
 
+vi.mock("next/navigation", () => ({
+  useRouter: () => ({ refresh: vi.fn(), push: vi.fn(), replace: vi.fn() }),
+}));
+
 const mockGetFinalTray = vi.fn();
 const mockApproveCloseoutEvidence = vi.fn();
 const mockRequestCloseoutChanges = vi.fn();
@@ -152,6 +156,14 @@ describe("FinalReviewTray", () => {
   afterEach(() => {
     cleanup();
     vi.unstubAllGlobals();
+  });
+
+  it("shows the Enviada column with the age, never late (no deadline)", async () => {
+    renderTray();
+    expect((await screen.findAllByText("Ana López")).length).toBeGreaterThan(0);
+    expect(screen.getByRole("columnheader", { name: "Enviada" })).toBeInTheDocument();
+    expect(screen.getAllByText(/^Hace \d+ d/).length).toBeGreaterThan(0);
+    expect(document.querySelector("[data-late]")).toBeNull();
   });
 
   it("renders closeout rows and requests signed URL from the row menu", async () => {

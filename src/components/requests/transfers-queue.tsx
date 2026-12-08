@@ -27,12 +27,14 @@ import { ReviewSheet } from "@/components/requests/review-sheet";
 import {
   ALL_FILTER,
   QUEUE_PAGE_SIZE,
-  WaitingTime,
   personName,
   useQueueTabs,
-  waitingDays,
   type QueueTab,
 } from "@/components/requests/queue-kit";
+import { QueueAge } from "@/components/review-queues/queue-age";
+import { QueueSortSelect, useQueueSort } from "@/components/review-queues/queue-sort";
+import { useQueueNavigation, type QueueNavigation } from "@/components/review-queues/use-queue-navigation";
+import { QUEUE_SLA_DAYS, queueTiming, sortQueueRows } from "@/lib/review-queues/timing";
 import {
   QueueEmpty,
   QueueFilterRow,
@@ -53,6 +55,10 @@ import { ApiError } from "@/lib/api/client";
 import { useFormatDate } from "@/lib/format-locale";
 
 const HEAD = "h-9 px-3 text-xs font-medium text-muted-foreground";
+const SLA_DAYS = QUEUE_SLA_DAYS.transfers;
+const timingOf = (row: TransferRequest) => queueTiming({ sentAt: row.created_at }, { slaDays: SLA_DAYS });
+/** Clicks on these inside a row act on themselves, not on the row. */
+const ROW_IGNORE = "button, a, input, label, [role='checkbox']";
 const STATUS_INTENTS = { PENDING: "warning", REJECTED: "destructive", APPROVED: "success" } as const;
 
 interface TransfersQueueProps {
@@ -68,6 +74,7 @@ type BulkFailure = { id: string; name: string; message: string };
 export function TransfersQueue({ initialRequests, initialFailure, canReview }: TransfersQueueProps) {
   const t = useTranslations("queues.requests.transfers");
   const tc = useTranslations("queues.requests.common");
+  const tk = useTranslations("queues.kit");
   const tStatus = useTranslations("requests.status");
   const formatDate = useFormatDate();
   const toastError = useToastError();
@@ -86,7 +93,10 @@ export function TransfersQueue({ initialRequests, initialFailure, canReview }: T
   const [search, setSearch] = useState("");
   const [destination, setDestination] = useState(ALL_FILTER);
   const [selected, setSelected] = useState<ReadonlySet<string>>(new Set());
-  const [sheet, setSheet] = useState<{ request: TransferRequest; rejecting: boolean } | null>(null);
+  const [sort, setSort] = useQueueSort();
+  const [openId, setOpenId] = useState<string | null>(null);
+  // Last version of the open request, so the sheet keeps it while the list refreshes.
+  const [openRow, setOpenRow] = useState<TransferRequest | null>(null);
   const [confirmBulk, setConfirmBulk] = useState(false);
   const [bulkProgress, setBulkProgress] = useState(0);
   const [bulkFailures, setBulkFailures] = useState<BulkFailure[]>([]);
@@ -99,23 +109,35 @@ export function TransfersQueue({ initialRequests, initialFailure, canReview }: T
 
   const filtered = useMemo(() => {
     const needle = search.trim().toLowerCase();
-    return inTab
+    const rows = inTab
       .filter((row) => destination === ALL_FILTER || row.to_section?.name === destination)
       .filter((row) => {
         if (!needle) return true;
         return [personName(row.requester), row.from_section?.name, row.to_section?.name, row.reason]
           .filter(Boolean)
           .some((value) => String(value).toLowerCase().includes(needle));
-      })
-      .sort((a, b) =>
-        active === "pending"
-          ? new Date(a.created_at).getTime() - new Date(b.created_at).getTime()
-          : new Date(b.reviewed_at ?? b.created_at).getTime() -
-            new Date(a.reviewed_at ?? a.created_at).getTime(),
-      );
-  }, [inTab, destination, search, active]);
+      });
+    return active === "pending"
+      ? sortQueueRows(rows, sort, timingOf)
+      : rows.sort(
+          (a, b) =>
+            new Date(b.reviewed_at ?? b.created_at).getTime() - new Date(a.reviewed_at ?? a.created_at).getTime(),
+        );
+  }, [inTab, destination, search, active, sort]);
 
-  const paged = usePagedSlice(filtered, QUEUE_PAGE_SIZE, `${active}|${search}|${destination}`);
+  const paged = usePagedSlice(filtered, QUEUE_PAGE_SIZE, `${active}|${search}|${destination}|${sort}`);
+  const orderedIds = useMemo(() => filtered.map((row) => String(row.request_id)), [filtered]);
+  const rowsById = useMemo(
+    () => new Map((data.rows ?? []).map((row) => [String(row.request_id), row] as const)),
+    [data.rows],
+  );
+  const openRequest = openId === null ? null : (rowsById.get(openId) ?? openRow);
+
+  function openSheet(id: string | null) {
+    setOpenId(id);
+    setOpenRow(id === null ? null : (rowsById.get(id) ?? null));
+  }
+  const navigation = useQueueNavigation(orderedIds, openId, openSheet);
   const isFiltered = search.trim().length > 0 || destination !== ALL_FILTER;
   const pendingTab = active === "pending";
   const selectable = pendingTab && canReview;
@@ -184,7 +206,10 @@ export function TransfersQueue({ initialRequests, initialFailure, canReview }: T
     }
     setSelected((current) => new Set([...current].filter((id) => !done.has(id))));
     setBulkFailures(failures);
-    if (done.size > 0) toast.success(t("bulk.done", { count: done.size }));
+    if (done.size > 0) {
+      toast.success(t("bulk.done", { count: done.size }));
+      router.refresh();
+    }
     if (failures.length > 0) toastError({ title: t("bulk.failed", { count: failures.length }) });
     data.refetch();
   }
@@ -192,6 +217,8 @@ export function TransfersQueue({ initialRequests, initialFailure, canReview }: T
   async function review(request: TransferRequest, payload: { action: "approved" | "rejected"; comment?: string }) {
     await reviewTransferRequest(request.request_id, payload);
     toast.success(payload.action === "approved" ? t("toasts.approved") : t("toasts.rejected"));
+    // Sidebar count and page finding are server-rendered.
+    router.refresh();
     setSelected((current) => {
       const next = new Set(current);
       next.delete(String(request.request_id));
@@ -235,6 +262,7 @@ export function TransfersQueue({ initialRequests, initialFailure, canReview }: T
           allLabel={t("filters.allDestinations")}
           options={destinations}
         />
+        {pendingTab ? <QueueSortSelect value={sort} onChange={setSort} /> : null}
       </QueueFilterRow>
 
       {selectable && selectedRows.length > 0 ? (
@@ -279,7 +307,7 @@ export function TransfersQueue({ initialRequests, initialFailure, canReview }: T
               <TableRow>
                 <TableHead className={HEAD}>{t("columns.person")}</TableHead>
                 <TableHead className={HEAD}>{t("columns.move")}</TableHead>
-                <TableHead className={`${HEAD} text-right`}>{tc("columns.wait")}</TableHead>
+                <TableHead className={`${HEAD} text-right`}>{tk("columns.sent")}</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -326,7 +354,7 @@ export function TransfersQueue({ initialRequests, initialFailure, canReview }: T
                   <TableHead className={HEAD}>{t("columns.person")}</TableHead>
                   <TableHead className={HEAD}>{t("columns.move")}</TableHead>
                   <TableHead className={HEAD}>{t("columns.reason")}</TableHead>
-                  {pendingTab ? <TableHead className={`${HEAD} text-right`}>{tc("columns.wait")}</TableHead> : null}
+                  {pendingTab ? <TableHead className={`${HEAD} text-right`}>{tk("columns.sent")}</TableHead> : null}
                   {showReviewed ? <TableHead className={HEAD}>{tc("columns.reviewed")}</TableHead> : null}
                   {showStatus ? <TableHead className={HEAD}>{tc("columns.status")}</TableHead> : null}
                   <TableHead className={`${HEAD} text-right`}>
@@ -339,7 +367,15 @@ export function TransfersQueue({ initialRequests, initialFailure, canReview }: T
                   const id = String(row.request_id);
                   const name = personName(row.requester);
                   return (
-                    <TableRow key={id} className="hover:bg-muted/30" data-state={selected.has(id) ? "selected" : undefined}>
+                    <TableRow
+                      key={id}
+                      className="cursor-pointer hover:bg-muted/30"
+                      data-state={selected.has(id) || openId === id ? "selected" : undefined}
+                      onClick={(event) => {
+                        if ((event.target as HTMLElement).closest(ROW_IGNORE)) return;
+                        openSheet(id);
+                      }}
+                    >
                       {selectable ? (
                         <TableCell className="px-3 py-2.5 align-middle">
                           <Checkbox
@@ -352,7 +388,7 @@ export function TransfersQueue({ initialRequests, initialFailure, canReview }: T
                       <TableCell className="px-3 py-2.5 align-middle">
                         <button
                           type="button"
-                          onClick={() => setSheet({ request: row, rejecting: false })}
+                          onClick={() => openSheet(id)}
                           className="rounded-sm text-left text-sm font-medium hover:underline focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none"
                         >
                           {name}
@@ -367,7 +403,7 @@ export function TransfersQueue({ initialRequests, initialFailure, canReview }: T
                       </TableCell>
                       {pendingTab ? (
                         <TableCell className="px-3 py-2.5 text-right align-middle text-sm">
-                          <WaitingTime createdAt={row.created_at} />
+                          <QueueAge timing={timingOf(row)} />
                         </TableCell>
                       ) : null}
                       {showReviewed ? (
@@ -381,7 +417,7 @@ export function TransfersQueue({ initialRequests, initialFailure, canReview }: T
                           size="sm"
                           variant={row.status === "PENDING" && canReview ? "soft" : "outline"}
                           aria-label={`${row.status === "PENDING" && canReview ? tc("review") : tc("view")}: ${name}`}
-                          onClick={() => setSheet({ request: row, rejecting: false })}
+                          onClick={() => openSheet(id)}
                         >
                           {row.status === "PENDING" && canReview ? tc("review") : tc("view")}
                         </Button>
@@ -410,13 +446,13 @@ export function TransfersQueue({ initialRequests, initialFailure, canReview }: T
                   <button
                     type="button"
                     className="min-w-0 flex-1 text-left"
-                    onClick={() => setSheet({ request: row, rejecting: false })}
+                    onClick={() => openSheet(id)}
                   >
                     <span className="flex items-center justify-between gap-3">
                       <span className="truncate text-sm font-medium">{name}</span>
                       {pendingTab ? (
                         <span className="shrink-0 text-[13px]">
-                          <WaitingTime createdAt={row.created_at} />
+                          <QueueAge timing={timingOf(row)} />
                         </span>
                       ) : (
                         statusOf(row.status)
@@ -442,15 +478,15 @@ export function TransfersQueue({ initialRequests, initialFailure, canReview }: T
         </>
       )}
 
-      {sheet ? (
+      {openRequest ? (
         <TransferSheet
-          key={String(sheet.request.request_id)}
-          request={sheet.request}
+          request={openRequest}
           canReview={canReview}
+          navigation={navigation}
           onOpenChange={(open) => {
-            if (!open) setSheet(null);
+            if (!open) openSheet(null);
           }}
-          onReview={(payload) => review(sheet.request, payload)}
+          onReview={(payload) => review(openRequest, payload)}
         />
       ) : null}
 
@@ -473,11 +509,13 @@ export function TransfersQueue({ initialRequests, initialFailure, canReview }: T
 function TransferSheet({
   request,
   canReview,
+  navigation,
   onOpenChange,
   onReview,
 }: {
   request: TransferRequest;
   canReview: boolean;
+  navigation: QueueNavigation;
   onOpenChange: (open: boolean) => void;
   onReview: (payload: { action: "approved" | "rejected"; comment?: string }) => Promise<void>;
 }) {
@@ -487,7 +525,7 @@ function TransferSheet({
   const formatDate = useFormatDate();
   const name = personName(request.requester);
   const pending = request.status === "PENDING";
-  const days = waitingDays(request.created_at);
+  const timing = timingOf(request);
   const reviewable = pending && canReview;
   const reviewer = (request as TransferRequestDetail).reviewed_by ?? null;
 
@@ -495,10 +533,15 @@ function TransferSheet({
     <ReviewSheet
       open
       onOpenChange={onOpenChange}
+      navigation={navigation}
+      itemKey={request.request_id}
       title={t("title", { name })}
       description={
         pending
-          ? t("sent", { date: formatDate(request.created_at), wait: tc("waiting", { count: days }) })
+          ? t("sent", {
+              date: formatDate(request.created_at),
+              wait: tc("waiting", { count: timing.kind === "age" ? timing.days : 0 }),
+            })
           : t("sentOnly", { date: formatDate(request.created_at) })
       }
       {...(reviewable

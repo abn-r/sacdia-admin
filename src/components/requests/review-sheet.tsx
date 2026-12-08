@@ -14,6 +14,8 @@ import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { ApiError } from "@/lib/api/client";
+import { QueueSheetNav } from "@/components/review-queues/queue-sheet-nav";
+import type { QueueNavigation } from "@/components/review-queues/use-queue-navigation";
 
 export const REVIEW_REASON_MIN = 5;
 export const REVIEW_REASON_MAX = 500;
@@ -58,6 +60,13 @@ export interface ReviewSheetProps {
   error?: string | null;
   /** Maps a rejected `onConfirm` to the inline message. */
   errorMessage?: (error: unknown) => string;
+  /**
+   * Previous/next over the visible list. With it, a decision opens the next
+   * item instead of closing the sheet (`navigation.advance`).
+   */
+  navigation?: QueueNavigation;
+  /** Identity of the item shown; a change resets the reason and comment. */
+  itemKey?: string | number;
 }
 
 /**
@@ -80,6 +89,8 @@ export function ReviewSheet({
   busy = false,
   error: externalError = null,
   errorMessage,
+  navigation,
+  itemKey,
 }: ReviewSheetProps) {
   const t = useTranslations("queues.requests.sheet");
   const base = useId();
@@ -89,6 +100,17 @@ export function ReviewSheet({
   const [attempted, setAttempted] = useState(false);
   const [pending, setPending] = useState(false);
   const [actionError, setActionError] = useState<string | null>(null);
+  const [shownKey, setShownKey] = useState(itemKey);
+
+  // Moving to another item starts its review from scratch.
+  if (shownKey !== itemKey) {
+    setShownKey(itemKey);
+    setRejecting(startRejecting && reject !== undefined);
+    setReason("");
+    setComment("");
+    setAttempted(false);
+    setActionError(null);
+  }
 
   const locked = pending || busy;
   const trimmedReason = reason.trim();
@@ -112,7 +134,8 @@ export function ReviewSheet({
     setActionError(null);
     try {
       await action();
-      onOpenChange(false);
+      if (navigation) navigation.advance();
+      else onOpenChange(false);
     } catch (caught) {
       setActionError(messageOf(caught));
     } finally {
@@ -147,7 +170,8 @@ export function ReviewSheet({
       <SheetContent
         className={`flex w-full flex-col gap-0 p-0 ${wide ? "sm:max-w-2xl" : "sm:max-w-md"}`}
       >
-        <SheetHeader className="border-b pr-14">
+        {navigation ? <QueueSheetNav navigation={navigation} disabled={locked} /> : null}
+        <SheetHeader className={`border-b ${navigation ? "pr-40" : "pr-14"}`}>
           <SheetTitle>{title}</SheetTitle>
           <SheetDescription>{description}</SheetDescription>
         </SheetHeader>

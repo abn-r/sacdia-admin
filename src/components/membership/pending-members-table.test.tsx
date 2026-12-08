@@ -364,25 +364,94 @@ describe("PendingMembersTable", () => {
     });
   });
 
-  it("shows the effective expiry and falls back to the base one", () => {
-    const BASE = "2026-10-09T12:00:00.000Z";
-    const EFFECTIVE = "2026-10-31T12:00:00.000Z";
+  const inDays = (n: number) => new Date(Date.now() + n * 86_400_000 - 3_600_000).toISOString();
+
+  it("counts down to the effective expiry and falls back to the base one", () => {
     renderTable([
-      { ...minor("pending"), expires_at: BASE, effective_expires_at: EFFECTIVE },
-      { ...adult(), assignment_id: "a2", expires_at: BASE, effective_expires_at: null },
+      { ...minor("pending"), expires_at: inDays(2), effective_expires_at: inDays(20) },
+      { ...adult(), assignment_id: "a2", expires_at: inDays(9), effective_expires_at: null },
     ]);
-    expect(screen.getByText(/\b31 oct/)).toBeInTheDocument();
-    expect(screen.getAllByText(/\b09 oct/)).toHaveLength(1);
+    expect(screen.getByRole("columnheader", { name: "Enviada" })).toBeInTheDocument();
+    expect(screen.queryByRole("columnheader", { name: messages.membership.table.col_expires })).toBeNull();
+    expect(screen.getByText(/^Vence en 20 d/)).toBeInTheDocument();
+    expect(screen.getByText(/^Vence en 9 d/)).toBeInTheDocument();
     expect(screen.getByRole("img", { name: consentMsg.expiry_extended_hint })).toBeInTheDocument();
   });
 
   it("flags 'expiring soon' from the effective date, not the base one", () => {
-    const soon = new Date(Date.now() + 10 * 3600 * 1000).toISOString();
-    const far = new Date(Date.now() + 20 * 24 * 3600 * 1000).toISOString();
     const { container } = renderTable([
-      { ...minor("pending"), expires_at: soon, effective_expires_at: far },
+      { ...minor("pending"), expires_at: inDays(0), effective_expires_at: inDays(20) },
     ]);
-    expect(container.querySelector("span.text-warning")).toBeNull();
+    expect(container.querySelector("[data-late='true']")).toBeNull();
+  });
+
+  it("marks an about-to-expire request in amber and counts it in the finding", () => {
+    const { container } = renderTable([
+      { ...adult(), expires_at: inDays(1), effective_expires_at: null },
+      { ...adult(), assignment_id: "a2", expires_at: inDays(12), effective_expires_at: null },
+    ]);
+    expect(container.querySelectorAll("[data-late='true']")).toHaveLength(1);
+    expect(screen.getByText("2 pendientes")).toBeInTheDocument();
+    expect(screen.getByText("1 atrasada")).toBeInTheDocument();
+  });
+
+  it("names the selected section in the finding", () => {
+    render(
+      <QueryClientProvider client={new QueryClient()}>
+        <NextIntlClientProvider locale="es" messages={messages}>
+          <TooltipProvider>
+            <PendingMembersTable clubSectionId={42} initialRequests={[adult()]} sectionLabel="Campo Valle Alto" />
+          </TooltipProvider>
+        </NextIntlClientProvider>
+      </QueryClientProvider>,
+    );
+    expect(screen.getByText("1 pendiente")).toBeInTheDocument();
+    expect(screen.getByText(/en Campo Valle Alto/)).toBeInTheDocument();
+  });
+
+  it("the whole row opens the review sheet, and previous/next walk the rows", async () => {
+    const user = userEvent.setup();
+    renderTable([
+      adult(),
+      { ...adult(), assignment_id: "a2", users: { user_id: "u2", name: "Ana", paternal_last_name: "Rojas", email: "ana@example.com" } },
+    ]);
+    await user.click(screen.getByText("luis@example.com"));
+    const sheet = await screen.findByRole("dialog");
+    expect(within(sheet).getByText("1 de 2")).toBeInTheDocument();
+    await user.click(within(sheet).getByRole("button", { name: "Siguiente" }));
+    expect(within(screen.getByRole("dialog")).getByRole("heading", { name: /Ana Rojas/ })).toBeInTheDocument();
+    expect(within(screen.getByRole("dialog")).getByRole("button", { name: "Siguiente" })).toBeDisabled();
+  });
+
+  it("approving moves the sheet on to the next request instead of closing", async () => {
+    const user = userEvent.setup();
+    const ana: MembershipRequest = {
+      ...adult(),
+      assignment_id: "a2",
+      users: { user_id: "u2", name: "Ana", paternal_last_name: "Rojas", email: "ana@example.com" },
+    };
+    mockList.mockResolvedValue([ana]);
+    renderTable([adult(), ana]);
+    await user.click(screen.getByRole("button", { name: /Revisar: Luis Gómez/ }));
+    const sheet = await screen.findByRole("dialog");
+    await user.click(within(sheet).getByRole("button", { name: tq.sheet.approve }));
+    await waitFor(() => expect(mockApprove).toHaveBeenCalledWith(42, "asg-adult"));
+    await waitFor(() =>
+      expect(within(screen.getByRole("dialog")).getByRole("heading", { name: /Ana Rojas/ })).toBeInTheDocument(),
+    );
+  });
+
+  it("the row of a pending guardian form opens the verify dialog; a blocked one does nothing", async () => {
+    const user = userEvent.setup();
+    renderTable([
+      minor("pending"),
+      { ...minor("pending", { viewer_verify_block: "self_custodian" }), assignment_id: "blocked", users: { user_id: "u3", name: "Pablo", paternal_last_name: "Neri", email: "pablo@example.com" } },
+    ]);
+    await user.click(screen.getByText("Pablo Neri"));
+    expect(screen.queryByRole("dialog")).toBeNull();
+    await user.click(screen.getByText("Regina Salas"));
+    await screen.findByRole("dialog");
+    await waitFor(() => expect(mockGetEvidence).toHaveBeenCalledWith(42, "asg-minor-pending"));
   });
 
   it("shows the empty state of the section", () => {

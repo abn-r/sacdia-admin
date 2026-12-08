@@ -1,6 +1,6 @@
 import React from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { cleanup, render, screen, waitFor } from "@testing-library/react";
+import { cleanup, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { NextIntlClientProvider } from "next-intl";
 import es from "../../../messages/es.json";
@@ -20,6 +20,7 @@ const mockDownload = vi.hoisted(() => vi.fn());
 const mockApprove = vi.hoisted(() => vi.fn());
 const mockReject = vi.hoisted(() => vi.fn());
 const mockRefresh = vi.hoisted(() => vi.fn());
+const mockPush = vi.hoisted(() => vi.fn());
 
 // Tabs live in the URL: a tiny reactive store stands in for the router.
 const nav = vi.hoisted(() => {
@@ -42,7 +43,7 @@ vi.mock("next/navigation", async () => {
   return {
     useRouter: () => ({
       refresh: mockRefresh,
-      push: vi.fn(),
+      push: mockPush,
       replace: (url: string) => nav.set(url.split("?")[1] ?? ""),
     }),
     usePathname: () => "/dashboard/institutional-certificate-requests",
@@ -192,6 +193,56 @@ describe("institutional certificate inbox screens", () => {
     const review = screen.getAllByRole("link", { name: /revisar/i })[0];
     expect(review).toHaveAttribute(
       "href",
+      "/dashboard/institutional-certificate-requests/11111111-1111-1111-1111-111111111111",
+    );
+  });
+
+  it("shows when each request was sent in one Enviada column, no deadline", () => {
+    const newer: InstitutionalCertificateRequest = {
+      ...pending,
+      request_id: "33333333-3333-3333-3333-333333333333",
+      applicant_name: "Rosa Díaz",
+      events: [
+        {
+          event_id: "event-2",
+          action: "REQUEST_SUBMITTED",
+          revision: 0,
+          created_at: new Date(Date.now() - 86_400_000).toISOString(),
+        },
+      ],
+    };
+    renderWithMessages(<InstitutionalCertificateRequestListPage requests={[newer, pending]} total={2} />);
+    const table = screen.getByRole("table");
+    expect(within(table).getByRole("columnheader", { name: "Enviada" })).toBeInTheDocument();
+    const rows = within(table).getAllByRole("row").slice(1);
+    // Oldest first: Ana (sent in 2026-09) before Rosa (yesterday).
+    expect(rows[0]).toHaveTextContent("Ana Solís");
+    expect(rows[1]).toHaveTextContent("Rosa Díaz");
+    expect(rows[1]).toHaveTextContent("Ayer");
+    expect(table.querySelector("[data-late]")).toBeNull();
+  });
+
+  it("orders by the sort in the URL, without a deadline option", async () => {
+    const user = userEvent.setup();
+    const newer: InstitutionalCertificateRequest = {
+      ...pending,
+      request_id: "33333333-3333-3333-3333-333333333333",
+      applicant_name: "Rosa Díaz",
+      events: [{ event_id: "e", action: "REQUEST_SUBMITTED", revision: 0, created_at: new Date().toISOString() }],
+    };
+    renderWithMessages(<InstitutionalCertificateRequestListPage requests={[pending, newer]} total={2} />);
+    expect(screen.queryByRole("option", { name: "Atrasadas primero" })).not.toBeInTheDocument();
+    await user.selectOptions(screen.getByLabelText("Ordenar"), "new");
+    const rows = within(screen.getByRole("table")).getAllByRole("row").slice(1);
+    expect(rows[0]).toHaveTextContent("Rosa Díaz");
+  });
+
+  it("opens the detail from anywhere on the row", async () => {
+    const user = userEvent.setup();
+    renderWithMessages(<InstitutionalCertificateRequestListPage requests={[pending]} total={1} />);
+    const row = within(screen.getByRole("table")).getByText("GM-02").closest("tr") as HTMLElement;
+    await user.click(within(row).getByText("GM-02"));
+    expect(mockPush).toHaveBeenCalledWith(
       "/dashboard/institutional-certificate-requests/11111111-1111-1111-1111-111111111111",
     );
   });

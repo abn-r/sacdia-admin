@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import { keepPreviousData, useQueries } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
@@ -56,11 +57,19 @@ import {
   type QueueFilters,
   type QueueTab,
 } from "@/lib/evidence-folders/queue";
-import { useFormatDate } from "@/lib/format-locale";
+import { QueueAge } from "@/components/review-queues/queue-age";
+import { QueueFinding } from "@/components/review-queues/queue-finding";
+import { queueTiming } from "@/lib/review-queues/timing";
 import { findAnnualFolderSetupGap } from "@/lib/prerequisites/annual-folder-gaps";
 
 const HEAD = "h-9 px-3 text-xs font-medium text-muted-foreground";
 const SEARCH_DEBOUNCE_MS = 300;
+/** Clicks on these inside a row act on themselves, not on the row. */
+const ROW_IGNORE = "button, a, input, label, [role='checkbox']";
+
+/** Age of the folder's latest submission; no deadline here. */
+const timingOf = (item: AnnualFolderEvaluationQueueItem) =>
+  queueTiming({ sentAt: item.latest_submitted_at });
 
 interface EvidenceFolderQueueProps {
   clubTypes: ClubType[];
@@ -119,7 +128,8 @@ export function EvidenceFolderQueue({
   const t = useTranslations("evaluation.evidence.queue");
   const tTitle = useTranslations("annual_folders.pageFolders");
   const tFolders = useTranslations("annual_folders");
-  const formatDate = useFormatDate();
+  const tk = useTranslations("queues.kit");
+  const router = useRouter();
   const { canViewScreen } = useScreenAccess();
   const active = parseQueueTab(useUrlTab("tab", DEFAULT_QUEUE_TAB));
 
@@ -174,8 +184,6 @@ export function EvidenceFolderQueue({
     rankingConfigs,
   });
 
-  const evaluateTotal = results[QUEUE_TABS.indexOf("evaluate")]?.data?.total;
-
   const tabs = QUEUE_TABS.map((tab) => {
     const count = results[QUEUE_TABS.indexOf(tab)]?.data?.total;
     return {
@@ -211,12 +219,6 @@ export function EvidenceFolderQueue({
 
   const columnTitle = t(`columns.${active}`);
   const colSpan = 5;
-
-  function dateOf(item: AnnualFolderEvaluationQueueItem) {
-    return item.latest_submitted_at
-      ? formatDate(item.latest_submitted_at, { day: "numeric", month: "short" })
-      : t("cell.noDate");
-  }
 
   function sectionsCell(item: AnnualFolderEvaluationQueueItem) {
     const { count, total: all, rejected } = tabSectionCounts(item, active);
@@ -262,8 +264,8 @@ export function EvidenceFolderQueue({
     <div className="space-y-4">
       <PageHeader
         title={tTitle("titleList")}
-        {...(evaluateTotal !== undefined
-          ? { description: t("finding", { count: evaluateTotal }) }
+        {...(query?.data !== undefined
+          ? { description: <QueueFinding pending={total} /> }
           : {})}
         actions={
           canViewScreen("clubs-evidence-folders-templates") ? (
@@ -362,7 +364,7 @@ export function EvidenceFolderQueue({
                 <TableHead className={HEAD}>{t("columns.folder")}</TableHead>
                 <TableHead className={HEAD}>{columnTitle}</TableHead>
                 <TableHead className={`${HEAD} text-right`}>{t("columns.evidences")}</TableHead>
-                <TableHead className={HEAD}>{t("columns.lastSubmitted")}</TableHead>
+                <TableHead className={`${HEAD} text-right`}>{tk("columns.sent")}</TableHead>
                 <RowActionsHead />
               </TableRow>
             </TableHeader>
@@ -411,7 +413,7 @@ export function EvidenceFolderQueue({
                   <TableHead className={HEAD}>{t("columns.folder")}</TableHead>
                   <TableHead className={HEAD}>{columnTitle}</TableHead>
                   <TableHead className={`${HEAD} text-right`}>{t("columns.evidences")}</TableHead>
-                  <TableHead className={HEAD}>{t("columns.lastSubmitted")}</TableHead>
+                  <TableHead className={`${HEAD} text-right`}>{tk("columns.sent")}</TableHead>
                   <RowActionsHead className="w-32" />
                 </TableRow>
               </TableHeader>
@@ -426,7 +428,14 @@ export function EvidenceFolderQueue({
                     ))
                   : null}
                 {rows.map((item) => (
-                  <TableRow key={item.annual_folder_id}>
+                  <TableRow
+                    key={item.annual_folder_id}
+                    className="cursor-pointer"
+                    onClick={(event) => {
+                      if ((event.target as HTMLElement).closest(ROW_IGNORE)) return;
+                      router.push(folderPathWithFocus(clubsEvidenceFolderPath(item.annual_folder_id), active));
+                    }}
+                  >
                     <TableCell className="px-3">
                       <Link
                         href={folderPathWithFocus(clubsEvidenceFolderPath(item.annual_folder_id), active)}
@@ -442,7 +451,9 @@ export function EvidenceFolderQueue({
                     </TableCell>
                     <TableCell className="px-3 tabular-nums">{sectionsCell(item)}</TableCell>
                     <TableCell className="px-3 text-right tabular-nums">{item.total_evidences}</TableCell>
-                    <TableCell className="px-3 text-muted-foreground tabular-nums">{dateOf(item)}</TableCell>
+                    <TableCell className="px-3 text-right text-sm">
+                      <QueueAge timing={timingOf(item)} />
+                    </TableCell>
                     <TableCell className="px-3">{actionsFor(item)}</TableCell>
                   </TableRow>
                 ))}
@@ -463,7 +474,7 @@ export function EvidenceFolderQueue({
                   <p className="flex flex-wrap gap-x-3 text-[13px] text-muted-foreground tabular-nums">
                     <span>{item.club_section_name}</span>
                     <span>{sectionsCell(item)}</span>
-                    <span>{dateOf(item)}</span>
+                    <QueueAge timing={timingOf(item)} />
                   </p>
                 </div>
                 {actionsFor(item)}

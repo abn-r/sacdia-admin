@@ -35,6 +35,8 @@ type SectionOption = {
   label: string;
   /** Review mode for this section; falls back to the page `mode`. */
   mode?: MembershipReviewMode;
+  /** Requests waiting for the viewer here; the page opens on the first section that has some. */
+  pending?: number;
 };
 
 interface MembershipRequestsClientPageProps {
@@ -81,6 +83,9 @@ export function MembershipRequestsClientPage({
 }: MembershipRequestsClientPageProps) {
   const t = useTranslations("membership");
   const tQueue = useTranslations("membership.queue");
+  const tFinding = useTranslations("queues.kit.finding");
+  // Sections arrive with the pending ones first (`withPendingSections`), so the
+  // first one is where the sidebar badge points.
   const [view, setView] = useState<number | typeof ALL_SECTIONS>(
     coordinatorQueue ? ALL_SECTIONS : (sections[0]?.club_section_id ?? 0),
   );
@@ -91,6 +96,8 @@ export function MembershipRequestsClientPage({
   // viewer holds club_members:approve through their own club elsewhere.
   const sectionMode: MembershipReviewMode =
     sections.find((section) => section.club_section_id === selectedSectionId)?.mode ?? mode;
+
+  const selectedLabel = sections.find((section) => section.club_section_id === selectedSectionId)?.label;
 
   const {
     data: requests = [],
@@ -157,7 +164,12 @@ export function MembershipRequestsClientPage({
                     key={section.club_section_id}
                     value={String(section.club_section_id)}
                   >
-                    {section.label}
+                    <span className="truncate">{section.label}</span>
+                    {section.pending ? (
+                      <span className="ml-auto shrink-0 text-xs tabular-nums text-muted-foreground">
+                        {tFinding("pending", { count: section.pending })}
+                      </span>
+                    ) : null}
                   </SelectItem>
                 ))}
               </SelectContent>
@@ -222,6 +234,7 @@ export function MembershipRequestsClientPage({
           clubSectionId={selectedSectionId}
           initialRequests={requests}
           mode={sectionMode}
+          {...(selectedLabel ? { sectionLabel: selectedLabel } : {})}
         />
       )}
     </div>

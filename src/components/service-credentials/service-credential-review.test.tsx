@@ -232,6 +232,50 @@ describe("ServiceCredentialReviewQueue", () => {
   });
 });
 
+describe("ServiceCredentialReviewQueue (V2)", () => {
+  it("pending rows show the age under «Enviada»", async () => {
+    mockList.mockResolvedValue(
+      page([item("c1", "Ana López", { created_at: new Date(Date.now() - 3 * 86_400_000).toISOString() })]),
+    );
+    renderWithProviders(<ServiceCredentialReviewQueue />);
+    await screen.findByText("Ana López");
+    expect(screen.getByRole("columnheader", { name: "Enviada" })).toBeInTheDocument();
+    expect(screen.getByText(/^Hace 3 d/)).toBeInTheDocument();
+  });
+
+  it("the header finding follows the pending count, with the static text while loading", async () => {
+    renderWithProviders(<ServiceCredentialReviewQueue title="Constancias" description="Descripción fija" />);
+    expect(screen.getByText("Descripción fija")).toBeInTheDocument();
+    expect(await screen.findByText("3 pendientes")).toBeInTheDocument();
+  });
+
+  it("opens from the row and walks the page rows; deciding moves on to the next one", async () => {
+    const user = userEvent.setup();
+    mockApprove.mockResolvedValue(detail({ status: "APPROVED" }));
+    mockDetail.mockImplementation(async (id: string) =>
+      detail({ credential_id: id, user: { user_id: `u-${id}`, name: id === "c1" ? "Ana López" : "Luis Pérez", photo_url: null } }),
+    );
+    renderWithProviders(<ServiceCredentialReviewQueue />);
+    await screen.findByText("Ana López");
+
+    await user.click(within(screen.getByRole("table")).getAllByText("Club Águilas")[0] as HTMLElement);
+    const sheet = await screen.findByRole("dialog");
+    expect(within(sheet).getByText("1 de 2")).toBeInTheDocument();
+    await waitFor(() => expect(mockDetail).toHaveBeenCalledWith("c1"));
+
+    await user.click(within(sheet).getByRole("button", { name: "Siguiente" }));
+    await waitFor(() => expect(mockDetail).toHaveBeenCalledWith("c2"));
+    expect(within(screen.getByRole("dialog")).getByRole("button", { name: "Siguiente" })).toBeDisabled();
+    await user.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Anterior" }));
+
+    await user.click(await screen.findByRole("button", { name: m.detail.approve.action }));
+    await waitFor(() => expect(mockApprove).toHaveBeenCalledWith("c1", {}));
+    await waitFor(() => expect(mockDetail).toHaveBeenLastCalledWith("c2"));
+    expect(screen.getByRole("dialog")).toBeInTheDocument();
+    expect(within(screen.getByRole("dialog")).getByText("2 de 2")).toBeInTheDocument();
+  });
+});
+
 describe("ServiceCredentialReviewSheet", () => {
   function renderSheet(onOpenChange = vi.fn()) {
     const utils = renderWithProviders(

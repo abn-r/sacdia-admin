@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
 import { useTranslations } from "next-intl";
 import { ArrowRight, GraduationCap, Info, Search } from "lucide-react";
@@ -14,6 +15,9 @@ import { EmptyState } from "@/components/shared/empty-state";
 import { ExceptionStatus } from "@/components/shared/exception-status";
 import { RowActions, RowActionsHead } from "@/components/shared/row-actions";
 import { UrlTabs, useUrlTab } from "@/components/shared/url-tabs";
+import { QueueAge } from "@/components/review-queues/queue-age";
+import { QueueSortSelect, useQueueSort } from "@/components/review-queues/queue-sort";
+import { queueTiming, sortQueueRows } from "@/lib/review-queues/timing";
 import { useFormatDate } from "@/lib/format-locale";
 import type {
   InstitutionalCertificateRequest,
@@ -28,6 +32,20 @@ const TAB_STATUS: Record<Exclude<Tab, "all">, InstitutionalCertificateRequestSta
   approved: "APPROVED",
   rejected: "REJECTED",
 };
+
+/**
+ * When the request was sent: its first "submitted" event (the list answers the
+ * events oldest first), else its first event of any kind.
+ */
+function sentAtOf(request: InstitutionalCertificateRequest): string | null {
+  const events = request.events ?? [];
+  return (events.find((event) => event.action === "REQUEST_SUBMITTED") ?? events[0])?.created_at ?? null;
+}
+
+/** No deadline for these requests: age only. */
+const timingOf = (request: InstitutionalCertificateRequest) => queueTiming({ sentAt: sentAtOf(request) });
+/** Clicks on these inside a row act on themselves, not on the row. */
+const ROW_IGNORE = "button, a, input, label, [role='checkbox']";
 
 interface InstitutionalCertificateRequestListPageProps {
   requests: InstitutionalCertificateRequest[];
@@ -46,10 +64,13 @@ export function InstitutionalCertificateRequestListPage({
   const tLabels = useTranslations("institutional_certificate_requests.labels");
   const tStatus = useTranslations("institutional_certificate_requests.status");
   const tGm = useTranslations("queues.certificates.gm");
+  const tk = useTranslations("queues.kit");
+  const router = useRouter();
   const formatDateValue = useFormatDate();
   const rawTab = useUrlTab("tab", "pending");
   const tab: Tab = (TABS as readonly string[]).includes(rawTab) ? (rawTab as Tab) : "pending";
   const [query, setQuery] = useState("");
+  const [sort, setSort] = useQueueSort();
 
   const counts = useMemo<Record<Tab, number>>(
     () => ({
@@ -63,14 +84,15 @@ export function InstitutionalCertificateRequestListPage({
 
   const filtered = useMemo(() => {
     const normalized = query.trim().toLowerCase();
-    return requests.filter((req) => {
+    const matching = requests.filter((req) => {
       if (tab !== "all" && req.status !== TAB_STATUS[tab]) return false;
       if (!normalized) return true;
       return [req.applicant_name, req.class_name, req.asset_code, req.request_id]
         .filter(Boolean)
         .some((v) => String(v).toLowerCase().includes(normalized));
     });
-  }, [requests, query, tab]);
+    return sortQueueRows(matching, sort, timingOf);
+  }, [requests, query, tab, sort]);
 
   const isFiltered = query.trim().length > 0;
 
@@ -116,6 +138,7 @@ export function InstitutionalCertificateRequestListPage({
             />
           </div>
         </div>
+        <QueueSortSelect value={sort} onChange={setSort} withDeadline={false} />
         {total > requests.length ? (
           <p className="pb-2 text-muted-foreground text-xs">{tGm("partialLoad", { loaded: requests.length, total })}</p>
         ) : null}
@@ -143,13 +166,21 @@ export function InstitutionalCertificateRequestListPage({
                   <TableHead>
                     <span className="sr-only">{t("colStatus")}</span>
                   </TableHead>
+                  <TableHead className="text-right">{tk("columns.sent")}</TableHead>
                   <RowActionsHead className="w-32" />
                 </TableRow>
               </TableHeader>
               <TableBody>
                 {filtered.map((req) => (
-                  <TableRow key={req.request_id}>
-                    <TableCell>
+                  <TableRow
+                    key={req.request_id}
+                    className="cursor-pointer"
+                    onClick={(event) => {
+                      if ((event.target as HTMLElement).closest(ROW_IGNORE)) return;
+                      router.push(`${detailBasePath}/${req.request_id}`);
+                    }}
+                  >
+                    <TableCell className="min-w-36 whitespace-normal">
                       <Link
                         href={`${detailBasePath}/${req.request_id}`}
                         prefetch={false}
@@ -158,7 +189,7 @@ export function InstitutionalCertificateRequestListPage({
                         {req.applicant_name}
                       </Link>
                     </TableCell>
-                    <TableCell>
+                    <TableCell className="min-w-36 whitespace-normal">
                       <div>{req.class_name}</div>
                       <div className="font-mono text-muted-foreground text-xs">{req.asset_code}</div>
                     </TableCell>
@@ -170,6 +201,9 @@ export function InstitutionalCertificateRequestListPage({
                         {statusMark(req)}
                         {blockerMark(req)}
                       </div>
+                    </TableCell>
+                    <TableCell className="whitespace-nowrap text-right text-sm">
+                      <QueueAge timing={timingOf(req)} />
                     </TableCell>
                     <TableCell>
                       <RowActions
@@ -212,6 +246,7 @@ export function InstitutionalCertificateRequestListPage({
                     {req.class_name} · {req.asset_code}
                   </span>
                   <span>{req.completed_at ? formatDateValue(req.completed_at) : "—"}</span>
+                  <QueueAge timing={timingOf(req)} />
                 </div>
               </li>
             ))}

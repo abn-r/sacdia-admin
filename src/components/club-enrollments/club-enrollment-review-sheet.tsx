@@ -1,11 +1,13 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { useQueryClient } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 import { ExternalLink } from "lucide-react";
 
 import { ReviewSheet } from "@/components/requests/review-sheet";
+import type { QueueNavigation } from "@/components/review-queues/use-queue-navigation";
 import {
   CLUB_ENROLLMENTS_LIST_KEY,
   ClubEnrollmentStatusBadge,
@@ -26,6 +28,8 @@ type Props = {
   item: ClubEnrollmentItem | null;
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  /** Previous/next over the rows of the current page; a decision opens the next one. */
+  navigation?: QueueNavigation;
 };
 
 const SCREEN_ID = "club-enrollments-review";
@@ -42,7 +46,7 @@ function toDays(value: ClubEnrollmentItem["meeting_days"]): string[] {
 }
 
 /** Side sheet with the enrollment data and the review actions (reject happens inside it). */
-export function ClubEnrollmentReviewSheet({ item, open, onOpenChange }: Props) {
+export function ClubEnrollmentReviewSheet({ item, open, onOpenChange, navigation }: Props) {
   const t = useTranslations("club_enrollments");
   const tq = useTranslations("queues.requests.enrollments.sheet");
   const formatDateTime = useFormatDateTime();
@@ -50,6 +54,7 @@ export function ClubEnrollmentReviewSheet({ item, open, onOpenChange }: Props) {
   const roleLabel = useEnrollmentRoleLabel();
   const errorMessage = useClubEnrollmentErrorMessage();
   const queryClient = useQueryClient();
+  const router = useRouter();
   const { canCapability } = useScreenAccess();
   const canValidate = canCapability(SCREEN_ID, "validate");
 
@@ -57,6 +62,8 @@ export function ClubEnrollmentReviewSheet({ item, open, onOpenChange }: Props) {
 
   function refreshList() {
     void queryClient.invalidateQueries({ queryKey: CLUB_ENROLLMENTS_LIST_KEY });
+    // Sidebar count is server-rendered.
+    router.refresh();
   }
 
   /** 404: gone from the scope. 409: someone reviewed it. Either way the row is stale. */
@@ -109,6 +116,8 @@ export function ClubEnrollmentReviewSheet({ item, open, onOpenChange }: Props) {
     <ReviewSheet
       open={open}
       onOpenChange={onOpenChange}
+      {...(navigation ? { navigation } : {})}
+      itemKey={item.enrollment_id}
       wide
       title={item.club.name}
       description={t("detail.description", {

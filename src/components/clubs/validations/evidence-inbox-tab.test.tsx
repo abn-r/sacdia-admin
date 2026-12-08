@@ -95,6 +95,14 @@ describe("EvidenceInboxTab", () => {
     expect(refresh).toHaveBeenCalled();
   });
 
+  it("shows how long each evidence has waited, late past the 7-day deadline", () => {
+    renderTab([{ ...item(1, "honor", "Emiliano Torres"), submitted_at: new Date(Date.now() - 12 * 86_400_000).toISOString() }, { ...item(2, "honor", "Camila Rojas"), submitted_at: new Date().toISOString() }]);
+    const list = screen.getByRole("listbox");
+    const late = within(list).getAllByText("late")[0]!;
+    expect(late).toHaveAttribute("data-late", "true");
+    expect(within(list).getByText("today")).not.toHaveAttribute("data-late");
+  });
+
   it("offers batch approve only when all selected items share a type", async () => {
     renderTab();
     const boxes = screen.getAllByRole("checkbox");

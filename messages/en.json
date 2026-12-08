@@ -3517,6 +3517,41 @@
         "rejectAction": "Reject…",
         "enrollmentNone": "Not created: this is institutional validation"
       }
+    },
+    "kit": {
+      "age": {
+        "today": "Today",
+        "yesterday": "Yesterday",
+        "daysAgo": "{count} d ago",
+        "late": "{count} d · overdue",
+        "expiresIn": "{count, plural, =0 {Expires today} other {Expires in # d}}",
+        "slaHint": "Queue deadline: {sla} days.",
+        "lateHint": "Waiting {days} days; this queue's deadline is {sla}.",
+        "expiresHint": "Expires on {date}; if nobody decides, it is cancelled."
+      },
+      "finding": {
+        "loading": "Loading…",
+        "pending": "{count, plural, one {# pending} other {# pending}}",
+        "in": "in {where}",
+        "late": "{count, plural, one {# overdue} other {# overdue}}",
+        "sla": "{days}-day deadline"
+      },
+      "sort": {
+        "label": "Sort",
+        "old": "Oldest first",
+        "due": "Overdue first",
+        "new": "Newest first"
+      },
+      "sheet": {
+        "previous": "Previous",
+        "next": "Next",
+        "previousKey": "Previous (K)",
+        "nextKey": "Next (J)",
+        "position": "{index} of {total}"
+      },
+      "columns": {
+        "sent": "Sent"
+      }
     }
   },
   "access": {
@@ -13218,6 +13253,9 @@
       "commentMax": "Maximum 1000 characters",
       "revisionConflict": "The request was modified by another reviewer. Reload the page and try again.",
       "decisionImmutable": "This request already has a final decision and cannot be modified.",
+      "birthdayRequired": "The member's full date of birth is missing. Add it to their profile before approving.",
+      "dateRequired": "The request has no certificate date. Reject it with that reason so it can be sent again.",
+      "classMinimumAgeRequired": "The class has no minimum age set. Set it in the class catalog before approving.",
       "reasonLabel": "Rejection reason *",
       "reasonPlaceholder": "Explain why the institutional validation is not approved...",
       "commentLabel": "Optional comment",

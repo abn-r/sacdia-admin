@@ -3517,6 +3517,41 @@
         "rejectAction": "Rejeter…",
         "enrollmentNone": "Non créée : c'est une validation institutionnelle"
       }
+    },
+    "kit": {
+      "age": {
+        "today": "Aujourd’hui",
+        "yesterday": "Hier",
+        "daysAgo": "Il y a {count} j",
+        "late": "{count} j · en retard",
+        "expiresIn": "{count, plural, =0 {Expire aujourd’hui} other {Expire dans # j}}",
+        "slaHint": "Délai de la file : {sla} jours.",
+        "lateHint": "En attente depuis {days} jours ; le délai de cette file est de {sla}.",
+        "expiresHint": "Expire le {date} ; sans décision, elle est annulée."
+      },
+      "finding": {
+        "loading": "Chargement…",
+        "pending": "{count, plural, one {# en attente} other {# en attente}}",
+        "in": "dans {where}",
+        "late": "{count, plural, one {# en retard} other {# en retard}}",
+        "sla": "délai de {days} jours"
+      },
+      "sort": {
+        "label": "Trier",
+        "old": "Plus anciennes d’abord",
+        "due": "En retard d’abord",
+        "new": "Plus récentes d’abord"
+      },
+      "sheet": {
+        "previous": "Précédente",
+        "next": "Suivante",
+        "previousKey": "Précédente (K)",
+        "nextKey": "Suivante (J)",
+        "position": "{index} sur {total}"
+      },
+      "columns": {
+        "sent": "Envoyée"
+      }
     }
   },
   "access": {
@@ -13218,6 +13253,9 @@
       "commentMax": "1000 caractères maximum",
       "revisionConflict": "La demande a été modifiée par un autre réviseur. Rechargez la page et réessayez.",
       "decisionImmutable": "Cette demande a déjà reçu une décision finale et ne peut plus être modifiée.",
+      "birthdayRequired": "La date de naissance complète du membre est manquante. Ajoutez-la à son profil avant d’approuver.",
+      "dateRequired": "La demande n’a pas de date de certificat. Rejetez-la avec ce motif pour qu’elle soit renvoyée.",
+      "classMinimumAgeRequired": "La classe n’a pas d’âge minimum défini. Définissez-le dans le catalogue des classes avant d’approuver.",
       "reasonLabel": "Motif du rejet *",
       "reasonPlaceholder": "Expliquez pourquoi la validation institutionnelle n’est pas approuvée...",
       "commentLabel": "Commentaire facultatif",

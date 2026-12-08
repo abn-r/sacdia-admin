@@ -22,6 +22,8 @@ import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ErrorState } from "@/components/shared/error-state";
 import { ExceptionStatus } from "@/components/shared/exception-status";
+import { QueueSheetNav } from "@/components/review-queues/queue-sheet-nav";
+import type { QueueNavigation } from "@/components/review-queues/use-queue-navigation";
 import { errorStateFromError, type ErrorStateFromError } from "@/lib/api/error-state";
 import { useFormatDateTime } from "@/lib/format-locale";
 import {
@@ -40,6 +42,8 @@ type Props = {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   onChanged: () => void;
+  /** Previous/next over the visible tray; a decision opens the next requirement instead of closing. */
+  navigation?: QueueNavigation;
 };
 
 type ReviewTranslator = ReturnType<typeof useTranslations<"certification_reviews">>;
@@ -115,6 +119,7 @@ export function RequirementReviewDetail({
   open,
   onOpenChange,
   onChanged,
+  navigation,
 }: Props) {
   const t = useTranslations("certification_reviews");
   const { canCapability } = useScreenAccess();
@@ -143,6 +148,10 @@ export function RequirementReviewDetail({
     }
 
     let cancelled = false;
+    // A new requirement (previous/next or after a decision) starts clean.
+    setDetail(null);
+    setComment("");
+    setCommentTouched(false);
     setLoading(true);
     setLoadFailure(null);
     void getRequirementDetail(progressId)
@@ -172,7 +181,8 @@ export function RequirementReviewDetail({
       await approveRequirement(detail.progress_id, detail.lock_version);
       toast.success(t("toasts.approved"));
       onChanged();
-      onOpenChange(false);
+      if (navigation) navigation.advance();
+      else onOpenChange(false);
     } catch (error) {
       toast.error(getCertificationReviewErrorMessage(error, t));
     } finally {
@@ -195,7 +205,8 @@ export function RequirementReviewDetail({
       );
       toast.success(t("toasts.changesRequested"));
       onChanged();
-      onOpenChange(false);
+      if (navigation) navigation.advance();
+      else onOpenChange(false);
     } catch (error) {
       toast.error(getCertificationReviewErrorMessage(error, t));
     } finally {
@@ -224,7 +235,8 @@ export function RequirementReviewDetail({
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetContent className="flex w-full flex-col gap-0 overflow-y-auto sm:max-w-xl">
-        <SheetHeader>
+        {navigation ? <QueueSheetNav navigation={navigation} disabled={submitting} /> : null}
+        <SheetHeader className={navigation ? "pr-40" : undefined}>
           <SheetTitle>{detail ? detail.section_name : t("detail.title")}</SheetTitle>
           <SheetDescription>
             {detail

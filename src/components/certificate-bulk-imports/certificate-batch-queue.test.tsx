@@ -1,6 +1,6 @@
 import React from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { cleanup, render, screen } from "@testing-library/react";
+import { cleanup, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { NextIntlClientProvider } from "next-intl";
 import type { CertificateBulkImportBatch, CertificateBulkImportItem } from "@/lib/api/certificate-bulk-imports";
@@ -10,6 +10,8 @@ import fr from "../../../messages/fr.json";
 import ptBR from "../../../messages/pt-BR.json";
 
 const certificatesMessages = { es, en, fr, "pt-BR": ptBR };
+
+const mockPush = vi.hoisted(() => vi.fn());
 
 // Tabs live in the URL: a tiny reactive store stands in for the router.
 const nav = vi.hoisted(() => {
@@ -30,7 +32,7 @@ const nav = vi.hoisted(() => {
 vi.mock("next/navigation", async () => {
   const react = await import("react");
   return {
-    useRouter: () => ({ refresh: vi.fn(), push: vi.fn(), replace: (url: string) => nav.set(url.split("?")[1] ?? "") }),
+    useRouter: () => ({ refresh: vi.fn(), push: mockPush, replace: (url: string) => nav.set(url.split("?")[1] ?? "") }),
     usePathname: () => "/dashboard/certificate-bulk-imports",
     useSearchParams: () => new URLSearchParams(react.useSyncExternalStore(nav.subscribe, nav.get, nav.get)),
   };
@@ -82,7 +84,10 @@ function renderQueue(total = BATCHES.length) {
   );
 }
 
-beforeEach(() => nav.set(""));
+beforeEach(() => {
+  nav.set("");
+  mockPush.mockReset();
+});
 afterEach(() => cleanup());
 
 describe("CertificateBatchQueue", () => {
@@ -130,6 +135,38 @@ describe("CertificateBatchQueue", () => {
     expect(screen.getByText("Sin resultados")).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Limpiar búsqueda" }));
     expect(screen.getAllByText("Valeria Cruz").length).toBeGreaterThan(0);
+  });
+
+  it("has one Enviada column with the age since submission and no deadline", () => {
+    renderQueue();
+    const table = screen.getByRole("table");
+    expect(within(table).getByRole("columnheader", { name: "Enviada" })).toBeInTheDocument();
+    expect(table.querySelector("[data-late]")).toBeNull();
+    const first = within(table).getAllByRole("row")[1] as HTMLElement;
+    expect(first).toHaveTextContent(/Hace \d+ d/);
+  });
+
+  it("orders oldest first and changes order with the sort, without a deadline option", async () => {
+    const user = userEvent.setup();
+    renderQueue();
+    await user.click(screen.getByRole("tab", { name: /Todos/ }));
+    const names = () =>
+      within(screen.getByRole("table"))
+        .getAllByRole("row")
+        .slice(1)
+        .map((row) => row.textContent ?? "");
+    expect(names()[0]).toContain("Valeria");
+    expect(screen.queryByRole("option", { name: "Atrasadas primero" })).not.toBeInTheDocument();
+    await user.selectOptions(screen.getByLabelText("Ordenar"), "new");
+    expect(names()[0]).toContain("Sofía");
+  });
+
+  it("opens the batch from anywhere on the row", async () => {
+    const user = userEvent.setup();
+    renderQueue();
+    const row = within(screen.getByRole("table")).getByText("7EA7C443").closest("tr") as HTMLElement;
+    await user.click(within(row).getByText("7EA7C443"));
+    expect(mockPush).toHaveBeenCalledWith("/dashboard/certificate-bulk-imports/7ea7c443-0000");
   });
 
   it("says when only part of the batches were loaded", () => {

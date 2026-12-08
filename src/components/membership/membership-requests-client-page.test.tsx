@@ -95,6 +95,7 @@ function renderPage(
     club_section_id: number;
     label: string;
     mode?: "approve" | "verify-only";
+    pending?: number;
   }> = sections,
   coordinatorQueue?: boolean,
 ) {
@@ -167,6 +168,17 @@ describe("MembershipRequestsClientPage", () => {
     await screen.findByText(messages.queues.requests.membership.consentPending);
     expect(mockList).toHaveBeenCalledTimes(1);
     expect(mockList).toHaveBeenCalledWith(7);
+  });
+
+  it("shows what waits in each section in the picker", async () => {
+    renderPage("approve", [
+      { club_section_id: 9, label: "Club Halcones · Aventureros", pending: 2 },
+      { club_section_id: 7, label: "Club Águilas · Conquistadores" },
+    ]);
+
+    // Opens on the first section (the one with pending requests) and its count shows.
+    await waitFor(() => expect(mockList).toHaveBeenCalledWith(9));
+    expect(screen.getByRole("combobox")).toHaveTextContent("2 pendientes");
   });
 
   it("verify-only: the loaded list has the verify action and no approve / reject", async () => {

@@ -57,6 +57,16 @@ describe("CertificationReviewsClient", () => {
     expect(screen.getByTestId("final-tray").parentElement).toHaveAttribute("hidden");
   });
 
+  it("shows the finding of the active tab under the title", () => {
+    renderClient();
+    act(() => {
+      reported.requirements(2);
+      reported.final(1);
+    });
+    expect(screen.getByRole("heading", { level: 1 })).toBeInTheDocument();
+    expect(screen.getByText("2 pendientes")).toBeInTheDocument();
+  });
+
   it("opens the final closings from the URL", () => {
     search = "tab=final";
     renderClient();

@@ -7,7 +7,6 @@ import { ClipboardCheck } from "lucide-react";
 import { ConfirmDialog } from "@/components/shared/confirm-dialog";
 import { EmptyState } from "@/components/shared/empty-state";
 import { ErrorState } from "@/components/shared/error-state";
-import { ExceptionStatus } from "@/components/shared/exception-status";
 import { ReasonDialog } from "@/components/shared/reason-dialog";
 import { SplitInbox, SplitInboxItemContent } from "@/components/shared/split-inbox";
 import { StaleDataNotice } from "@/components/shared/stale-data-notice";
@@ -35,9 +34,10 @@ import {
 import { getEvidenceContextLabel } from "@/lib/evidence-review/display";
 import { toast } from "sonner";
 import { useToastError } from "@/lib/feedback/toast-retry";
+import { QueueAge } from "@/components/review-queues/queue-age";
+import { QUEUE_SLA_DAYS, queueTiming } from "@/lib/review-queues/timing";
 import { EvidencePreview } from "./evidence-preview";
 import type { Loaded } from "./loaded";
-import { daysWaiting, isOverdue } from "./queue-age";
 import {
   EVIDENCE_TYPE_FILTERS,
   resolveEvidenceTypeFilter,
@@ -46,7 +46,6 @@ import {
 
 const PAGE_LIMIT = 50;
 
-type WaitState = "ok" | "overdue";
 
 export const evidenceKey = (item: Pick<EvidenceItem, "type" | "id">) => `${item.type}:${item.id}`;
 
@@ -62,7 +61,6 @@ interface EvidenceInboxTabProps {
 export function EvidenceInboxTab({ result, typeFilter }: EvidenceInboxTabProps) {
   const t = useTranslations("queues.classes.evidence");
   const tType = useTranslations("evidence_review.typeBadge");
-  const tAge = useTranslations("queues.classes");
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
@@ -317,8 +315,6 @@ export function EvidenceInboxTab({ result, typeFilter }: EvidenceInboxTabProps) 
         emptyTitle={t("emptyTitle")}
         renderItem={(item) => {
           const key = evidenceKey(item);
-          const days = daysWaiting(item.submitted_at);
-          const state: WaitState = isOverdue(days) ? "overdue" : "ok";
           return (
             <div className="flex items-start gap-3">
               <Checkbox
@@ -340,17 +336,14 @@ export function EvidenceInboxTab({ result, typeFilter }: EvidenceInboxTabProps) 
                   title={item.member_name}
                   subtitle={`${tType(item.type)} · ${getEvidenceContextLabel(item)}`}
                   status={
-                    <ExceptionStatus<WaitState>
-                      value={state}
-                      normal={["ok"]}
-                      labels={{ ok: "", overdue: tAge("overdue") }}
-                      intents={{ overdue: "warning" }}
+                    <QueueAge
+                      timing={queueTiming({ sentAt: item.submitted_at }, { slaDays: QUEUE_SLA_DAYS.evidence })}
+                      className="text-xs"
                     />
                   }
                 />
                 <p className="text-muted-foreground text-xs tabular-nums">
                   {t("fileCount", { count: item.file_count })}
-                  {days !== null ? ` · ${tAge("age", { days })}` : ""}
                 </p>
               </div>
             </div>

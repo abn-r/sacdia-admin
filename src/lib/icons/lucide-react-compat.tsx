@@ -350,6 +350,7 @@ export const CheckCircle2 = createLucideIcon(ICONS.CheckmarkCircle02Icon, "Check
 export const ChevronDown = createLucideIcon(ICONS.ArrowDown01Icon, "ChevronDown");
 export const ChevronLeft = createLucideIcon(ICONS.ArrowLeft01Icon, "ChevronLeft");
 export const ChevronRight = createLucideIcon(ICONS.ArrowRight01Icon, "ChevronRight");
+export const ChevronUp = createLucideIcon(ICONS.ArrowUp01Icon, "ChevronUp");
 export const ChevronsUpDown = createLucideIcon(ICONS.ArrowUpDownIcon, "ChevronsUpDown");
 export const Church = createLucideIcon(ICONS.Mosque01Icon, "Church");
 export const Circle = createLucideIcon(ICONS.RecordIcon, "Circle");

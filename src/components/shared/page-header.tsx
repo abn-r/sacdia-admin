@@ -11,7 +11,7 @@ export interface PageHeaderBreadcrumb {
 export interface PageHeaderProps {
   /** Omit on detail pages whose hero already carries the h1; breadcrumbs still render. */
   title?: string;
-  description?: string;
+  description?: React.ReactNode;
   breadcrumbs?: PageHeaderBreadcrumb[];
   children?: React.ReactNode;
   actions?: React.ReactNode;

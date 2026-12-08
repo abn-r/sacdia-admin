@@ -113,7 +113,7 @@ describe("TransfersQueue", () => {
   it("the Pendientes tab has no status column and lists only pending, oldest first", () => {
     renderQueue();
     expect(within(table()).queryByRole("columnheader", { name: "Estado" })).toBeNull();
-    expect(within(table()).getByRole("columnheader", { name: "Espera" })).toBeInTheDocument();
+    expect(within(table()).getByRole("columnheader", { name: "Enviada" })).toBeInTheDocument();
     const names = within(table())
       .getAllByRole("button", { name: /^(Sofía|Diego|Valeria)/ })
       .map((b) => b.textContent);
@@ -121,14 +121,39 @@ describe("TransfersQueue", () => {
     expect(within(table()).queryByText("Emiliano Torres")).toBeNull();
   });
 
-  it("shows the wait in amber from 14 days only", () => {
+  it("marks the wait as late in amber from the 14-day deadline only", () => {
     renderQueue();
-    const waits = within(table()).getAllByText(/días$/);
-    const flags = waits.map((el) => el.getAttribute("data-long-wait"));
-    expect(waits.map((el) => el.textContent)).toEqual(["18 días", "16 días", "11 días"]);
+    const waits = within(table()).getAllByText(/atrasada|^Hace/);
+    const flags = waits.map((el) => el.getAttribute("data-late"));
+    expect(waits.map((el) => el.textContent?.split(".")[0])).toEqual([
+      "18 d · atrasada",
+      "16 d · atrasada",
+      "Hace 11 d",
+    ]);
     expect(flags).toEqual(["true", "true", null]);
     expect(waits[0]).toHaveClass("text-warning");
     expect(waits[2]).not.toHaveClass("text-warning");
+  });
+
+  it("orders by the chosen sort and keeps it in the URL", async () => {
+    const user = userEvent.setup();
+    renderQueue();
+    await user.selectOptions(screen.getByLabelText("Ordenar"), "new");
+    expect(navReplace).toHaveBeenCalledWith("/dashboard/requests/transfers?sort=new", { scroll: false });
+  });
+
+  it("opens the sheet from anywhere on the row and walks the list with previous and next", async () => {
+    const user = userEvent.setup();
+    renderQueue();
+    const diegoRow = within(table()).getByText("Club Cedros").closest("tr") as HTMLElement;
+    await user.click(within(diegoRow).getByText("Club Cedros"));
+    const sheet = await screen.findByRole("dialog");
+    expect(within(sheet).getByText("2 de 3")).toBeInTheDocument();
+    await user.click(within(sheet).getByRole("button", { name: "Siguiente" }));
+    expect(within(screen.getByRole("dialog")).getByRole("heading", { name: /Valeria Cruz/ })).toBeInTheDocument();
+    expect(within(screen.getByRole("dialog")).getByRole("button", { name: "Siguiente" })).toBeDisabled();
+    await user.keyboard("k");
+    expect(within(screen.getByRole("dialog")).getByRole("heading", { name: /Diego Ramírez/ })).toBeInTheDocument();
   });
 
   it("the history tabs show the review date instead of the wait", () => {
@@ -186,7 +211,11 @@ describe("TransfersQueue", () => {
       expect(mockReview).toHaveBeenCalledWith("t1", { action: "approved", comment: "Bienvenida" }),
     );
     expect(toast.success).toHaveBeenCalledWith(msg.transfers.toasts.approved);
-    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+    // The sheet moves on to the next request instead of closing.
+    await waitFor(() =>
+      expect(within(screen.getByRole("dialog")).getByRole("heading", { name: /Diego Ramírez/ })).toBeInTheDocument(),
+    );
+    expect(within(screen.getByRole("dialog")).getByLabelText(msg.transfers.sheet.commentLabel)).toHaveValue("");
     expect(mockList).toHaveBeenCalled();
   });
 
@@ -342,6 +371,8 @@ describe("TransfersQueue", () => {
       await user.click(screen.getByRole("button", { name: "Revisar: Sofía Mendoza" }));
       const sheet = await screen.findByRole("dialog");
       await user.click(within(sheet).getByRole("button", { name: msg.transfers.sheet.approve }));
+      await waitFor(() => expect(mockReview).toHaveBeenCalled());
+      await user.keyboard("{Escape}");
 
       expect(await screen.findByText(/Mostramos los datos de las/)).toBeInTheDocument();
       expect(within(table()).getByText("Diego Ramírez")).toBeInTheDocument();

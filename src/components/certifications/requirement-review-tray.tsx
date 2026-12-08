@@ -1,6 +1,7 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { ClipboardList } from "lucide-react";
 
@@ -15,9 +16,12 @@ import { EmptyState } from "@/components/shared/empty-state";
 import { ErrorStateTableRow } from "@/components/shared/error-state";
 import { RowActions, RowActionsHead } from "@/components/shared/row-actions";
 import { StaleDataNotice } from "@/components/shared/stale-data-notice";
+import { QueueAge } from "@/components/review-queues/queue-age";
+import { QueueSortSelect, useQueueSort } from "@/components/review-queues/queue-sort";
+import { useQueueNavigation } from "@/components/review-queues/use-queue-navigation";
+import { queueTiming, sortQueueRows } from "@/lib/review-queues/timing";
 import { RequirementReviewDetail } from "@/components/certifications/requirement-review-detail";
 import { errorStateFromError, type ErrorStateFromError } from "@/lib/api/error-state";
-import { useFormatDateTime } from "@/lib/format-locale";
 import {
   getRequirementTray,
   type CertificationRequirementStatus,
@@ -32,6 +36,11 @@ const STATUS_INTENT: Record<CertificationRequirementStatus, StatusIntent> = {
 };
 
 const STATUSES: CertificationRequirementStatus[] = ["SUBMITTED", "CHANGES_REQUESTED", "APPROVED", "DRAFT"];
+
+/** No deadline for requirements: age only. */
+const timingOf = (item: TrayItem) => queueTiming({ sentAt: item.submitted_at });
+/** Clicks on these inside a row act on themselves, not on the row. */
+const ROW_IGNORE = "button, a, input, label, [role='checkbox']";
 
 function participantName(item: TrayItem) {
   return (
@@ -51,13 +60,15 @@ export function RequirementReviewTray({
   onCount?: (count: number) => void;
 }) {
   const t = useTranslations("certification_reviews");
-  const formatDateTime = useFormatDateTime();
+  const tk = useTranslations("queues.kit");
+  const router = useRouter();
   const [status, setStatus] = useState<CertificationRequirementStatus>("SUBMITTED");
   const [items, setItems] = useState<TrayItem[] | null>(null);
   const [loading, setLoading] = useState(true);
   const [failure, setFailure] = useState<ErrorStateFromError | null>(null);
   const [loadedAt, setLoadedAt] = useState<Date | null>(null);
-  const [selectedProgressId, setSelectedProgressId] = useState<number | null>(null);
+  const [sort, setSort] = useQueueSort();
+  const [openId, setOpenId] = useState<string | null>(null);
   const onCountRef = useRef(onCount);
   onCountRef.current = onCount;
 
@@ -83,6 +94,14 @@ export function RequirementReviewTray({
 
   const colSpan = 6;
   const hasRows = items !== null && items.length > 0;
+  const pendingTab = status === "SUBMITTED";
+  // Only the pending list is ordered here; other statuses keep the server order.
+  const rows = useMemo(
+    () => (items === null ? [] : pendingTab ? sortQueueRows(items, sort, timingOf) : items),
+    [items, pendingTab, sort],
+  );
+  const orderedIds = useMemo(() => rows.map((item) => String(item.progress_id)), [rows]);
+  const navigation = useQueueNavigation(orderedIds, openId, setOpenId);
 
   return (
     <div className="space-y-4">
@@ -104,6 +123,7 @@ export function RequirementReviewTray({
             </SelectContent>
           </Select>
         </div>
+        {pendingTab ? <QueueSortSelect value={sort} onChange={setSort} withDeadline={false} /> : null}
         <Button type="button" variant="outline" size="sm" loading={loading && items !== null} onClick={() => void load()}>
           {t("tray.refresh")}
         </Button>
@@ -122,7 +142,7 @@ export function RequirementReviewTray({
                 <TableHead>{t("tray.colCertification")}</TableHead>
                 <TableHead>{t("tray.colRequirement")}</TableHead>
                 <TableHead>{t("tray.colStatus")}</TableHead>
-                <TableHead>{t("tray.colSubmitted")}</TableHead>
+                <TableHead className="text-right">{tk("columns.sent")}</TableHead>
                 <RowActionsHead className="w-28" />
               </TableRow>
             </TableHeader>
@@ -140,14 +160,22 @@ export function RequirementReviewTray({
                 <ErrorStateTableRow colSpan={colSpan} {...failure} onRetry={() => void load()} />
               ) : null}
               {hasRows
-                ? items.map((item) => (
-                    <TableRow key={item.progress_id}>
+                ? rows.map((item) => (
+                    <TableRow
+                      key={item.progress_id}
+                      className="cursor-pointer"
+                      data-state={openId === String(item.progress_id) ? "selected" : undefined}
+                      onClick={(event) => {
+                        if ((event.target as HTMLElement).closest(ROW_IGNORE)) return;
+                        setOpenId(String(item.progress_id));
+                      }}
+                    >
                       <TableCell className="font-medium">{participantName(item)}</TableCell>
-                      <TableCell>
+                      <TableCell className="min-w-48 whitespace-normal">
                         <div>{item.certification_name}</div>
                         <div className="text-muted-foreground text-xs">{item.module_name}</div>
                       </TableCell>
-                      <TableCell>{item.section_name}</TableCell>
+                      <TableCell className="min-w-40 whitespace-normal">{item.section_name}</TableCell>
                       <TableCell>
                         <StatusBadge
                           intent={STATUS_INTENT[item.status] ?? "neutral"}
@@ -155,15 +183,15 @@ export function RequirementReviewTray({
                           size="sm"
                         />
                       </TableCell>
-                      <TableCell className="whitespace-nowrap text-muted-foreground text-sm tabular-nums">
-                        {item.submitted_at ? formatDateTime(item.submitted_at) : "—"}
+                      <TableCell className="whitespace-nowrap text-right text-sm">
+                        <QueueAge timing={timingOf(item)} />
                       </TableCell>
                       <TableCell>
                         <RowActions
                           label={`${participantName(item)} · ${item.section_name}`}
                           actions={[]}
                           primary={
-                            <Button type="button" size="sm" onClick={() => setSelectedProgressId(item.progress_id)}>
+                            <Button type="button" size="sm" onClick={() => setOpenId(String(item.progress_id))}>
                               {t("tray.openDetail")}
                             </Button>
                           }
@@ -178,12 +206,17 @@ export function RequirementReviewTray({
       )}
 
       <RequirementReviewDetail
-        progressId={selectedProgressId}
-        open={selectedProgressId != null}
+        progressId={openId === null ? null : Number(openId)}
+        open={openId !== null}
+        navigation={navigation}
         onOpenChange={(open) => {
-          if (!open) setSelectedProgressId(null);
+          if (!open) setOpenId(null);
         }}
-        onChanged={() => void load()}
+        onChanged={() => {
+          void load();
+          // Sidebar count and the page finding are server-rendered.
+          router.refresh();
+        }}
       />
     </div>
   );

@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
 import { useTranslations } from "next-intl";
 import { ArrowRight, FileText, Search } from "lucide-react";
@@ -21,6 +22,9 @@ import {
   type BatchTab,
 } from "@/components/certificate-bulk-imports/certificate-batch-model";
 import { formatShortId, formatUserName, getBatchCounts } from "@/components/certificate-bulk-imports/helpers";
+import { QueueAge } from "@/components/review-queues/queue-age";
+import { QueueSortSelect, useQueueSort } from "@/components/review-queues/queue-sort";
+import { queueTiming, sortQueueRows } from "@/lib/review-queues/timing";
 import { useFormatDate } from "@/lib/format-locale";
 import type { CertificateBulkImportBatch } from "@/lib/api/certificate-bulk-imports";
 
@@ -32,6 +36,10 @@ interface CertificateBatchQueueProps {
 }
 
 const DEFAULT_TAB: BatchTab = "pending";
+/** No deadline for batches: age only. */
+const timingOf = (batch: CertificateBulkImportBatch) => queueTiming({ sentAt: batch.submitted_at });
+/** Clicks on these inside a row act on themselves, not on the row. */
+const ROW_IGNORE = "button, a, input, label, [role='checkbox']";
 
 function isBatchTab(value: string): value is BatchTab {
   return (BATCH_TABS as readonly string[]).includes(value);
@@ -48,10 +56,13 @@ export function CertificateBatchQueue({
 }: CertificateBatchQueueProps) {
   const t = useTranslations("queues.certificates.batches");
   const tList = useTranslations("certificate_bulk_imports.list");
+  const tk = useTranslations("queues.kit");
+  const router = useRouter();
   const formatDate = useFormatDate();
   const rawTab = useUrlTab("tab", DEFAULT_TAB);
   const tab: BatchTab = isBatchTab(rawTab) ? rawTab : DEFAULT_TAB;
   const [query, setQuery] = useState("");
+  const [sort, setSort] = useQueueSort();
 
   const counts = useMemo(() => {
     const pending = batches.filter((b) => matchesBatchTab(b, "pending"));
@@ -81,14 +92,15 @@ export function CertificateBatchQueue({
 
   const visible = useMemo(() => {
     const normalized = query.trim().toLowerCase();
-    return batches.filter((batch) => {
+    const matching = batches.filter((batch) => {
       if (!matchesBatchTab(batch, tab)) return false;
       if (!normalized) return true;
       return [formatUserName(batch.user), batch.batch_id, batch.user?.email]
         .filter(Boolean)
         .some((value) => String(value).toLowerCase().includes(normalized));
     });
-  }, [batches, tab, query]);
+    return sortQueueRows(matching, sort, timingOf);
+  }, [batches, tab, query, sort]);
 
   const isFiltered = query.trim().length > 0;
 
@@ -136,6 +148,7 @@ export function CertificateBatchQueue({
             />
           </div>
         </div>
+        <QueueSortSelect value={sort} onChange={setSort} withDeadline={false} />
         {total > batches.length ? (
           <p className="pb-2 text-muted-foreground text-xs">{t("partialLoad", { loaded: batches.length, total })}</p>
         ) : null}
@@ -159,7 +172,7 @@ export function CertificateBatchQueue({
                 <TableRow>
                   <TableHead>{tList("colBatch")}</TableHead>
                   <TableHead>{tList("colMember")}</TableHead>
-                  <TableHead>{tList("colSubmitted")}</TableHead>
+                  <TableHead className="text-right">{tk("columns.sent")}</TableHead>
                   <TableHead>{tList("colProgress")}</TableHead>
                   <RowActionsHead className="w-32" />
                 </TableRow>
@@ -169,7 +182,14 @@ export function CertificateBatchQueue({
                   const progress = getBatchProgress(batch);
                   const name = formatUserName(batch.user);
                   return (
-                    <TableRow key={batch.batch_id}>
+                    <TableRow
+                      key={batch.batch_id}
+                      className="cursor-pointer"
+                      onClick={(event) => {
+                        if ((event.target as HTMLElement).closest(ROW_IGNORE)) return;
+                        router.push(`${detailBasePath}/${batch.batch_id}`);
+                      }}
+                    >
                       <TableCell className="font-mono text-xs">{formatShortId(batch.batch_id)}</TableCell>
                       <TableCell>
                         <Link
@@ -181,8 +201,8 @@ export function CertificateBatchQueue({
                         </Link>
                         <div className="text-muted-foreground text-xs">{batch.user?.email ?? tList("noEmail")}</div>
                       </TableCell>
-                      <TableCell className="whitespace-nowrap text-muted-foreground text-sm tabular-nums">
-                        {batch.submitted_at ? formatDate(batch.submitted_at) : "—"}
+                      <TableCell className="whitespace-nowrap text-right text-sm">
+                        <QueueAge timing={timingOf(batch)} />
                       </TableCell>
                       <TableCell>
                         <CertificateBatchProgress done={progress.done} total={progress.total} />
@@ -226,7 +246,7 @@ export function CertificateBatchQueue({
                     </span>
                   </div>
                   <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-[13px] text-muted-foreground tabular-nums">
-                    <span>{batch.submitted_at ? formatDate(batch.submitted_at) : "—"}</span>
+                    <QueueAge timing={timingOf(batch)} />
                     <CertificateBatchProgress done={progress.done} total={progress.total} />
                   </div>
                 </li>

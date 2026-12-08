@@ -3,6 +3,8 @@
 import { useState } from "react";
 import { useTranslations } from "next-intl";
 
+import { PageHeader } from "@/components/shared/page-header";
+import { QueueFinding } from "@/components/review-queues/queue-finding";
 import { UrlTabs, useUrlTab } from "@/components/shared/url-tabs";
 import { RequirementReviewTray } from "@/components/certifications/requirement-review-tray";
 import { FinalReviewTray } from "@/components/certifications/final-review-tray";
@@ -19,7 +21,11 @@ export function CertificationReviewsClient() {
   const active = tab === "final" ? "final" : "requirements";
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-6">
+      <PageHeader
+        title={t("page.title")}
+        description={<QueueFinding pending={active === "final" ? finalCount : requirementCount} />}
+      />
       <UrlTabs
         ariaLabel={t("page.title")}
         defaultValue="requirements"
@@ -28,11 +34,13 @@ export function CertificationReviewsClient() {
           { value: "final", label: t("tabs.final"), ...(finalCount !== undefined ? { count: finalCount } : {}) },
         ]}
       />
-      <div hidden={active !== "requirements"}>
-        <RequirementReviewTray onCount={setRequirementCount} />
-      </div>
-      <div hidden={active !== "final"}>
-        <FinalReviewTray onCount={setFinalCount} />
+      <div className="space-y-4">
+        <div hidden={active !== "requirements"}>
+          <RequirementReviewTray onCount={setRequirementCount} />
+        </div>
+        <div hidden={active !== "final"}>
+          <FinalReviewTray onCount={setFinalCount} />
+        </div>
       </div>
     </div>
   );

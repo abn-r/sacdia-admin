@@ -98,6 +98,33 @@ describe("AssignmentsQueue", () => {
     expect(within(table()).getByText("Lucía Gómez")).toBeInTheDocument();
     expect(within(table()).queryByText("Paola Núñez")).toBeNull();
     expect(within(table()).queryByRole("columnheader", { name: "Estado" })).toBeNull();
+    expect(within(table()).getByRole("columnheader", { name: "Enviada" })).toBeInTheDocument();
+  });
+
+  it("shows the age as Hace N d and orders with the sort select", async () => {
+    const user = userEvent.setup();
+    renderQueue();
+    expect(within(table()).getByText(/^Hace 9 d/)).toBeInTheDocument();
+    expect(within(table()).getByText(/^Hace 3 d/)).toBeInTheDocument();
+    await user.selectOptions(screen.getByLabelText("Ordenar"), "new");
+    expect(navReplace).toHaveBeenCalledWith("/dashboard/requests/assignments?sort=new", { scroll: false });
+  });
+
+  it("marks a request late from the 14-day deadline", () => {
+    renderQueue({ initialRequests: [assignment("a9", "Irene Soto", "counselor", "Club Orión · Conquistadores", 15)] });
+    const late = within(table()).getByText(/15 d · atrasada/);
+    expect(late).toHaveAttribute("data-late", "true");
+  });
+
+  it("opens the sheet from the row and walks with previous and next", async () => {
+    const user = userEvent.setup();
+    renderQueue();
+    const row = within(table()).getByText("Club Orión · Conquistadores").closest("tr") as HTMLElement;
+    await user.click(within(row).getByText("Club Orión · Conquistadores"));
+    const sheet = await screen.findByRole("dialog");
+    expect(within(sheet).getByText("1 de 2")).toBeInTheDocument();
+    await user.click(within(sheet).getByRole("button", { name: "Siguiente" }));
+    expect(within(screen.getByRole("dialog")).getByRole("heading", { name: /Tomás Aguilar/ })).toBeInTheDocument();
   });
 
   it("filters by role and section", async () => {
@@ -131,6 +158,10 @@ describe("AssignmentsQueue", () => {
     await user.click(within(sheet).getByRole("button", { name: msg.assignments.sheet.approve }));
     await waitFor(() => expect(mockReview).toHaveBeenCalledWith("a1", { action: "approved" }));
     expect(toast.success).toHaveBeenCalledWith(msg.assignments.toasts.approved);
+    // The sheet moves on to the next request instead of closing.
+    await waitFor(() =>
+      expect(within(screen.getByRole("dialog")).getByRole("heading", { name: /Tomás Aguilar/ })).toBeInTheDocument(),
+    );
   });
 
   it("rejects inside the same sheet and says who will read the reason", async () => {

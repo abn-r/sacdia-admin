@@ -28,6 +28,8 @@ import type {
   HonorInstructorProposalQueueStatus,
 } from "@/lib/api/honor-instructor-proposals";
 import { useFormatDate } from "@/lib/format-locale";
+import { QueueAge } from "@/components/review-queues/queue-age";
+import { queueTiming } from "@/lib/review-queues/timing";
 import { toast } from "sonner";
 import {
   getProposalErrorKey,
@@ -64,6 +66,7 @@ interface HonorInstructorProposalsQueueProps {
 export function HonorInstructorProposalsQueue({ mode = "pending" }: HonorInstructorProposalsQueueProps) {
   const t = useTranslations("honor_instructor_proposals");
   const tq = useTranslations("queues.classes.instructors");
+  const tk = useTranslations("queues.kit");
   const formatDate = useFormatDate();
   const [historyStatus, setHistoryStatus] = useState<HonorInstructorProposalQueueStatus>("APPROVED");
   const status: HonorInstructorProposalQueueStatus = mode === "pending" ? "PENDING" : historyStatus;
@@ -134,7 +137,11 @@ export function HonorInstructorProposalsQueue({ mode = "pending" }: HonorInstruc
         <TableHead className="h-9 px-3 text-xs font-medium text-muted-foreground">{t("columns.honor")}</TableHead>
         <TableHead className="h-9 px-3 text-xs font-medium text-muted-foreground">{t("columns.current")}</TableHead>
         <TableHead className="h-9 px-3 text-xs font-medium text-muted-foreground">{t("columns.proposed")}</TableHead>
-        <TableHead className="h-9 px-3 text-xs font-medium text-muted-foreground">{t("columns.date")}</TableHead>
+        {showDecisions ? (
+          <TableHead className="h-9 px-3 text-right text-xs font-medium text-muted-foreground">{tk("columns.sent")}</TableHead>
+        ) : (
+          <TableHead className="h-9 px-3 text-xs font-medium text-muted-foreground">{t("columns.date")}</TableHead>
+        )}
         {showDecisions ? (
           <RowActionsHead className="h-9 w-56 px-3" />
         ) : (
@@ -228,9 +235,16 @@ export function HonorInstructorProposalsQueue({ mode = "pending" }: HonorInstruc
                       </TableCell>
                       <TableCell className="px-3 py-2.5"><ProposalInstructorCell instructor={proposal.current_instructor} /></TableCell>
                       <TableCell className="px-3 py-2.5"><ProposalInstructorCell instructor={proposal.proposed_instructor} /></TableCell>
-                      <TableCell className="whitespace-nowrap px-3 py-2.5 text-sm text-muted-foreground tabular-nums">
-                        {fmt(proposal.created_at)}
-                      </TableCell>
+                      {showDecisions ? (
+                        <TableCell className="px-3 py-2.5 text-right text-sm">
+                          {/* No deadline for proposals: age only. */}
+                          <QueueAge timing={queueTiming({ sentAt: proposal.created_at })} />
+                        </TableCell>
+                      ) : (
+                        <TableCell className="whitespace-nowrap px-3 py-2.5 text-sm text-muted-foreground tabular-nums">
+                          {fmt(proposal.created_at)}
+                        </TableCell>
+                      )}
                       <TableCell className="px-3 py-2.5 text-right">
                         {showDecisions ? (
                           <RowActions

@@ -13,6 +13,7 @@ import {
   loadReviewSectionOptions,
   resolveClubGrantSections,
   searchClubSectionOptions,
+  withPendingSections,
 } from "@/lib/membership/section-options";
 import { deriveCapabilities } from "@/lib/auth/testing/auth-user-fixture";
 import type { AuthUser } from "@/lib/auth/types";
@@ -636,6 +637,57 @@ describe("searchClubSectionOptions", () => {
     await searchClubSectionOptions("   ");
     expect(mockApiRequest).toHaveBeenCalledWith("/clubs", {
       params: { scope: "managed", limit: 20 },
+    });
+  });
+});
+
+describe("withPendingSections", () => {
+  const options = [
+    { club_section_id: 1, label: "Club Orión · Aventureros", mode: "approve" as const },
+    { club_section_id: 2, label: "Club Orión · Conquistadores", mode: "approve" as const },
+    { club_section_id: 3, label: "Club Vega · Conquistadores", mode: "verify-only" as const },
+  ];
+  const pending = (club_section_id: number, count: number, extra = {}) => ({
+    club_section_id,
+    club_name: "Club Sirio",
+    club_type_name: "Guías Mayores",
+    pending: count,
+    mode: "approve" as const,
+    ...extra,
+  });
+
+  it("marks the pending count and puts the sections that have some first", () => {
+    const result = withPendingSections(options, [pending(3, 1), pending(2, 4)]);
+
+    expect(result.map((s) => [s.club_section_id, s.pending])).toEqual([
+      [2, 4],
+      [3, 1],
+      [1, undefined],
+    ]);
+    // The picker's own mode stands.
+    expect(result[1]?.mode).toBe("verify-only");
+  });
+
+  it("keeps the order when nothing is pending", () => {
+    expect(withPendingSections(options, [])).toEqual(options);
+  });
+
+  it("never offers a section the picker did not list unless asked to", () => {
+    expect(withPendingSections(options, [pending(99, 2)]).map((s) => s.club_section_id)).toEqual([
+      1, 2, 3,
+    ]);
+  });
+
+  it("adds a missing pending section for a viewer who reaches every club", () => {
+    const result = withPendingSections(options, [pending(99, 2, { club_type_name: null })], {
+      addMissing: true,
+    });
+
+    expect(result[0]).toEqual({
+      club_section_id: 99,
+      label: "Club Sirio · Sección",
+      mode: "approve",
+      pending: 2,
     });
   });
 });

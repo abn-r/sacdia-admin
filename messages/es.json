@@ -3517,6 +3517,41 @@
         "rejectAction": "Rechazar…",
         "enrollmentNone": "No se crea: es validación institucional"
       }
+    },
+    "kit": {
+      "age": {
+        "today": "Hoy",
+        "yesterday": "Ayer",
+        "daysAgo": "Hace {count} d",
+        "late": "{count} d · atrasada",
+        "expiresIn": "{count, plural, =0 {Vence hoy} other {Vence en # d}}",
+        "slaHint": "Plazo de la bandeja: {sla} días.",
+        "lateHint": "Lleva {days} días; el plazo de esta bandeja es de {sla}.",
+        "expiresHint": "Vence el {date}; si nadie decide, se cancela sola."
+      },
+      "finding": {
+        "loading": "Cargando…",
+        "pending": "{count, plural, one {# pendiente} other {# pendientes}}",
+        "in": "en {where}",
+        "late": "{count, plural, one {# atrasada} other {# atrasadas}}",
+        "sla": "plazo de {days} días"
+      },
+      "sort": {
+        "label": "Ordenar",
+        "old": "Más antiguas primero",
+        "due": "Atrasadas primero",
+        "new": "Más recientes primero"
+      },
+      "sheet": {
+        "previous": "Anterior",
+        "next": "Siguiente",
+        "previousKey": "Anterior (K)",
+        "nextKey": "Siguiente (J)",
+        "position": "{index} de {total}"
+      },
+      "columns": {
+        "sent": "Enviada"
+      }
     }
   },
   "access": {
@@ -13218,6 +13253,9 @@
       "commentMax": "Máximo 1000 caracteres",
       "revisionConflict": "La solicitud fue modificada por otro revisor. Recarga la página e intenta de nuevo.",
       "decisionImmutable": "Esta solicitud ya tiene una decisión final y no puede modificarse.",
+      "birthdayRequired": "Falta la fecha de nacimiento completa del miembro. Hay que agregarla en su perfil antes de aprobar.",
+      "dateRequired": "La solicitud no tiene fecha del certificado. Recházala con ese motivo para que la envíen de nuevo.",
+      "classMinimumAgeRequired": "La clase no tiene edad mínima definida. Hay que definirla en el catálogo de clases antes de aprobar.",
       "reasonLabel": "Motivo de rechazo *",
       "reasonPlaceholder": "Explica por qué no se aprueba la validación institucional...",
       "commentLabel": "Comentario opcional",
