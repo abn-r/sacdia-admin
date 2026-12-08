@@ -2,7 +2,7 @@
 
 
 import { useState } from "react";
-import { DollarSign, Loader2, Paperclip, Pencil } from "lucide-react";
+import { DollarSign, Paperclip, Pencil } from "lucide-react";
 import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
 import { StatusBadge } from "@/components/ui/status-badge";

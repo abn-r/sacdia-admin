@@ -101,9 +101,10 @@ function JudgeSlot({
   const [isReplacing, setIsReplacing] = useState(false);
   const [nextJudgeId, setNextJudgeId] = useState(currentJudgeId ?? "");
 
-  useEffect(() => {
-    if (isReplacing) setNextJudgeId(currentJudgeId ?? "");
-  }, [currentJudgeId, isReplacing]);
+  function startReplacing() {
+    setNextJudgeId(currentJudgeId ?? "");
+    setIsReplacing(true);
+  }
 
   if (canEdit && !empty && isReplacing) {
     return (
@@ -214,7 +215,7 @@ function JudgeSlot({
             </Button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end" className="w-44">
-            <DropdownMenuItem onSelect={() => setIsReplacing(true)}>
+            <DropdownMenuItem onSelect={startReplacing}>
               <Pencil className="size-4" aria-hidden />
               {t("changeJudge")}
             </DropdownMenuItem>
@@ -306,7 +307,10 @@ export function EventJudgeAssignmentsPanel({
     (item) => item.event.camporee_event_id === selectedEventId,
   );
 
-  const activeAssignments = selectedSummary?.activeAssignments ?? [];
+  const activeAssignments = useMemo(
+    () => selectedSummary?.activeAssignments ?? [],
+    [selectedSummary],
+  );
   const targets = selectedSummary?.targets ?? [];
   const selectedEvent = selectedSummary?.event;
   const sectionsWithPrimary = selectedSummary?.sectionsWithPrimary ?? 0;
