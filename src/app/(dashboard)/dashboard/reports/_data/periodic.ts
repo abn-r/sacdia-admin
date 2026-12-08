@@ -31,6 +31,7 @@ export async function loadQuarterly(
   const quarter = parsePositiveInt(query.quarter);
   const filters = {
     clubId: parsePositiveInt(query.club_id),
+    clubSectionId: parsePositiveInt(query.club_section_id),
     year: parsePositiveInt(query.year),
     quarter: quarter && quarter <= 4 ? quarter : undefined,
     status: parsePeriodicReportStatus(Array.isArray(query.status) ? query.status[0] : query.status),
@@ -39,6 +40,7 @@ export async function loadQuarterly(
   };
   const searchParams: QuarterlyReportsSearchParams = {
     club_id: str(filters.clubId),
+    club_section_id: str(filters.clubSectionId),
     year: str(filters.year),
     quarter: str(filters.quarter),
     status: filters.status,
@@ -58,6 +60,7 @@ export async function loadAnnual(
 ): Promise<PeriodicView<AdminAnnualReport, AnnualReportsSearchParams>> {
   const filters = {
     clubId: parsePositiveInt(query.club_id),
+    clubSectionId: parsePositiveInt(query.club_section_id),
     ecclesiasticalYearId: parsePositiveInt(query.ecclesiastical_year_id),
     status: parsePeriodicReportStatus(Array.isArray(query.status) ? query.status[0] : query.status),
     page: parsePositiveInt(query.page) ?? 1,
@@ -65,6 +68,7 @@ export async function loadAnnual(
   };
   const searchParams: AnnualReportsSearchParams = {
     club_id: str(filters.clubId),
+    club_section_id: str(filters.clubSectionId),
     ecclesiastical_year_id: str(filters.ecclesiasticalYearId),
     status: filters.status,
     limit: query.limit ? String(filters.limit) : undefined,

@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { ChevronRight, Download } from "lucide-react";
+import { AlertTriangle, ChevronRight, Download } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { LogoMark } from "@/components/clubs/detail/logo-mark";
 import type { MonthlyBandSection } from "@/components/clubs/detail/monthly-band";
@@ -23,8 +23,11 @@ interface ReportSectionRowsProps {
   onDownload: (cell: ReportCalendarCell, section: ReportCalendarSection) => void;
 }
 
-const ROW =
-  "grid min-h-[30px] w-full grid-cols-[16px_minmax(0,1fr)_auto_auto] items-center gap-1.5 rounded-md px-1.5 py-[3px] text-left";
+const ROW = "grid min-h-[30px] w-full items-center gap-1.5 rounded-md px-1.5 py-[3px] text-left";
+// A row with an action keeps a column for its chevron or download icon; a row
+// without one gives that width to the name, so "Sin informe" does not cut it.
+const WITH_ICON = "grid-cols-[16px_minmax(0,1fr)_auto_16px]";
+const WITHOUT_ICON = "grid-cols-[16px_minmax(0,1fr)_auto]";
 const INTERACTIVE = "transition-colors hover:bg-muted focus-visible:relative focus-visible:z-10";
 
 /**
@@ -79,15 +82,28 @@ export function ReportSectionRows({
                 section.note?.kind === "missing" ? "text-warning-soft-foreground" : "text-muted-foreground",
               )}
             >
-              {section.state === "none" ? "—" : section.state === "missing" ? t("noReport") : note}
+              {section.state === "none" ? (
+                "—"
+              ) : section.state === "missing" ? (
+                // The legend's "Sin informe" mark: the words do not fit beside
+                // a section name in a quarter column, so they go to readers.
+                <span className="inline-flex" title={t("noReport")}>
+                  <AlertTriangle className="size-3.5" aria-hidden="true" />
+                  <span className="sr-only">{t("noReport")}</span>
+                </span>
+              ) : (
+                note
+              )}
             </span>
-            <span className="inline-flex size-4 justify-center text-muted-foreground">
-              {section.state === "report" && canOpen ? (
-                <ChevronRight className="size-4" aria-hidden="true" />
-              ) : section.state === "report" && canDownload ? (
-                <Download className="size-4" aria-hidden="true" />
-              ) : null}
-            </span>
+            {section.state === "report" && (canOpen || (canDownload && clubId !== undefined)) ? (
+              <span className="inline-flex size-4 justify-center text-muted-foreground">
+                {canOpen ? (
+                  <ChevronRight className="size-4" aria-hidden="true" />
+                ) : (
+                  <Download className="size-4" aria-hidden="true" />
+                )}
+              </span>
+            ) : null}
           </>
         );
         const label = `${name}, ${periodName}`;
@@ -97,7 +113,7 @@ export function ReportSectionRows({
               <Link
                 href={`/dashboard/reports/${cell.kind}/${section.id}${clubId !== undefined ? `?club=${clubId}` : ""}`}
                 prefetch={false}
-                className={cn(ROW, INTERACTIVE)}
+                className={cn(ROW, WITH_ICON, INTERACTIVE)}
                 aria-label={t("openSectionReport", { name: label })}
               >
                 {face}
@@ -111,7 +127,7 @@ export function ReportSectionRows({
             <li key={section.sectionId}>
               <button
                 type="button"
-                className={cn(ROW, INTERACTIVE, "disabled:opacity-60")}
+                className={cn(ROW, WITH_ICON, INTERACTIVE, "disabled:opacity-60")}
                 disabled={downloadingKey === key}
                 aria-label={t("downloadSectionReport", { name: label })}
                 onClick={() => onDownload(cell, section)}
@@ -122,7 +138,7 @@ export function ReportSectionRows({
           );
         }
         return (
-          <li key={section.sectionId} className={ROW}>
+          <li key={section.sectionId} className={cn(ROW, WITHOUT_ICON)}>
             {face}
           </li>
         );

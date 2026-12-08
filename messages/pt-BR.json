@@ -14067,6 +14067,8 @@
         "title": "Filtros",
         "club": "Clube",
         "clubAll": "Todos os clubes",
+        "section": "Seção",
+        "sectionAll": "Todas as seções",
         "status": "Status",
         "statusAll": "Todos os status"
       },
@@ -14238,7 +14240,8 @@
         "result": "Resultado do período",
         "totalBalance": "Saldo acumulado no fechamento",
         "transactions": "Movimentos registrados",
-        "openingBalance": "Saldo no início do período"
+        "openingBalance": "Saldo no início do período",
+        "sectionOnly": "Só movimentos de {name}"
       },
       "meetings": {
         "title": "Reuniões e participação",
@@ -14259,7 +14262,7 @@
         "hint": "No ano"
       },
       "narrative": {
-        "title": "O que o clube contou",
+        "title": "O que a seção contou",
         "hint": "Tirado de cada relatório mensal",
         "hintShort": "De cada relatório mensal",
         "empty": "Nenhum relatório mensal do período traz texto.",

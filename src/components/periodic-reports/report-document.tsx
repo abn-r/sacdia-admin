@@ -378,7 +378,11 @@ export function PeriodicReportDocument({
           </KpiStrip>
 
           <div className="grid gap-4 lg:grid-cols-3">
-            <DocCard label={t("finances.title")}>
+            <DocCard
+              label={t("finances.title")}
+              // Movements without a section count for no report, so say whose these are.
+              hint={computed?.section?.name ? t("finances.sectionOnly", { name: computed.section.name }) : undefined}
+            >
               <ValueRows
                 rows={[
                   // Reports computed before per-section reports have no opening balance.
