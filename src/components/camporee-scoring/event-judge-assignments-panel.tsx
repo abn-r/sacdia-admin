@@ -1,10 +1,8 @@
 "use client";
 
 import { useEffect, useMemo, useState, type FormEvent } from "react";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
-  ArrowLeft,
   ChevronRight,
   MoreHorizontal,
   Pencil,
@@ -12,12 +10,18 @@ import {
   Trash2,
   UserPlus,
   UserRound,
-  Users,
 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
-import { RowActions, RowActionsHead } from "@/components/shared/row-actions";
+import {
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetHeader,
+  SheetTitle,
+} from "@/components/ui/sheet";
+import { Group, GroupLabel, StateRow } from "@/components/camporees/camporee-panel-ui";
 import { Label } from "@/components/ui/label";
 import { StatusBadge } from "@/components/ui/status-badge";
 import {
@@ -27,14 +31,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -272,19 +268,6 @@ export function EventJudgeAssignmentsPanel({
     [events],
   );
 
-  const manageJudgesHref = `/dashboard/campamentos/jueces?scope=${
-    isUnionCamporee ? "union" : "local"
-  }&camporeeId=${camporeeId}`;
-
-  const manageJudgesButton = (
-    <Button asChild variant="outline" size="sm" className="shrink-0 gap-1.5">
-      <Link href={manageJudgesHref}>
-        <Users className="size-4" aria-hidden />
-        {t("manageJudges")}
-      </Link>
-    </Button>
-  );
-
   const [selectedEventId, setSelectedEventId] = useState<number | null>(null);
   const [selectedSectionId, setSelectedSectionId] = useState<number | null>(null);
   const [selectedJudgeId, setSelectedJudgeId] = useState<string>("");
@@ -490,411 +473,337 @@ export function EventJudgeAssignmentsPanel({
     );
   }
 
+  const tp = useTranslations("camporees.panel.assign");
+
   if (scoringEvents.length === 0) {
     return (
-      <div className="space-y-6">
-        <header className="flex flex-wrap items-start justify-between gap-3">
-          <div className="space-y-2">
-            <p className="text-xs font-medium text-muted-foreground">
-              {t("eyebrow")}
-            </p>
-            <div className="space-y-1">
-              <h2 className="text-xl font-semibold tracking-tight text-foreground">
-                {t("title")}
-              </h2>
-              <p className="max-w-2xl text-sm text-muted-foreground">
-                {t("listDescription")}
-              </p>
-            </div>
-          </div>
-          {manageJudgesButton}
-        </header>
-        <EmptyState
-          icon={Scale}
-          title={t("emptyEventsTitle")}
-          description={t("emptyEventsDescription")}
-        />
-      </div>
+      <section>
+        <GroupLabel aside={<span className="text-[13px] text-muted-foreground">{tp("hint")}</span>}>
+          {tp("title")}
+        </GroupLabel>
+        <Group>
+          <StateRow icon={Scale} title={t("emptyEventsTitle")} text={t("emptyEventsDescription")} />
+        </Group>
+      </section>
     );
   }
 
-  // ── List: events overview table ────────────────────────────────────────────
-  if (!selectedEventId || !selectedSummary) {
-    return (
-      <div className="space-y-6">
-        <header className="flex flex-wrap items-start justify-between gap-3">
-          <div className="space-y-2">
-            <p className="text-xs font-medium text-muted-foreground">
-              {t("eyebrow")}
-            </p>
-            <div className="space-y-1">
-              <h2 className="text-xl font-semibold tracking-tight text-foreground">
-                {t("title")}
-              </h2>
-              <p className="max-w-2xl text-sm text-muted-foreground">{t("listDescription")}</p>
-            </div>
-          </div>
-          {manageJudgesButton}
-        </header>
+  const sheetOpen = Boolean(selectedEventId && selectedSummary);
 
-        <DataTableShell>
-          <Table>
-            <TableHeader>
-              <TableRow className="hover:bg-transparent">
-                <TableHead>{t("colEvent")}</TableHead>
-                <TableHead className="text-right tabular-nums">{t("colSections")}</TableHead>
-                <TableHead className="text-right tabular-nums">{t("colCovered")}</TableHead>
-                <TableHead className="text-right tabular-nums">{t("colPending")}</TableHead>
-                <TableHead>{t("colPrimaryJudges")}</TableHead>
-                <RowActionsHead />
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {eventSummaries.map((summary) => {
-                const judgesLabel =
-                  summary.primaryJudgeNames.length === 0
-                    ? t("noPrimaryJudges")
-                    : summary.primaryJudgeNames.length <= 2
-                      ? summary.primaryJudgeNames.join(", ")
-                      : t("primaryJudgesMore", {
-                          names: summary.primaryJudgeNames.slice(0, 2).join(", "),
-                          count: summary.primaryJudgeNames.length - 2,
-                        });
-
-                return (
-                  <TableRow
-                    key={summary.event.camporee_event_id}
-                    className={cn(
-                      "cursor-pointer",
-                      summary.pendingSections > 0 && "bg-warning/5",
-                    )}
-                    onClick={() => openEvent(summary.event.camporee_event_id)}
-                  >
-                    <TableCell>
-                      <div className="space-y-0.5">
-                        <p className="font-medium leading-snug">{summary.event.title}</p>
-                        <p className="text-xs text-muted-foreground">
-                          {t("eventAssignmentCount", {
-                            count: summary.activeAssignments.length,
-                          })}
-                        </p>
-                      </div>
-                    </TableCell>
-                    <TableCell className="text-right tabular-nums">
-                      {summary.targets.length}
-                    </TableCell>
-                    <TableCell className="text-right tabular-nums">
-                      {summary.sectionsWithPrimary}
-                    </TableCell>
-                    <TableCell className="text-right tabular-nums">
-                      {summary.pendingSections > 0 ? (
-                        <StatusBadge
-                          intent="warning"
-                          size="xs"
-                          label={String(summary.pendingSections)}
-                        />
-                      ) : (
-                        <span className="text-muted-foreground">0</span>
-                      )}
-                    </TableCell>
-                    <TableCell>
-                      <p
-                        className={cn(
-                          "max-w-[220px] truncate text-sm",
-                          summary.primaryJudgeNames.length === 0 &&
-                            "text-muted-foreground",
-                        )}
-                        title={summary.primaryJudgeNames.join(", ")}
-                      >
-                        {judgesLabel}
-                      </p>
-                    </TableCell>
-                    <TableCell onClick={(event) => event.stopPropagation()}>
-                      <RowActions
-                        label={summary.event.title}
-                        actions={[
-                          {
-                            label: t("openEvent"),
-                            icon: ChevronRight,
-                            onSelect: () => openEvent(summary.event.camporee_event_id),
-                          },
-                        ]}
-                      />
-                    </TableCell>
-                  </TableRow>
-                );
-              })}
-            </TableBody>
-          </Table>
-        </DataTableShell>
-      </div>
-    );
-  }
-
-  // ── Detail: sections × judges for selected event ───────────────────────────
   return (
-    <div className="space-y-8">
-      <header className="space-y-3">
-        <Button
-          type="button"
-          variant="ghost"
-          size="sm"
-          className="-ml-2 w-fit gap-1.5 text-muted-foreground"
-          onClick={backToList}
-        >
-          <ArrowLeft className="size-4" aria-hidden />
-          {t("backToList")}
-        </Button>
-        <div className="space-y-1">
-          <p className="text-xs font-medium text-muted-foreground">
-            {t("eyebrow")}
-          </p>
-          <h2 className="text-xl font-semibold tracking-tight text-foreground">
-            {selectedEvent?.title}
-          </h2>
-          <p className="max-w-2xl text-sm text-muted-foreground">{t("detailDescription")}</p>
+    <section>
+      <GroupLabel aside={<span className="hidden text-[13px] text-muted-foreground sm:inline">{tp("hint")}</span>}>
+        {tp("title")}
+      </GroupLabel>
+      <Group>
+        <div className="hidden grid-cols-[minmax(0,1.2fr)_minmax(0,1.6fr)_1rem] gap-3 px-3.5 py-2 text-xs font-medium text-muted-foreground md:grid">
+          <span>{tp("colEvent")}</span>
+          <span>{tp("colJudges")}</span>
+          <span />
         </div>
-      </header>
-
-      <KpiStrip aria-label={t("statSections")}>
-        <KpiStripItem label={t("statSections")} value={targets.length} />
-        <KpiStripItem label={t("statCovered")} value={sectionsWithPrimary} subline={t("statCoveredHint")} />
-        <KpiStripItem
-          label={t("statPending")}
-          value={pendingSections}
-          subline={t("statPendingHint")}
-          emphasis={pendingSections > 0}
-        />
-      </KpiStrip>
-
-      {actionError && (
-        <p className="text-sm text-destructive" role="alert">
-          {actionError}
-        </p>
-      )}
-
-      <DataTableShell>
-        <div className="grid gap-3 border-b px-4 py-3 text-xs font-medium text-muted-foreground md:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)]">
-          <span>{t("matrixSectionColumn")}</span>
-          <span>{t("matrixJudgesColumn")}</span>
-        </div>
-
-        {targets.length === 0 ? (
-          <div className="p-8">
-            <EmptyState
-              icon={UserPlus}
-              title={t("emptySectionsTitle")}
-              description={t("emptySectionsDescription")}
-              variant="no-results"
-            />
-          </div>
-        ) : (
-          <div className="divide-y divide-border/60">
-            {targets.map((target) => {
-              const sectionAssignments = activeAssignments.filter(
-                (item) => item.club_section_id === target.club_section_id,
-              );
-              const primary = sectionAssignments.find(
-                (item) => item.judge_role === "primary",
-              );
-              const assistants = sectionAssignments.filter(
-                (item) => item.judge_role === "assistant",
-              );
-              const missingPrimary = !primary;
-
-              return (
-                <div
-                  key={target.club_section_id}
-                  className={cn(
-                    "grid gap-4 px-4 py-4 md:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)] md:items-start",
-                    missingPrimary && "bg-warning/5",
-                  )}
-                >
-                  <div className="space-y-1">
-                    <p className="font-medium leading-snug">
-                      {target.club_name ?? t("unknownClub")}
-                    </p>
-                    <p className="text-sm text-muted-foreground">
-                      {target.section_name ??
-                        t("sectionFallback", { id: target.club_section_id })}
-                    </p>
-                    {missingPrimary && (
-                      <StatusBadge
-                        intent="warning"
-                        size="xs"
-                        label={t("missingPrimaryBadge")}
-                      />
-                    )}
-                  </div>
-
-                  <div className="flex flex-col gap-2 lg:flex-row">
-                    <JudgeSlot
-                      label={t("rolePrimary")}
-                      name={
-                        primary
-                          ? getJudgeName(judges, primary.camporee_judge_id)
-                          : undefined
-                      }
-                      role="primary"
-                      empty={!primary}
-                      canEdit={canEdit}
-                      judges={judges}
-                      currentJudgeId={primary?.camporee_judge_id}
-                      busy={isPending}
-                      onAssignRequest={() =>
-                        requestAssign(target.club_section_id, "primary")
-                      }
-                      onReplace={
-                        primary
-                          ? (judgeId) => handleReplace(primary, judgeId, target)
-                          : undefined
-                      }
-                      onRemove={primary ? () => setRemoving(primary) : undefined}
-                    />
-                    {assistants.length > 0 ? (
-                      assistants.map((assistant) => (
-                        <JudgeSlot
-                          key={assistant.camporee_event_judge_assignment_id}
-                          label={t("roleAssistant")}
-                          name={getJudgeName(judges, assistant.camporee_judge_id)}
-                          role="assistant"
-                          canEdit={canEdit}
-                          judges={judges}
-                          currentJudgeId={assistant.camporee_judge_id}
-                          busy={isPending}
-                          onReplace={(judgeId) =>
-                            handleReplace(assistant, judgeId, target)
-                          }
-                          onRemove={() => setRemoving(assistant)}
-                        />
-                      ))
-                    ) : (
-                      <JudgeSlot
-                        label={t("roleAssistant")}
-                        role="assistant"
-                        empty
-                        canEdit={canEdit}
-                        judges={judges}
-                        busy={isPending}
-                        onAssignRequest={() =>
-                          requestAssign(target.club_section_id, "assistant")
-                        }
-                      />
-                    )}
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        )}
-      </DataTableShell>
-
-      {canEdit && (
-        <div>
-          <div className="rounded-xl bg-card p-5 shadow-card">
-            <div className="mb-4 space-y-1">
-              <p className="text-sm font-medium">{t("assignFormTitle")}</p>
-              <p className="text-sm text-muted-foreground">{t("assignFormDescription")}</p>
-            </div>
-
-            <form onSubmit={handleAssignSubmit} className="space-y-4">
-              <input type="hidden" name="camporee_id" value={camporeeId} />
-              <input
-                type="hidden"
-                name="is_union"
-                value={isUnionCamporee ? "true" : "false"}
-              />
-              <input type="hidden" name="event_id" value={selectedEventId} />
-              <input
-                type="hidden"
-                name="club_section_id"
-                value={selectedSectionId ?? ""}
-              />
-              <input type="hidden" name="judge_role" value={selectedRole} />
-              <input type="hidden" name="camporee_judge_id" value={selectedJudgeId} />
-
-              <div className="grid gap-4 md:grid-cols-3">
-                <div className="space-y-2">
-                  <Label htmlFor="assignment-section">{t("sectionLabel")}</Label>
-                  <Select
-                    value={selectedSectionId ? String(selectedSectionId) : ""}
-                    onValueChange={(value) =>
-                      setSelectedSectionId(value ? Number(value) : null)
-                    }
-                  >
-                    <SelectTrigger id="assignment-section" className="w-full">
-                      <SelectValue placeholder={t("selectPlaceholder")} />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {targets.map((target) => (
-                        <SelectItem
-                          key={target.club_section_id}
-                          value={String(target.club_section_id)}
-                        >
-                          {target.club_name ?? t("unknownClub")} ·{" "}
-                          {target.section_name ??
-                            t("sectionFallback", { id: target.club_section_id })}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                </div>
-
-                <div className="space-y-2">
-                  <Label htmlFor="assignment-judge">{t("judgeLabel")}</Label>
-                  <Select value={selectedJudgeId} onValueChange={setSelectedJudgeId}>
-                    <SelectTrigger id="assignment-judge" className="w-full">
-                      <SelectValue placeholder={t("selectPlaceholder")} />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {judges.map((judge) => (
-                        <SelectItem
-                          key={judge.camporee_judge_id}
-                          value={judge.camporee_judge_id}
-                        >
-                          {judge.name || judge.user_id}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                </div>
-
-                <div className="space-y-2">
-                  <Label htmlFor="assignment-role">{t("roleLabel")}</Label>
-                  <Select
-                    value={selectedRole}
-                    onValueChange={(value) =>
-                      setSelectedRole(value as CamporeeJudgeRole)
-                    }
-                  >
-                    <SelectTrigger id="assignment-role" className="w-full">
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="primary">{t("rolePrimary")}</SelectItem>
-                      <SelectItem value="assistant">{t("roleAssistant")}</SelectItem>
-                    </SelectContent>
-                  </Select>
-                </div>
-              </div>
-
-              <div className="flex flex-wrap items-center gap-3">
-                <Button
-                  type="submit"
-                  loading={isPending}
-                  disabled={primaryConflict || !selectedSectionId || !selectedJudgeId}
-                  className="rounded-full px-6"
-                >
-                  {t("assignButton")}
-                </Button>
-                {primaryConflict && (
-                  <p className="text-sm text-destructive">{t("primaryConflict")}</p>
+        {eventSummaries.map((summary) => {
+          const gaps = summary.pendingSections;
+          const none = summary.sectionsWithPrimary === 0;
+          const names = summary.primaryJudgeNames.join(", ");
+          return (
+            <button
+              key={summary.event.camporee_event_id}
+              type="button"
+              onClick={() => openEvent(summary.event.camporee_event_id)}
+              className="grid w-full grid-cols-[minmax(0,1fr)_1rem] items-center gap-3 px-3.5 py-2.5 text-left text-sm outline-none transition-colors hover:bg-muted/50 focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:ring-inset md:grid-cols-[minmax(0,1.2fr)_minmax(0,1.6fr)_1rem]"
+            >
+              <span className="min-w-0">
+                <span className="block truncate font-medium">{summary.event.title}</span>
+                <span className="block truncate text-[13px] text-muted-foreground">
+                  {tp("eventMeta", {
+                    rubrics: summary.event.rubrics?.length ?? 0,
+                    points: summary.event.max_points,
+                  })}
+                </span>
+              </span>
+              <span className="col-span-2 row-start-2 flex min-w-0 items-center gap-2 md:col-span-1 md:row-start-auto">
+                {gaps === 0 && summary.targets.length > 0 ? (
+                  <StatusBadge intent="success" size="xs" label={tp("coverageAll")} />
+                ) : none ? (
+                  <StatusBadge intent="destructive" size="xs" label={tp("coverageNone")} />
+                ) : (
+                  <StatusBadge intent="warning" size="xs" label={tp("coverageGaps", { count: gaps })} />
                 )}
+                <span className="truncate text-[13px] text-muted-foreground" title={names}>
+                  {names}
+                </span>
+              </span>
+              <ChevronRight className="size-4 text-muted-foreground md:col-start-3" aria-hidden />
+            </button>
+          );
+        })}
+      </Group>
+
+      <Sheet open={sheetOpen} onOpenChange={(open) => !open && backToList()}>
+        <SheetContent side="right" className="gap-0 overflow-y-auto sm:max-w-2xl">
+          <SheetHeader>
+            <SheetTitle>{tp("sheetTitle", { event: selectedEvent?.title ?? "" })}</SheetTitle>
+            <SheetDescription>{t("detailDescription")}</SheetDescription>
+            <div className="flex flex-wrap gap-2 pt-1">
+              <StatusBadge
+                intent={pendingSections === 0 && targets.length > 0 ? "success" : "warning"}
+                size="xs"
+                label={
+                  pendingSections === 0 && targets.length > 0
+                    ? tp("coverageAll")
+                    : tp("coverageGaps", { count: pendingSections })
+                }
+              />
+            </div>
+          </SheetHeader>
+          <div className="space-y-6 px-4 pb-6">
+            <KpiStrip aria-label={t("statSections")}>
+              <KpiStripItem label={t("statSections")} value={targets.length} />
+              <KpiStripItem
+                label={t("statCovered")}
+                value={sectionsWithPrimary}
+                subline={t("statCoveredHint")}
+              />
+              <KpiStripItem
+                label={t("statPending")}
+                value={pendingSections}
+                subline={t("statPendingHint")}
+                emphasis={pendingSections > 0}
+              />
+            </KpiStrip>
+
+            {actionError && (
+              <p className="text-sm text-destructive" role="alert">
+                {actionError}
+              </p>
+            )}
+
+            <DataTableShell>
+              <div className="grid gap-3 border-b px-4 py-3 text-xs font-medium text-muted-foreground md:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)]">
+                <span>{t("matrixSectionColumn")}</span>
+                <span>{t("matrixJudgesColumn")}</span>
               </div>
-            </form>
+
+              {targets.length === 0 ? (
+                <div className="p-8">
+                  <EmptyState
+                    icon={UserPlus}
+                    title={t("emptySectionsTitle")}
+                    description={t("emptySectionsDescription")}
+                    variant="no-results"
+                  />
+                </div>
+              ) : (
+                <div className="divide-y divide-border/60">
+                  {targets.map((target) => {
+                    const sectionAssignments = activeAssignments.filter(
+                      (item) => item.club_section_id === target.club_section_id,
+                    );
+                    const primary = sectionAssignments.find(
+                      (item) => item.judge_role === "primary",
+                    );
+                    const assistants = sectionAssignments.filter(
+                      (item) => item.judge_role === "assistant",
+                    );
+                    const missingPrimary = !primary;
+
+                    return (
+                      <div
+                        key={target.club_section_id}
+                        className={cn(
+                          "grid gap-4 px-4 py-4 md:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)] md:items-start",
+                          missingPrimary && "bg-warning/5",
+                        )}
+                      >
+                        <div className="space-y-1">
+                          <p className="font-medium leading-snug">
+                            {target.club_name ?? t("unknownClub")}
+                          </p>
+                          <p className="text-sm text-muted-foreground">
+                            {target.section_name ??
+                              t("sectionFallback", { id: target.club_section_id })}
+                          </p>
+                          {missingPrimary && (
+                            <StatusBadge
+                              intent="warning"
+                              size="xs"
+                              label={t("missingPrimaryBadge")}
+                            />
+                          )}
+                        </div>
+
+                        <div className="flex flex-col gap-2 lg:flex-row">
+                          <JudgeSlot
+                            label={t("rolePrimary")}
+                            name={
+                              primary
+                                ? getJudgeName(judges, primary.camporee_judge_id)
+                                : undefined
+                            }
+                            role="primary"
+                            empty={!primary}
+                            canEdit={canEdit}
+                            judges={judges}
+                            currentJudgeId={primary?.camporee_judge_id}
+                            busy={isPending}
+                            onAssignRequest={() =>
+                              requestAssign(target.club_section_id, "primary")
+                            }
+                            onReplace={
+                              primary
+                                ? (judgeId) => handleReplace(primary, judgeId, target)
+                                : undefined
+                            }
+                            onRemove={primary ? () => setRemoving(primary) : undefined}
+                          />
+                          {assistants.length > 0 ? (
+                            assistants.map((assistant) => (
+                              <JudgeSlot
+                                key={assistant.camporee_event_judge_assignment_id}
+                                label={t("roleAssistant")}
+                                name={getJudgeName(judges, assistant.camporee_judge_id)}
+                                role="assistant"
+                                canEdit={canEdit}
+                                judges={judges}
+                                currentJudgeId={assistant.camporee_judge_id}
+                                busy={isPending}
+                                onReplace={(judgeId) =>
+                                  handleReplace(assistant, judgeId, target)
+                                }
+                                onRemove={() => setRemoving(assistant)}
+                              />
+                            ))
+                          ) : (
+                            <JudgeSlot
+                              label={t("roleAssistant")}
+                              role="assistant"
+                              empty
+                              canEdit={canEdit}
+                              judges={judges}
+                              busy={isPending}
+                              onAssignRequest={() =>
+                                requestAssign(target.club_section_id, "assistant")
+                              }
+                            />
+                          )}
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+            </DataTableShell>
+
+            {canEdit && (
+              <div>
+                <div className="rounded-xl bg-card p-5 shadow-card">
+                  <div className="mb-4 space-y-1">
+                    <p className="text-sm font-medium">{t("assignFormTitle")}</p>
+                    <p className="text-sm text-muted-foreground">{t("assignFormDescription")}</p>
+                  </div>
+
+                  <form onSubmit={handleAssignSubmit} className="space-y-4">
+                    <input type="hidden" name="camporee_id" value={camporeeId} />
+                    <input
+                      type="hidden"
+                      name="is_union"
+                      value={isUnionCamporee ? "true" : "false"}
+                    />
+                    <input type="hidden" name="event_id" value={selectedEventId ?? ""} />
+                    <input
+                      type="hidden"
+                      name="club_section_id"
+                      value={selectedSectionId ?? ""}
+                    />
+                    <input type="hidden" name="judge_role" value={selectedRole} />
+                    <input type="hidden" name="camporee_judge_id" value={selectedJudgeId} />
+
+                    <div className="grid gap-4 md:grid-cols-3">
+                      <div className="space-y-2">
+                        <Label htmlFor="assignment-section">{t("sectionLabel")}</Label>
+                        <Select
+                          value={selectedSectionId ? String(selectedSectionId) : ""}
+                          onValueChange={(value) =>
+                            setSelectedSectionId(value ? Number(value) : null)
+                          }
+                        >
+                          <SelectTrigger id="assignment-section" className="w-full">
+                            <SelectValue placeholder={t("selectPlaceholder")} />
+                          </SelectTrigger>
+                          <SelectContent>
+                            {targets.map((target) => (
+                              <SelectItem
+                                key={target.club_section_id}
+                                value={String(target.club_section_id)}
+                              >
+                                {target.club_name ?? t("unknownClub")} ·{" "}
+                                {target.section_name ??
+                                  t("sectionFallback", { id: target.club_section_id })}
+                              </SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
+                      </div>
+
+                      <div className="space-y-2">
+                        <Label htmlFor="assignment-judge">{t("judgeLabel")}</Label>
+                        <Select value={selectedJudgeId} onValueChange={setSelectedJudgeId}>
+                          <SelectTrigger id="assignment-judge" className="w-full">
+                            <SelectValue placeholder={t("selectPlaceholder")} />
+                          </SelectTrigger>
+                          <SelectContent>
+                            {judges.map((judge) => (
+                              <SelectItem
+                                key={judge.camporee_judge_id}
+                                value={judge.camporee_judge_id}
+                              >
+                                {judge.name || judge.user_id}
+                              </SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
+                      </div>
+
+                      <div className="space-y-2">
+                        <Label htmlFor="assignment-role">{t("roleLabel")}</Label>
+                        <Select
+                          value={selectedRole}
+                          onValueChange={(value) =>
+                            setSelectedRole(value as CamporeeJudgeRole)
+                          }
+                        >
+                          <SelectTrigger id="assignment-role" className="w-full">
+                            <SelectValue />
+                          </SelectTrigger>
+                          <SelectContent>
+                            <SelectItem value="primary">{t("rolePrimary")}</SelectItem>
+                            <SelectItem value="assistant">{t("roleAssistant")}</SelectItem>
+                          </SelectContent>
+                        </Select>
+                      </div>
+                    </div>
+
+                    <div className="flex flex-wrap items-center gap-3">
+                      <Button
+                        type="submit"
+                        loading={isPending}
+                        disabled={primaryConflict || !selectedSectionId || !selectedJudgeId}
+                        className="rounded-full px-6"
+                      >
+                        {t("assignButton")}
+                      </Button>
+                      {primaryConflict && (
+                        <p className="text-sm text-destructive">{t("primaryConflict")}</p>
+                      )}
+                    </div>
+                  </form>
+                </div>
+              </div>
+            )}
+
           </div>
-        </div>
-      )}
+        </SheetContent>
+      </Sheet>
 
       <ConfirmDialog
         open={removing !== null}
@@ -920,6 +829,6 @@ export function EventJudgeAssignmentsPanel({
           setRemoving(null);
         }}
       />
-    </div>
+    </section>
   );
 }

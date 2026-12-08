@@ -1,9 +1,7 @@
 "use client";
 
-import { useState } from "react";
 import { Users } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import {
   Table,
@@ -13,31 +11,17 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { ConfirmDialog } from "@/components/shared/confirm-dialog";
 import { DataTableShell } from "@/components/shared/data-table-shell";
 import { EmptyState } from "@/components/shared/empty-state";
 import { ExceptionStatus } from "@/components/shared/exception-status";
-import { ReasonDialog } from "@/components/shared/reason-dialog";
 import { RowActions, RowActionsHead } from "@/components/shared/row-actions";
+import type { CamporeeClub, CamporeeMember, PendingApprovals } from "@/lib/api/camporees";
 import {
-  approveCamporeeClub,
-  approveCamporeeMember,
-  approveUnionCamporeeClub,
-  approveUnionCamporeeMember,
-  rejectCamporeeClub,
-  rejectCamporeeMember,
-  rejectUnionCamporeeClub,
-  rejectUnionCamporeeMember,
-  type CamporeeClub,
-  type CamporeeMember,
-  type PendingApprovals,
-} from "@/lib/api/camporees";
+  usePendingDecisions,
+  type PendingTarget as Target,
+} from "@/components/camporees/camporee-pending-decisions";
 import { normalizeCamporeeClubs } from "@/lib/camporees/club-display";
 import { normalizeCamporeeMembers } from "@/lib/camporees/member-display";
-
-type Target =
-  | { type: "member"; row: CamporeeMember; name: string }
-  | { type: "club"; row: CamporeeClub; name: string };
 
 type InsuranceKey = "verified" | "pending" | "expired" | "none";
 
@@ -55,6 +39,11 @@ export interface CamporeePendingQueueProps {
   pending: PendingApprovals;
   /** Called after an approval or rejection so counts and lists refresh. */
   onChanged: () => void;
+  /**
+   * Who may approve or reject. Late approvals of a local camporee belong to
+   * its organizer (union and division only read them); default true.
+   */
+  canDecide?: boolean;
 }
 
 /**
@@ -67,13 +56,16 @@ export function CamporeePendingQueue({
   isUnionCamporee,
   pending,
   onChanged,
+  canDecide = true,
 }: CamporeePendingQueueProps) {
   const t = useTranslations("evaluation.camporees.pending");
   const tm = useTranslations("camporees.membersPanel");
-  const tc = useTranslations("camporees");
   const tcl = useTranslations("camporees.clubsPanel");
-  const [approving, setApproving] = useState<Target | null>(null);
-  const [rejecting, setRejecting] = useState<Target | null>(null);
+  const { requestApprove, requestReject, dialogs } = usePendingDecisions({
+    camporeeId,
+    isUnionCamporee,
+    onChanged,
+  });
 
   const members = normalizeCamporeeMembers(pending.members).map(
     (row): Target => ({ type: "member", row, name: row.name?.trim() || row.user_id }),
@@ -93,68 +85,18 @@ export function CamporeePendingQueue({
     none: tm("insuranceNone"),
   };
 
-  async function approve(target: Target) {
-    try {
-      if (target.type === "member") {
-        const id = target.row.camporee_member_id;
-        if (!id) throw new Error(tm("errorNoMemberId"));
-        if (isUnionCamporee) await approveUnionCamporeeMember(camporeeId, id);
-        else await approveCamporeeMember(camporeeId, id);
-      } else if (isUnionCamporee) {
-        await approveUnionCamporeeClub(camporeeId, target.row.camporee_club_id);
-      } else {
-        await approveCamporeeClub(camporeeId, target.row.camporee_club_id);
-      }
-    } catch (error) {
-      throw new Error(
-        error instanceof Error && error.message.trim()
-          ? error.message
-          : target.type === "member"
-            ? tc("errors.approve_member")
-            : tc("errors.approve_club"),
-      );
-    }
-    toast.success(
-      target.type === "member"
-        ? tm("approvedWithName", { name: target.name })
-        : tcl("approvedWithName", { name: target.name }),
-    );
-    onChanged();
-  }
-
-  async function reject(target: Target, reason: string) {
-    try {
-      const payload = { rejection_reason: reason };
-      if (target.type === "member") {
-        const id = target.row.camporee_member_id;
-        if (!id) throw new Error(tm("errorNoMemberId"));
-        if (isUnionCamporee) await rejectUnionCamporeeMember(camporeeId, id, payload);
-        else await rejectCamporeeMember(camporeeId, id, payload);
-      } else if (isUnionCamporee) {
-        await rejectUnionCamporeeClub(camporeeId, target.row.camporee_club_id, payload);
-      } else {
-        await rejectCamporeeClub(camporeeId, target.row.camporee_club_id, payload);
-      }
-    } catch (error) {
-      toast.error(error instanceof Error && error.message.trim() ? error.message : t("rejectFailed"));
-      return;
-    }
-    toast.success(t("rejected", { name: target.name }));
-    setRejecting(null);
-    onChanged();
-  }
-
   if (members.length === 0 && clubs.length === 0) {
     return <EmptyState icon={Users} title={t("emptyTitle")} description={t("emptyDescription")} />;
   }
 
   function decisionButtons(target: Target) {
+    if (!canDecide) return null;
     return (
       <>
-        <Button variant="outline" size="sm" onClick={() => setRejecting(target)}>
+        <Button variant="outline" size="sm" onClick={() => requestReject(target)}>
           {t("reject")}
         </Button>
-        <Button size="sm" onClick={() => setApproving(target)}>
+        <Button size="sm" onClick={() => requestApprove(target)}>
           {t("approve")}
         </Button>
       </>
@@ -261,31 +203,7 @@ export function CamporeePendingQueue({
         </section>
       )}
 
-      <ConfirmDialog
-        open={approving !== null}
-        onOpenChange={(open) => {
-          if (!open) setApproving(null);
-        }}
-        title={t("approveTitle", { name: approving?.name ?? "" })}
-        description={t("approveDescription")}
-        confirmLabel={t("approve")}
-        onConfirm={async () => {
-          if (approving) await approve(approving);
-        }}
-      />
-
-      <ReasonDialog
-        open={rejecting !== null}
-        onOpenChange={(open) => {
-          if (!open) setRejecting(null);
-        }}
-        title={t("rejectTitle", { name: rejecting?.name ?? "" })}
-        description={t("rejectDescription")}
-        confirmLabel={t("reject")}
-        onConfirm={async (reason) => {
-          if (rejecting) await reject(rejecting, reason);
-        }}
-      />
+      {dialogs}
     </div>
   );
 }

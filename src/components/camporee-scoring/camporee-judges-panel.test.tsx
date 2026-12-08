@@ -195,8 +195,7 @@ const judgeCandidates: CamporeeJudgeCandidate[] = [
 
 async function openEventFromMenu() {
   const user = userEvent.setup();
-  await user.click(screen.getByRole("button", { name: /Acciones de/ }));
-  await user.click(await screen.findByRole("menuitem", { name: "Abrir" }));
+  await user.click(screen.getByRole("button", { name: /Nudos/ }));
 }
 
 describe("CamporeeJudgesPanel", () => {
@@ -730,8 +729,7 @@ describe("EventJudgeAssignmentsPanel removal confirmation", () => {
       </NextIntlClientProvider>,
     );
 
-    await user.click(screen.getByRole("button", { name: /Acciones de/ }));
-    await user.click(await screen.findByRole("menuitem", { name: "Abrir" }));
+    await user.click(screen.getByRole("button", { name: /Nudos/ }));
     await user.click(screen.getByLabelText("Editar asignación"));
     await user.click(screen.getByRole("menuitem", { name: "Quitar" }));
 

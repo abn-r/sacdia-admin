@@ -1,67 +1,99 @@
 import type { CamporeeKind } from "@/lib/camporees/normalize";
 
-export const CAMPOREE_GROUPS = [
-  "summary",
-  "registrations",
-  "money",
-  "program",
-  "scores",
+/**
+ * Tabs of the camporee detail (`?tab=`). `ahora` is the default and changes
+ * with the phase; the rest are stable areas of work.
+ */
+export const CAMPOREE_TABS = [
+  "ahora",
+  "inscripciones",
+  "programa",
+  "logistica",
+  "puntuacion",
+  "datos",
 ] as const;
-export type CamporeeGroup = (typeof CAMPOREE_GROUPS)[number];
-
-export const CAMPOREE_GROUP_VIEWS = {
-  summary: [],
-  registrations: ["pending", "members", "clubs"],
-  money: ["payments", "orders", "merchandise", "supplies"],
-  program: ["events", "staff"],
-  scores: ["judges", "entry", "results"],
-} as const satisfies Record<CamporeeGroup, readonly string[]>;
-
-export type CamporeeViewOf<G extends CamporeeGroup> =
-  (typeof CAMPOREE_GROUP_VIEWS)[G][number];
-
-export type CamporeeLocation = { group: CamporeeGroup; view: string | null };
+export type CamporeeTab = (typeof CAMPOREE_TABS)[number];
 
 /**
- * The detail used to have 12 flat tabs. Links and redirects written for them
- * (`?tab=events`, `?tab=payments`…) still land on the right group and view.
+ * Views inside a tab (`?view=`). The first one is the mockup composition; the
+ * rest are the detailed panels that were already there, kept reachable.
  */
-const LEGACY_TABS: Record<string, CamporeeLocation> = {
-  info: { group: "summary", view: null },
-  members: { group: "registrations", view: "members" },
-  clubs: { group: "registrations", view: "clubs" },
-  payments: { group: "money", view: "payments" },
-  "payment-orders": { group: "money", view: "orders" },
-  "merchandise-orders": { group: "money", view: "merchandise" },
-  supplies: { group: "money", view: "supplies" },
-  events: { group: "program", view: "events" },
-  staff: { group: "program", view: "staff" },
-  judges: { group: "scores", view: "judges" },
-  scores: { group: "scores", view: "entry" },
-  ranking: { group: "scores", view: "results" },
+export const CAMPOREE_TAB_VIEWS = {
+  ahora: [],
+  inscripciones: ["summary", "pending", "members", "clubs", "payments"],
+  programa: ["agenda", "staff"],
+  logistica: ["summary", "merchandise", "orders"],
+  puntuacion: [],
+  datos: [],
+} as const satisfies Record<CamporeeTab, readonly string[]>;
+
+export type CamporeeViewOf<T extends CamporeeTab> = (typeof CAMPOREE_TAB_VIEWS)[T][number];
+
+export type CamporeeLocation = { tab: CamporeeTab; view: string | null };
+
+const loc = (tab: CamporeeTab, view: string | null = null): CamporeeLocation => ({ tab, view });
+
+/**
+ * The detail went from 12 flat tabs, to 5 groups, to the 6 tabs of today.
+ * Links and redirects written for any earlier value keep landing on the right
+ * tab and view. Group values depend on the old `?view=`.
+ */
+const LEGACY_GROUPS: Record<string, (view: string | null) => CamporeeLocation> = {
+  summary: () => loc("ahora"),
+  registrations: (view) =>
+    view === "pending" || view === "members" || view === "clubs"
+      ? loc("inscripciones", view)
+      : loc("inscripciones", "summary"),
+  // `money` used to open on payments, so a bare `?tab=money` is still payments.
+  money: (view) => {
+    if (view === "orders" || view === "merchandise") return loc("logistica", view);
+    if (view === "supplies") return loc("logistica", "summary");
+    return loc("inscripciones", "payments");
+  },
+  program: (view) => (view === "staff" ? loc("programa", "staff") : loc("programa", "agenda")),
+  scores: () => loc("puntuacion"),
 };
 
-export function defaultViewOf(group: CamporeeGroup): string | null {
-  return CAMPOREE_GROUP_VIEWS[group][0] ?? null;
+const LEGACY_TABS: Record<string, CamporeeLocation> = {
+  info: loc("ahora"),
+  members: loc("inscripciones", "members"),
+  clubs: loc("inscripciones", "clubs"),
+  payments: loc("inscripciones", "payments"),
+  "payment-orders": loc("logistica", "orders"),
+  "merchandise-orders": loc("logistica", "merchandise"),
+  supplies: loc("logistica", "summary"),
+  events: loc("programa", "agenda"),
+  staff: loc("programa", "staff"),
+  judges: loc("puntuacion"),
+  scores: loc("puntuacion"),
+  ranking: loc("puntuacion"),
+};
+
+export function isCamporeeTab(value: unknown): value is CamporeeTab {
+  return typeof value === "string" && (CAMPOREE_TABS as readonly string[]).includes(value);
 }
 
-/** Resolves `?tab=&view=` (new or legacy values) to a valid group and view. */
+export function defaultViewOf(tab: CamporeeTab): string | null {
+  return CAMPOREE_TAB_VIEWS[tab][0] ?? null;
+}
+
+function legacyLocation(value: string, view: string | null): CamporeeLocation | null {
+  const group = LEGACY_GROUPS[value];
+  if (group) return group(view);
+  return LEGACY_TABS[value] ?? null;
+}
+
+/** Resolves `?tab=&view=` (new or legacy values) to a valid tab and view. */
 export function resolveCamporeeLocation(
   tab: string | null | undefined,
   view?: string | null,
 ): CamporeeLocation {
   const value = tab?.trim() ?? "";
-  if ((CAMPOREE_GROUPS as readonly string[]).includes(value)) {
-    const group = value as CamporeeGroup;
-    const views = CAMPOREE_GROUP_VIEWS[group] as readonly string[];
-    return {
-      group,
-      view: view && views.includes(view) ? view : defaultViewOf(group),
-    };
+  if (isCamporeeTab(value)) {
+    const views = CAMPOREE_TAB_VIEWS[value] as readonly string[];
+    return { tab: value, view: view && views.includes(view) ? view : defaultViewOf(value) };
   }
-  const legacy = LEGACY_TABS[value];
-  if (legacy) return legacy;
-  return { group: "summary", view: null };
+  return legacyLocation(value, view?.trim() || null) ?? loc("ahora");
 }
 
 export function camporeeBasePath(kind: CamporeeKind, id: number | string): string {
@@ -70,26 +102,25 @@ export function camporeeBasePath(kind: CamporeeKind, id: number | string): strin
     : `/dashboard/campamentos/${id}`;
 }
 
-/** Detail URL for a group (and view). The summary is the bare path. */
-export function camporeeGroupHref(
+/** Detail URL for a tab (and view). `ahora` is the bare path. */
+export function camporeeTabHref(
   kind: CamporeeKind,
   id: number | string,
-  group: CamporeeGroup,
+  tab: CamporeeTab,
   view?: string | null,
 ): string {
   const base = camporeeBasePath(kind, id);
-  if (group === "summary") return base;
-  const params = new URLSearchParams({ tab: group });
-  if (view && view !== defaultViewOf(group)) params.set("view", view);
-  return `${base}?${params.toString()}`;
+  const params = new URLSearchParams();
+  if (tab !== "ahora") params.set("tab", tab);
+  if (view && view !== defaultViewOf(tab)) params.set("view", view);
+  const query = params.toString();
+  return query ? `${base}?${query}` : base;
 }
 
-const GROUP_SET = new Set<string>(CAMPOREE_GROUPS);
-
 /**
- * `?tab=events`-style URLs from before the grouping. Returns the canonical URL
- * (keeping every other parameter, e.g. the event filters) or `null` when the
- * URL is already canonical.
+ * Non-canonical `?tab=` values (old flat tabs, old groups). Returns the
+ * canonical URL (keeping every other parameter, e.g. the event filters) or
+ * `null` when the URL is already canonical or unknown.
  */
 export function legacyDetailRedirect(
   kind: CamporeeKind,
@@ -97,16 +128,17 @@ export function legacyDetailRedirect(
   searchParams: Record<string, string | string[] | undefined>,
 ): string | null {
   const tab = typeof searchParams.tab === "string" ? searchParams.tab : undefined;
-  if (!tab || GROUP_SET.has(tab) || !(tab in LEGACY_TABS)) return null;
-  const target = LEGACY_TABS[tab];
+  if (!tab || isCamporeeTab(tab)) return null;
+  const view = typeof searchParams.view === "string" ? searchParams.view : null;
+  const target = legacyLocation(tab, view);
   if (!target) return null;
   const params = new URLSearchParams();
   for (const [key, value] of Object.entries(searchParams)) {
     if (key === "tab" || key === "view" || typeof value !== "string") continue;
     params.set(key, value);
   }
-  if (target.group !== "summary") params.set("tab", target.group);
-  if (target.view && target.view !== defaultViewOf(target.group)) params.set("view", target.view);
+  if (target.tab !== "ahora") params.set("tab", target.tab);
+  if (target.view && target.view !== defaultViewOf(target.tab)) params.set("view", target.view);
   const base = camporeeBasePath(kind, id);
   const query = params.toString();
   return query ? `${base}?${query}` : base;

@@ -3734,9 +3734,8 @@
       "service_credentials_review": "Comprovantes de aconselhamento",
       "club_enrollments_review": "Registros anuais",
       "role_requirements": "Requisitos de cargos",
-      "campamentos_plantillas": "Modelos",
-      "campamentos_judges": "Juízes",
-      "campamentos_pedidos_catalogo": "Catálogo de pedidos",
+      "campamentos_plantillas": "Modelos de eventos",
+      "campamentos_pedidos_catalogo": "Catálogo de itens",
       "campamentos_pedidos_bandeja": "Caixa de pedidos",
       "notifications_categories": "Categorias",
       "catalogs_certifications": "Certificações GM",
@@ -3781,7 +3780,7 @@
       "reports_quarterly": "Relatórios trimestrais",
       "reports_annual": "Relatórios anuais",
       "campamentos": "Acampamentos",
-      "campamentos_list": "Lista",
+      "campamentos_list": "Camporees",
       "campamentos_list_local": "Campo local",
       "campamentos_list_union": "União",
       "materials": "Materiais",
@@ -7740,6 +7739,277 @@
     "success": {
       "member_registered": "Membro registrado",
       "member_removed": "Membro removido"
+    },
+    "phase": {
+      "label": {
+        "preparation": "Preparação",
+        "registration_open": "Inscrição aberta",
+        "registration_closed": "Inscrição encerrada",
+        "in_progress": "Em andamento",
+        "finished": "Concluído"
+      },
+      "help": {
+        "preparation": "Dados, locais, equipe e eventos. Os clubes ainda não podem se inscrever.",
+        "registration_open": "Os diretores inscrevem sua seção e emitem ordens de pagamento de seus membros.",
+        "registration_closed": "As seções ficam congeladas. Agora se atribuem juízes e rubricas.",
+        "in_progress": "Os juízes avaliam pelo app; o campo entrega pedidos e suprimentos.",
+        "finished": "Somente consulta: resultados, classificação e movimentações."
+      },
+      "chipAria": "Fase: {phase}. Ver todas as fases",
+      "sheetTitle": "Fases do camporee",
+      "sheetDescription": "A fase é calculada com as datas, no fuso horário do camporee.",
+      "now": "Agora",
+      "footnote": "O encerramento manual da inscrição prevalece sobre a data. Só é possível reabrir se ainda não houver juízes atribuídos nem pontuações.",
+      "since": "Desde {date}",
+      "until": "Até {date}",
+      "range": "{start} – {end}"
+    },
+    "hub": {
+      "filterLabel": "Filtrar por fase",
+      "filterCurrent": "Próximos e em andamento",
+      "filterDone": "Concluídos",
+      "filterAll": "Todos",
+      "scopeLabel": "Âmbito",
+      "scopeAll": "Locais e de união",
+      "scopeLocal": "Somente locais",
+      "scopeUnion": "Somente de união",
+      "searchLabel": "Buscar camporee",
+      "searchPlaceholder": "Buscar por nome ou local",
+      "colCamporee": "Camporee",
+      "colOrganizer": "Organiza",
+      "colDates": "Datas",
+      "colSections": "Seções",
+      "colPhase": "Fase",
+      "colEnrolled": "Inscritos",
+      "colPending": "A atender",
+      "colOpen": "Abrir",
+      "fieldsCount": "{count} campos",
+      "sectionsCount": "{count, plural, one {# seção} other {# seções}}",
+      "peopleCount": "{count, plural, one {# pessoa} other {# pessoas}}",
+      "pendingTitle": "A atender",
+      "groupInProgress": "Em andamento",
+      "groupRegistration": "Inscrição",
+      "groupPreparation": "Preparação",
+      "groupFinished": "Concluídos",
+      "loading": "Carregando camporees",
+      "emptyTitle": "Ainda não há camporees",
+      "emptyDescription": "Quando seu campo ou sua união criar um, ele aparecerá aqui com sua fase e seus inscritos.",
+      "noResultsTitle": "Nenhum camporee corresponde",
+      "noResultsDescription": "Tente outro nome ou remova os filtros.",
+      "clearFilters": "Remover filtros",
+      "errorTitle": "Não foi possível carregar os camporees",
+      "partialLocal": "Não foi possível carregar os camporees locais. A lista está incompleta.",
+      "partialUnion": "Não foi possível carregar os camporees de união. A lista está incompleta.",
+      "newCamporee": "Novo camporee",
+      "newLocal": "Camporee local",
+      "newUnion": "Camporee de união",
+      "readOnlyLead": "Somente leitura.",
+      "readOnlyBody": "Este camporee é organizado por {owner}; você pode consultá-lo, mas não editá-lo."
+    },
+    "panel": {
+      "tabs": {
+        "ahora": "Agora",
+        "inscripciones": "Inscrições",
+        "programa": "Programação",
+        "logistica": "Logística",
+        "puntuacion": "Pontuação",
+        "datos": "Dados"
+      },
+      "views": {
+        "summary": "Resumo",
+        "pending": "Para aprovar",
+        "members": "Membros",
+        "clubs": "Seções",
+        "payments": "Pagamentos",
+        "agenda": "Agenda",
+        "staff": "Equipe",
+        "merchandise": "Pedidos",
+        "orders": "Ordens de pagamento"
+      },
+      "lead": {
+        "preparation": {
+          "title": "Preparação",
+          "sub": "A inscrição abre em {date}",
+          "subNoDate": "Defina as datas para abrir a inscrição"
+        },
+        "registration_open": {
+          "title": "Inscrição aberta",
+          "sub": "Encerra em {date} · {count, plural, one {# seção inscrita} other {# seções inscritas}}",
+          "subNoDate": "{count, plural, one {# seção inscrita} other {# seções inscritas}}"
+        },
+        "registration_closed": {
+          "title": "Inscrição encerrada",
+          "sub": "{count, plural, one {# seção congelada} other {# seções congeladas}} · começa em {date}"
+        },
+        "in_progress": {
+          "title": "Hoje, {date}",
+          "sub": "Dia {day} de {days} · {members, plural, one {# participante} other {# participantes}}",
+          "subNoDay": "{members, plural, one {# participante} other {# participantes}}"
+        },
+        "finished": {
+          "title": "Encerrado",
+          "sub": "{range} · somente consulta"
+        }
+      },
+      "checklist": {
+        "title": "Antes de abrir a inscrição",
+        "dates": "Datas de inscrição e pagamento",
+        "datesSet": "Definidas",
+        "datesMissing": "Faltam",
+        "venues": "Locais",
+        "staff": "Equipe",
+        "people": "{count, plural, one {# pessoa} other {# pessoas}}",
+        "unpublished": "Eventos sem publicar",
+        "ofTotal": "{count} de {total}",
+        "articles": "Artigos oferecidos",
+        "hint": "Para publicar um evento é preciso um responsável da equipe."
+      },
+      "pending": {
+        "title": "A atender",
+        "noneTitle": "Nada pendente",
+        "noneText": "Não há inscrições nem pagamentos tardios esperando.",
+        "lateMember": "Inscrição tardia",
+        "lateClub": "Seção para aprovar",
+        "latePayment": "Pagamento tardio",
+        "judgeGaps": "{count, plural, one {# evento com seções sem juiz} other {# eventos com seções sem juiz}}",
+        "judgeGapsHint": "Atribua um juiz principal a cada seção",
+        "ordersToReview": "{count, plural, one {# pedido para revisar} other {# pedidos para revisar}}",
+        "ordersHint": "Comprovantes de pagamento de artigos",
+        "unpaidPlans": "{count, plural, one {# plano de insumos sem pagar} other {# planos de insumos sem pagar}}",
+        "unpaidPlansHint": "Congelam ao começar cada dia"
+      },
+      "sections": {
+        "title": "Seções inscritas",
+        "preparationTitle": "A inscrição ainda não abriu",
+        "preparationText": "Os diretores inscrevem sua seção pelo app. Aqui você verá cada seção e seu status.",
+        "emptyTitle": "Nenhuma seção inscrita",
+        "emptyText": "Quando um clube inscrever sua seção, ela aparecerá aqui.",
+        "frozenOn": "Congeladas em {date}",
+        "manage": "Gerenciar",
+        "countOf": "{shown} de {total}",
+        "showLess": "Ver menos",
+        "showAll": "Ver as {count}",
+        "approved": "Aprovada",
+        "pending": "Para aprovar",
+        "rejected": "Recusada"
+      },
+      "dates": {
+        "title": "Datas de inscrição",
+        "opens": "Abre inscrição de clubes",
+        "clubDeadline": "Encerramento de clubes",
+        "frozen": "Seções congeladas",
+        "notYet": "Ainda não",
+        "memberDeadline": "Encerramento de membros",
+        "paymentDeadline": "Encerramento de pagamentos",
+        "agendaFrom": "Agenda visível no app",
+        "from": "a partir de {date}",
+        "notSet": "Sem definir"
+      },
+      "data": {
+        "title": "Dados do camporee",
+        "edit": "Editar",
+        "dates": "Datas",
+        "place": "Local",
+        "openMap": "Abrir no Maps",
+        "sections": "Seções",
+        "cost": "Inscrição por pessoa",
+        "free": "Sem custo",
+        "description": "Descrição"
+      },
+      "money": {
+        "title": "Cobrança da inscrição",
+        "open": "Abrir pagamentos",
+        "paidMembers": "Membros com pagamento aprovado",
+        "collected": "Arrecadado",
+        "ordersToReview": "Ordens de pagamento para revisar",
+        "latePayments": "Pagamentos tardios esperando",
+        "hint": "Cada clube emite suas ordens pelo app; o campo local as revisa em Finanças › Ordens de pagamento."
+      },
+      "venues": {
+        "title": "Locais",
+        "add": "Adicionar local",
+        "loadFailed": "Não foi possível carregar os locais",
+        "emptyTitle": "Sem locais ainda",
+        "emptyText": "Adicione os lugares onde os eventos acontecerão.",
+        "unionVenue": "Da união",
+        "capacity": "Capacidade {count}",
+        "events": "{count, plural, =0 {Sem eventos} one {# evento} other {# eventos}}"
+      },
+      "staff": {
+        "title": "Equipe",
+        "manage": "Gerenciar",
+        "loadFailed": "Não foi possível carregar a equipe",
+        "emptyTitle": "Sem equipe ainda",
+        "emptyText": "Adicione quem organiza a agenda do camporee.",
+        "hint": "A equipe organiza a agenda. Quem pontua é definido em Pontuação."
+      },
+      "orders": {
+        "title": "Pedidos de artigos",
+        "openTray": "Abrir a bandeja",
+        "seeOrders": "Ver pedidos",
+        "unavailableTitle": "Não foi possível carregar os pedidos",
+        "unavailableText": "Tente novamente em alguns minutos.",
+        "toReview": "Para revisar",
+        "toDeliver": "Pagos para entregar",
+        "delivered": "Entregues",
+        "consultHint": "O campo local cobra e revisa os pedidos; você apenas os consulta."
+      },
+      "agendaToday": {
+        "title": "Agenda de hoje",
+        "full": "Ver agenda",
+        "emptyTitle": "Sem eventos hoje",
+        "emptyText": "Não há eventos na agenda deste dia.",
+        "pts": "{points} pts"
+      },
+      "gate": {
+        "label": "Juízes",
+        "title": "Primeiro se encerra a inscrição de clubes",
+        "bodyOpen": "Juízes, rubricas e pontuações trabalham sobre seções congeladas. Encerre a inscrição quando todas as seções estiverem; hoje há {count}.",
+        "bodyNotOpen": "Juízes, rubricas e pontuações trabalham sobre seções congeladas. A inscrição ainda não abriu."
+      },
+      "roster": {
+        "title": "Juízes do camporee",
+        "viewAll": "Ver todos",
+        "loadFailed": "Não foi possível carregar os juízes",
+        "emptyTitle": "Sem juízes ainda",
+        "emptyText": "Adicione juízes em Pontuação.",
+        "assignments": "{count, plural, one {# atribuição} other {# atribuições}}",
+        "unassigned": "Sem atribuição",
+        "countOf": "{shown} de {total}"
+      },
+      "progress": {
+        "title": "Andamento da pontuação",
+        "register": "Registrar pontuação",
+        "emptyTitle": "Sem eventos pontuáveis",
+        "emptyText": "Ative a pontuação em um evento e defina suas rubricas.",
+        "meter": "{done} de {total}",
+        "startsOn": "Começa em {date}",
+        "notStarted": "Ainda não começou",
+        "sheetTitle": "Registrar pontuação",
+        "sheetDescription": "Pontuação manual do campo local: fica registrado quem a lançou e por quê."
+      },
+      "standings": {
+        "title": "Tabela de posições",
+        "viewFull": "Ver completa",
+        "emptyTitle": "Sem pontuações ainda",
+        "emptyText": "A tabela se preenche quando os juízes enviam a primeira pontuação, a partir de {date}.",
+        "partial": "Resultado parcial",
+        "byEvent": "Pontuação por evento"
+      },
+      "assign": {
+        "title": "Atribuição de juízes",
+        "hint": "Somente o juiz principal envia a pontuação pelo app",
+        "colEvent": "Evento pontuável",
+        "colJudges": "Juiz principal por seção",
+        "eventMeta": "{rubrics, plural, one {# rubrica} other {# rubricas}} · {points} pts",
+        "coverageAll": "Todas as seções",
+        "coverageNone": "Sem juízes",
+        "coverageGaps": "{count} sem juiz",
+        "sheetTitle": "Juízes · {event}"
+      },
+      "supplies": {
+        "title": "Insumos de cozinha"
+      }
     }
   },
   "resources": {
@@ -12855,7 +13125,7 @@
     },
     "reviewPage": {
       "title": "Bandeja de pedidos",
-      "description": "Revisão de comprovantes de pedidos de mercadoria"
+      "description": "Comprovantes e entregas de artigos dos camporees do seu campo."
     },
     "gate": {
       "forbiddenTitle": "Acesso restrito",
@@ -13038,6 +13308,77 @@
       "ordersClosed": "Janela de pedidos encerrada",
       "productScopeInvalid": "Indique o território dono do produto",
       "optionForbidden": "O tamanho é inválido, já existe ou já tem pedidos e não pode ser renomeado."
+    },
+    "inbox": {
+      "views": {
+        "review": "Para revisar",
+        "deliver": "Para entregar",
+        "rejected": "Rejeitados",
+        "waiting": "Aguardando pagamento",
+        "closed": "Encerrados"
+      },
+      "viewLabel": "Visão",
+      "loading": "Carregando pedidos",
+      "errorTitle": "Não foi possível carregar a bandeja",
+      "searchLabel": "Buscar pedido",
+      "searchPlaceholder": "Folio, clube ou pessoa",
+      "camporeeFilter": "Camporee",
+      "allCamporees": "Todos os camporees",
+      "camporeeFallback": "Camporee {id}",
+      "today": "Hoje {time}",
+      "yesterday": "Ontem {time}",
+      "articles": "{count, plural, one {# artigo} other {# artigos}}",
+      "cols": {
+        "order": "Pedido",
+        "issuedBy": "Emitido por",
+        "received": "Recebido"
+      },
+      "empty": {
+        "reviewTitle": "Você revisou tudo",
+        "reviewDescription": "Não restam comprovantes para revisar. Os pagos passam para \"Para entregar\".",
+        "otherTitle": "Nada nesta visão",
+        "otherDescription": "Tente outra visão ou busque por folio."
+      },
+      "sheet": {
+        "rejectReason": "Motivo da rejeição:",
+        "rejectedNoReason": "Comprovante rejeitado. O clube pode enviar outro comprovante.",
+        "proofFile": "Comprovante {folio}",
+        "proofUploaded": "Enviado {date}",
+        "viewProof": "Ver",
+        "compareHint": "Compare o valor do comprovante com o total: <b>{total}</b>.",
+        "linesHint": "{count, plural, one {# linha} other {# linhas}} em nome de cada membro",
+        "size": "tamanho {size}",
+        "pieces": "{count} peças",
+        "orderBlock": "Pedido",
+        "issuedBy": "Emitido por",
+        "section": "Seção",
+        "collects": "Recebe",
+        "deliveredNote": "O diretor entrega cada artigo ao seu membro pelo app.",
+        "opensNext": "Ao terminar, abre o próximo",
+        "reject": "Rejeitar…",
+        "approve": "Aprovar pagamento",
+        "authorize": "Autorizar sem comprovante…",
+        "deliver": "Entregue à seção",
+        "close": "Fechar"
+      },
+      "reject": {
+        "title": "Rejeitar o comprovante de {folio}?",
+        "description": "O clube poderá enviar outro comprovante. O motivo é obrigatório e o clube o verá no app.",
+        "label": "O que deve ser corrigido",
+        "confirm": "Rejeitar"
+      },
+      "authorize": {
+        "title": "Autorizar {folio} sem comprovante?",
+        "description": "O pedido passa a pago por {amount} sem arquivo. Fica registrado quem autorizou.",
+        "label": "Motivo da exceção",
+        "confirm": "Autorizar"
+      },
+      "toasts": {
+        "approved": "Pagamento aprovado: {folio}. Passa para \"Para entregar\".",
+        "rejected": "Comprovante rejeitado: {folio}.",
+        "authorized": "{folio} autorizado sem comprovante.",
+        "delivered": "{folio} entregue à seção."
+      }
     }
   },
   "payment_obligations": {

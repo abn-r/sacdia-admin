@@ -2,10 +2,10 @@ import React from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { cleanup, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { NextIntlClientProvider, createTranslator } from "next-intl";
+import { NextIntlClientProvider } from "next-intl";
 import messages from "../../../messages/es.json";
 import { CamporeesList, type CamporeesListProps } from "@/components/camporees/camporees-list";
-import { toLocalListRow, toUnionListRow } from "@/lib/camporees/list";
+import { toLocalListRow, toUnionListRow, type CamporeeHubRow } from "@/lib/camporees/list";
 
 global.ResizeObserver = class ResizeObserver {
   observe() {}
@@ -26,117 +26,109 @@ vi.mock("@/lib/api/camporees", () => ({
   deleteUnionCamporee: vi.fn(),
 }));
 
-const t = createTranslator({ locale: "es", messages, namespace: "evaluation.camporees.list" });
+const today = "2027-03-01";
+const hub = (row: ReturnType<typeof toLocalListRow>, writes = true): CamporeeHubRow => ({
+  ...row,
+  writes,
+  canEdit: writes,
+  canDelete: writes,
+});
 
-const upcoming = toLocalListRow({
-  local_camporee_id: 1,
-  name: "Camporee Valle Alto 2027",
-  start_date: "2027-02-10",
-  end_date: "2027-02-12",
-  local_camporee_place: "Rancho El Encino",
-});
-const closed = toLocalListRow({
-  local_camporee_id: 2,
-  name: "Camporee de Aventureros 2027",
-  start_date: "2027-04-17",
-  end_date: "2027-04-18",
-  club_registration_closed_at: "2027-03-01T00:00:00Z",
-});
-const past = toLocalListRow({
-  local_camporee_id: 3,
-  name: "Camporee Valle Alto 2026",
-  start_date: "2026-02-12",
-  end_date: "2026-02-14",
-});
+const running = hub(
+  toLocalListRow(
+    { local_camporee_id: 1, name: "Camporee Raíces", start_date: "2027-02-28", end_date: "2027-03-02", local_camporee_place: "Los Encinos", pending_count: 3, enrolled_clubs_count: 18, enrolled_people_count: 412 },
+    today,
+  ),
+);
+const registration = hub(
+  toUnionCamporeeRow(),
+  false,
+);
+const done = hub(
+  toLocalListRow({ local_camporee_id: 3, name: "Camporee Sendas", start_date: "2026-11-01", end_date: "2026-11-03" }, today),
+);
+
+function toUnionCamporeeRow() {
+  return toUnionListRow(
+    { union_camporee_id: 2, name: "Camporee Horizonte", start_date: "2027-04-15", end_date: "2027-04-19", union_name: "Unión Cordillera", union_id: 9, local_fields_count: 3, pending_count: 7 },
+    today,
+  );
+}
 
 function renderList(props: Partial<CamporeesListProps> = {}) {
   return render(
     <NextIntlClientProvider locale="es" messages={messages}>
       <CamporeesList
-        kind="local"
-        rows={[upcoming, closed, past]}
+        rows={[running, registration, done]}
         failure={null}
-        pagination={{ page: 1, totalPages: 1, total: 3, limit: 20 }}
-        canCreate
-        canEdit
-        canDelete
-        today="2027-01-15"
+        partialFailure={null}
+        creatableKinds={["local", "union"]}
         {...props}
       />
     </NextIntlClientProvider>,
   );
 }
 
+afterEach(cleanup);
+
 describe("CamporeesList", () => {
-  afterEach(cleanup);
-
-  it("shows upcoming camporees by default and marks only the exception", () => {
+  it("mixes local and union rows grouped by phase, hiding finished by default", () => {
     renderList();
-    const table = screen.getAllByRole("table")[0] as HTMLElement;
-    expect(within(table).getByText("Camporee Valle Alto 2027")).toBeInTheDocument();
-    expect(within(table).queryByText("Camporee Valle Alto 2026")).toBeNull();
-    // "Abierta" is the normal value: nothing is printed for it.
-    expect(within(table).queryByText(t("registration.open"))).toBeNull();
-    expect(within(table).getByText(t("registration.closed"))).toBeInTheDocument();
+    const table = screen.getAllByRole("table")[0]!;
+    expect(within(table).getByText("Camporee Raíces")).toBeTruthy();
+    expect(within(table).getByText("Camporee Horizonte")).toBeTruthy();
+    expect(within(table).queryByText("Camporee Sendas")).toBeNull();
+    expect(within(table).getAllByText("En curso").length).toBeGreaterThan(1);
+    expect(within(table).getByText("3 campos")).toBeTruthy();
   });
 
-  it("an error never looks like an empty list", () => {
-    renderList({ rows: [], failure: { kind: "error", detail: { code: 500 } } });
-    expect(screen.getAllByText(t("loadFailedTitle")).length).toBeGreaterThan(0);
-    expect(screen.queryByText(t("emptyLocalTitle"))).toBeNull();
+  it("shows the pending count only on rows the user writes", () => {
+    renderList();
+    const table = screen.getAllByRole("table")[0]!;
+    expect(within(table).getByTitle("Por atender").textContent).toBe("3");
+    expect(within(table).queryByText("7")).toBeNull();
   });
 
-  it("shows the empty state with a create action when there are no camporees", () => {
-    renderList({ rows: [], pagination: { page: 1, totalPages: 1, total: 0, limit: 20 } });
-    expect(screen.getByText(t("emptyLocalTitle"))).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: messages.camporees.list.newCamporee })).toHaveAttribute(
-      "href",
+  it("filters finished camporees and by scope", async () => {
+    const user = userEvent.setup();
+    renderList();
+    await user.click(screen.getByRole("button", { name: /Terminados/ }));
+    const table = screen.getAllByRole("table")[0]!;
+    expect(within(table).getByText("Camporee Sendas")).toBeTruthy();
+    expect(within(table).queryByText("Camporee Raíces")).toBeNull();
+  });
+
+  it("searches by name and offers to clear when nothing matches", async () => {
+    const user = userEvent.setup();
+    renderList();
+    await user.type(screen.getByRole("searchbox"), "zzz");
+    expect(screen.getByText("Ningún camporee coincide")).toBeTruthy();
+    await user.click(screen.getByRole("button", { name: "Quitar filtros" }));
+    expect(screen.getAllByText("Camporee Sendas").length).toBeGreaterThan(0);
+  });
+
+  it("offers a menu when both kinds can be created and a plain button for one", async () => {
+    const user = userEvent.setup();
+    const { unmount } = renderList();
+    await user.click(screen.getByRole("button", { name: "Nuevo camporee" }));
+    expect(screen.getByRole("menuitem", { name: "Camporee de unión" })).toBeTruthy();
+    unmount();
+    renderList({ creatableKinds: ["local"] });
+    expect(screen.getByRole("link", { name: "Nuevo camporee" }).getAttribute("href")).toBe(
       "/dashboard/campamentos/new",
     );
   });
 
-  it("filters by text and offers to clear when nothing matches", async () => {
-    const user = userEvent.setup();
-    renderList();
-    await user.type(screen.getByLabelText(t("searchLabel")), "zzz");
-    expect(screen.getByText(t("noResultsTitle"))).toBeInTheDocument();
-    await user.click(screen.getByRole("button", { name: t("clearFilters") }));
-    expect(screen.queryByText(t("noResultsTitle"))).toBeNull();
-  });
-
-  it("offers Editar on local rows (the old list had none) and hides it without permission", async () => {
-    const user = userEvent.setup();
-    const { unmount } = renderList();
-    await user.click(
-      screen.getAllByRole("button", { name: /Acciones de Camporee Valle Alto 2027/ })[0] as HTMLElement,
-    );
-    const edit = await screen.findByRole("menuitem", { name: messages.camporees.unionList.editLabel });
-    expect(edit).toHaveAttribute("href", "/dashboard/campamentos/1/edit");
+  it("shows an empty state and an error state instead of an empty table", () => {
+    const { unmount } = renderList({ rows: [] });
+    expect(screen.getByText("Todavía no hay camporees")).toBeTruthy();
     unmount();
-
-    renderList({ canEdit: false, canDelete: false });
-    await user.click(
-      screen.getAllByRole("button", { name: /Acciones de Camporee Valle Alto 2027/ })[0] as HTMLElement,
-    );
-    expect(screen.queryByRole("menuitem", { name: messages.camporees.unionList.editLabel })).toBeNull();
+    renderList({ rows: [], failure: { kind: "error" } as never });
+    expect(screen.getAllByText("No pudimos cargar los camporees").length).toBeGreaterThan(0);
   });
 
-  it("union rows link to the union detail and edit", async () => {
-    const user = userEvent.setup();
-    const union = toUnionListRow({
-      union_camporee_id: 5,
-      name: "Camporee de Unión 2027",
-      start_date: "2027-05-01",
-      end_date: "2027-05-03",
-      union_name: "Unión Norte",
-    });
-    renderList({ kind: "union", rows: [union] });
-    const link = screen.getAllByRole("link", { name: "Camporee de Unión 2027" })[0];
-    expect(link).toHaveAttribute("href", "/dashboard/campamentos/union/5");
-    await user.click(screen.getAllByRole("button", { name: /Acciones de Camporee de Unión 2027/ })[0] as HTMLElement);
-    expect(await screen.findByRole("menuitem", { name: messages.camporees.unionList.editLabel })).toHaveAttribute(
-      "href",
-      "/dashboard/campamentos/union/5/edit",
-    );
+  it("warns when only one kind failed to load", () => {
+    renderList({ partialFailure: "union" });
+    expect(screen.getByRole("status").textContent).toContain("camporees de unión");
   });
 });

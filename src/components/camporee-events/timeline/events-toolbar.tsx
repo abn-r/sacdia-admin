@@ -101,7 +101,7 @@ export function EventsToolbar({
 
   return (
     <div className="flex flex-wrap items-center gap-2" role="search">
-      <div className="relative">
+      <div className="relative w-full @3xl:w-auto">
         <Search
           className="pointer-events-none absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2 text-muted-foreground"
           aria-hidden
@@ -109,14 +109,14 @@ export function EventsToolbar({
         <Input
           aria-label={t("filters.search")}
           placeholder={t("filters.searchPlaceholder")}
-          className="h-9 w-full pl-8 sm:w-[280px]"
+          className="h-9 w-full pl-8 @3xl:w-[280px]"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
         />
       </div>
 
       <Select value={category || ALL} onValueChange={(v) => setCategory(v === ALL ? "" : v)}>
-        <SelectTrigger aria-label={t("filters.category")} className="h-9 w-full sm:w-[170px]">
+        <SelectTrigger aria-label={t("filters.category")} className="h-9 w-full @md:w-[calc(50%-0.25rem)] @3xl:w-[170px]">
           <SelectValue />
         </SelectTrigger>
         <SelectContent>
@@ -130,7 +130,7 @@ export function EventsToolbar({
       </Select>
 
       <Select value={section || ALL} onValueChange={(v) => setSection(v === ALL ? "" : v)}>
-        <SelectTrigger aria-label={t("filters.section")} className="h-9 w-full sm:w-[170px]">
+        <SelectTrigger aria-label={t("filters.section")} className="h-9 w-full @md:w-[calc(50%-0.25rem)] @3xl:w-[170px]">
           <SelectValue />
         </SelectTrigger>
         <SelectContent>
@@ -144,7 +144,7 @@ export function EventsToolbar({
       </Select>
 
       <Select value={venue || ALL} onValueChange={(v) => setVenue(v === ALL ? "" : v)}>
-        <SelectTrigger aria-label={t("filters.venue")} className="h-9 w-full sm:w-[170px]">
+        <SelectTrigger aria-label={t("filters.venue")} className="h-9 w-full @md:w-[calc(50%-0.25rem)] @3xl:w-[170px]">
           <SelectValue />
         </SelectTrigger>
         <SelectContent>
@@ -158,7 +158,7 @@ export function EventsToolbar({
       </Select>
 
       <Select value={status || ALL} onValueChange={(v) => setStatus(v === ALL ? "" : v)}>
-        <SelectTrigger aria-label={t("filters.status")} className="h-9 w-full sm:w-[160px]">
+        <SelectTrigger aria-label={t("filters.status")} className="h-9 w-full @md:w-[calc(50%-0.25rem)] @3xl:w-[160px]">
           <SelectValue />
         </SelectTrigger>
         <SelectContent>
@@ -178,7 +178,7 @@ export function EventsToolbar({
       ) : null}
 
       {onCreate ? (
-        <Button type="button" size="sm" className="sm:ml-auto" onClick={onCreate}>
+        <Button type="button" size="sm" className="@3xl:ml-auto" onClick={onCreate}>
           <Plus />
           {t("createEvent")}
         </Button>

@@ -20,7 +20,6 @@ import {
   LayoutDashboard,
   Layers,
   Package,
-  Scale,
   ScrollText,
   Settings2,
   Shield,
@@ -274,19 +273,18 @@ export const sidebarItems: NavGroup[] = [
         icon: Tent,
         subItems: [
           {
-            // Local and union camporees are tabs of one list.
+            // One list mixes local and union camporees (filter by scope inside).
             id: "campamentos-list-local",
-            title: "Lista",
+            title: "Camporees",
             labelKey: "sidebar.campamentos_list",
             url: "/dashboard/campamentos",
             icon: Tent,
             activeMatch: "exact",
             matchPaths: ["/dashboard/campamentos/union"],
           },
-          { id: "campamentos-plantillas", title: "Plantillas", url: "/dashboard/campamentos/plantillas", icon: FileStack, activeMatch: "prefix" },
-          { id: "campamentos-judges", title: "Jueces", url: "/dashboard/campamentos/jueces", icon: Scale, activeMatch: "prefix" },
-          { id: "campamentos-pedidos-catalogo", title: "Catálogo pedidos", url: "/dashboard/campamentos/pedidos/catalogo", icon: ShoppingBag, activeMatch: "prefix" },
-          { id: "campamentos-pedidos-bandeja", title: "Bandeja pedidos", url: "/dashboard/campamentos/pedidos/bandeja", icon: ClipboardList, activeMatch: "prefix" },
+          { id: "campamentos-pedidos-bandeja", title: "Bandeja de pedidos", url: "/dashboard/campamentos/pedidos/bandeja", icon: ClipboardList, activeMatch: "prefix" },
+          { id: "campamentos-plantillas", title: "Plantillas de eventos", url: "/dashboard/campamentos/plantillas", icon: FileStack, activeMatch: "prefix" },
+          { id: "campamentos-pedidos-catalogo", title: "Catálogo de artículos", url: "/dashboard/campamentos/pedidos/catalogo", icon: ShoppingBag, activeMatch: "prefix" },
         ],
       },
       { id: "certifications-list", title: "Certificaciones", url: "/dashboard/certifications", icon: ShieldCheck, activeMatch: "prefix" },

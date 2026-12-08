@@ -32,7 +32,6 @@ export const NAV_ITEM_KEY_BY_SIDEBAR_ID: Readonly<Record<string, string>> = {
   "member-of-month": "member_of_month",
   "reports": "reports",
   "campamentos-plantillas": "campamentos_plantillas",
-  "campamentos-judges": "campamentos_judges",
   "campamentos-pedidos-catalogo": "campamentos_pedidos_catalogo",
   "campamentos-pedidos-bandeja": "campamentos_pedidos_bandeja",
   "activities": "activities",

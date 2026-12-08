@@ -31,6 +31,8 @@ export interface CamporeeLeaderboardProps {
    */
   events?: BackendCamporeeEvent[];
   targetsByEvent?: Record<number, CamporeeScoringTarget[]>;
+  /** Adds the «Pos.» column (the detail's Tabla de posiciones). Off keeps the old results view. */
+  showRank?: boolean;
 }
 
 function formatNumber(value: number) {
@@ -46,6 +48,7 @@ export function CamporeeLeaderboard({
   leaderboard,
   events,
   targetsByEvent,
+  showRank = false,
 }: CamporeeLeaderboardProps) {
   const t = useTranslations("camporees.leaderboard");
   const tRes = useTranslations("evaluation.camporeeEvents.results");
@@ -85,6 +88,7 @@ export function CamporeeLeaderboard({
         <Table>
           <TableHeader>
             <TableRow>
+              {showRank && <TableHead className="w-12">{t("colRank")}</TableHead>}
               <TableHead>{tRes("colSection")}</TableHead>
               <TableHead className="text-right">{tRes("colPoints")}</TableHead>
               <TableHead className="text-right">{tRes("colPercent")}</TableHead>
@@ -92,8 +96,13 @@ export function CamporeeLeaderboard({
             </TableRow>
           </TableHeader>
           <TableBody>
-            {rowModel.map((item) => (
+            {rowModel.map((item, index) => (
               <TableRow key={item.row.club_section_id}>
+                {showRank && (
+                  <TableCell className="tabular-nums text-muted-foreground">
+                    {item.row.rank ?? index + 1}
+                  </TableCell>
+                )}
                 <TableCell>
                   <span className="font-medium">{item.club}</span>
                   <span className="block text-[13px] text-muted-foreground">{item.section}</span>
@@ -125,10 +134,15 @@ export function CamporeeLeaderboard({
       </DataTableShell>
 
       <ul className="md:hidden">
-        {rowModel.map((item) => (
+        {rowModel.map((item, index) => (
           <li key={item.row.club_section_id} className="space-y-1 border-b py-3 last:border-b-0">
             <div className="flex items-start justify-between gap-2">
-              <span className="font-medium">{item.club}</span>
+              <span className="font-medium">
+                {showRank && (
+                  <span className="mr-2 tabular-nums text-muted-foreground">{item.row.rank ?? index + 1}</span>
+                )}
+                {item.club}
+              </span>
               <span className="text-sm font-medium tabular-nums">{item.percent}</span>
             </div>
             <p className="flex flex-wrap gap-x-3 text-[13px] text-muted-foreground tabular-nums">
