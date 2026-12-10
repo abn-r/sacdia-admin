@@ -2432,8 +2432,15 @@ export interface IntlMessages {
       };
     };
     paymentOrders: {
-      page: {
-        summary: string;
+      finding: {
+        none: string;
+        pending: string;
+        pendingRead: string;
+        oldest: string;
+      };
+      readOnly: {
+        who: string;
+        line: string;
       };
       tabs: {
         waiting: string;
@@ -2443,11 +2450,19 @@ export interface IntlMessages {
       queue: {
         search: string;
         searchPlaceholder: string;
+        allPurposes: string;
+        waitLate: string;
+        clubFilter: string;
+        allClubs: string;
+        colClub: string;
+        colDue: string;
+        colDeadline: string;
+        colReason: string;
+        rejectedOn: string;
         colWait: string;
         colActions: string;
         view: string;
         wait: string;
-        beneficiaries: string;
         noResultsTitle: string;
         noResultsDescription: string;
         clearFilters: string;
@@ -2469,14 +2484,21 @@ export interface IntlMessages {
             description: string;
           };
         };
+        footer: {
+          count: string;
+          oldestFirst: string;
+          dueFirst: string;
+          newestFirst: string;
+          longWaits: string;
+          openHint: string;
+        };
       };
       sheet: {
+        context: string;
         totalToConfirm: string;
         total: string;
         perBeneficiary: string;
-        issuedExpires: string;
         noVoucher: string;
-        rejectedReason: string;
         sameUploader: string;
         rejectAction: string;
         approveAction: string;
@@ -2489,6 +2511,37 @@ export interface IntlMessages {
         consequence: {
           INSURANCE: string;
           CAMPOREE: string;
+        };
+        proofAttempt: string;
+        proofCaption: string;
+        proofCaptionBy: string;
+        viewLarge: string;
+        facts: {
+          title: string;
+          purpose: string;
+          issued: string;
+          expires: string;
+          waiting: string;
+          since: string;
+          deadline: string;
+          deadlineLeft: string;
+          expired: string;
+        };
+        rejection: {
+          current: string;
+          previous: string;
+          noReason: string;
+          on: string;
+          afterRejected: string;
+          afterResubmitted: string;
+        };
+        why: {
+          cannotApprove: string;
+          ISSUED: string;
+          PROOF_REJECTED: string;
+          APPROVED: string;
+          CANCELLED: string;
+          EXPIRED: string;
         };
       };
     };
@@ -12879,11 +12932,9 @@ export interface IntlMessages {
     };
     tray: {
       filterPurpose: string;
-      filterStatus: string;
       reviewQueue: string;
       refresh: string;
       loading: string;
-      empty: string;
       colFolio: string;
       colPurpose: string;
       colBeneficiaries: string;
@@ -12948,7 +12999,6 @@ export interface IntlMessages {
       localField: string;
     };
     reassignments: {
-      all: string;
       historyNote: string;
       colDoneBy: string;
       colDate: string;
@@ -12956,15 +13006,9 @@ export interface IntlMessages {
       colFrom: string;
       colTo: string;
       colReason: string;
-      colRequested: string;
       PENDING: string;
       APPROVED: string;
       REJECTED: string;
-      approve: string;
-      reject: string;
-      rejectTitle: string;
-      approved: string;
-      rejected: string;
     };
     camporeeTab: {
       empty: string;

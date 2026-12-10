@@ -2403,8 +2403,15 @@
       }
     },
     "paymentOrders": {
-      "page": {
-        "summary": "{count, plural, =0 {Ningún comprobante espera revisión.} one {1 comprobante espera revisión · el más antiguo hace {days, plural, =0 {menos de un día} one {1 día} other {# días}}.} other {# comprobantes esperan revisión · el más antiguo hace {days, plural, =0 {menos de un día} one {1 día} other {# días}}.}}"
+      "finding": {
+        "none": "Ningún comprobante espera revisión.",
+        "pending": "{count, plural, one {1 comprobante espera revisión} other {# comprobantes esperan revisión}}",
+        "pendingRead": "{count, plural, one {1 comprobante espera revisión del Campo local} other {# comprobantes esperan revisión del Campo local}}",
+        "oldest": "el más antiguo hace {days, plural, =0 {menos de un día} one {1 día} other {# días}}"
+      },
+      "readOnly": {
+        "who": "Las revisa el Campo local que cobra cada orden.",
+        "line": "Solo lectura. Las revisa el Campo local que cobra cada orden."
       },
       "tabs": {
         "waiting": "Esperan pago",
@@ -2412,13 +2419,21 @@
         "all": "Todas"
       },
       "queue": {
-        "search": "Folio",
-        "searchPlaceholder": "Buscar folio",
+        "search": "Buscar por folio o club",
+        "searchPlaceholder": "Folio o club",
+        "allPurposes": "Todos los propósitos",
+        "waitLate": "{count} d · más de {days}",
+        "clubFilter": "Club",
+        "allClubs": "Todos los clubes",
+        "colClub": "Club y sección",
+        "colDue": "Vencimiento",
+        "colDeadline": "Plazo",
+        "colReason": "Motivo",
+        "rejectedOn": "rechazada el {date}",
         "colWait": "Espera",
         "colActions": "Acciones",
         "view": "Ver",
         "wait": "{days, plural, =0 {Hoy} one {1 día} other {# días}}",
-        "beneficiaries": "{count, plural, one {1 beneficiario} other {# beneficiarios}}",
         "noResultsTitle": "Sin resultados",
         "noResultsDescription": "Ninguna orden coincide con la búsqueda o el propósito elegido.",
         "clearFilters": "Limpiar filtros",
@@ -2433,21 +2448,28 @@
           },
           "rejected": {
             "title": "Sin comprobantes rechazados",
-            "description": "Los comprobantes que rechaces aparecerán aquí hasta que el club suba otro."
+            "description": "Un comprobante rechazado da al club un plazo para subir otro con el mismo folio; si no lo sube, la orden vence."
           },
           "all": {
             "title": "Aún no hay órdenes de pago",
             "description": "Las órdenes de seguros e inscripciones a camporee aparecerán aquí."
           }
+        },
+        "footer": {
+          "count": "{count, plural, one {1 orden} other {# órdenes}}",
+          "oldestFirst": " · la más antigua primero",
+          "dueFirst": " · la que vence antes primero",
+          "newestFirst": " · la más reciente primero",
+          "longWaits": "{count, plural, one {1 lleva} other {# llevan}} {days} días o más",
+          "openHint": "Al tocar una fila se abre su hoja"
         }
       },
       "sheet": {
+        "context": "Orden de pago · {purpose}",
         "totalToConfirm": "Total a confirmar",
         "total": "Total de la orden",
         "perBeneficiary": "{count, plural, one {1 beneficiario} other {# beneficiarios}} · {amount} cada uno",
-        "issuedExpires": "Emitida el {issued} · vence el {expires}",
         "noVoucher": "El club aún no sube el comprobante.",
-        "rejectedReason": "Motivo del rechazo:",
         "sameUploader": "Tú subiste este comprobante: otra persona del Campo debe aprobarlo. Puedes revisarlo y rechazarlo, pero no aprobarlo.",
         "rejectAction": "Rechazar…",
         "approveAction": "Aprobar pago",
@@ -2460,6 +2482,37 @@
         "consequence": {
           "INSURANCE": "{count, plural, one {El beneficiario queda con seguro.} other {Los # beneficiarios quedan con seguro.}}",
           "CAMPOREE": "{count, plural, one {La inscripción del beneficiario queda pagada.} other {Las # inscripciones quedan pagadas.}}"
+        },
+        "proofAttempt": "envío {count}",
+        "proofCaption": "{file} · {date}",
+        "proofCaptionBy": "{file} · {who}, {date}",
+        "viewLarge": "Ver en grande",
+        "facts": {
+          "title": "Orden",
+          "purpose": "Propósito",
+          "issued": "Emitida",
+          "expires": "Vence",
+          "waiting": "Espera revisión",
+          "since": "desde el {date}",
+          "deadline": "Plazo para otro comprobante",
+          "deadlineLeft": "{days, plural, =0 {Vence hoy} one {Queda 1 día · vence el {date}} other {Quedan # días · vence el {date}}}",
+          "expired": "Venció"
+        },
+        "rejection": {
+          "current": "Motivo del rechazo",
+          "previous": "Rechazo anterior",
+          "noReason": "Sin motivo registrado.",
+          "on": "Rechazado el {date}.",
+          "afterRejected": "Vence el {date} si el club no sube otro comprobante; al vencer, sus beneficiarios quedan libres.",
+          "afterResubmitted": "El club volvió a subir el comprobante; mientras espera revisión, la orden no vence."
+        },
+        "why": {
+          "cannotApprove": "No puedes aprobar este comprobante.",
+          "ISSUED": "La orden espera el pago: el club aún no sube comprobante. El panel no emite, cancela ni sube comprobantes: eso lo hace el club en la app.",
+          "PROOF_REJECTED": "El comprobante fue rechazado y el club puede subir otro. El panel no emite, cancela ni sube comprobantes: eso lo hace el club en la app.",
+          "APPROVED": "Esta orden ya está aprobada.",
+          "CANCELLED": "El club canceló esta orden.",
+          "EXPIRED": "Esta orden venció y sus beneficiarios quedaron libres para otra orden."
         }
       }
     },
@@ -12850,11 +12903,9 @@
     },
     "tray": {
       "filterPurpose": "Propósito",
-      "filterStatus": "Estado",
       "reviewQueue": "Por revisar",
       "refresh": "Actualizar",
       "loading": "Cargando…",
-      "empty": "No hay órdenes en este filtro",
       "colFolio": "Folio",
       "colPurpose": "Propósito",
       "colBeneficiaries": "Beneficiarios",
@@ -12919,7 +12970,6 @@
       "localField": "Campo local"
     },
     "reassignments": {
-      "all": "Todas",
       "historyNote": "Historial de reasignaciones. La dirección del club las ejecuta directamente desde la app, sin aprobación del Campo Local.",
       "colDoneBy": "Realizada por",
       "colDate": "Fecha",
@@ -12927,15 +12977,9 @@
       "colFrom": "De",
       "colTo": "Para",
       "colReason": "Motivo",
-      "colRequested": "Solicitada",
       "PENDING": "Pendiente",
       "APPROVED": "Aprobada",
-      "REJECTED": "Rechazada",
-      "approve": "Aprobar",
-      "reject": "Rechazar",
-      "rejectTitle": "Rechazar reasignación",
-      "approved": "Reasignación aprobada",
-      "rejected": "Reasignación rechazada"
+      "REJECTED": "Rechazada"
     },
     "camporeeTab": {
       "empty": "Este camporee no tiene órdenes de pago"

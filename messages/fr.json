@@ -2403,8 +2403,15 @@
       }
     },
     "paymentOrders": {
-      "page": {
-        "summary": "{count, plural, =0 {Aucun justificatif n'attend de vérification.} one {1 justificatif attend une vérification · le plus ancien attend depuis {days, plural, =0 {moins d'un jour} one {1 jour} other {# jours}}.} other {# justificatifs attendent une vérification · le plus ancien attend depuis {days, plural, =0 {moins d'un jour} one {1 jour} other {# jours}}.}}"
+      "finding": {
+        "none": "Aucun justificatif n'attend de révision.",
+        "pending": "{count, plural, one {1 justificatif attend une révision} other {# justificatifs attendent une révision}}",
+        "pendingRead": "{count, plural, one {1 justificatif attend la révision du Champ local} other {# justificatifs attendent la révision du Champ local}}",
+        "oldest": "le plus ancien attend depuis {days, plural, =0 {moins d'un jour} one {1 jour} other {# jours}}"
+      },
+      "readOnly": {
+        "who": "Le Champ local qui encaisse chaque ordre les examine.",
+        "line": "Lecture seule. Le Champ local qui encaisse chaque ordre les examine."
       },
       "tabs": {
         "waiting": "En attente de paiement",
@@ -2412,19 +2419,27 @@
         "all": "Toutes"
       },
       "queue": {
-        "search": "Folio",
-        "searchPlaceholder": "Rechercher un folio",
+        "search": "Rechercher par folio ou club",
+        "searchPlaceholder": "Folio ou club",
+        "allPurposes": "Tous les objets",
+        "waitLate": "{count} j · plus de {days}",
+        "clubFilter": "Club",
+        "allClubs": "Tous les clubs",
+        "colClub": "Club et section",
+        "colDue": "Échéance",
+        "colDeadline": "Délai",
+        "colReason": "Motif",
+        "rejectedOn": "rejeté le {date}",
         "colWait": "Attente",
         "colActions": "Actions",
         "view": "Voir",
         "wait": "{days, plural, =0 {Aujourd'hui} one {1 jour} other {# jours}}",
-        "beneficiaries": "{count, plural, one {1 bénéficiaire} other {# bénéficiaires}}",
         "noResultsTitle": "Aucun résultat",
         "noResultsDescription": "Aucun ordre ne correspond à la recherche ou à l'objet choisi.",
         "clearFilters": "Effacer les filtres",
         "empty": {
           "review": {
-            "title": "Rien à vérifier",
+            "title": "Rien à examiner",
             "description": "Quand un club enverra un justificatif, il apparaîtra ici."
           },
           "waiting": {
@@ -2433,21 +2448,28 @@
           },
           "rejected": {
             "title": "Aucun justificatif rejeté",
-            "description": "Les justificatifs que vous rejetez apparaîtront ici jusqu'à ce que le club en envoie un autre."
+            "description": "Un justificatif rejeté laisse au club un délai pour en envoyer un autre avec le même folio ; sinon, l'ordre expire."
           },
           "all": {
             "title": "Aucun ordre de paiement pour l'instant",
             "description": "Les ordres d'assurance et d'inscription au camporee apparaîtront ici."
           }
+        },
+        "footer": {
+          "count": "{count, plural, one {1 ordre} other {# ordres}}",
+          "oldestFirst": " · le plus ancien d'abord",
+          "dueFirst": " · celui qui expire le plus tôt d'abord",
+          "newestFirst": " · le plus récent d'abord",
+          "longWaits": "{count, plural, one {1 attend} other {# attendent}} depuis {days} jours ou plus",
+          "openHint": "Sélectionnez une ligne pour ouvrir sa fiche"
         }
       },
       "sheet": {
+        "context": "Ordre de paiement · {purpose}",
         "totalToConfirm": "Total à confirmer",
         "total": "Total de l'ordre",
         "perBeneficiary": "{count, plural, one {1 bénéficiaire} other {# bénéficiaires}} · {amount} chacun",
-        "issuedExpires": "Émis le {issued} · expire le {expires}",
         "noVoucher": "Le club n'a pas encore envoyé de justificatif.",
-        "rejectedReason": "Motif du rejet :",
         "sameUploader": "Vous avez envoyé ce justificatif : une autre personne du Champ doit l'approuver. Vous pouvez le consulter et le rejeter, mais pas l'approuver.",
         "rejectAction": "Rejeter…",
         "approveAction": "Approuver le paiement",
@@ -2460,6 +2482,37 @@
         "consequence": {
           "INSURANCE": "{count, plural, one {Le bénéficiaire devient assuré.} other {Les # bénéficiaires deviennent assurés.}}",
           "CAMPOREE": "{count, plural, one {L'inscription du bénéficiaire est marquée comme payée.} other {Les # inscriptions sont marquées comme payées.}}"
+        },
+        "proofAttempt": "envoi {count}",
+        "proofCaption": "{file} · {date}",
+        "proofCaptionBy": "{file} · {who}, {date}",
+        "viewLarge": "Agrandir",
+        "facts": {
+          "title": "Ordre",
+          "purpose": "Objet",
+          "issued": "Émis",
+          "expires": "Expire",
+          "waiting": "Attend la révision",
+          "since": "depuis le {date}",
+          "deadline": "Délai pour un autre justificatif",
+          "deadlineLeft": "{days, plural, =0 {Expire aujourd'hui} one {Il reste 1 jour · expire le {date}} other {Il reste # jours · expire le {date}}}",
+          "expired": "Expiré"
+        },
+        "rejection": {
+          "current": "Motif du rejet",
+          "previous": "Rejet précédent",
+          "noReason": "Aucun motif enregistré.",
+          "on": "Rejeté le {date}.",
+          "afterRejected": "Expire le {date} si le club n'envoie pas d'autre justificatif ; à l'expiration, ses bénéficiaires sont libérés.",
+          "afterResubmitted": "Le club a de nouveau envoyé le justificatif ; tant qu'il attend la vérification, l'ordre n'expire pas."
+        },
+        "why": {
+          "cannotApprove": "Vous ne pouvez pas approuver ce justificatif.",
+          "ISSUED": "L'ordre attend le paiement : le club n'a pas encore envoyé de justificatif. Le panneau n'émet, n'annule ni n'envoie de justificatifs : c'est le club qui le fait dans l'application.",
+          "PROOF_REJECTED": "Le justificatif a été rejeté et le club peut en envoyer un autre. Le panneau n'émet, n'annule ni n'envoie de justificatifs : c'est le club qui le fait dans l'application.",
+          "APPROVED": "Cet ordre est déjà approuvé.",
+          "CANCELLED": "Le club a annulé cet ordre.",
+          "EXPIRED": "Cet ordre a expiré et ses bénéficiaires ont été libérés pour un autre ordre."
         }
       }
     },
@@ -12842,7 +12895,7 @@
     },
     "gate": {
       "forbiddenTitle": "Accès restreint",
-      "forbiddenDescription": "Vous n'avez pas la permission de réviser les ordres de paiement."
+      "forbiddenDescription": "Vous n'avez pas la permission d'examiner les ordres de paiement."
     },
     "tabs": {
       "orders": "Ordres",
@@ -12850,18 +12903,16 @@
     },
     "tray": {
       "filterPurpose": "Objet",
-      "filterStatus": "Statut",
-      "reviewQueue": "À réviser",
+      "reviewQueue": "À examiner",
       "refresh": "Actualiser",
       "loading": "Chargement…",
-      "empty": "Aucun ordre pour ce filtre",
       "colFolio": "Folio",
       "colPurpose": "Objet",
       "colBeneficiaries": "Bénéficiaires",
       "colTotal": "Total",
       "colStatus": "Statut",
       "colIssued": "Émis",
-      "openDetail": "Réviser"
+      "openDetail": "Examiner"
     },
     "purpose": {
       "ALL": "Tous",
@@ -12896,15 +12947,15 @@
       "colAmount": "Montant",
       "proof": "Justificatif de paiement",
       "viewProof": "Voir le justificatif",
-      "makerCheckerWarning": "Vous avez téléversé ce justificatif : une autre personne doit l'approuver (maker-checker).",
+      "makerCheckerWarning": "Vous avez envoyé ce justificatif : une autre personne doit l'approuver (maker-checker).",
       "approve": "Approuver",
       "reject": "Rejeter",
       "rejectTitle": "Rejeter le justificatif",
-      "rejectDescription": "Le club pourra téléverser un nouveau justificatif avec le même folio.",
+      "rejectDescription": "Le club pourra envoyer un nouveau justificatif avec le même folio.",
       "rejectPlaceholder": "Motif du rejet (obligatoire)",
       "confirmReject": "Confirmer le rejet",
       "approveTitle": "Approuver le paiement",
-      "approveDescription": "Vous allez approuver le justificatif de la commande {folio} d'un montant de {amount}. Cette action confirme le paiement.",
+      "approveDescription": "Vous allez approuver le justificatif de l'ordre {folio} d'un montant de {amount}. Cette action confirme le paiement.",
       "confirmApprove": "Confirmer l'approbation",
       "cancel": "Annuler",
       "proofFileGeneric": "Justificatif",
@@ -12919,7 +12970,6 @@
       "localField": "Champ local"
     },
     "reassignments": {
-      "all": "Toutes",
       "historyNote": "Historique des réaffectations. La direction du club les exécute directement depuis l'application, sans approbation du Champ Local.",
       "colDoneBy": "Effectuée par",
       "colDate": "Date",
@@ -12927,15 +12977,9 @@
       "colFrom": "De",
       "colTo": "Vers",
       "colReason": "Motif",
-      "colRequested": "Demandée",
       "PENDING": "En attente",
       "APPROVED": "Approuvée",
-      "REJECTED": "Rejetée",
-      "approve": "Approuver",
-      "reject": "Rejeter",
-      "rejectTitle": "Rejeter la réaffectation",
-      "approved": "Réaffectation approuvée",
-      "rejected": "Réaffectation rejetée"
+      "REJECTED": "Rejetée"
     },
     "camporeeTab": {
       "empty": "Ce camporee n'a pas d'ordres de paiement"
@@ -12962,7 +13006,7 @@
     "errors": {
       "forbidden": "Vous n'avez pas la permission d'effectuer cette action",
       "invalidTransition": "L'ordre a changé d'état ; actualisez la liste",
-      "makerChecker": "La personne qui a téléversé le justificatif ne peut pas l'approuver",
+      "makerChecker": "La personne qui a envoyé le justificatif ne peut pas l'approuver",
       "eligibilityFailed": "L'éligibilité d'un bénéficiaire a changé ; l'approbation a été annulée",
       "proofNotFound": "L'ordre n'a pas de justificatif en attente",
       "rejectReasonRequired": "Le motif du rejet est obligatoire",

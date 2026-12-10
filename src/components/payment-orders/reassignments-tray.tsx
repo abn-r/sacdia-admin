@@ -35,6 +35,10 @@ const REASSIGNMENT_INTENT: Partial<Record<ReassignmentStatus, StatusIntent>> = {
 
 const PAGE_SIZE_OPTIONS = [20, 50, 100];
 
+// Same density as the orders queue.
+const HEAD_CLASS = "h-9 px-3 text-xs font-medium text-muted-foreground";
+const CELL = "px-3 py-2.5 align-middle text-sm";
+
 /**
  * History only: clubs reassign coverage from the app without the Campo's
  * approval, so there is nothing to approve or reject here.
@@ -138,31 +142,31 @@ export function ReassignmentsTray() {
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead>{t("reassignments.colFrom")}</TableHead>
-                  <TableHead>{t("reassignments.colTo")}</TableHead>
-                  <TableHead>{t("reassignments.colReason")}</TableHead>
-                  <TableHead>{t("reassignments.colDoneBy")}</TableHead>
-                  <TableHead>{t("reassignments.colDate")}</TableHead>
-                  <TableHead>{t("tray.colStatus")}</TableHead>
+                  <TableHead className={HEAD_CLASS}>{t("reassignments.colFrom")}</TableHead>
+                  <TableHead className={HEAD_CLASS}>{t("reassignments.colTo")}</TableHead>
+                  <TableHead className={HEAD_CLASS}>{t("reassignments.colReason")}</TableHead>
+                  <TableHead className={HEAD_CLASS}>{t("reassignments.colDoneBy")}</TableHead>
+                  <TableHead className={HEAD_CLASS}>{t("reassignments.colDate")}</TableHead>
+                  <TableHead className={HEAD_CLASS}>{t("tray.colStatus")}</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
                 {view.items.map((item) => (
                   <TableRow key={item.insurance_reassignment_request_id}>
-                    <TableCell>{item.from_user_name ?? "—"}</TableCell>
-                    <TableCell className="font-medium">
+                    <TableCell className={CELL}>{item.from_user_name ?? "—"}</TableCell>
+                    <TableCell className={`${CELL} font-medium`}>
                       {item.to_user_name ?? "—"}
                     </TableCell>
-                    <TableCell className="whitespace-normal text-muted-foreground">
+                    <TableCell className={`${CELL} max-w-72 whitespace-normal text-muted-foreground`}>
                       {item.reason ?? "—"}
                     </TableCell>
-                    <TableCell>
+                    <TableCell className={CELL}>
                       {item.reviewed_by_name ?? item.requested_by_name ?? "—"}
                     </TableCell>
-                    <TableCell className="tabular-nums">
+                    <TableCell className={`${CELL} tabular-nums`}>
                       {date(item.created_at)}
                     </TableCell>
-                    <TableCell>
+                    <TableCell className={CELL}>
                       <ExceptionStatus
                         value={item.status}
                         normal={["APPROVED"]}
