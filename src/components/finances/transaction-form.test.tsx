@@ -35,6 +35,7 @@ vi.mock("sonner", () => ({
 const mockCategories = vi.fn();
 const mockCreate = vi.fn();
 const mockUpdate = vi.fn();
+const mockSummary = vi.fn();
 vi.mock("@/lib/api/finances", async (importOriginal) => {
   const actual = await importOriginal<typeof import("@/lib/api/finances")>();
   return {
@@ -42,6 +43,7 @@ vi.mock("@/lib/api/finances", async (importOriginal) => {
     getFinanceCategories: () => mockCategories(),
     createFinance: (...args: unknown[]) => mockCreate(...args),
     updateFinance: (...args: unknown[]) => mockUpdate(...args),
+    getFinanceSummary: (...args: unknown[]) => mockSummary(...args),
     uploadFinanceEvidence: vi.fn(),
   };
 });
@@ -77,7 +79,17 @@ beforeEach(() => {
   mockCategories.mockResolvedValue(CATEGORIES);
   mockCreate.mockResolvedValue({ finance_id: 99 });
   mockUpdate.mockResolvedValue({ finance_id: 42 });
+  // Default: every month open, viewer cannot write closed months.
+  mockSummary.mockResolvedValue({ period_closed: false, viewer: { can_write_closed_period: false } });
 });
+
+/** Months listed here are closed; `canWriteClosed` is the viewer capability. */
+function closedMonths(months: number[], canWriteClosed: boolean) {
+  mockSummary.mockImplementation(async (_club: number, _year: number, month: number) => ({
+    period_closed: months.includes(month),
+    viewer: { can_write_closed_period: canWriteClosed },
+  }));
+}
 afterEach(cleanup);
 
 function renderForm(props: Partial<React.ComponentProps<typeof TransactionForm>> = {}) {
@@ -119,18 +131,29 @@ describe("TransactionForm", () => {
     expect(screen.queryByRole("option", { name: "Material" })).not.toBeInTheDocument();
   });
 
-  it("derives Year and Month from the date and offers «Cambiar mes» for the rare case", async () => {
+  it("the help and the footer follow the CHOSEN date, with no manual Año/Mes fields", async () => {
     renderForm();
     await waitFor(() => expect(mockCategories).toHaveBeenCalled());
 
-    // No Año / Mes fields until the month is changed by hand.
     expect(screen.queryByRole("combobox", { name: /^Año/ })).not.toBeInTheDocument();
-    fireEvent.change(screen.getByLabelText(/Fecha/), { target: { value: "2026-03-15" } });
-    expect(screen.getByText(/Cuenta en Marzo 2026/)).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Cambiar mes" })).not.toBeInTheDocument();
+    expect(screen.getByText("Si la fecha cae en otro mes, el movimiento pasa a ese mes.")).toBeInTheDocument();
 
-    fireEvent.click(screen.getByRole("button", { name: "Cambiar mes" }));
-    expect(screen.getByRole("combobox", { name: /^Año/ })).toBeInTheDocument();
-    expect(screen.getByRole("combobox", { name: /^Mes/ })).toBeInTheDocument();
+    fireEvent.change(screen.getByLabelText(/Fecha/), { target: { value: "2026-03-15" } });
+    expect(screen.getByText("Se guarda en marzo 2026")).toBeInTheDocument();
+    fireEvent.change(screen.getByLabelText(/Fecha/), { target: { value: "2026-05-02" } });
+    expect(screen.getByText("Se guarda en mayo 2026")).toBeInTheDocument();
+  });
+
+  it("edit: «Se guarda en» follows a date moved to another month and the section is read-only", async () => {
+    renderForm({ finance: { ...EXISTING, period_closed: false } });
+    await waitFor(() => expect(screen.getByRole("combobox", { name: /Categoría/ })).toBeEnabled());
+
+    expect(screen.getByText("Se guarda en octubre 2026")).toBeInTheDocument();
+    fireEvent.change(screen.getByLabelText(/Fecha/), { target: { value: "2026-11-03" } });
+    expect(screen.getByText("Se guarda en noviembre 2026")).toBeInTheDocument();
+    expect(screen.getByTestId("section-readonly")).toHaveTextContent("Conquistadores");
+    expect(screen.getByText("Editar no cambia la sección.")).toBeInTheDocument();
   });
 
   it("creates the movement with the year and month of the date, then leaves through the modal", async () => {
@@ -172,7 +195,7 @@ describe("TransactionForm", () => {
     renderForm({ finance: { ...EXISTING, period_closed: false } });
     await waitFor(() => expect(screen.getByRole("combobox", { name: /Categoría/ })).toBeEnabled());
 
-    expect(screen.queryByLabelText(/Motivo del cambio/)).not.toBeInTheDocument();
+    expect(screen.queryByLabelText(/Nota de cierre/)).not.toBeInTheDocument();
     await act(async () => {
       fireEvent.submit(document.querySelector("form")!);
     });
@@ -180,18 +203,72 @@ describe("TransactionForm", () => {
     expect(screen.getByLabelText(new RegExp(messages.finances.form.noteLabel))).toBeInTheDocument();
   });
 
-  it("requires a reason up front when editing a movement of a closed month", async () => {
+  it("requires a reason up front when editing a movement of a closed month (admin)", async () => {
+    closedMonths([10], true);
     renderForm({ finance: EXISTING });
     await waitFor(() => expect(screen.getByRole("combobox", { name: /Categoría/ })).toBeEnabled());
 
-    expect(screen.getByLabelText(new RegExp(messages.finances.form.noteLabel))).toBeInTheDocument();
+    const note = await screen.findByLabelText(new RegExp(messages.finances.form.noteLabel));
+    expect(note).toBeInTheDocument();
     // Edit does not offer to change the month nor the section.
     expect(screen.queryByRole("button", { name: "Cambiar mes" })).not.toBeInTheDocument();
     expect(screen.queryByRole("combobox", { name: /Sección/ })).not.toBeInTheDocument();
 
+    // The visible counter follows what is typed.
+    expect(screen.getByTestId("note-counter")).toHaveTextContent("0 / 500");
+    fireEvent.change(note, { target: { value: "Ajuste" } });
+    expect(screen.getByTestId("note-counter")).toHaveTextContent("6 / 500");
+
+    fireEvent.change(note, { target: { value: "" } });
     await act(async () => {
       fireEvent.submit(document.querySelector("form")!);
     });
     expect(mockUpdate).not.toHaveBeenCalled();
+  });
+
+  it("blocks with a visible reason when the user cannot write in a closed month", async () => {
+    closedMonths([10], false);
+    renderForm({ finance: EXISTING });
+
+    const blocked = await screen.findByTestId("closed-blocked");
+    expect(blocked).toHaveTextContent("Mes cerrado: solo lectura. Administración corrige y elimina.");
+    expect(screen.getByRole("button", { name: "Guardar cambios" })).toBeDisabled();
+    expect(screen.queryByLabelText(new RegExp(messages.finances.form.noteLabel))).not.toBeInTheDocument();
+  });
+
+  it("warns BEFORE saving that changing the date moves the movement to another month", async () => {
+    closedMonths([], false);
+    renderForm({ finance: { ...EXISTING, period_closed: false } });
+    await waitFor(() => expect(screen.getByRole("combobox", { name: /Categoría/ })).toBeEnabled());
+
+    expect(screen.queryByTestId("month-move-notice")).not.toBeInTheDocument();
+    fireEvent.change(screen.getByLabelText(/Fecha/), { target: { value: "2026-11-03" } });
+
+    const notice = await screen.findByTestId("month-move-notice");
+    expect(notice).toHaveTextContent("Este movimiento pasará de Octubre 2026 a Noviembre 2026.");
+    expect(mockUpdate).not.toHaveBeenCalled();
+  });
+
+  it("asks for the note when the destination month is closed and the user can write there", async () => {
+    closedMonths([11], true);
+    renderForm({ finance: { ...EXISTING, period_closed: false } });
+    await waitFor(() => expect(screen.getByRole("combobox", { name: /Categoría/ })).toBeEnabled());
+
+    fireEvent.change(screen.getByLabelText(/Fecha/), { target: { value: "2026-11-03" } });
+    expect(
+      await screen.findByLabelText(new RegExp(messages.finances.form.noteLabel)),
+    ).toBeInTheDocument();
+    expect(screen.getByTestId("closing-note-block")).toHaveTextContent("Mover un movimiento desde un mes cerrado pide una nota.");
+    expect(screen.getByText("Obligatoria, de 5 a 500 caracteres.")).toBeInTheDocument();
+  });
+
+  it("blocks a move into a closed month for users who cannot write there", async () => {
+    closedMonths([11], false);
+    renderForm({ finance: { ...EXISTING, period_closed: false } });
+    await waitFor(() => expect(screen.getByRole("combobox", { name: /Categoría/ })).toBeEnabled());
+
+    fireEvent.change(screen.getByLabelText(/Fecha/), { target: { value: "2026-11-03" } });
+    expect(await screen.findByTestId("closed-blocked")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Guardar cambios" })).toBeDisabled();
   });
 });

@@ -264,18 +264,22 @@ export function FormModalFooter({
   children,
   step,
   total,
+  hint,
 }: {
   children: ReactNode;
   step?: number;
   total?: number;
+  /** Text at the left of the footer (e.g. where the change will be saved); wins over the step counter. */
+  hint?: ReactNode;
 }) {
   const t = useTranslations("shared.formModal");
   return (
     <footer className="flex items-center justify-between gap-4 border-t px-6 py-4 max-sm:pb-[max(1rem,env(safe-area-inset-bottom))]">
-      <span className="text-sm text-muted-foreground tabular-nums">
-        {step !== undefined && total !== undefined && total > 1
-          ? t("stepOf", { current: step + 1, total })
-          : null}
+      <span className="min-w-0 text-sm text-muted-foreground tabular-nums">
+        {hint ??
+          (step !== undefined && total !== undefined && total > 1
+            ? t("stepOf", { current: step + 1, total })
+            : null)}
       </span>
       <div className="flex items-center gap-2">{children}</div>
     </footer>

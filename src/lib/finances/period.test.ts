@@ -39,3 +39,14 @@ describe("finance period helpers", () => {
     expect(formatSignedAmount(0, fmt)).toBe("$0");
   });
 });
+
+describe("calendarMonthState", () => {
+  const now = new Date(2026, 11, 10);
+  it("treats the current and future months as open and earlier ones as closed", async () => {
+    const { calendarMonthState } = await import("./period");
+    expect(calendarMonthState({ year: 2026, month: 12 }, now)).toBe("open");
+    expect(calendarMonthState({ year: 2026, month: 11 }, now)).toBe("closed");
+    expect(calendarMonthState({ year: 2025, month: 12 }, now)).toBe("closed");
+    expect(calendarMonthState({ year: 2027, month: 1 }, now)).toBe("open");
+  });
+});

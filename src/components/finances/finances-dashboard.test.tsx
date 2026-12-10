@@ -1,6 +1,6 @@
 import React from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { NextIntlClientProvider } from "next-intl";
 
 import messages from "../../../messages/es.json";
@@ -16,14 +16,18 @@ if (!Element.prototype.scrollIntoView) {
   Element.prototype.scrollIntoView = () => {};
 }
 
+const mockPush = vi.fn();
 vi.mock("next/dynamic", () => ({ default: () => () => null }));
 vi.mock("next/navigation", () => ({
-  useRouter: () => ({ push: vi.fn(), replace: vi.fn() }),
+  useRouter: () => ({ push: mockPush, replace: vi.fn() }),
   usePathname: () => "/dashboard/finances",
   useSearchParams: () => new URLSearchParams(),
 }));
+const caps = { create: true, update: true, delete: true };
 vi.mock("@/lib/auth/screen-catalog/use-screen-access", () => ({
-  useScreenAccess: () => ({ canCapability: () => true }),
+  useScreenAccess: () => ({
+    canCapability: (_screen: string, cap: "create" | "update" | "delete") => caps[cap],
+  }),
 }));
 
 const mockList = vi.fn();
@@ -36,6 +40,10 @@ vi.mock("@/lib/api/finances", async (importOriginal) => {
     listFinances: (...args: unknown[]) => mockList(...args),
     getFinanceSummary: (...args: unknown[]) => mockSummary(...args),
     getFinanceByCategory: (...args: unknown[]) => mockByCategory(...args),
+    getFinanceCategories: async () => [
+      { finance_category_id: 1, name: "Cuotas", type: 0 },
+      { finance_category_id: 3, name: "Material", type: 1 },
+    ],
   };
 });
 
@@ -52,6 +60,7 @@ const SUMMARY: FinanceSummary = {
   year_income: 3000,
   year_expenses: 400,
   period_closed: null,
+  ecclesiastical_year: { year_id: 1, name: "2026-2027", start_date: "2026-07-01", end_date: "2027-06-30" },
 };
 
 function page(rows: number[], total: number, pageNumber = 1): PaginatedFinances {
@@ -78,6 +87,7 @@ function page(rows: number[], total: number, pageNumber = 1): PaginatedFinances 
 
 beforeEach(() => {
   vi.clearAllMocks();
+  caps.create = caps.update = caps.delete = true;
   mockSummary.mockResolvedValue(SUMMARY);
   mockByCategory.mockResolvedValue({
     club_id: 7,
@@ -87,7 +97,9 @@ beforeEach(() => {
     expenses: [],
     totals: { income: 0, expenses: 0 },
   });
-  mockList.mockResolvedValue(page([1, 2], 45));
+  mockList.mockImplementation(async (_club: number, filters: { postClosing?: string }) =>
+    filters.postClosing ? { total: 0, page: 1, limit: 100, data: [] } : page([1, 2], 45),
+  );
 });
 afterEach(cleanup);
 
@@ -106,130 +118,217 @@ function renderDashboard(sectionId: number | "all" = "all") {
 
 const MONTH = new Date().getMonth() + 1;
 
-describe("FinancesDashboard", () => {
+function mainCalls() {
+  return mockList.mock.calls.filter(([, f]) => !f.postClosing);
+}
+
+describe("FinancesDashboard (libro del club)", () => {
   it("opens on the current month and loads the first page server-side", async () => {
     renderDashboard();
 
     await screen.findAllByText("Mov 1");
-    expect(mockList).toHaveBeenCalledWith(7, {
-      year: YEAR,
-      month: MONTH,
-      clubSectionId: undefined,
-      page: 1,
-      limit: 20,
-    });
+    expect(mainCalls()[0]).toEqual([
+      7,
+      { year: YEAR, month: MONTH, clubSectionId: undefined, page: 1, limit: 20, type: undefined, search: undefined },
+    ]);
     expect(mockSummary).toHaveBeenCalledWith(7, YEAR, MONTH, undefined);
-    expect(screen.getByText("Neto del periodo")).toBeInTheDocument();
+    expect(mockByCategory).toHaveBeenCalledWith(7, YEAR, MONTH, undefined);
   });
 
-  it("states the period result in the description", async () => {
+  it("shows the five figures with the opening balance derived from the summary", async () => {
     renderDashboard();
-
-    expect(await screen.findByText(/el resultado es \+\$600\.00; el saldo es \$2,600\.00/)).toBeInTheDocument();
+    const strip = await screen.findByRole("list", { name: "Cifras del periodo" });
+    for (const label of ["Saldo inicial", "Ingresos", "Egresos", "Saldo acumulado"]) {
+      expect(within(strip).getByText(label)).toBeInTheDocument();
+    }
+    expect(within(strip).getByText("$2,000")).toBeInTheDocument(); // 2600 - 600
+    expect(within(strip).getByText("$2,600")).toBeInTheDocument();
+    expect(await screen.findByTestId("church-year-line")).toHaveTextContent("2026-2027");
   });
 
-  it("uses one month selector instead of Año + Mes", async () => {
+  it("uses ONE combined period selector", async () => {
     renderDashboard();
     await screen.findAllByText("Mov 1");
-
     expect(screen.getByRole("combobox", { name: "Periodo" })).toBeInTheDocument();
     expect(screen.queryByRole("combobox", { name: /^(Año|Mes)$/ })).not.toBeInTheDocument();
   });
 
-  it("marks only the exception: a closed month gets a notice on top, not a mark per row", async () => {
+  it("closed month, user cannot write: visible reason and a disabled «Nuevo movimiento»", async () => {
+    mockSummary.mockResolvedValue({ ...SUMMARY, period_closed: true, viewer: { can_write_closed_period: false } });
+    renderDashboard();
+
+    const state = await screen.findByTestId("period-state");
+    expect(state).toHaveTextContent("Mes cerrado: solo lectura. Administración corrige y elimina.");
+    expect(screen.getByRole("button", { name: /Nuevo movimiento/ })).toBeDisabled();
+    await screen.findAllByText("Mov 2");
+    expect(screen.queryByText("Mes cerrado", { selector: "span.sr-only" })).not.toBeInTheDocument();
+  });
+
+  it("closed month, admin: can still create (the form asks for the note)", async () => {
+    mockSummary.mockResolvedValue({ ...SUMMARY, period_closed: true, viewer: { can_write_closed_period: true } });
+    renderDashboard();
+    await screen.findByTestId("period-state");
+    expect(screen.getByRole("link", { name: /Nuevo movimiento/ })).toBeInTheDocument();
+  });
+
+  it("without the create capability there is no «Nuevo movimiento» at all", async () => {
+    caps.create = false;
+    renderDashboard();
+    await screen.findAllByText("Mov 1");
+    expect(screen.queryByRole("link", { name: /Nuevo movimiento/ })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /Nuevo movimiento/ })).not.toBeInTheDocument();
+  });
+
+  it("opens the movement sheet from the row and returns focus to the row on close", async () => {
+    renderDashboard();
+    const [rowButton] = await screen.findAllByRole("button", { name: /Abrir Mov 1/ });
+    rowButton.focus();
+    fireEvent.click(rowButton);
+
+    const dialog = await screen.findByRole("dialog");
+    expect(dialog).toHaveAccessibleName("Mov 1");
+
+    fireEvent.keyDown(dialog, { key: "Escape" });
+    await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+    await waitFor(() => expect(document.activeElement).toHaveAttribute("data-movement-row", "1"));
+  });
+
+  it("filters by type on the server and searches with a debounce", async () => {
+    renderDashboard();
+    await screen.findAllByText("Mov 1");
+
+    fireEvent.click(screen.getByRole("radio", { name: "Ingresos" }));
+    await waitFor(() => expect(mainCalls().at(-1)?.[1]).toMatchObject({ type: "income", page: 1 }));
+
+    fireEvent.change(screen.getByRole("searchbox", { name: "Buscar movimientos" }), { target: { value: "cuotas" } });
+    await waitFor(() => expect(mainCalls().at(-1)?.[1]).toMatchObject({ type: "income", search: "cuotas" }));
+  });
+
+  it("offers «Tras el cierre» with its count, including deleted movements, inert and not counted", async () => {
+    mockList.mockImplementation(async (_club: number, filters: { postClosing?: string }) => {
+      if (filters.postClosing === "changed") {
+        return { total: 1, page: 1, limit: 100, data: [{ ...page([5], 1).data[0], post_closing_change_count: 1, period_closed: true }] };
+      }
+      if (filters.postClosing === "deleted") {
+        return {
+          total: 1,
+          page: 1,
+          limit: 100,
+          data: [
+            {
+              ...page([6], 1).data[0],
+              deleted: true,
+              period_closed: true,
+              deletion: { deleted_at: "2026-12-04T10:00:00.000Z", deleted_by_name: "Lucía Paredes", note: "Duplicado" },
+            },
+          ],
+        };
+      }
+      return page([1, 2], 2);
+    });
+    renderDashboard();
+
+    const option = await screen.findByRole("radio", { name: "Tras el cierre · 2" });
+    fireEvent.click(option);
+
+    await screen.findAllByText("Mov 5");
+    expect(screen.queryByRole("button", { name: /Abrir Mov 6/ })).not.toBeInTheDocument();
+    expect(screen.getAllByText("Eliminado").length).toBeGreaterThan(0);
+    expect(screen.getAllByText(/Eliminado por Lucía Paredes/).length).toBeGreaterThan(0);
+  });
+
+  it("paginates on the server", async () => {
+    mockList.mockImplementation(async (_c: number, f: { postClosing?: string; page?: number }) =>
+      f.postClosing ? { total: 0, page: 1, limit: 100, data: [] } : page([1, 2], 45, f.page ?? 1),
+    );
+    renderDashboard();
+    await screen.findAllByText("Mov 1");
+
+    fireEvent.click(screen.getByRole("button", { name: /siguiente/i }));
+    await waitFor(() => expect(mainCalls().at(-1)?.[1]).toMatchObject({ page: 2 }));
+  });
+
+  it("keeps the summary scoped when a section is selected", async () => {
+    renderDashboard(10);
+    await screen.findAllByText("Mov 1");
+    expect(mockSummary).toHaveBeenCalledWith(7, YEAR, MONTH, 10);
+    expect(mainCalls()[0][1]).toMatchObject({ clubSectionId: 10 });
+  });
+
+  it("shows an empty state when the period has no movements", async () => {
+    mockList.mockResolvedValue({ total: 0, page: 1, limit: 20, data: [] });
+    renderDashboard();
+    expect(await screen.findByText("Sin movimientos")).toBeInTheDocument();
+  });
+
+  it("shows an error with retry when the list fails and nothing is cached", async () => {
+    mockList.mockRejectedValue(new Error("boom"));
+    renderDashboard();
+    expect(await screen.findByText(messages.finances.dashboard.transactionsLoadError)).toBeInTheDocument();
+  });
+
+  it("heads the ledger with the club name as h1, the local field and the breadcrumb for territorial roles", async () => {
+    render(
+      <NextIntlClientProvider locale="es" messages={messages}>
+        <FinancesDashboard
+          clubId={7}
+          clubName="Club Orión"
+          localFieldName="Campo Valle Alto"
+          sections={SECTIONS}
+          sectionId="all"
+          showBreadcrumb
+        />
+      </NextIntlClientProvider>,
+    );
+    expect(screen.getByRole("heading", { level: 1, name: /Club Orión/ })).toBeInTheDocument();
+    expect(screen.getByText("Campo Valle Alto")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Finanzas" })).toHaveAttribute("href", "/dashboard/finances");
+    await screen.findAllByText("Mov 1");
+  });
+
+  it("picks the section with a segmented control (all + one per section) that navigates with ?club=&section=", async () => {
+    renderDashboard();
+    await screen.findAllByText("Mov 1");
+
+    const group = screen.getByRole("radiogroup", { name: "Sección" });
+    expect(within(group).getByRole("radio", { name: "Todas las secciones" })).toBeChecked();
+    fireEvent.click(within(group).getByRole("radio", { name: /Conquistadores/ }));
+    expect(mockPush).toHaveBeenCalledWith("/dashboard/finances?club=7&section=10");
+    fireEvent.click(within(group).getByRole("radio", { name: "Todas las secciones" }));
+    expect(mockPush).toHaveBeenLastCalledWith("/dashboard/finances?club=7");
+  });
+
+  it("filters by category on the server", async () => {
+    renderDashboard();
+    await screen.findAllByText("Mov 1");
+
+    fireEvent.change(screen.getByRole("combobox", { name: "Categoría" }), { target: { value: "3" } });
+    await waitFor(() => expect(mainCalls().at(-1)?.[1]).toMatchObject({ categoryId: 3, page: 1 }));
+  });
+
+  it("footer: count with «más reciente primero» and the sum of what is listed; no pager for one page", async () => {
+    mockList.mockImplementation(async (_c: number, f: { postClosing?: string }) =>
+      f.postClosing ? { total: 0, page: 1, limit: 100, data: [] } : page([1, 2], 2),
+    );
+    renderDashboard();
+    await screen.findAllByText("Mov 1");
+
+    expect(screen.getByText("2 movimientos · más reciente primero")).toBeInTheDocument();
+    expect(screen.getByTestId("ledger-sum")).toHaveTextContent("Suma +$200");
+    expect(screen.queryByRole("button", { name: /siguiente/i })).not.toBeInTheDocument();
+  });
+
+  it("the selected period label follows the backend state, not the calendar", async () => {
+    // The current month is "open" by the calendar rule, but the backend says it is closed.
     mockSummary.mockResolvedValue({ ...SUMMARY, period_closed: true });
     renderDashboard();
-
-    expect(await screen.findByText(/está cerrado\. Editar o eliminar/)).toBeInTheDocument();
-    await screen.findAllByText("Mov 2");
-    expect(screen.queryByText("Mes cerrado")).not.toBeInTheDocument();
-  });
-
-  it("marks a closed row only when the view mixes open and closed months", async () => {
-    renderDashboard();
-    await screen.findAllByText("Mov 2");
-
-    // The summary says the month is not closed; row 2 is the exception.
-    expect(screen.getAllByText("Mes cerrado").length).toBeGreaterThan(0);
-  });
-
-  it("shows two lines per movement: description and category, with the signed amount", async () => {
-    renderDashboard();
     await screen.findAllByText("Mov 1");
-
-    // Club with two sections viewed whole: the section rides on the second line.
-    expect(screen.getAllByText("Cuotas · Conquistadores").length).toBeGreaterThan(0);
-    expect(screen.getAllByText("+$100.00").length).toBeGreaterThan(0);
+    const select = screen.getByRole("combobox", { name: "Periodo" }) as HTMLSelectElement;
+    await waitFor(() => expect(select.options[select.selectedIndex].text).toMatch(/· cerrado$/));
   });
 
-  it("opens the new movement as a route modal link carrying the club", async () => {
-    renderDashboard(11);
-    await screen.findAllByText("Mov 1");
-
-    const link = screen.getByRole("link", { name: /nuevo movimiento/i });
-    expect(link).toHaveAttribute("href", "/dashboard/finances/new?club=7&section=11");
-  });
-
-  it("keeps the summary visible and scoped when a section is selected", async () => {
-    renderDashboard(11);
-
-    await screen.findByText("Neto del periodo");
-    expect(mockSummary).toHaveBeenCalledWith(7, YEAR, MONTH, 11);
-    expect(mockList).toHaveBeenCalledWith(
-      7,
-      expect.objectContaining({ clubSectionId: 11, page: 1 }),
-    );
-    expect(mockByCategory).toHaveBeenCalledWith(7, YEAR, MONTH, 11);
-    await screen.findAllByText("Mov 1");
-  });
-
-  it("requests the next page from the server", async () => {
+  it("explains the category balance below «Por categoría»", async () => {
     renderDashboard();
-    await screen.findAllByText("Mov 1");
-
-    mockList.mockResolvedValue(page([3], 45, 2));
-    fireEvent.click(screen.getByRole("button", { name: /siguiente/i }));
-
-    await waitFor(() =>
-      expect(mockList).toHaveBeenLastCalledWith(7, expect.objectContaining({ page: 2, limit: 20 })),
-    );
-    await screen.findAllByText("Mov 3");
-  });
-
-  it("shows a load error with retry instead of an empty table", async () => {
-    mockList.mockRejectedValueOnce(new Error("boom"));
-    renderDashboard();
-
-    expect(await screen.findByText("No se pudieron cargar los movimientos.")).toBeInTheDocument();
-    expect(screen.queryByText("Sin movimientos")).not.toBeInTheDocument();
-
-    const retries = screen.getAllByRole("button", { name: /reintentar/i });
-    fireEvent.click(retries[0]!);
-    await screen.findAllByText("Mov 1");
-  });
-
-  it("keeps the list and says it is stale when a reload fails", async () => {
-    renderDashboard();
-    await screen.findAllByText("Mov 1");
-
-    mockList.mockRejectedValueOnce(new Error("boom"));
-    window.dispatchEvent(new Event("sacdia:finances-changed"));
-
-    await waitFor(() => expect(screen.getByText(/Mostramos los datos de las/)).toBeInTheDocument());
-    expect(screen.getAllByText("Mov 1").length).toBeGreaterThan(0);
-  });
-
-  it("shows a summary error with retry", async () => {
-    mockSummary.mockRejectedValueOnce(new Error("boom"));
-    renderDashboard();
-
-    expect(await screen.findByText("No se pudo cargar el resumen financiero.")).toBeInTheDocument();
-  });
-
-  it("offers the export menu", async () => {
-    renderDashboard();
-    await screen.findAllByText("Mov 1");
-
-    expect(screen.getByRole("button", { name: "Exportar" })).toBeEnabled();
+    expect(await screen.findByText(/Saldo inicial = saldo acumulado − neto del periodo\./)).toBeInTheDocument();
   });
 });

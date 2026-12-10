@@ -9880,18 +9880,9 @@ export interface IntlMessages {
       transaction_updated: string;
       transaction_created: string;
       transaction_deleted: string;
-      evidence_upload_failed: string;
     };
     validation: {
       section_required: string;
-      year_invalid: string;
-      year_range: string;
-      month_invalid: string;
-      month_range: string;
-      amount_invalid: string;
-      amount_positive: string;
-      category_required: string;
-      date_required: string;
       note_invalid: string;
     };
     errors: {
@@ -9903,14 +9894,9 @@ export interface IntlMessages {
       period_closed: string;
     };
     dashboard: {
-      filtersLabel: string;
-      allYears: string;
-      allMonths: string;
-      refreshButton: string;
       summaryLoadError: string;
       transactionsLoadError: string;
       newTransactionButton: string;
-      transactionsTitle: string;
       showing: string;
       exportButton: string;
       exportExcel: string;
@@ -9933,13 +9919,10 @@ export interface IntlMessages {
       dateLabel: string;
       amountLabel: string;
       yearLabel: string;
-      yearPlaceholder: string;
       monthLabel: string;
-      monthPlaceholder: string;
       sectionLabel: string;
       sectionPlaceholder: string;
       sectionEmpty: string;
-      descriptionLabel: string;
       descriptionPlaceholder: string;
       cancelButton: string;
       saveButton: string;
@@ -9952,26 +9935,6 @@ export interface IntlMessages {
       evidenceAdd: string;
       evidenceRemove: string;
       noteLabel: string;
-      notePlaceholder: string;
-      noteHelper: string;
-    };
-    table: {
-      colDate: string;
-      colDescription: string;
-      colCategory: string;
-      colSection: string;
-      colPeriod: string;
-      colType: string;
-      colAmount: string;
-      emptyTitle: string;
-      emptyDescription: string;
-      actionsLabel: string;
-      actionEdit: string;
-      actionDelete: string;
-      typeIncome: string;
-      typeExpense: string;
-      colEvidence: string;
-      actionViewEvidence: string;
     };
     evidenceViewer: {
       title: string;
@@ -9988,24 +9951,6 @@ export interface IntlMessages {
       confirmButton: string;
       reasonLabel: string;
       reasonPlaceholder: string;
-      reasonHelper: string;
-    };
-    summary: {
-      totalIncome: string;
-      totalExpense: string;
-      balance: string;
-      movementsCount: string;
-      movementsCountPlural: string;
-      incomeMovementsCount: string;
-      incomeMovementsCountPlural: string;
-      expenseMovementsCount: string;
-      expenseMovementsCountPlural: string;
-      inPeriod: string;
-      positiveBalance: string;
-      negativeBalance: string;
-      net: string;
-      balanceHint: string;
-      inYear: string;
     };
     months: {
       january: string;
@@ -10021,33 +9966,14 @@ export interface IntlMessages {
       november: string;
       december: string;
     };
-    categoryType: {
-      income: string;
-      expense: string;
-    };
     page: {
       title: string;
-      description: string;
       empty_no_clubs_title: string;
       empty_no_clubs_description: string;
-      error_unexpected: string;
     };
     clubSelector: {
-      label: string;
-      selectPlaceholder: string;
-      localFieldLabel: string;
-      localFieldPlaceholder: string;
-      localFieldAll: string;
       emptyTitle: string;
       emptyDescription: string;
-      sectionLabel: string;
-      sectionPlaceholder: string;
-      sectionAll: string;
-    };
-    closed: {
-      badge: string;
-      summaryNotice: string;
-      rowTooltip: string;
     };
     byCategory: {
       title: string;
@@ -10058,11 +9984,7 @@ export interface IntlMessages {
       empty: string;
       loadError: string;
       yearRequired: string;
-    };
-    views: {
-      label: string;
-      byClub: string;
-      overview: string;
+      movementsSr: string;
     };
     overview: {
       title: string;
@@ -10070,9 +9992,6 @@ export interface IntlMessages {
       filters: {
         localField: string;
         allLocalFields: string;
-        year: string;
-        month: string;
-        allMonths: string;
       };
       totals: {
         label: string;
@@ -10095,16 +10014,208 @@ export interface IntlMessages {
         openClub: string;
       };
       missed: {
-        none: string;
-        badge: string;
         tooltip: string;
       };
-      noLastMovement: string;
       loadError: string;
       empty: {
         title: string;
         description: string;
       };
+      list: {
+        columnSections: string;
+        sectionsLabel: string;
+        sectionInactive: string;
+        noSections: string;
+        findingClubs: string;
+        findingBalance: string;
+        findingUnreported: string;
+        findingNegativeOne: string;
+        findingNegativeMany: string;
+        periodOpen: string;
+        periodClosed: string;
+        periodMixed: string;
+        nothingIn: string;
+        searchLabel: string;
+        searchClear: string;
+        noMatchTitle: string;
+        noMatchDescription: string;
+        pageOnly: string;
+        footerTotals: string;
+        mobileNet: string;
+        mobileMovements: string;
+        mobileMissed: string;
+        mobileLast: string;
+      };
+      yearChip: string;
+      autoCloseNote: string;
+    };
+    history: {
+      categoryFallback: string;
+      change: string;
+      empty: string;
+      listLabel: string;
+      loadError: string;
+      noValue: string;
+      unknownActor: string;
+      action: {
+        create: string;
+        update: string;
+        delete: string;
+      };
+      field: {
+        amount: string;
+        finance_date: string;
+        finance_category_id: string;
+        description: string;
+      };
+    };
+    period: {
+      label: string;
+      wholeYear: string;
+      open: string;
+      closed: string;
+    };
+    state: {
+      wholeYear: string;
+      closed: string;
+      closedOn: string;
+      open: string;
+      closedReadOnly: string;
+      closedEvidence: string;
+      closedLineAdmin: string;
+      openLine: string;
+      openLineView: string;
+      yearLineAdmin: string;
+      yearLineReadOnly: string;
+      yearLineView: string;
+    };
+    figures: {
+      label: string;
+      opening: string;
+      income: string;
+      expenses: string;
+      netMonth: string;
+      netPeriod: string;
+      netHint: string;
+      balance: string;
+      openingMonth: string;
+      openingYear: string;
+      closingMonth: string;
+      closingOpenMonth: string;
+      closingYear: string;
+      closingToday: string;
+      movements: string;
+      churchYear: string;
+      churchYearRange: string;
+      churchYearTotals: string;
+    };
+    ledger: {
+      allSections: string;
+      movements: string;
+      viewAll: string;
+      viewIncome: string;
+      viewExpense: string;
+      viewAfter: string;
+      typeFilter: string;
+      searchLabel: string;
+      searchPlaceholder: string;
+      typeIncome: string;
+      typeExpense: string;
+      tableLabel: string;
+      listLabel: string;
+      colDate: string;
+      colMovement: string;
+      colSection: string;
+      colCapturedBy: string;
+      colEvidence: string;
+      colAmount: string;
+      openRow: string;
+      deleted: string;
+      deletedBy: string;
+      deletedNoDetail: string;
+      deletedNotCounted: string;
+      changesChip: string;
+      hasChanges: string;
+      closedRow: string;
+      photos: string;
+      noPhotos: string;
+      notCounted: string;
+      unknownActor: string;
+      emptyTitle: string;
+      emptyDescription: string;
+      emptyFilteredTitle: string;
+      emptyFilteredDescription: string;
+    };
+    sheet: {
+      context: string;
+      typeIncome: string;
+      typeExpense: string;
+      data: string;
+      date: string;
+      period: string;
+      section: string;
+      category: string;
+      record: string;
+      capturedBy: string;
+      modifiedBy: string;
+      neverModified: string;
+      history: string;
+      noHistory: string;
+      evidence: string;
+      evidenceOf: string;
+      viewPhoto: string;
+      addPhoto: string;
+      uploading: string;
+      noPhotos: string;
+      photosClosed: string;
+      photosKept: string;
+      evidenceLimit: string;
+      evidenceInvalid: string;
+      evidenceAdded: string;
+      evidenceFailed: string;
+      edit: string;
+      delete: string;
+      deleteAsk: string;
+      close: string;
+      closedNeedsNote: string;
+    };
+    libro: {
+      crumbRoot: string;
+      allSections: string;
+      sectionsLabel: string;
+      categoryFilter: string;
+      allCategories: string;
+      searchPlaceholder: string;
+      colCapturedBy: string;
+      colEvidence: string;
+      capturedBy: string;
+      modifiedBy: string;
+      evidence: string;
+      addPhoto: string;
+      tableFooter: string;
+      sum: string;
+      categoryNote: string;
+      closePending: string;
+      allClubs: string;
+      clubsFooter: string;
+      findingUnreported: string;
+      noteLeadMove: string;
+      noteLeadClosed: string;
+      noteTail: string;
+      noteHelp: string;
+      counter: string;
+      kindLabel: string;
+      amountHelp: string;
+      dateHelp: string;
+      categoryHelp: string;
+      sectionReadOnly: string;
+      descriptionLabel: string;
+      savesIn: string;
+    };
+    formNotice: {
+      monthMove: string;
+      blockedTitle: string;
+      blockedClosed: string;
     };
   };
   certifications: {

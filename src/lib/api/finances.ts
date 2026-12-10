@@ -57,6 +57,40 @@ export type Finance = {
   } | null;
   users?: FinanceUser | null;
   evidences?: FinanceEvidence[];
+  /**
+   * Fields below come from the finances rework. They are optional in the type
+   * so older literals keep compiling, but `normalizeFinance` always sets them
+   * (safe defaults when the backend does not send them).
+   */
+  post_closing_note?: string | null;
+  /** «Name Surname» of who captured the movement. */
+  created_by_name?: string | null;
+  /** «Name Surname» of who last modified it, null when never modified. */
+  modified_by_name?: string | null;
+  evidence_count?: number;
+  /** When the movement's month was closed (ISO), null while open. */
+  period_closed_at?: string | null;
+  /** Rows of the post-closing history (create/update/delete with the month closed). */
+  post_closing_change_count?: number;
+  /** Soft-deleted movement (only listed with `post_closing: "deleted"`). */
+  deleted?: boolean;
+  deletion?: FinanceDeletion | null;
+};
+
+export type FinanceDeletion = {
+  deleted_at: string | null;
+  deleted_by_name: string | null;
+  note: string | null;
+};
+
+/** What the caller may do with closed months (from `meta.viewer` / `viewer`). */
+export type FinanceViewer = { can_write_closed_period: boolean };
+
+export type FinanceEcclesiasticalYear = {
+  year_id: number;
+  name: string;
+  start_date: string;
+  end_date: string;
 };
 
 export type FinanceSummary = {
@@ -78,6 +112,11 @@ export type FinanceSummary = {
   period_closed: boolean | null;
   income_count?: number;
   expense_count?: number;
+  /** Closing instant (ISO) of the requested month; null while open or without a month. */
+  period_closed_at?: string | null;
+  /** Ecclesiastical year that contains the requested month, when there is one. */
+  ecclesiastical_year?: FinanceEcclesiasticalYear | null;
+  viewer?: FinanceViewer;
 };
 
 export type FinanceCategoryBreakdownItem = {
@@ -108,6 +147,20 @@ export type FinanceOverviewRow = {
   months_without_movements: number;
   missed_months: number[];
   last_movement_at: string | null;
+  /** Every section of the club (active or not), in the backend's order. */
+  sections: FinanceOverviewSection[];
+  /** Whether the requested month is closed for this club; null without a month. */
+  period_closed: boolean | null;
+  period_closed_at: string | null;
+  /** Months of the requested year that are closed for this club, ascending. */
+  closed_months: number[];
+};
+
+export type FinanceOverviewSection = {
+  club_section_id: number;
+  club_type_id: number;
+  club_type_name: string;
+  active: boolean;
 };
 
 export type FinanceOverview = {
@@ -136,6 +189,7 @@ export type PaginatedFinances = {
   total: number;
   page: number;
   limit: number;
+  viewer?: FinanceViewer;
 };
 
 export type FinanceSortField = "date" | "amount" | "category";
@@ -149,7 +203,16 @@ export type FinanceFilters = {
   categoryId?: number;
   page?: number;
   limit?: number;
+  /** `income` or `expense` (maps to the category type). */
+  type?: FinanceTypeFilter;
+  /** Description or category name; trimmed, capped at 200 characters. */
+  search?: string;
+  /** `changed`: active movements with post-closing history; `deleted`: deleted after closing. */
+  postClosing?: FinancePostClosingFilter;
 };
+
+export type FinanceTypeFilter = "income" | "expense";
+export type FinancePostClosingFilter = "changed" | "deleted";
 
 /** Backend error codes of closed-month writes. */
 export const FINANCE_CLOSED_PERIOD_NOTE_REQUIRED =
@@ -319,10 +382,66 @@ export function normalizeFinance(raw: FinanceRecord): Finance | null {
           }
         : null,
     evidences,
+    post_closing_note:
+      typeof raw.post_closing_note === "string" ? raw.post_closing_note : null,
+    created_by_name: nameOrNull(raw.created_by_name),
+    modified_by_name: nameOrNull(raw.modified_by_name),
+    evidence_count: countOr(raw.evidence_count, evidences.length),
+    period_closed_at: stringOrNull(raw.period_closed_at),
+    post_closing_change_count: countOr(raw.post_closing_change_count, 0),
+    deleted: raw.deleted === true,
+    deletion: normalizeFinanceDeletion(raw.deletion),
   };
 }
 
-function normalizeFinanceSummary(
+function stringOrNull(value: unknown): string | null {
+  return typeof value === "string" && value.length > 0 ? value : null;
+}
+
+function nameOrNull(value: unknown): string | null {
+  return typeof value === "string" && value.trim().length > 0
+    ? value.trim()
+    : null;
+}
+
+function countOr(value: unknown, fallback: number): number {
+  const n = Number(value);
+  return value != null && Number.isFinite(n) && n >= 0 ? n : fallback;
+}
+
+function normalizeFinanceDeletion(raw: unknown): FinanceDeletion | null {
+  if (!raw || typeof raw !== "object") return null;
+  const row = raw as FinanceRecord;
+  return {
+    deleted_at: stringOrNull(row.deleted_at),
+    deleted_by_name: nameOrNull(row.deleted_by_name),
+    note: stringOrNull(row.note),
+  };
+}
+
+/** `{ can_write_closed_period }`; a missing or malformed viewer cannot write closed months. */
+export function normalizeFinanceViewer(raw: unknown): FinanceViewer {
+  const row =
+    raw && typeof raw === "object" ? (raw as FinanceRecord) : ({} as FinanceRecord);
+  return { can_write_closed_period: row.can_write_closed_period === true };
+}
+
+function normalizeEcclesiasticalYear(
+  raw: unknown,
+): FinanceEcclesiasticalYear | null {
+  if (!raw || typeof raw !== "object") return null;
+  const row = raw as FinanceRecord;
+  const yearId = Number(row.year_id);
+  if (!Number.isFinite(yearId)) return null;
+  return {
+    year_id: yearId,
+    name: String(row.name ?? ""),
+    start_date: String(row.start_date ?? ""),
+    end_date: String(row.end_date ?? ""),
+  };
+}
+
+export function normalizeFinanceSummary(
   payload: unknown,
   clubId: number,
 ): FinanceSummary {
@@ -365,10 +484,13 @@ function normalizeFinanceSummary(
     year_expenses: Number(data.year_expenses ?? 0),
     period_closed:
       typeof data.period_closed === "boolean" ? data.period_closed : null,
+    period_closed_at: stringOrNull(data.period_closed_at),
+    ecclesiastical_year: normalizeEcclesiasticalYear(data.ecclesiastical_year),
+    viewer: normalizeFinanceViewer(data.viewer),
   };
 }
 
-function normalizePaginatedFinances(payload: unknown): PaginatedFinances {
+export function normalizePaginatedFinances(payload: unknown): PaginatedFinances {
   const root =
     payload && typeof payload === "object"
       ? (payload as FinanceRecord)
@@ -393,6 +515,7 @@ function normalizePaginatedFinances(payload: unknown): PaginatedFinances {
     total: Number(meta?.total ?? root.total ?? data.length),
     page: Number(meta?.page ?? root.page ?? 1),
     limit: Number(meta?.limit ?? root.limit ?? data.length),
+    viewer: normalizeFinanceViewer(meta?.viewer ?? root.viewer),
   };
 }
 
@@ -429,6 +552,10 @@ export async function listFinances(
   if (filters.categoryId) params.categoryId = filters.categoryId;
   if (filters.page) params.page = filters.page;
   if (filters.limit) params.limit = filters.limit;
+  if (filters.type) params.type = filters.type;
+  const search = filters.search?.trim().slice(0, 200);
+  if (search) params.search = search;
+  if (filters.postClosing) params.post_closing = filters.postClosing;
 
   const payload = await apiRequest<unknown>(`/clubs/${clubId}/finances`, {
     params,
@@ -511,20 +638,62 @@ export async function getFinanceByCategory(
   };
 }
 
-/**
- * GET /api/v1/finances/overview (territorial / admin roles only; club roles get 403)
- */
-export async function getFinanceOverview(
-  filters: FinanceOverviewFilters = {},
-): Promise<FinanceOverview> {
-  const params: Record<string, number | undefined> = {};
-  if (filters.localFieldId) params.local_field_id = filters.localFieldId;
-  if (filters.year) params.year = filters.year;
-  if (filters.month) params.month = filters.month;
-  if (filters.page) params.page = filters.page;
-  if (filters.limit) params.limit = filters.limit;
+function normalizeOverviewSection(raw: unknown): FinanceOverviewSection | null {
+  if (!raw || typeof raw !== "object") return null;
+  const row = raw as FinanceRecord;
+  const id = Number(row.club_section_id ?? 0);
+  if (!Number.isFinite(id) || id <= 0) return null;
+  return {
+    club_section_id: id,
+    club_type_id: Number(row.club_type_id ?? 0),
+    club_type_name: String(row.club_type_name ?? ""),
+    active: row.active !== false,
+  };
+}
 
-  const payload = await apiRequest<unknown>("/finances/overview", { params });
+export function normalizeFinanceOverviewRow(row: FinanceRecord): FinanceOverviewRow {
+  const lf =
+    row.local_field && typeof row.local_field === "object"
+      ? (row.local_field as FinanceRecord)
+      : null;
+  return {
+    club_id: Number(row.club_id ?? 0),
+    club_name: String(row.club_name ?? ""),
+    local_field: lf
+      ? {
+          local_field_id: Number(lf.local_field_id ?? 0),
+          name: String(lf.name ?? ""),
+        }
+      : null,
+    income: Number(row.income ?? 0),
+    expenses: Number(row.expenses ?? 0),
+    net: Number(row.net ?? 0),
+    balance: Number(row.balance ?? 0),
+    movements: Number(row.movements ?? 0),
+    months_without_movements: Number(row.months_without_movements ?? 0),
+    missed_months: Array.isArray(row.missed_months)
+      ? row.missed_months.map(Number).filter((m) => m >= 1 && m <= 12)
+      : [],
+    last_movement_at:
+      typeof row.last_movement_at === "string" ? row.last_movement_at : null,
+    sections: Array.isArray(row.sections)
+      ? row.sections
+          .map(normalizeOverviewSection)
+          .filter((item): item is FinanceOverviewSection => item !== null)
+      : [],
+    period_closed:
+      typeof row.period_closed === "boolean" ? row.period_closed : null,
+    period_closed_at: stringOrNull(row.period_closed_at),
+    closed_months: Array.isArray(row.closed_months)
+      ? row.closed_months
+          .map(Number)
+          .filter((m) => Number.isInteger(m) && m >= 1 && m <= 12)
+          .sort((a, b) => a - b)
+      : [],
+  };
+}
+
+export function normalizeFinanceOverview(payload: unknown): FinanceOverview {
   const root =
     payload && typeof payload === "object"
       ? (payload as FinanceRecord)
@@ -542,37 +711,9 @@ export async function getFinanceOverview(
   ) as FinanceRecord;
   const rows = Array.isArray(data.data) ? data.data : [];
 
-  const normalized: FinanceOverviewRow[] = rows
+  const normalized = rows
     .filter((row): row is FinanceRecord => !!row && typeof row === "object")
-    .map((row) => {
-      const lf =
-        row.local_field && typeof row.local_field === "object"
-          ? (row.local_field as FinanceRecord)
-          : null;
-      return {
-        club_id: Number(row.club_id ?? 0),
-        club_name: String(row.club_name ?? ""),
-        local_field: lf
-          ? {
-              local_field_id: Number(lf.local_field_id ?? 0),
-              name: String(lf.name ?? ""),
-            }
-          : null,
-        income: Number(row.income ?? 0),
-        expenses: Number(row.expenses ?? 0),
-        net: Number(row.net ?? 0),
-        balance: Number(row.balance ?? 0),
-        movements: Number(row.movements ?? 0),
-        months_without_movements: Number(row.months_without_movements ?? 0),
-        missed_months: Array.isArray(row.missed_months)
-          ? row.missed_months.map(Number).filter((m) => m >= 1 && m <= 12)
-          : [],
-        last_movement_at:
-          typeof row.last_movement_at === "string"
-            ? row.last_movement_at
-            : null,
-      };
-    });
+    .map(normalizeFinanceOverviewRow);
 
   return {
     period: String(data.period ?? ""),
@@ -591,6 +732,128 @@ export async function getFinanceOverview(
       totalPages: Number(meta.totalPages ?? 1),
     },
   };
+}
+
+/**
+ * GET /api/v1/finances/overview (territorial / admin roles only; club roles get 403)
+ */
+export async function getFinanceOverview(
+  filters: FinanceOverviewFilters = {},
+): Promise<FinanceOverview> {
+  const params: Record<string, number | undefined> = {};
+  if (filters.localFieldId) params.local_field_id = filters.localFieldId;
+  if (filters.year) params.year = filters.year;
+  if (filters.month) params.month = filters.month;
+  if (filters.page) params.page = filters.page;
+  if (filters.limit) params.limit = filters.limit;
+
+  const payload = await apiRequest<unknown>("/finances/overview", { params });
+  return normalizeFinanceOverview(payload);
+}
+
+// ─── Post-closing history ─────────────────────────────────────────────────────
+
+export type FinancePostClosingAction = "create" | "update" | "delete";
+
+export type FinanceChangeValue = string | number | boolean | null;
+
+export type FinancePostClosingChange = {
+  id: string;
+  action: FinancePostClosingAction;
+  created_at: string;
+  actor: { user_id: string | null; name: string };
+  note: string;
+  from_period: { year: number; month: number };
+  to_period: { year: number; month: number };
+  closed_periods: Array<{ year: number; month: number; closed_at: string | null }>;
+  /** Tracked fields that changed: `{ amount: { from: 100, to: 120 } }`. */
+  changes: Record<string, { from: FinanceChangeValue; to: FinanceChangeValue }>;
+};
+
+function normalizePeriodRef(raw: unknown): { year: number; month: number } {
+  const row =
+    raw && typeof raw === "object" ? (raw as FinanceRecord) : ({} as FinanceRecord);
+  return { year: Number(row.year ?? 0), month: Number(row.month ?? 0) };
+}
+
+function normalizeChangeValue(value: unknown): FinanceChangeValue {
+  return typeof value === "string" ||
+    typeof value === "number" ||
+    typeof value === "boolean"
+    ? value
+    : null;
+}
+
+export function normalizeFinancePostClosingChanges(
+  payload: unknown,
+): FinancePostClosingChange[] {
+  const root =
+    payload && typeof payload === "object"
+      ? (payload as FinanceRecord)
+      : ({} as FinanceRecord);
+  const rows = Array.isArray(root.data)
+    ? root.data
+    : Array.isArray(payload)
+      ? payload
+      : [];
+
+  return rows
+    .filter((row): row is FinanceRecord => !!row && typeof row === "object")
+    .map((row) => {
+      const actor =
+        row.actor && typeof row.actor === "object"
+          ? (row.actor as FinanceRecord)
+          : ({} as FinanceRecord);
+      const rawChanges =
+        row.changes && typeof row.changes === "object"
+          ? (row.changes as FinanceRecord)
+          : {};
+      const changes: FinancePostClosingChange["changes"] = {};
+      for (const [field, value] of Object.entries(rawChanges)) {
+        if (!value || typeof value !== "object") continue;
+        const pair = value as FinanceRecord;
+        changes[field] = {
+          from: normalizeChangeValue(pair.from),
+          to: normalizeChangeValue(pair.to),
+        };
+      }
+      const action: FinancePostClosingAction =
+        row.action === "create" || row.action === "delete" ? row.action : "update";
+      return {
+        id: String(row.id ?? ""),
+        action,
+        created_at: String(row.created_at ?? ""),
+        actor: {
+          user_id: typeof actor.user_id === "string" ? actor.user_id : null,
+          name: typeof actor.name === "string" ? actor.name : "",
+        },
+        note: typeof row.note === "string" ? row.note : "",
+        from_period: normalizePeriodRef(row.from_period),
+        to_period: normalizePeriodRef(row.to_period),
+        closed_periods: Array.isArray(row.closed_periods)
+          ? row.closed_periods
+              .filter((p): p is FinanceRecord => !!p && typeof p === "object")
+              .map((p) => ({
+                ...normalizePeriodRef(p),
+                closed_at: stringOrNull(p.closed_at),
+              }))
+          : [],
+        changes,
+      };
+    });
+}
+
+/**
+ * GET /api/v1/finances/:financeId/post-closing-changes
+ * Newest first. Works for deleted movements too.
+ */
+export async function getFinancePostClosingChanges(
+  financeId: number,
+): Promise<FinancePostClosingChange[]> {
+  const payload = await apiRequest<unknown>(
+    `/finances/${financeId}/post-closing-changes`,
+  );
+  return normalizeFinancePostClosingChanges(payload);
 }
 
 export type FinanceExportFormat = "xlsx" | "pdf";

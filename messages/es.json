@@ -9850,19 +9850,10 @@
       "categories_load_failed": "No se pudieron cargar las categorías",
       "transaction_updated": "Movimiento actualizado",
       "transaction_created": "Movimiento creado",
-      "transaction_deleted": "Movimiento eliminado",
-      "evidence_upload_failed": "No se pudieron subir las evidencias"
+      "transaction_deleted": "Movimiento eliminado"
     },
     "validation": {
       "section_required": "Selecciona una sección del club",
-      "year_invalid": "Ingresa un año válido",
-      "year_range": "Año inválido",
-      "month_invalid": "Ingresa un mes válido",
-      "month_range": "Mes inválido",
-      "amount_invalid": "Ingresa un monto válido",
-      "amount_positive": "El monto debe ser positivo",
-      "category_required": "Selecciona una categoría",
-      "date_required": "Ingresa la fecha",
       "note_invalid": "El motivo debe tener entre 5 y 500 caracteres"
     },
     "errors": {
@@ -9874,14 +9865,9 @@
       "period_closed": "El mes está cerrado y solo un administrador puede modificarlo."
     },
     "dashboard": {
-      "filtersLabel": "Filtros:",
-      "allYears": "Todos los años",
-      "allMonths": "Todos los meses",
-      "refreshButton": "Actualizar",
       "summaryLoadError": "No se pudo cargar el resumen financiero.",
       "transactionsLoadError": "No se pudieron cargar los movimientos.",
       "newTransactionButton": "Nuevo movimiento",
-      "transactionsTitle": "Movimientos",
       "showing": "Mostrando {shown} de {total} movimientos.",
       "exportButton": "Exportar",
       "exportExcel": "Excel (.xlsx)",
@@ -9904,13 +9890,10 @@
       "dateLabel": "Fecha",
       "amountLabel": "Monto",
       "yearLabel": "Año",
-      "yearPlaceholder": "Año",
       "monthLabel": "Mes",
-      "monthPlaceholder": "Mes",
       "sectionLabel": "Sección del club",
       "sectionPlaceholder": "Selecciona una sección",
       "sectionEmpty": "No hay secciones disponibles",
-      "descriptionLabel": "Descripción",
       "descriptionPlaceholder": "Descripción del movimiento (opcional)",
       "cancelButton": "Cancelar",
       "saveButton": "Guardar cambios",
@@ -9922,27 +9905,7 @@
       "evidenceImageOnly": "Solo se pueden adjuntar imágenes.",
       "evidenceAdd": "Selecciona fotos del comprobante",
       "evidenceRemove": "Quitar evidencia",
-      "noteLabel": "Motivo del cambio",
-      "notePlaceholder": "Explica por qué se modifica un mes cerrado",
-      "noteHelper": "El mes está cerrado. Indica el motivo del cambio (de 5 a 500 caracteres); queda registrado."
-    },
-    "table": {
-      "colDate": "Fecha",
-      "colDescription": "Descripción",
-      "colCategory": "Categoría",
-      "colSection": "Sección",
-      "colPeriod": "Período",
-      "colType": "Tipo",
-      "colAmount": "Monto",
-      "emptyTitle": "Sin movimientos",
-      "emptyDescription": "No se encontraron movimientos financieros para los filtros seleccionados.",
-      "actionsLabel": "Acciones",
-      "actionEdit": "Editar",
-      "actionDelete": "Eliminar",
-      "typeIncome": "Ingreso",
-      "typeExpense": "Egreso",
-      "colEvidence": "Evidencia",
-      "actionViewEvidence": "Ver evidencias"
+      "noteLabel": "Nota de cierre"
     },
     "evidenceViewer": {
       "title": "Evidencias del movimiento",
@@ -9958,25 +9921,7 @@
       "cancelButton": "Cancelar",
       "confirmButton": "Eliminar",
       "reasonLabel": "Motivo de la eliminación",
-      "reasonPlaceholder": "Explica por qué se elimina este movimiento",
-      "reasonHelper": "El mes está cerrado. Indica por qué eliminas este movimiento (de 5 a 500 caracteres)."
-    },
-    "summary": {
-      "totalIncome": "Ingresos del periodo",
-      "totalExpense": "Egresos del periodo",
-      "balance": "Saldo acumulado",
-      "movementsCount": "{count} movimiento",
-      "movementsCountPlural": "{count} movimientos",
-      "incomeMovementsCount": "{count} ingreso",
-      "incomeMovementsCountPlural": "{count} ingresos",
-      "expenseMovementsCount": "{count} egreso",
-      "expenseMovementsCountPlural": "{count} egresos",
-      "inPeriod": "en el período",
-      "positiveBalance": "Saldo positivo",
-      "negativeBalance": "Saldo negativo",
-      "net": "Neto del periodo",
-      "balanceHint": "Acumulado hasta el final del periodo",
-      "inYear": "En el año: +{income} / −{expense}"
+      "reasonPlaceholder": "Explica por qué se elimina este movimiento"
     },
     "months": {
       "january": "Enero",
@@ -9992,33 +9937,14 @@
       "november": "Noviembre",
       "december": "Diciembre"
     },
-    "categoryType": {
-      "income": "Ingreso",
-      "expense": "Egreso"
-    },
     "page": {
       "title": "Finanzas",
-      "description": "Gestión de ingresos y egresos por club.",
       "empty_no_clubs_title": "No hay clubes disponibles",
-      "empty_no_clubs_description": "No se encontraron clubes activos. Crea un club primero para gestionar sus finanzas.",
-      "error_unexpected": "Error inesperado al cargar los clubes."
+      "empty_no_clubs_description": "No se encontraron clubes activos. Crea un club primero para gestionar sus finanzas."
     },
     "clubSelector": {
-      "label": "Club",
-      "selectPlaceholder": "Selecciona un club",
-      "localFieldLabel": "Campo local",
-      "localFieldPlaceholder": "Selecciona un campo local",
-      "localFieldAll": "Todos los campos",
       "emptyTitle": "Selecciona un club",
-      "emptyDescription": "Elige un club del selector para ver y gestionar sus movimientos financieros.",
-      "sectionLabel": "Sección del club",
-      "sectionPlaceholder": "Selecciona una sección",
-      "sectionAll": "Todas las secciones"
-    },
-    "closed": {
-      "badge": "Mes cerrado",
-      "summaryNotice": "Mes cerrado: los cambios requieren un motivo y solo los puede hacer un administrador.",
-      "rowTooltip": "Este movimiento pertenece a un mes cerrado."
+      "emptyDescription": "Elige un club del selector para ver y gestionar sus movimientos financieros."
     },
     "byCategory": {
       "title": "Por categoría",
@@ -10028,22 +9954,15 @@
       "movements": "{count, plural, one {# movimiento} other {# movimientos}}",
       "empty": "Sin movimientos en este periodo.",
       "loadError": "No se pudo cargar el desglose por categoría.",
-      "yearRequired": "Elige un año para ver el desglose por categoría."
-    },
-    "views": {
-      "label": "Vista de finanzas",
-      "byClub": "Por club",
-      "overview": "Consolidado"
+      "yearRequired": "Elige un año para ver el desglose por categoría.",
+      "movementsSr": "{count, plural, one {movimiento} other {movimientos}}"
     },
     "overview": {
       "title": "Consolidado de finanzas",
       "description": "Ingresos, egresos y saldo de los clubes de tu territorio.",
       "filters": {
         "localField": "Campo local",
-        "allLocalFields": "Todos los campos locales",
-        "year": "Año",
-        "month": "Mes",
-        "allMonths": "Todo el año"
+        "allLocalFields": "Todos los campos locales"
       },
       "totals": {
         "label": "Totales del consolidado",
@@ -10066,16 +9985,208 @@
         "openClub": "Ver finanzas de {club}"
       },
       "missed": {
-        "none": "Al día",
-        "badge": "{count, plural, one {# mes} other {# meses}}",
         "tooltip": "Sin movimientos en: {months}"
       },
-      "noLastMovement": "Sin movimientos",
       "loadError": "No se pudo cargar el consolidado de finanzas.",
       "empty": {
         "title": "Sin clubes para mostrar",
         "description": "No hay clubes en tu territorio para los filtros seleccionados."
+      },
+      "list": {
+        "columnSections": "Secciones",
+        "sectionsLabel": "Secciones: {names}",
+        "sectionInactive": "{name} (inactiva)",
+        "noSections": "Sin secciones",
+        "findingClubs": "{total, plural, one {# club} other {# clubes}}",
+        "findingBalance": "saldo del territorio {amount}",
+        "findingUnreported": "{count} sin movimientos en {month}",
+        "findingNegativeOne": "{club} con saldo negativo",
+        "findingNegativeMany": "{count} clubes con saldo negativo",
+        "periodOpen": "Abierto",
+        "periodClosed": "Cerrado",
+        "periodMixed": "{closed} de {total} con el mes cerrado",
+        "nothingIn": "Nada en {month}",
+        "searchLabel": "Buscar club",
+        "searchClear": "Limpiar búsqueda",
+        "noMatchTitle": "Ningún club coincide con la búsqueda",
+        "noMatchDescription": "Prueba con otro nombre o limpia la búsqueda.",
+        "pageOnly": "Buscas y ordenas solo entre los clubes de esta página.",
+        "footerTotals": "Ingresos {income} · Egresos {expenses} · Neto {net} · Saldo {balance}",
+        "mobileNet": "Neto {amount}",
+        "mobileMovements": "{count} mov.",
+        "mobileMissed": "{count, plural, one {# mes sin mov.} other {# meses sin mov.}}",
+        "mobileLast": "Último {date}"
+      },
+      "yearChip": "{count, plural, one {# mes cerrado} other {# meses cerrados}} · {month} abierto",
+      "autoCloseNote": "El día 25 se avisa a los clubes sin movimientos del mes. El día 1 el mes anterior se cierra solo, a las 00:00 UTC."
+    },
+    "history": {
+      "categoryFallback": "Categoría {id}",
+      "change": "{field}: {from} → {to}",
+      "empty": "Este movimiento no tiene cambios después del cierre.",
+      "listLabel": "Cambios después del cierre",
+      "loadError": "No se pudo cargar el historial de cambios.",
+      "noValue": "sin valor",
+      "unknownActor": "Usuario desconocido",
+      "action": {
+        "create": "Creado después del cierre",
+        "update": "Corregido después del cierre",
+        "delete": "Eliminado después del cierre"
+      },
+      "field": {
+        "amount": "Monto",
+        "finance_date": "Fecha",
+        "finance_category_id": "Categoría",
+        "description": "Descripción"
       }
+    },
+    "period": {
+      "label": "Periodo",
+      "wholeYear": "{year} · año completo",
+      "open": "abierto",
+      "closed": "cerrado"
+    },
+    "state": {
+      "wholeYear": "Año {year}",
+      "closed": "Mes cerrado",
+      "closedOn": "Cerrado el {date}",
+      "open": "Mes abierto",
+      "closedReadOnly": "Mes cerrado: solo lectura. Administración corrige y elimina.",
+      "closedEvidence": "Aún puedes agregar fotos de respaldo.",
+      "closedLineAdmin": "Mes cerrado. Puedes corregir y eliminar con una nota de 5 a 500 caracteres que queda en el historial.",
+      "openLine": "Se cierra solo el {date}. Hasta entonces se puede editar con libertad.",
+      "openLineView": "Se cierra solo el {date}.",
+      "yearLineAdmin": "Vista del año: suma de todos los meses. Para corregir, abre el mes.",
+      "yearLineReadOnly": "Vista del año: suma de todos los meses. Los meses cerrados son de solo lectura.",
+      "yearLineView": "Vista del año: suma de todos los meses."
+    },
+    "figures": {
+      "label": "Cifras del periodo",
+      "opening": "Saldo inicial",
+      "income": "Ingresos",
+      "expenses": "Egresos",
+      "netMonth": "Neto del mes",
+      "netPeriod": "Neto del periodo",
+      "netHint": "Ingresos menos egresos",
+      "balance": "Saldo acumulado",
+      "openingMonth": "al {date} de {year}",
+      "openingYear": "al 1 ene {year}",
+      "closingMonth": "al cierre de {month}",
+      "closingOpenMonth": "al {date}, mes abierto",
+      "closingYear": "al 31 dic {year}",
+      "closingToday": "al {date}",
+      "movements": "{count, plural, one {# movimiento} other {# movimientos}}",
+      "churchYear": "Año eclesiástico {name}",
+      "churchYearRange": "({from} al {to}):",
+      "churchYearTotals": "ingresos {income}, egresos {expenses}."
+    },
+    "ledger": {
+      "allSections": "Todas las secciones",
+      "movements": "Movimientos",
+      "viewAll": "Todos",
+      "viewIncome": "Ingresos",
+      "viewExpense": "Egresos",
+      "viewAfter": "Tras el cierre · {count}",
+      "typeFilter": "Tipo de movimiento",
+      "searchLabel": "Buscar movimientos",
+      "searchPlaceholder": "Buscar por descripción o categoría",
+      "typeIncome": "Ingreso",
+      "typeExpense": "Egreso",
+      "tableLabel": "Movimientos del periodo",
+      "listLabel": "Movimientos del periodo",
+      "colDate": "Fecha",
+      "colMovement": "Movimiento",
+      "colSection": "Sección",
+      "colCapturedBy": "Registrado por",
+      "colEvidence": "Fotos",
+      "colAmount": "Monto",
+      "openRow": "Abrir {title}, {amount}, {date}",
+      "deleted": "Eliminado",
+      "deletedBy": "Eliminado por {name} el {at}. {note}",
+      "deletedNoDetail": "Eliminado después del cierre",
+      "deletedNotCounted": " (eliminado, no suma en las cifras)",
+      "changesChip": "{count, plural, one {# cambio} other {# cambios}}",
+      "hasChanges": "Tiene cambios después del cierre",
+      "closedRow": "Mes cerrado",
+      "photos": "{count, plural, one {# foto} other {# fotos}}",
+      "noPhotos": "sin fotos",
+      "notCounted": "no suma",
+      "unknownActor": "usuario desconocido",
+      "emptyTitle": "Sin movimientos",
+      "emptyDescription": "No hay movimientos en {period}.",
+      "emptyFilteredTitle": "Sin resultados",
+      "emptyFilteredDescription": "Ningún movimiento coincide con el filtro o la búsqueda."
+    },
+    "sheet": {
+      "context": "Libro de {club}",
+      "typeIncome": "Ingreso",
+      "typeExpense": "Egreso",
+      "data": "Datos",
+      "date": "Fecha",
+      "period": "Periodo",
+      "section": "Sección",
+      "category": "Categoría",
+      "record": "Registro",
+      "capturedBy": "Registrado por",
+      "modifiedBy": "Modificado por",
+      "neverModified": "Sin modificaciones",
+      "history": "Cambios tras el cierre",
+      "noHistory": "Sin cambios después del cierre.",
+      "evidence": "Fotos de respaldo",
+      "evidenceOf": "{count} de {max}",
+      "viewPhoto": "Ver foto {n} de {total}",
+      "addPhoto": "Agregar foto",
+      "uploading": "Subiendo…",
+      "noPhotos": "Este movimiento no tiene fotos.",
+      "photosClosed": "Las fotos no cambian los saldos, por eso se pueden agregar en un mes cerrado.",
+      "photosKept": "Una foto subida no se puede quitar desde aquí.",
+      "evidenceLimit": "Llegó al máximo de fotos por movimiento.",
+      "evidenceInvalid": "Elige una imagen de hasta 5 MB.",
+      "evidenceAdded": "Foto agregada",
+      "evidenceFailed": "No se pudo subir la foto.",
+      "edit": "Editar",
+      "delete": "Eliminar",
+      "deleteAsk": "Eliminar…",
+      "close": "Cerrar",
+      "closedNeedsNote": "El mes está cerrado: para editar o eliminar escribirás una nota de 5 a 500 caracteres."
+    },
+    "libro": {
+      "crumbRoot": "Finanzas",
+      "allSections": "Todas las secciones",
+      "sectionsLabel": "Sección",
+      "categoryFilter": "Categoría",
+      "allCategories": "Todas las categorías",
+      "searchPlaceholder": "Buscar movimiento",
+      "colCapturedBy": "Capturó",
+      "colEvidence": "Evidencias",
+      "capturedBy": "Capturó",
+      "modifiedBy": "Modificó",
+      "evidence": "Evidencias",
+      "addPhoto": "Añadir foto",
+      "tableFooter": "{count, plural, one {# movimiento} other {# movimientos}} · más reciente primero",
+      "sum": "Suma {amount}",
+      "categoryNote": "Saldo acumulado: arrastra el saldo de los meses anteriores y no se reinicia al cambiar de año. Saldo inicial = saldo acumulado − neto del periodo.",
+      "closePending": "El cierre automático de este mes está pendiente.",
+      "allClubs": "Todos los clubes",
+      "clubsFooter": "{total, plural, one {# club} other {# clubes}} en {scope}",
+      "findingUnreported": "{count} sin capturar en {month}",
+      "noteLeadMove": "Mover un movimiento desde un mes cerrado pide una nota.",
+      "noteLeadClosed": "Este mes está cerrado: cambiar un movimiento pide una nota.",
+      "noteTail": "Queda en «Cambios tras el cierre» del movimiento, con lo que cambió.",
+      "noteHelp": "Obligatoria, de 5 a 500 caracteres.",
+      "counter": "{count} / {max}",
+      "kindLabel": "Tipo",
+      "amountHelp": "Pesos enteros, sin centavos.",
+      "dateHelp": "Si la fecha cae en otro mes, el movimiento pasa a ese mes.",
+      "categoryHelp": "La categoría define si es ingreso o egreso.",
+      "sectionReadOnly": "Editar no cambia la sección.",
+      "descriptionLabel": "Descripción (opcional)",
+      "savesIn": "Se guarda en {month}"
+    },
+    "formNotice": {
+      "monthMove": "Este movimiento pasará de {from} a {to}.",
+      "blockedTitle": "No puedes guardar este cambio",
+      "blockedClosed": "Mes cerrado: solo lectura. Administración corrige y elimina."
     }
   },
   "certifications": {

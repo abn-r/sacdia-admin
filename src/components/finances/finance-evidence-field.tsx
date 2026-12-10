@@ -69,7 +69,7 @@ export function FinanceEvidenceField({
         </span>
       </div>
 
-      <p className="text-xs text-muted-foreground">{t("form.evidenceHint")}</p>
+      <p className="text-xs text-muted-foreground [overflow-wrap:anywhere]">{t("form.evidenceHint")}</p>
 
       <div className="flex flex-wrap gap-2">
         {existingEvidences.map((evidence, index) => {
@@ -129,11 +129,11 @@ export function FinanceEvidenceField({
           <Button
             type="button"
             variant="outline"
-            className="size-20 flex-col gap-1 px-1 text-xs"
+            className="h-20 min-w-20 max-w-full flex-col gap-1 px-2 text-xs whitespace-normal"
             onClick={() => inputRef.current?.click()}
           >
             <Image className="size-4" />
-            <span className="line-clamp-2 text-center leading-tight">
+            <span className="line-clamp-2 max-w-full text-center leading-tight [overflow-wrap:anywhere]">
               {t("form.evidenceAdd")}
             </span>
           </Button>

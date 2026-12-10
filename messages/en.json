@@ -9850,19 +9850,10 @@
       "categories_load_failed": "Could not load the categories",
       "transaction_updated": "Transaction updated",
       "transaction_created": "Transaction created",
-      "transaction_deleted": "Transaction deleted",
-      "evidence_upload_failed": "Could not upload the evidence files"
+      "transaction_deleted": "Transaction deleted"
     },
     "validation": {
       "section_required": "Select a club section",
-      "year_invalid": "Enter a valid year",
-      "year_range": "Invalid year",
-      "month_invalid": "Enter a valid month",
-      "month_range": "Invalid month",
-      "amount_invalid": "Enter a valid amount",
-      "amount_positive": "Amount must be positive",
-      "category_required": "Select a category",
-      "date_required": "Enter the date",
       "note_invalid": "The reason must be between 5 and 500 characters"
     },
     "errors": {
@@ -9874,14 +9865,9 @@
       "period_closed": "The month is closed and only an administrator can change it."
     },
     "dashboard": {
-      "filtersLabel": "Filters:",
-      "allYears": "All years",
-      "allMonths": "All months",
-      "refreshButton": "Refresh",
       "summaryLoadError": "The financial summary could not be loaded.",
       "transactionsLoadError": "The transactions could not be loaded.",
       "newTransactionButton": "New transaction",
-      "transactionsTitle": "Transactions",
       "showing": "Showing {shown} of {total} transactions.",
       "exportButton": "Export",
       "exportExcel": "Excel (.xlsx)",
@@ -9904,13 +9890,10 @@
       "dateLabel": "Date",
       "amountLabel": "Amount",
       "yearLabel": "Year",
-      "yearPlaceholder": "Year",
       "monthLabel": "Month",
-      "monthPlaceholder": "Month",
       "sectionLabel": "Club section",
       "sectionPlaceholder": "Select a section",
       "sectionEmpty": "No sections available",
-      "descriptionLabel": "Description",
       "descriptionPlaceholder": "Transaction description (optional)",
       "cancelButton": "Cancel",
       "saveButton": "Save changes",
@@ -9922,27 +9905,7 @@
       "evidenceImageOnly": "Only image files can be attached.",
       "evidenceAdd": "Select receipt photos",
       "evidenceRemove": "Remove evidence",
-      "noteLabel": "Reason for the change",
-      "notePlaceholder": "Explain why a closed month is being changed",
-      "noteHelper": "The month is closed. State the reason for the change (5 to 500 characters); it is recorded."
-    },
-    "table": {
-      "colDate": "Date",
-      "colDescription": "Description",
-      "colCategory": "Category",
-      "colSection": "Section",
-      "colPeriod": "Period",
-      "colType": "Type",
-      "colAmount": "Amount",
-      "emptyTitle": "No transactions",
-      "emptyDescription": "No financial transactions found for the selected filters.",
-      "actionsLabel": "Actions",
-      "actionEdit": "Edit",
-      "actionDelete": "Delete",
-      "typeIncome": "Income",
-      "typeExpense": "Expense",
-      "colEvidence": "Evidence",
-      "actionViewEvidence": "View evidence"
+      "noteLabel": "Closing note"
     },
     "evidenceViewer": {
       "title": "Transaction evidence",
@@ -9958,25 +9921,7 @@
       "cancelButton": "Cancel",
       "confirmButton": "Delete",
       "reasonLabel": "Reason for deletion",
-      "reasonPlaceholder": "Explain why this movement is being deleted",
-      "reasonHelper": "The month is closed. State why you are deleting this movement (5 to 500 characters)."
-    },
-    "summary": {
-      "totalIncome": "Income for the period",
-      "totalExpense": "Expenses for the period",
-      "balance": "Accumulated balance",
-      "movementsCount": "{count} transaction",
-      "movementsCountPlural": "{count} transactions",
-      "incomeMovementsCount": "{count} income entry",
-      "incomeMovementsCountPlural": "{count} income entries",
-      "expenseMovementsCount": "{count} expense",
-      "expenseMovementsCountPlural": "{count} expenses",
-      "inPeriod": "in the period",
-      "positiveBalance": "Positive balance",
-      "negativeBalance": "Negative balance",
-      "net": "Net for the period",
-      "balanceHint": "Accumulated through the end of the period",
-      "inYear": "This year: +{income} / −{expense}"
+      "reasonPlaceholder": "Explain why this movement is being deleted"
     },
     "months": {
       "january": "January",
@@ -9992,33 +9937,14 @@
       "november": "November",
       "december": "December"
     },
-    "categoryType": {
-      "income": "Income",
-      "expense": "Expense"
-    },
     "page": {
       "title": "Finances",
-      "description": "Manage income and expenses by club.",
       "empty_no_clubs_title": "No clubs available",
-      "empty_no_clubs_description": "No active clubs were found. Create a club first to manage its finances.",
-      "error_unexpected": "Unexpected error loading clubs."
+      "empty_no_clubs_description": "No active clubs were found. Create a club first to manage its finances."
     },
     "clubSelector": {
-      "label": "Club",
-      "selectPlaceholder": "Select a club",
-      "localFieldLabel": "Local field",
-      "localFieldPlaceholder": "Select a local field",
-      "localFieldAll": "All local fields",
       "emptyTitle": "Select a club",
-      "emptyDescription": "Choose a club from the selector to view and manage its financial transactions.",
-      "sectionLabel": "Club section",
-      "sectionPlaceholder": "Select a section",
-      "sectionAll": "All sections"
-    },
-    "closed": {
-      "badge": "Month closed",
-      "summaryNotice": "Month closed: changes require a reason and can only be made by an administrator.",
-      "rowTooltip": "This movement belongs to a closed month."
+      "emptyDescription": "Choose a club from the selector to view and manage its financial transactions."
     },
     "byCategory": {
       "title": "By category",
@@ -10028,22 +9954,15 @@
       "movements": "{count, plural, one {# movement} other {# movements}}",
       "empty": "No movements in this period.",
       "loadError": "The category breakdown could not be loaded.",
-      "yearRequired": "Choose a year to see the category breakdown."
-    },
-    "views": {
-      "label": "Finances view",
-      "byClub": "By club",
-      "overview": "Overview"
+      "yearRequired": "Choose a year to see the category breakdown.",
+      "movementsSr": "{count, plural, one {movement} other {movements}}"
     },
     "overview": {
       "title": "Finances overview",
       "description": "Income, expenses and balance of the clubs in your territory.",
       "filters": {
         "localField": "Local field",
-        "allLocalFields": "All local fields",
-        "year": "Year",
-        "month": "Month",
-        "allMonths": "Whole year"
+        "allLocalFields": "All local fields"
       },
       "totals": {
         "label": "Overview totals",
@@ -10066,16 +9985,208 @@
         "openClub": "View finances of {club}"
       },
       "missed": {
-        "none": "Up to date",
-        "badge": "{count, plural, one {# month} other {# months}}",
         "tooltip": "No movements in: {months}"
       },
-      "noLastMovement": "No movements",
       "loadError": "The finances overview could not be loaded.",
       "empty": {
         "title": "No clubs to show",
         "description": "There are no clubs in your territory for the selected filters."
+      },
+      "list": {
+        "columnSections": "Sections",
+        "sectionsLabel": "Sections: {names}",
+        "sectionInactive": "{name} (inactive)",
+        "noSections": "No sections",
+        "findingClubs": "{total, plural, one {# club} other {# clubs}}",
+        "findingBalance": "territory balance {amount}",
+        "findingUnreported": "{count} with no movements in {month}",
+        "findingNegativeOne": "{club} has a negative balance",
+        "findingNegativeMany": "{count} clubs with a negative balance",
+        "periodOpen": "Open",
+        "periodClosed": "Closed",
+        "periodMixed": "{closed} of {total} with the month closed",
+        "nothingIn": "Nothing in {month}",
+        "searchLabel": "Search club",
+        "searchClear": "Clear search",
+        "noMatchTitle": "No club matches the search",
+        "noMatchDescription": "Try another name or clear the search.",
+        "pageOnly": "Search and sorting only cover the clubs on this page.",
+        "footerTotals": "Income {income} · Expenses {expenses} · Net {net} · Balance {balance}",
+        "mobileNet": "Net {amount}",
+        "mobileMovements": "{count} mov.",
+        "mobileMissed": "{count, plural, one {# month without mov.} other {# months without mov.}}",
+        "mobileLast": "Last {date}"
+      },
+      "yearChip": "{count, plural, one {# month closed} other {# months closed}} · {month} open",
+      "autoCloseNote": "On the 25th clubs with no movements this month are reminded. On the 1st the previous month closes by itself, at 00:00 UTC."
+    },
+    "history": {
+      "categoryFallback": "Category {id}",
+      "change": "{field}: {from} → {to}",
+      "empty": "This movement has no changes after closing.",
+      "listLabel": "Changes after closing",
+      "loadError": "The change history could not be loaded.",
+      "noValue": "no value",
+      "unknownActor": "Unknown user",
+      "action": {
+        "create": "Created after closing",
+        "update": "Corrected after closing",
+        "delete": "Deleted after closing"
+      },
+      "field": {
+        "amount": "Amount",
+        "finance_date": "Date",
+        "finance_category_id": "Category",
+        "description": "Description"
       }
+    },
+    "period": {
+      "label": "Period",
+      "wholeYear": "{year} · whole year",
+      "open": "open",
+      "closed": "closed"
+    },
+    "state": {
+      "wholeYear": "Year {year}",
+      "closed": "Month closed",
+      "closedOn": "Closed on {date}",
+      "open": "Month open",
+      "closedReadOnly": "Month closed: read only. Administration corrects and deletes.",
+      "closedEvidence": "You can still add backup photos.",
+      "closedLineAdmin": "Month closed. You can correct and delete with a note of 5 to 500 characters that stays in the history.",
+      "openLine": "It closes by itself on {date}. Until then it can be edited freely.",
+      "openLineView": "It closes by itself on {date}.",
+      "yearLineAdmin": "Year view: sum of all months. To correct, open the month.",
+      "yearLineReadOnly": "Year view: sum of all months. Closed months are read only.",
+      "yearLineView": "Year view: sum of all months."
+    },
+    "figures": {
+      "label": "Period figures",
+      "opening": "Opening balance",
+      "income": "Income",
+      "expenses": "Expenses",
+      "netMonth": "Month net",
+      "netPeriod": "Period net",
+      "netHint": "Income minus expenses",
+      "balance": "Cumulative balance",
+      "openingMonth": "as of {date}, {year}",
+      "openingYear": "as of Jan 1, {year}",
+      "closingMonth": "at close of {month}",
+      "closingOpenMonth": "as of {date}, open month",
+      "closingYear": "as of Dec 31, {year}",
+      "closingToday": "as of {date}",
+      "movements": "{count, plural, one {# movement} other {# movements}}",
+      "churchYear": "Church year {name}",
+      "churchYearRange": "({from} to {to}):",
+      "churchYearTotals": "income {income}, expenses {expenses}."
+    },
+    "ledger": {
+      "allSections": "All sections",
+      "movements": "Movements",
+      "viewAll": "All",
+      "viewIncome": "Income",
+      "viewExpense": "Expenses",
+      "viewAfter": "After closing · {count}",
+      "typeFilter": "Movement type",
+      "searchLabel": "Search movements",
+      "searchPlaceholder": "Search by description or category",
+      "typeIncome": "Income",
+      "typeExpense": "Expense",
+      "tableLabel": "Movements of the period",
+      "listLabel": "Movements of the period",
+      "colDate": "Date",
+      "colMovement": "Movement",
+      "colSection": "Section",
+      "colCapturedBy": "Captured by",
+      "colEvidence": "Photos",
+      "colAmount": "Amount",
+      "openRow": "Open {title}, {amount}, {date}",
+      "deleted": "Deleted",
+      "deletedBy": "Deleted by {name} on {at}. {note}",
+      "deletedNoDetail": "Deleted after closing",
+      "deletedNotCounted": " (deleted, not counted in the figures)",
+      "changesChip": "{count, plural, one {# change} other {# changes}}",
+      "hasChanges": "Has changes after closing",
+      "closedRow": "Month closed",
+      "photos": "{count, plural, one {# photo} other {# photos}}",
+      "noPhotos": "no photos",
+      "notCounted": "not counted",
+      "unknownActor": "unknown user",
+      "emptyTitle": "No movements",
+      "emptyDescription": "There are no movements in {period}.",
+      "emptyFilteredTitle": "No results",
+      "emptyFilteredDescription": "No movement matches the filter or the search."
+    },
+    "sheet": {
+      "context": "{club} ledger",
+      "typeIncome": "Income",
+      "typeExpense": "Expense",
+      "data": "Details",
+      "date": "Date",
+      "period": "Period",
+      "section": "Section",
+      "category": "Category",
+      "record": "Record",
+      "capturedBy": "Captured by",
+      "modifiedBy": "Modified by",
+      "neverModified": "Never modified",
+      "history": "Changes after closing",
+      "noHistory": "No changes after closing.",
+      "evidence": "Backup photos",
+      "evidenceOf": "{count} of {max}",
+      "viewPhoto": "View photo {n} of {total}",
+      "addPhoto": "Add photo",
+      "uploading": "Uploading…",
+      "noPhotos": "This movement has no photos.",
+      "photosClosed": "Photos do not change balances, so they can be added in a closed month.",
+      "photosKept": "An uploaded photo cannot be removed from here.",
+      "evidenceLimit": "The photo limit per movement has been reached.",
+      "evidenceInvalid": "Choose an image up to 5 MB.",
+      "evidenceAdded": "Photo added",
+      "evidenceFailed": "The photo could not be uploaded.",
+      "edit": "Edit",
+      "delete": "Delete",
+      "deleteAsk": "Delete…",
+      "close": "Close",
+      "closedNeedsNote": "The month is closed: to edit or delete you will write a note of 5 to 500 characters."
+    },
+    "libro": {
+      "crumbRoot": "Finances",
+      "allSections": "All sections",
+      "sectionsLabel": "Section",
+      "categoryFilter": "Category",
+      "allCategories": "All categories",
+      "searchPlaceholder": "Search movement",
+      "colCapturedBy": "Captured by",
+      "colEvidence": "Evidence",
+      "capturedBy": "Captured by",
+      "modifiedBy": "Modified by",
+      "evidence": "Evidence",
+      "addPhoto": "Add photo",
+      "tableFooter": "{count, plural, one {# movement} other {# movements}} · newest first",
+      "sum": "Sum {amount}",
+      "categoryNote": "Cumulative balance: carries over the balance of previous months and does not reset when the year changes. Opening balance = cumulative balance − the period's net.",
+      "closePending": "The automatic closing of this month is pending.",
+      "allClubs": "All clubs",
+      "clubsFooter": "{total, plural, one {# club} other {# clubs}} in {scope}",
+      "findingUnreported": "{count} not captured in {month}",
+      "noteLeadMove": "Moving a movement out of a closed month needs a note.",
+      "noteLeadClosed": "This month is closed: changing a movement needs a note.",
+      "noteTail": "It stays in the movement's «Changes after closing», with what changed.",
+      "noteHelp": "Required, 5 to 500 characters.",
+      "counter": "{count} / {max}",
+      "kindLabel": "Type",
+      "amountHelp": "Whole pesos, no cents.",
+      "dateHelp": "If the date falls in another month, the movement moves to that month.",
+      "categoryHelp": "The category decides whether it is income or expense.",
+      "sectionReadOnly": "Editing does not change the section.",
+      "descriptionLabel": "Description (optional)",
+      "savesIn": "Saved in {month}"
+    },
+    "formNotice": {
+      "monthMove": "This movement will move from {from} to {to}.",
+      "blockedTitle": "You cannot save this change",
+      "blockedClosed": "Month closed: read only. Administration corrects and deletes."
     }
   },
   "certifications": {

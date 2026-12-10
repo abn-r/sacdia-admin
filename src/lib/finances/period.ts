@@ -63,3 +63,19 @@ export function formatSignedAmount(value: number, format: (abs: number) => strin
   if (value < 0) return `−${format(Math.abs(value))}`;
   return format(0);
 }
+
+export type PeriodMonthState = "open" | "closed";
+
+/**
+ * Calendar rule behind the open/closed hint in the period selector: the
+ * backend closes the previous month for every club on the 1st (00:00 UTC), so
+ * the current month is open and earlier ones are closed. The real state of one
+ * club's month comes from its summary (`period_closed`), which always wins.
+ */
+export function calendarMonthState(
+  period: { year: number; month: number },
+  now: Date = new Date(),
+): PeriodMonthState {
+  const current = now.getFullYear() * 12 + now.getMonth();
+  return period.year * 12 + (period.month - 1) >= current ? "open" : "closed";
+}
