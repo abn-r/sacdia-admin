@@ -1,12 +1,13 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import type { SubmitHandler } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { toast } from "sonner";
 import { useTranslations } from "next-intl";
+import { Info, Lock } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   Form,
@@ -31,6 +32,7 @@ import {
   POST_CLOSING_NOTE_MAX,
   createFinance,
   getFinanceCategories,
+  getFinanceSummary,
   updateFinance,
   uploadFinanceEvidence,
   type CreateFinancePayload,
@@ -41,13 +43,15 @@ import { financeAmountToDisplay, financeDisplayToApiAmount } from "@/lib/finance
 import { getClosedPeriodErrorKey, normalizePostClosingNote } from "@/lib/finances/errors";
 import { formatFinanceSectionOption, type FinanceClubSection } from "@/lib/finances/club-sections";
 import { notifyFinancesChanged } from "@/lib/finances/events";
-import { FINANCE_MONTH_KEYS, deriveYearMonth } from "@/lib/finances/period";
+import { resolveMonthMove } from "@/lib/finances/access";
+import { useFinanceDates } from "@/lib/finances/dates";
+import { deriveYearMonth } from "@/lib/finances/period";
 import { cn } from "@/lib/utils";
 
 const formSchema = z.object({
   year: z.coerce.number().min(2000).max(2100),
   month: z.coerce.number().min(1).max(12),
-  amount: z.coerce.number().positive(),
+  amount: z.coerce.number().int().positive(),
   description: z.string().optional(),
   finance_category_id: z.coerce.number().min(1),
   finance_date: z.string().min(1),
@@ -60,7 +64,6 @@ type FormValues = z.infer<typeof formSchema>;
 type Kind = "income" | "expense";
 
 const currentYear = new Date().getFullYear();
-const YEARS = Array.from({ length: 6 }, (_, i) => currentYear - 2 + i);
 
 export interface TransactionFormProps {
   clubId: number;
@@ -71,6 +74,10 @@ export interface TransactionFormProps {
   finance?: Finance | null;
   /** Where Cancel / save return to. */
   listHref: string;
+}
+
+function capitalize(text: string): string {
+  return text.charAt(0).toUpperCase() + text.slice(1);
 }
 
 function todayLocal(): string {
@@ -90,6 +97,9 @@ export function TransactionForm({
   const isEdit = !!finance;
   const t = useTranslations("finances");
   const tc = useTranslations("ops.club.finances.form");
+  const tn = useTranslations("finances.formNotice");
+  const tf = useTranslations("finances.libro");
+  const dates = useFinanceDates();
   const { close, complete } = useFormModal(listHref);
 
   const [categories, setCategories] = useState<FinanceCategory[]>([]);
@@ -97,11 +107,9 @@ export function TransactionForm({
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [pendingEvidenceFiles, setPendingEvidenceFiles] = useState<File[]>([]);
   const [noteRevealed, setNoteRevealed] = useState(false);
-  const [changeMonth, setChangeMonth] = useState(false);
   const [kind, setKind] = useState<Kind>(
     finance?.finances_categories?.type === 0 ? "income" : "expense",
   );
-  const noteRequired = isEdit ? finance?.period_closed === true || noteRevealed : noteRevealed;
 
   const initialDate = finance?.finance_date ? finance.finance_date.split("T")[0] : todayLocal();
   const initialPeriod = deriveYearMonth(initialDate ?? "") ?? {
@@ -147,10 +155,63 @@ export function TransactionForm({
     [categories, kind],
   );
 
-  const watchedYear = form.watch("year");
-  const watchedMonth = form.watch("month");
-  const monthKey = FINANCE_MONTH_KEYS[(Number(watchedMonth) || 1) - 1];
-  const periodLabel = monthKey ? `${t(`months.${monthKey}`)} ${watchedYear}` : String(watchedYear);
+  const watchedDate = form.watch("finance_date");
+  const watchedSection = form.watch("club_section_id");
+
+  // Month state of the origin and the destination, learned from the month summary (cached).
+  const origin = finance ? { year: finance.year, month: finance.month } : null;
+  // The month is always the one of the CHOSEN date (create and edit alike).
+  const destination = deriveYearMonth(watchedDate ?? "");
+  const [monthInfo, setMonthInfo] = useState<Record<string, { closed: boolean; canWriteClosed: boolean }>>({});
+  const requested = useRef(new Set<string>());
+  const monthKeyOf = (m: { year: number; month: number } | null) => (m ? `${m.year}-${m.month}` : null);
+  const originKey = monthKeyOf(origin);
+  const destinationKey = monthKeyOf(destination);
+  const infoSection = Number(watchedSection) || finance?.club_section_id || undefined;
+
+  useEffect(() => {
+    for (const m of [origin, destination]) {
+      if (!m) continue;
+      const k = `${m.year}-${m.month}|${infoSection ?? ""}`;
+      if (requested.current.has(k)) continue;
+      requested.current.add(k);
+      getFinanceSummary(clubId, m.year, m.month, infoSection)
+        .then((summary) =>
+          setMonthInfo((prev) => ({
+            ...prev,
+            [`${m.year}-${m.month}`]: {
+              closed: summary.period_closed === true,
+              canWriteClosed: summary.viewer?.can_write_closed_period === true,
+            },
+          })),
+        )
+        .catch(() => requested.current.delete(k));
+    }
+    // origin/destination are derived from the keys below.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [clubId, originKey, destinationKey, infoSection]);
+
+  const originInfo = originKey ? monthInfo[originKey] : undefined;
+  const destinationInfo = destinationKey ? monthInfo[destinationKey] : undefined;
+  const canWriteClosed = (destinationInfo ?? originInfo)?.canWriteClosed === true;
+  const originClosed = isEdit ? (originInfo?.closed ?? finance?.period_closed === true) : false;
+  const destinationClosed = destinationInfo?.closed === true;
+  const move = resolveMonthMove({
+    origin,
+    destination,
+    originClosed,
+    destinationClosed,
+    canWriteClosed,
+  });
+  // Any closed month touched needs the note (create: the destination; edit: either side).
+  const touchesClosed = isEdit ? originClosed || destinationClosed : destinationClosed;
+  const blocked = touchesClosed && !canWriteClosed && (destinationInfo ?? originInfo) !== undefined;
+  const noteRequired = noteRevealed || (touchesClosed && canWriteClosed);
+  const noteValue = form.watch("post_closing_note") ?? "";
+  const moveLabel = (m: { year: number; month: number } | null) =>
+    m ? capitalize(dates.monthYear(m.year, m.month)) : "";
+  // Mid-sentence ("Se guarda en octubre 2026"): no capital.
+  const savesIn = destination ? dates.monthYear(destination.year, destination.month) : "";
 
   function chooseKind(next: Kind) {
     if (next === kind) return;
@@ -170,6 +231,7 @@ export function TransactionForm({
   }
 
   const onSubmit: SubmitHandler<FormValues> = async (values) => {
+    if (blocked) return;
     const rawNote = (values.post_closing_note ?? "").trim();
     const note = normalizePostClosingNote(values.post_closing_note);
     if ((noteRequired || rawNote.length > 0) && !note) {
@@ -239,35 +301,106 @@ export function TransactionForm({
     </span>
   );
 
+  const noteLead = move.moving && move.closed ? tf("noteLeadMove") : tf("noteLeadClosed");
+
   return (
     <Form {...form}>
       <form onSubmit={form.handleSubmit(onSubmit)} noValidate className="flex min-h-0 flex-1 flex-col">
         <FormModalBody className="space-y-4">
-          <div
-            role="radiogroup"
-            aria-label={tc("kindLabel")}
-            className="grid grid-cols-2 gap-1 rounded-lg bg-muted p-1"
-          >
-            {(["income", "expense"] as const).map((value) => (
-              <button
-                key={value}
-                type="button"
-                role="radio"
-                aria-checked={kind === value}
-                onClick={() => chooseKind(value)}
-                className={cn(
-                  "h-8 rounded-md font-medium text-sm outline-none transition-colors focus-visible:ring-[3px] focus-visible:ring-ring/50",
-                  kind === value
-                    ? "bg-background text-foreground shadow-xs"
-                    : "text-muted-foreground hover:text-foreground",
-                )}
-              >
-                {value === "income" ? tc("income") : tc("expense")}
-              </button>
-            ))}
+          {move.moving ? (
+            <p
+              role="status"
+              data-testid="month-move-notice"
+              className="flex items-start gap-2 rounded-lg bg-primary/10 px-3 py-2.5 text-sm"
+            >
+              <Info className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden />
+              <span>
+                {tn("monthMove", { from: moveLabel(origin), to: moveLabel(destination) })}
+              </span>
+            </p>
+          ) : null}
+
+          {blocked ? (
+            <div
+              role="alert"
+              data-testid="closed-blocked"
+              className="flex items-start gap-2 rounded-lg bg-muted px-3 py-2.5 text-sm"
+            >
+              <Lock className="mt-0.5 size-4 shrink-0 text-muted-foreground" aria-hidden />
+              <span>
+                <b className="font-semibold">{tn("blockedTitle")}</b> {tn("blockedClosed")}
+              </span>
+            </div>
+          ) : null}
+
+          {noteRequired ? (
+            <FormField
+              control={form.control}
+              name="post_closing_note"
+              render={({ field }) => (
+                <FormItem
+                  data-testid="closing-note-block"
+                  className="space-y-2 rounded-lg bg-warning/10 px-3 py-3"
+                >
+                  <p className="flex items-start gap-2 text-sm">
+                    <Lock className="mt-0.5 size-4 shrink-0 text-warning" aria-hidden />
+                    <span>
+                      <b className="font-semibold">{noteLead}</b> {tf("noteTail")}
+                    </span>
+                  </p>
+                  <FormLabel>
+                    {t("form.noteLabel")} {required}
+                  </FormLabel>
+                  <FormControl>
+                    <Textarea
+                      className="min-h-[72px] resize-none bg-background"
+                      maxLength={POST_CLOSING_NOTE_MAX}
+                      aria-required="true"
+                      {...field}
+                    />
+                  </FormControl>
+                  <p className="flex justify-between gap-3 text-xs text-muted-foreground">
+                    <span>{tf("noteHelp")}</span>
+                    <span className="shrink-0 tabular-nums" data-testid="note-counter">
+                      {tf("counter", { count: noteValue.length, max: POST_CLOSING_NOTE_MAX })}
+                    </span>
+                  </p>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+          ) : null}
+
+          <div className="space-y-1.5">
+            <span className="text-sm font-medium" aria-hidden="true">
+              {tf("kindLabel")}
+            </span>
+            <div
+              role="radiogroup"
+              aria-label={tc("kindLabel")}
+              className="inline-flex gap-1 rounded-lg bg-muted p-1"
+            >
+              {(["income", "expense"] as const).map((value) => (
+                <button
+                  key={value}
+                  type="button"
+                  role="radio"
+                  aria-checked={kind === value}
+                  onClick={() => chooseKind(value)}
+                  className={cn(
+                    "h-8 rounded-md px-4 font-medium text-sm outline-none transition-colors focus-visible:ring-[3px] focus-visible:ring-ring/50",
+                    kind === value
+                      ? "bg-background text-foreground shadow-xs"
+                      : "text-muted-foreground hover:text-foreground",
+                  )}
+                >
+                  {value === "income" ? tc("income") : tc("expense")}
+                </button>
+              ))}
+            </div>
           </div>
 
-          <div className="grid gap-4 sm:grid-cols-2">
+          <div className="grid gap-x-4 gap-y-4 sm:grid-cols-2">
             <FormField
               control={form.control}
               name="amount"
@@ -276,56 +409,27 @@ export function TransactionForm({
                   <FormLabel>
                     {t("form.amountLabel")} {required}
                   </FormLabel>
-                  <FormControl>
-                    <Input
-                      type="number"
-                      inputMode="decimal"
-                      min="0.01"
-                      step="0.01"
-                      placeholder="0.00"
-                      aria-required="true"
-                      className="tabular-nums"
-                      {...field}
-                    />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-
-            <FormField
-              control={form.control}
-              name="finance_category_id"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>
-                    {t("form.categoryLabel")} {required}
-                  </FormLabel>
-                  <Select
-                    value={field.value?.toString() ?? ""}
-                    onValueChange={(v) => field.onChange(Number(v))}
-                    disabled={loadingCategories}
-                  >
+                  <div className="relative">
+                    <span
+                      aria-hidden="true"
+                      className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-sm text-muted-foreground"
+                    >
+                      $
+                    </span>
                     <FormControl>
-                      <SelectTrigger aria-required="true">
-                        <SelectValue
-                          placeholder={
-                            loadingCategories ? t("form.categoryLoading") : t("form.categoryPlaceholder")
-                          }
-                        />
-                      </SelectTrigger>
+                      <Input
+                        type="number"
+                        inputMode="numeric"
+                        min="1"
+                        step="1"
+                        placeholder="0"
+                        aria-required="true"
+                        className="pl-7 tabular-nums"
+                        {...field}
+                      />
                     </FormControl>
-                    <SelectContent>
-                      {visibleCategories.map((cat) => (
-                        <SelectItem key={cat.finance_category_id} value={cat.finance_category_id.toString()}>
-                          {cat.name}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                  <p className="text-xs text-muted-foreground">
-                    {kind === "income" ? tc("categoryHintIncome") : tc("categoryHintExpense")}
-                  </p>
+                  </div>
+                  <p className="text-xs text-muted-foreground">{tf("amountHelp")}</p>
                   <FormMessage />
                 </FormItem>
               )}
@@ -346,38 +450,73 @@ export function TransactionForm({
                       {...field}
                       onChange={(event) => {
                         field.onChange(event);
-                        // Year and Month follow the date unless the month was changed by hand.
-                        if (!changeMonth && !isEdit) {
-                          const derived = deriveYearMonth(event.target.value);
-                          if (derived) {
-                            form.setValue("year", derived.year);
-                            form.setValue("month", derived.month);
-                          }
+                        // Year and month always follow the chosen date.
+                        const derived = deriveYearMonth(event.target.value);
+                        if (derived) {
+                          form.setValue("year", derived.year);
+                          form.setValue("month", derived.month);
                         }
                       }}
                     />
                   </FormControl>
-                  <p className="text-xs text-muted-foreground">
-                    {tc("countsIn", { period: periodLabel })}
-                    {!isEdit && !changeMonth ? (
-                      <>
-                        {" "}
-                        <button
-                          type="button"
-                          onClick={() => setChangeMonth(true)}
-                          className="rounded-sm font-medium text-primary underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
-                        >
-                          {tc("changeMonth")}
-                        </button>
-                      </>
-                    ) : null}
-                  </p>
+                  <p className="text-xs text-muted-foreground">{tf("dateHelp")}</p>
                   <FormMessage />
                 </FormItem>
               )}
             />
 
-            {!isEdit ? (
+            <FormField
+              control={form.control}
+              name="finance_category_id"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>
+                    {t("form.categoryLabel")} {required}
+                  </FormLabel>
+                  <Select
+                    value={field.value?.toString() ?? ""}
+                    onValueChange={(v) => field.onChange(Number(v))}
+                    disabled={loadingCategories}
+                  >
+                    <FormControl>
+                      <SelectTrigger aria-required="true" className="w-full">
+                        <SelectValue
+                          placeholder={
+                            loadingCategories ? t("form.categoryLoading") : t("form.categoryPlaceholder")
+                          }
+                        />
+                      </SelectTrigger>
+                    </FormControl>
+                    <SelectContent>
+                      {visibleCategories.map((cat) => (
+                        <SelectItem key={cat.finance_category_id} value={cat.finance_category_id.toString()}>
+                          {cat.name}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                  <p className="text-xs text-muted-foreground">{tf("categoryHelp")}</p>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+
+            {isEdit ? (
+              <div className="space-y-2">
+                <span className="text-sm font-medium">{t("form.sectionLabel")}</span>
+                <p
+                  data-testid="section-readonly"
+                  className="flex h-9 items-center rounded-lg bg-muted px-3 text-sm"
+                >
+                  {sections.find((s) => s.club_section_id === finance?.club_section_id)
+                    ? formatFinanceSectionOption(
+                        sections.find((s) => s.club_section_id === finance?.club_section_id)!,
+                      )
+                    : "—"}
+                </p>
+                <p className="text-xs text-muted-foreground">{tf("sectionReadOnly")}</p>
+              </div>
+            ) : (
               <FormField
                 control={form.control}
                 name="club_section_id"
@@ -392,7 +531,7 @@ export function TransactionForm({
                       disabled={sections.length <= 1}
                     >
                       <FormControl>
-                        <SelectTrigger aria-required="true">
+                        <SelectTrigger aria-required="true" className="w-full">
                           <SelectValue placeholder={t("form.sectionPlaceholder")} />
                         </SelectTrigger>
                       </FormControl>
@@ -414,76 +553,19 @@ export function TransactionForm({
                   </FormItem>
                 )}
               />
-            ) : null}
+            )}
           </div>
-
-          {changeMonth && !isEdit ? (
-            <div className="grid gap-4 sm:grid-cols-2">
-              <FormField
-                control={form.control}
-                name="year"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>
-                      {t("form.yearLabel")} {required}
-                    </FormLabel>
-                    <Select value={field.value?.toString() ?? ""} onValueChange={(v) => field.onChange(Number(v))}>
-                      <FormControl>
-                        <SelectTrigger aria-required="true">
-                          <SelectValue placeholder={t("form.yearPlaceholder")} />
-                        </SelectTrigger>
-                      </FormControl>
-                      <SelectContent>
-                        {YEARS.map((y) => (
-                          <SelectItem key={y} value={y.toString()}>
-                            {y}
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-              <FormField
-                control={form.control}
-                name="month"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>
-                      {t("form.monthLabel")} {required}
-                    </FormLabel>
-                    <Select value={field.value?.toString() ?? ""} onValueChange={(v) => field.onChange(Number(v))}>
-                      <FormControl>
-                        <SelectTrigger aria-required="true">
-                          <SelectValue placeholder={t("form.monthPlaceholder")} />
-                        </SelectTrigger>
-                      </FormControl>
-                      <SelectContent>
-                        {FINANCE_MONTH_KEYS.map((key, index) => (
-                          <SelectItem key={key} value={String(index + 1)}>
-                            {t(`months.${key}`)}
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-            </div>
-          ) : null}
 
           <FormField
             control={form.control}
             name="description"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>{t("form.descriptionLabel")}</FormLabel>
+                <FormLabel>{tf("descriptionLabel")}</FormLabel>
                 <FormControl>
                   <Textarea
                     placeholder={t("form.descriptionPlaceholder")}
-                    className="min-h-[80px] resize-none"
+                    className="min-h-[72px] resize-none"
                     {...field}
                   />
                 </FormControl>
@@ -491,31 +573,6 @@ export function TransactionForm({
               </FormItem>
             )}
           />
-
-          {noteRequired ? (
-            <FormField
-              control={form.control}
-              name="post_closing_note"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>
-                    {t("form.noteLabel")} {required}
-                  </FormLabel>
-                  <FormControl>
-                    <Textarea
-                      placeholder={t("form.notePlaceholder")}
-                      className="min-h-[80px] resize-none"
-                      maxLength={POST_CLOSING_NOTE_MAX}
-                      aria-required="true"
-                      {...field}
-                    />
-                  </FormControl>
-                  <p className="text-xs text-muted-foreground">{t("form.noteHelper")}</p>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-          ) : null}
 
           <FinanceEvidenceField
             existingEvidences={finance?.evidences ?? []}
@@ -525,11 +582,11 @@ export function TransactionForm({
           />
         </FormModalBody>
 
-        <FormModalFooter>
+        <FormModalFooter hint={savesIn ? tf("savesIn", { month: savesIn }) : undefined}>
           <Button type="button" variant="outline" onClick={close} disabled={isSubmitting}>
             {t("form.cancelButton")}
           </Button>
-          <Button loading={isSubmitting} type="submit" disabled={loadingCategories}>
+          <Button loading={isSubmitting} type="submit" disabled={loadingCategories || blocked}>
             {isEdit ? t("form.saveButton") : t("form.createButton")}
           </Button>
         </FormModalFooter>

@@ -632,8 +632,8 @@
       },
       "section": {
         "title": "Progresso por seção",
-        "description": "Pontuação de cada seção do ano com classes, investidura e camporees.",
-        "descriptionYear": "Pontuação de {year} com classes, investidura e camporees.",
+        "description": "Pontuação de cada seção do ano com classes, investidura e camporis.",
+        "descriptionYear": "Pontuação de {year} com classes, investidura e camporis.",
         "noYearTitle": "Não há ano eclesiástico ativo",
         "noYearDescription": "Configure um ano eclesiástico ativo no catálogo para ver o progresso.",
         "emptyTitle": "Sem progresso por seção",
@@ -659,7 +659,7 @@
           "emptyDescription": "Esta seção não tem membros com pontuação calculada.",
           "invested": "Investido",
           "inProgress": "Em andamento",
-          "detail": "Classe {class} · Investidura {investiture} · Camporees {camporee}"
+          "detail": "Classe {class} · Investidura {investiture} · Camporis {camporee}"
         }
       },
       "memberOfMonth": {
@@ -782,23 +782,23 @@
     },
     "camporees": {
       "list": {
-        "finding": "{open, plural, one {# camporee com inscrição aberta} other {# camporees com inscrição aberta}}",
-        "findingNoneOpen": "Nenhum camporee com inscrição aberta",
-        "findingTotal": "{total, plural, one {# camporee} other {# camporees}}",
+        "finding": "{open, plural, one {# campori com inscrição aberta} other {# camporis com inscrição aberta}}",
+        "findingNoneOpen": "Nenhum campori com inscrição aberta",
+        "findingTotal": "{total, plural, one {# campori} other {# camporis}}",
         "templates": "Modelos de eventos",
-        "newLocal": "Novo camporee",
-        "newUnion": "Novo camporee de união",
-        "tabsLabel": "Tipo de camporee",
+        "newLocal": "Novo campori",
+        "newUnion": "Novo campori de união",
+        "tabsLabel": "Tipo de campori",
         "tabLocal": "Campo local",
         "tabUnion": "União",
-        "searchLabel": "Buscar camporee",
+        "searchLabel": "Buscar campori",
         "searchPlaceholder": "Nome, local ou campo",
         "rangeLabel": "Mostrar",
         "rangeUpcoming": "Próximos e em andamento",
         "rangePast": "Passados",
         "rangeAll": "Todos",
         "onlyThisPage": "Filtrando apenas esta página",
-        "colName": "Camporee",
+        "colName": "Campori",
         "colDates": "Datas",
         "colPlace": "Local",
         "colRegistration": "Inscrição",
@@ -806,13 +806,13 @@
           "open": "Aberta",
           "closed": "Encerrada"
         },
-        "loadFailedTitle": "Não foi possível carregar os camporees",
-        "emptyLocalTitle": "Ainda não há camporees locais",
+        "loadFailedTitle": "Não foi possível carregar os camporis",
+        "emptyLocalTitle": "Ainda não há camporis locais",
         "emptyLocalDescription": "Crie o primeiro para abrir a inscrição dos clubes.",
-        "emptyUnionTitle": "Ainda não há camporees de união",
+        "emptyUnionTitle": "Ainda não há camporis de união",
         "emptyUnionDescription": "Crie o primeiro para abrir a inscrição dos clubes.",
         "noResultsTitle": "Sem resultados",
-        "noResultsDescription": "Nenhum camporee desta página corresponde à busca ou ao filtro.",
+        "noResultsDescription": "Nenhum campori desta página corresponde à busca ou ao filtro.",
         "clearFilters": "Limpar filtros"
       },
       "form": {
@@ -826,14 +826,14 @@
         "noUnions": "Sem uniões",
         "footerNote": "Os pedidos são salvos junto com o resto.",
         "perMember": "Por membro",
-        "ordersDescription": "Janela de pedidos de mercadorias e o que este camporee oferece.",
-        "ordersSaveFailed": "O camporee foi salvo, mas os pedidos não. Revise-os aqui e salve novamente.",
-        "loadFailedTitle": "Não foi possível carregar o camporee",
+        "ordersDescription": "Janela de pedidos de mercadorias e o que este campori oferece.",
+        "ordersSaveFailed": "O campori foi salvo, mas os pedidos não. Revise-os aqui e salve novamente.",
+        "loadFailedTitle": "Não foi possível carregar o campori",
         "ownersFailedTitle": "Não foi possível carregar a lista de campos e uniões"
       },
       "delete": {
         "title": "Excluir “{name}”?",
-        "description": "O camporee é desativado e deixa de aparecer para os clubes. As inscrições e as pontuações são mantidas.",
+        "description": "O campori é desativado e deixa de aparecer para os clubes. As inscrições e as pontuações são mantidas.",
         "confirm": "Excluir"
       },
       "registration": {
@@ -845,7 +845,7 @@
         "approve": "Aprovar",
         "reject": "Recusar",
         "approveTitle": "Aprovar a inscrição de {name}?",
-        "approveDescription": "A inscrição é confirmada no camporee e conta para os pagamentos e a agenda.",
+        "approveDescription": "A inscrição é confirmada no campori e conta para os pagamentos e a agenda.",
         "rejectTitle": "Recusar a inscrição de {name}?",
         "rejectDescription": "A pessoa é avisada da recusa e o motivo fica na auditoria.",
         "rejected": "Inscrição de {name} recusada",
@@ -854,7 +854,7 @@
         "emptyDescription": "As inscrições tardias de membros e clubes aparecem aqui para você revisar."
       },
       "detail": {
-        "groupsLabel": "Seções do camporee",
+        "groupsLabel": "Seções do campori",
         "viewsLabel": "Visões de {group}"
       },
       "views": {
@@ -890,7 +890,7 @@
         "pending": "Não foi possível carregar o que aguarda aprovação"
       },
       "summary": {
-        "kpiLabel": "Resumo do camporee",
+        "kpiLabel": "Resumo do campori",
         "kpi": {
           "clubs": "Clubes",
           "enrolled": "inscritos",
@@ -984,7 +984,7 @@
         "dayEmpty": "Sem eventos neste dia.",
         "addToDay": "Adicionar evento",
         "emptyTitle": "Ainda não há eventos",
-        "emptyDescription": "Crie o primeiro evento para montar a programação do camporee.",
+        "emptyDescription": "Crie o primeiro evento para montar a programação do campori.",
         "noResultsTitle": "Nenhum evento corresponde",
         "noResultsDescription": "Tente outra busca ou limpe os filtros.",
         "actions": {
@@ -1024,9 +1024,9 @@
           "eventTypeHint": "O tipo classifica a programação; os pontos oficiais dependem das rubricas ativas.",
           "status": "Status do evento",
           "participants": "Seções participantes",
-          "participantsHint": "Deixe vazio para valer para todas as seções do camporee. Define quais clubes aparecem em Horário.",
+          "participantsHint": "Deixe vazio para valer para todas as seções do campori. Define quais clubes aparecem em Horário.",
           "venue": "Local",
-          "venueEmpty": "Não há locais configurados para este camporee.",
+          "venueEmpty": "Não há locais configurados para este campori.",
           "venueCreateFirst": "Criar o primeiro local",
           "venueNone": "Sem local",
           "venueCapacity": "cap. {capacity}",
@@ -1067,7 +1067,7 @@
       },
       "rubrics": {
         "scoringTitle": "Pontuação por rubricas",
-        "scoringHint": "Ative quando o evento der pontos reais ao camporee.",
+        "scoringHint": "Ative quando o evento der pontos reais ao campori.",
         "scoringOn": "Com pontuação",
         "scoringOff": "Sem pontuação",
         "sumMatch": "As rubricas somam {total} de {max} pts.",
@@ -2284,7 +2284,7 @@
             "investiture": "Investiduras",
             "validation": "Validações",
             "requests": "Solicitações",
-            "camporees": "Camporees"
+            "camporees": "Camporis"
           }
         }
       }
@@ -2403,8 +2403,15 @@
       }
     },
     "paymentOrders": {
-      "page": {
-        "summary": "{count, plural, =0 {Nenhum comprovante aguarda revisão.} one {1 comprovante aguarda revisão · o mais antigo espera há {days, plural, =0 {menos de um dia} one {1 dia} other {# dias}}.} other {# comprovantes aguardam revisão · o mais antigo espera há {days, plural, =0 {menos de um dia} one {1 dia} other {# dias}}.}}"
+      "finding": {
+        "none": "Nenhum comprovante aguarda revisão.",
+        "pending": "{count, plural, one {1 comprovante aguarda revisão} other {# comprovantes aguardam revisão}}",
+        "pendingRead": "{count, plural, one {1 comprovante aguarda revisão do Campo local} other {# comprovantes aguardam revisão do Campo local}}",
+        "oldest": "o mais antigo espera há {days, plural, =0 {menos de um dia} one {1 dia} other {# dias}}"
+      },
+      "readOnly": {
+        "who": "O Campo local que recebe cada ordem as revisa.",
+        "line": "Somente leitura. O Campo local que recebe cada ordem as revisa."
       },
       "tabs": {
         "waiting": "Aguardam pagamento",
@@ -2412,13 +2419,21 @@
         "all": "Todas"
       },
       "queue": {
-        "search": "Folio",
-        "searchPlaceholder": "Buscar folio",
+        "search": "Buscar por folio ou clube",
+        "searchPlaceholder": "Folio ou clube",
+        "allPurposes": "Todos os propósitos",
+        "waitLate": "{count} d · mais de {days}",
+        "clubFilter": "Clube",
+        "allClubs": "Todos os clubes",
+        "colClub": "Clube e seção",
+        "colDue": "Vencimento",
+        "colDeadline": "Prazo",
+        "colReason": "Motivo",
+        "rejectedOn": "rejeitada em {date}",
         "colWait": "Espera",
         "colActions": "Ações",
         "view": "Ver",
         "wait": "{days, plural, =0 {Hoje} one {1 dia} other {# dias}}",
-        "beneficiaries": "{count, plural, one {1 beneficiário} other {# beneficiários}}",
         "noResultsTitle": "Sem resultados",
         "noResultsDescription": "Nenhuma ordem corresponde à busca ou ao propósito escolhido.",
         "clearFilters": "Limpar filtros",
@@ -2433,21 +2448,28 @@
           },
           "rejected": {
             "title": "Sem comprovantes rejeitados",
-            "description": "Os comprovantes que você rejeitar aparecerão aqui até o clube enviar outro."
+            "description": "Um comprovante rejeitado dá ao clube um prazo para enviar outro com o mesmo folio; se não enviar, a ordem vence."
           },
           "all": {
             "title": "Ainda não há ordens de pagamento",
-            "description": "As ordens de seguros e inscrições em camporee aparecerão aqui."
+            "description": "As ordens de seguros e inscrições em campori aparecerão aqui."
           }
+        },
+        "footer": {
+          "count": "{count, plural, one {1 ordem} other {# ordens}}",
+          "oldestFirst": " · a mais antiga primeiro",
+          "dueFirst": " · a que vence antes primeiro",
+          "newestFirst": " · a mais recente primeiro",
+          "longWaits": "{count, plural, one {1 espera} other {# esperam}} há {days} dias ou mais",
+          "openHint": "Toque em uma linha para abrir a ficha"
         }
       },
       "sheet": {
+        "context": "Ordem de pagamento · {purpose}",
         "totalToConfirm": "Total a confirmar",
         "total": "Total da ordem",
         "perBeneficiary": "{count, plural, one {1 beneficiário} other {# beneficiários}} · {amount} cada",
-        "issuedExpires": "Emitida em {issued} · vence em {expires}",
         "noVoucher": "O clube ainda não enviou o comprovante.",
-        "rejectedReason": "Motivo da rejeição:",
         "sameUploader": "Você enviou este comprovante: outra pessoa do Campo deve aprová-lo. Você pode revisá-lo e rejeitá-lo, mas não aprová-lo.",
         "rejectAction": "Rejeitar…",
         "approveAction": "Aprovar pagamento",
@@ -2460,6 +2482,37 @@
         "consequence": {
           "INSURANCE": "{count, plural, one {O beneficiário fica com seguro.} other {Os # beneficiários ficam com seguro.}}",
           "CAMPOREE": "{count, plural, one {A inscrição do beneficiário fica paga.} other {As # inscrições ficam pagas.}}"
+        },
+        "proofAttempt": "envio {count}",
+        "proofCaption": "{file} · {date}",
+        "proofCaptionBy": "{file} · {who}, {date}",
+        "viewLarge": "Ver em tamanho maior",
+        "facts": {
+          "title": "Ordem",
+          "purpose": "Propósito",
+          "issued": "Emitida",
+          "expires": "Vence",
+          "waiting": "Aguarda revisão",
+          "since": "desde {date}",
+          "deadline": "Prazo para outro comprovante",
+          "deadlineLeft": "{days, plural, =0 {Vence hoje} one {Resta 1 dia · vence em {date}} other {Restam # dias · vence em {date}}}",
+          "expired": "Venceu"
+        },
+        "rejection": {
+          "current": "Motivo da rejeição",
+          "previous": "Rejeição anterior",
+          "noReason": "Nenhum motivo registrado.",
+          "on": "Rejeitado em {date}.",
+          "afterRejected": "Vence em {date} se o clube não enviar outro comprovante; ao vencer, os beneficiários ficam livres.",
+          "afterResubmitted": "O clube enviou o comprovante de novo; enquanto aguarda revisão, a ordem não vence."
+        },
+        "why": {
+          "cannotApprove": "Você não pode aprovar este comprovante.",
+          "ISSUED": "A ordem aguarda o pagamento: o clube ainda não enviou comprovante. O painel não emite, cancela nem envia comprovantes: isso o clube faz no app.",
+          "PROOF_REJECTED": "O comprovante foi rejeitado e o clube pode enviar outro. O painel não emite, cancela nem envia comprovantes: isso o clube faz no app.",
+          "APPROVED": "Esta ordem já está aprovada.",
+          "CANCELLED": "O clube cancelou esta ordem.",
+          "EXPIRED": "Esta ordem venceu e os beneficiários ficaram livres para outra ordem."
         }
       }
     },
@@ -3723,9 +3776,9 @@
       "supervision_clubs": "Clubes do território (app)",
       "supervision_reports": "Relatórios mensais (app)",
       "supervision_annual_progress": "Progresso anual (app)",
-      "supervision_union_camporees": "Camporees de união (app)",
-      "supervision_union_camporee_approvals": "Aprovações do camporee (app)",
-      "supervision_union_camporee_orders": "Pedidos do camporee (app)",
+      "supervision_union_camporees": "Camporis de união (app)",
+      "supervision_union_camporee_approvals": "Aprovações do campori (app)",
+      "supervision_union_camporee_orders": "Pedidos do campori (app)",
       "geography_divisions": "Divisões",
       "audit_logs": "Auditoria",
       "insurance_config": "Configuração",
@@ -3780,7 +3833,7 @@
       "reports_quarterly": "Relatórios trimestrais",
       "reports_annual": "Relatórios anuais",
       "campamentos": "Acampamentos",
-      "campamentos_list": "Camporees",
+      "campamentos_list": "Camporis",
       "campamentos_list_local": "Campo local",
       "campamentos_list_union": "União",
       "materials": "Materiais",
@@ -3831,7 +3884,7 @@
       "clubs": "Clubes",
       "new": "Novo",
       "instances": "Instâncias",
-      "camporees": "Camporees",
+      "camporees": "Camporis",
       "classes": "Classes",
       "honors": "Especialidades",
       "activities": "Atividades",
@@ -4754,10 +4807,10 @@
         "metadataTitle": "Anos eclesiásticos"
       },
       "camporeeEventTypes": {
-        "title": "Tipos de evento de camporee",
+        "title": "Tipos de evento de campori",
         "description": "Catálogo de tipos de evento para acampamentos (espiritual, esportivo, cultural, etc.).",
-        "metadataTitle": "Tipos de evento de camporee",
-        "listTitle": "Tipos de evento de camporee",
+        "metadataTitle": "Tipos de evento de campori",
+        "listTitle": "Tipos de evento de campori",
         "createTitle": "Criar tipo de evento",
         "editTitle": "Editar tipo de evento",
         "entityLabel": "Tipo de evento",
@@ -6285,7 +6338,7 @@
       "catalogs": "Catálogos",
       "classes_honors": "Classes e especialidades",
       "activities": "Atividades",
-      "camporees": "Camporees",
+      "camporees": "Camporis",
       "validation": "Validação",
       "finances": "Finanças",
       "inventory": "Inventário",
@@ -6458,10 +6511,10 @@
       "activities:delete": "Excluir atividade",
       "attendance:read": "Ver presença",
       "attendance:manage": "Gerenciar presença",
-      "camporees:read": "Ver camporees",
-      "camporees:create": "Criar camporees",
-      "camporees:update": "Atualizar camporees",
-      "camporees:delete": "Desativar camporees",
+      "camporees:read": "Ver camporis",
+      "camporees:create": "Criar camporis",
+      "camporees:update": "Atualizar camporis",
+      "camporees:delete": "Desativar camporis",
       "validation:submit": "Enviar progresso para revisão",
       "validation:review": "Aprovar/rejeitar progresso enviado",
       "validation:read": "Ver fila pendente, histórico e elegibilidade",
@@ -6588,26 +6641,26 @@
       "club_instances:create": "Registrar instância anual do clube",
       "club_instances:read": "Ver instâncias do clube",
       "club_instances:update": "Editar instâncias do clube",
-      "camporees:register": "Inscrever clube em camporees",
-      "camporees:register_active_section": "Inscrever a seção ativa em um camporee",
-      "attendance:approve_late": "Aprovar inscrições tardias em camporees",
+      "camporees:register": "Inscrever clube em camporis",
+      "camporees:register_active_section": "Inscrever a seção ativa em um campori",
+      "attendance:approve_late": "Aprovar inscrições tardias em camporis",
       "field-payment-orders:create": "Emitir ordens de pagamento em grupo",
       "field-payment-orders:upload-proof": "Enviar comprovante de ordens de pagamento",
       "field-payment-orders:cancel": "Cancelar ordens de pagamento próprias",
-      "camporee-orders:read": "Ver pedidos de camporee",
-      "camporee-orders:catalog-manage": "Gerenciar catálogo de produtos de camporee",
-      "camporee-orders:offering-configure": "Configurar ofertas de pedidos de camporee",
-      "camporee-orders:create": "Emitir e cancelar pedidos de camporee",
-      "camporee-orders:upload-proof": "Enviar comprovante de pedidos de camporee",
-      "camporee-orders:review": "Revisar comprovantes de pedidos de camporee",
-      "camporee-orders:authorize-without-proof": "Autorizar pedido de camporee sem comprovante",
-      "camporee-orders:deliver": "Entregar pedidos de camporee à seção",
+      "camporee-orders:read": "Ver pedidos de campori",
+      "camporee-orders:catalog-manage": "Gerenciar catálogo de produtos de campori",
+      "camporee-orders:offering-configure": "Configurar ofertas de pedidos de campori",
+      "camporee-orders:create": "Emitir e cancelar pedidos de campori",
+      "camporee-orders:upload-proof": "Enviar comprovante de pedidos de campori",
+      "camporee-orders:review": "Revisar comprovantes de pedidos de campori",
+      "camporee-orders:authorize-without-proof": "Autorizar pedido de campori sem comprovante",
+      "camporee-orders:deliver": "Entregar pedidos de campori à seção",
       "camporee-orders:distribute": "Registrar entrega aos membros",
-      "camporee-supplies:read": "Ver suprimentos de camporee",
+      "camporee-supplies:read": "Ver suprimentos de campori",
       "camporee-supplies:plan": "Planejar suprimentos da seção",
-      "camporee-supplies:configure": "Configurar suprimentos de camporee",
-      "camporee-supplies:review-pay": "Registrar pagamentos de suprimentos de camporee",
-      "camporee-supplies:deliver": "Entregar suprimentos de camporee",
+      "camporee-supplies:configure": "Configurar suprimentos de campori",
+      "camporee-supplies:review-pay": "Registrar pagamentos de suprimentos de campori",
+      "camporee-supplies:deliver": "Entregar suprimentos de campori",
       "dependents:create": "Registrar menores sob custódia do clube",
       "consent:verify": "Verificar consentimento de menores"
     },
@@ -7104,7 +7157,7 @@
       "emptyEventsTitle": "Sem provas pontuáveis",
       "emptyEventsDescription": "Ative a pontuação em pelo menos uma prova do cronograma para atribuir juízes.",
       "emptySectionsTitle": "Sem seções inscritas",
-      "emptySectionsDescription": "Inscreva clubes neste camporee para atribuir juízes por seção."
+      "emptySectionsDescription": "Inscreva clubes neste campori para atribuir juízes por seção."
     },
     "scoreEntry": {
       "eyebrow": "Respaldo LF",
@@ -7239,15 +7292,15 @@
       "saveChanges": "Salvar alterações",
       "createCamporee": "Criar campori",
       "labelAgendaVisibleFrom": "Mostrar agenda a partir de",
-      "helpAgendaVisibleFrom": "Se ficar vazio, a agenda completa abre quando o camporee começar."
+      "helpAgendaVisibleFrom": "Se ficar vazio, a agenda completa abre quando o campori começar."
     },
     "staffTab": {
-      "title": "Equipe do camporee",
+      "title": "Equipe do campori",
       "subtitle": "{count, plural, one {# pessoa} other {# pessoas}} na lista",
       "addButton": "Adicionar equipe",
       "emptyTitle": "Ainda não há equipe na lista",
-      "emptyDescription": "Adicione as pessoas que participam do camporee. Cada evento precisa de pelo menos um responsável para ser publicado.",
-      "emptyDescriptionReadOnly": "Ainda não foi cadastrada equipe para este camporee.",
+      "emptyDescription": "Adicione as pessoas que participam do campori. Cada evento precisa de pelo menos um responsável para ser publicado.",
+      "emptyDescriptionReadOnly": "Ainda não foi cadastrada equipe para este campori.",
       "readOnlyHint": "Somente leitura: seu papel não pode alterar a lista.",
       "colName": "Nome",
       "colCategory": "Tipo",
@@ -7296,21 +7349,21 @@
         "actionFailed": "Não foi possível concluir a ação"
       },
       "errors": {
-        "duplicate": "Essa pessoa já está ativa na lista deste camporee.",
+        "duplicate": "Essa pessoa já está ativa na lista deste campori.",
         "memberNotFound": "O membro da equipe não existe mais. Atualize a lista.",
-        "scopeMismatch": "O membro da equipe não pertence a este camporee.",
-        "userNotFound": "A pessoa não existe ou está fora do território deste camporee.",
-        "forbidden": "Você não tem permissão para alterar a equipe deste camporee."
+        "scopeMismatch": "O membro da equipe não pertence a este campori.",
+        "userNotFound": "A pessoa não existe ou está fora do território deste campori.",
+        "forbidden": "Você não tem permissão para alterar a equipe deste campori."
       }
     },
     "eventInstanceForm": {
       "staffAssignments": {
         "title": "Equipe atribuída",
-        "description": "Escolha na lista do camporee quem participa deste evento e com qual função. Publicar exige pelo menos um responsável.",
+        "description": "Escolha na lista do campori quem participa deste evento e com qual função. Publicar exige pelo menos um responsável.",
         "createHint": "Você poderá atribuir equipe depois de criar o evento.",
         "noResponsible": "Falta um responsável: o evento não pode ser publicado até atribuir um.",
         "hasResponsible": "O evento tem responsável e pode ser publicado.",
-        "rosterEmpty": "A lista de equipe está vazia. Adicione equipe na aba Equipe do camporee para poder atribuí-la.",
+        "rosterEmpty": "A lista de equipe está vazia. Adicione equipe na aba Equipe do campori para poder atribuí-la.",
         "rosterLink": "Ir para a lista",
         "loadFailed": "Não foi possível carregar a equipe do evento",
         "empty": "Ainda não há equipe atribuída a este evento.",
@@ -7333,7 +7386,7 @@
         },
         "errors": {
           "responsibleRequired": "Um evento publicado precisa de pelo menos um responsável. Adicione um em Equipe atribuída e salve as atribuições antes de publicar.",
-          "scopeMismatch": "Uma das pessoas escolhidas não está na lista deste camporee. Atualize a lista.",
+          "scopeMismatch": "Uma das pessoas escolhidas não está na lista deste campori. Atualize a lista.",
           "memberNotFound": "Uma das pessoas escolhidas não existe mais na lista. Atualize a lista."
         },
         "publishHint": "Publicar exige um responsável em Equipe atribuída (etapa anterior). Salve as atribuições antes de mudar o status."
@@ -7435,7 +7488,7 @@
       "saveChanges": "Salvar alterações",
       "createCamporee": "Criar campori",
       "labelAgendaVisibleFrom": "Mostrar agenda a partir de",
-      "helpAgendaVisibleFrom": "Se ficar vazio, a agenda completa abre quando o camporee começar."
+      "helpAgendaVisibleFrom": "Se ficar vazio, a agenda completa abre quando o campori começar."
     },
     "clubsTab": {
       "countSingular": "clube inscrito",
@@ -7537,8 +7590,8 @@
       "entityLabel": "Pagamento"
     },
     "paymentsBalance": {
-      "eyebrow": "Finanças do camporee",
-      "description": "Saldo esperado com base nos membros inscritos e no custo de inscrição. Inclui ordens de pagamento aprovadas deste camporee e pagamentos registrados no painel.",
+      "eyebrow": "Finanças do campori",
+      "description": "Saldo esperado com base nos membros inscritos e no custo de inscrição. Inclui ordens de pagamento aprovadas deste campori e pagamentos registrados no painel.",
       "refresh": "Atualizar",
       "registerPayment": "Registrar pagamento",
       "refreshError": "Não foi possível atualizar a lista de pagamentos",
@@ -7548,7 +7601,7 @@
       "statExpectedHint": "Inscritos × custo de inscrição",
       "statCollected": "Arrecadado",
       "statPendingReview": "{amount} em revisão",
-      "statOrdersHint": "Inclui {count} ordens de pagamento deste camporee.",
+      "statOrdersHint": "Inclui {count} ordens de pagamento deste campori.",
       "statOutstanding": "A receber",
       "statCoverage": "{paid} em dia · {pending} em andamento · {unpaid} sem pagamento",
       "membersTitle": "Status por membro",
@@ -7565,7 +7618,7 @@
       "statusPending": "Em revisão",
       "statusUnpaid": "Sem pagamento",
       "ledgerTitle": "Movimentos registrados",
-      "ledgerDescription": "Inclui pagamentos do ledger e ordens deste camporee, sem duplicar."
+      "ledgerDescription": "Inclui pagamentos do ledger e ordens deste campori, sem duplicar."
     },
     "enrollDialog": {
       "title": "Inscrever clube",
@@ -7663,7 +7716,7 @@
       "cancel": "Cancelar",
       "registering": "Registrando...",
       "register": "Registrar membro",
-      "description": "Selecione o clube e o membro para registrá-lo no camporee.",
+      "description": "Selecione o clube e o membro para registrá-lo no campori.",
       "labelClub": "Clube",
       "labelMember": "Membro",
       "placeholderMember": "Buscar membro...",
@@ -7676,16 +7729,16 @@
     },
     "pages": {
       "list": {
-        "title": "Camporees",
-        "description": "Gestão de camporees e eventos.",
-        "viewUnion": "Ver camporees da união",
-        "loadFailed": "Não foi possível carregar a lista de camporees.",
-        "emptyTitle": "Não foi possível carregar os camporees"
+        "title": "Camporis",
+        "description": "Gestão de camporis e eventos.",
+        "viewUnion": "Ver camporis da união",
+        "loadFailed": "Não foi possível carregar a lista de camporis.",
+        "emptyTitle": "Não foi possível carregar os camporis"
       },
       "detail": {
-        "description": "Detalhes do camporee",
+        "description": "Detalhes do campori",
         "back": "Voltar",
-        "cardTitle": "Detalhes do camporee",
+        "cardTitle": "Detalhes do campori",
         "labelId": "ID",
         "labelDatesKpi": "Datas",
         "labelStartDate": "Data de início",
@@ -7707,11 +7760,11 @@
         "loadPaymentsFailed": "Não foi possível carregar a lista de pagamentos."
       },
       "union": {
-        "title": "Camporees da União",
-        "description": "Gestão de camporees a nível de união.",
-        "loadFailed": "Não foi possível carregar a lista de camporees da união.",
+        "title": "Camporis da União",
+        "description": "Gestão de camporis a nível de união.",
+        "loadFailed": "Não foi possível carregar a lista de camporis da união.",
         "pageFailed": "Não foi possível carregar a página.",
-        "emptyTitle": "Não foi possível carregar os camporees da união"
+        "emptyTitle": "Não foi possível carregar os camporis da união"
       }
     },
     "validation": {
@@ -7759,8 +7812,8 @@
         "finished": "Somente consulta: resultados, classificação e movimentações."
       },
       "chipAria": "Fase: {phase}. Ver todas as fases",
-      "sheetTitle": "Fases do camporee",
-      "sheetDescription": "A fase é calculada com as datas, no fuso horário do camporee.",
+      "sheetTitle": "Fases do campori",
+      "sheetDescription": "A fase é calculada com as datas, no fuso horário do campori.",
       "now": "Agora",
       "footnote": "O encerramento manual da inscrição prevalece sobre a data. Só é possível reabrir se ainda não houver juízes atribuídos nem pontuações.",
       "since": "Desde {date}",
@@ -7776,9 +7829,9 @@
       "scopeAll": "Locais e de união",
       "scopeLocal": "Somente locais",
       "scopeUnion": "Somente de união",
-      "searchLabel": "Buscar camporee",
+      "searchLabel": "Buscar campori",
       "searchPlaceholder": "Buscar por nome ou local",
-      "colCamporee": "Camporee",
+      "colCamporee": "Campori",
       "colOrganizer": "Organiza",
       "colDates": "Datas",
       "colSections": "Seções",
@@ -7794,20 +7847,20 @@
       "groupRegistration": "Inscrição",
       "groupPreparation": "Preparação",
       "groupFinished": "Concluídos",
-      "loading": "Carregando camporees",
-      "emptyTitle": "Ainda não há camporees",
+      "loading": "Carregando camporis",
+      "emptyTitle": "Ainda não há camporis",
       "emptyDescription": "Quando seu campo ou sua união criar um, ele aparecerá aqui com sua fase e seus inscritos.",
-      "noResultsTitle": "Nenhum camporee corresponde",
+      "noResultsTitle": "Nenhum campori corresponde",
       "noResultsDescription": "Tente outro nome ou remova os filtros.",
       "clearFilters": "Remover filtros",
-      "errorTitle": "Não foi possível carregar os camporees",
-      "partialLocal": "Não foi possível carregar os camporees locais. A lista está incompleta.",
-      "partialUnion": "Não foi possível carregar os camporees de união. A lista está incompleta.",
-      "newCamporee": "Novo camporee",
-      "newLocal": "Camporee local",
-      "newUnion": "Camporee de união",
+      "errorTitle": "Não foi possível carregar os camporis",
+      "partialLocal": "Não foi possível carregar os camporis locais. A lista está incompleta.",
+      "partialUnion": "Não foi possível carregar os camporis de união. A lista está incompleta.",
+      "newCamporee": "Novo campori",
+      "newLocal": "Campori local",
+      "newUnion": "Campori de união",
       "readOnlyLead": "Somente leitura.",
-      "readOnlyBody": "Este camporee é organizado por {owner}; você pode consultá-lo, mas não editá-lo."
+      "readOnlyBody": "Este campori é organizado por {owner}; você pode consultá-lo, mas não editá-lo."
     },
     "panel": {
       "tabs": {
@@ -7909,7 +7962,7 @@
         "notSet": "Sem definir"
       },
       "data": {
-        "title": "Dados do camporee",
+        "title": "Dados do campori",
         "edit": "Editar",
         "dates": "Datas",
         "place": "Local",
@@ -7943,7 +7996,7 @@
         "manage": "Gerenciar",
         "loadFailed": "Não foi possível carregar a equipe",
         "emptyTitle": "Sem equipe ainda",
-        "emptyText": "Adicione quem organiza a agenda do camporee.",
+        "emptyText": "Adicione quem organiza a agenda do campori.",
         "hint": "A equipe organiza a agenda. Quem pontua é definido em Pontuação."
       },
       "orders": {
@@ -7971,7 +8024,7 @@
         "bodyNotOpen": "Juízes, rubricas e pontuações trabalham sobre seções congeladas. A inscrição ainda não abriu."
       },
       "roster": {
-        "title": "Juízes do camporee",
+        "title": "Juízes do campori",
         "viewAll": "Ver todos",
         "loadFailed": "Não foi possível carregar os juízes",
         "emptyTitle": "Sem juízes ainda",
@@ -9848,41 +9901,27 @@
   "finances": {
     "toasts": {
       "categories_load_failed": "Não foi possível carregar as categorias",
-      "transaction_updated": "Movimento atualizado",
-      "transaction_created": "Movimento criado",
-      "transaction_deleted": "Movimento excluído",
-      "evidence_upload_failed": "Não foi possível enviar as evidências"
+      "transaction_updated": "Lançamento atualizado",
+      "transaction_created": "Lançamento criado",
+      "transaction_deleted": "Lançamento excluído"
     },
     "validation": {
       "section_required": "Selecione uma seção do clube",
-      "year_invalid": "Insira um ano válido",
-      "year_range": "Ano inválido",
-      "month_invalid": "Insira um mês válido",
-      "month_range": "Mês inválido",
-      "amount_invalid": "Insira um valor válido",
-      "amount_positive": "O valor deve ser positivo",
-      "category_required": "Selecione uma categoria",
-      "date_required": "Insira a data",
       "note_invalid": "O motivo deve ter entre 5 e 500 caracteres"
     },
     "errors": {
-      "delete_transaction_failed": "Não foi possível excluir o movimento",
-      "update_transaction_failed": "Não foi possível atualizar o movimento",
-      "create_transaction_failed": "Não foi possível criar o movimento",
+      "delete_transaction_failed": "Não foi possível excluir o lançamento",
+      "update_transaction_failed": "Não foi possível atualizar o lançamento",
+      "create_transaction_failed": "Não foi possível criar o lançamento",
       "upload_evidence_failed": "Não foi possível enviar a evidência",
       "closed_note_required": "O mês está fechado: informe o motivo da alteração (de 5 a 500 caracteres).",
       "period_closed": "O mês está fechado e somente um administrador pode alterá-lo."
     },
     "dashboard": {
-      "filtersLabel": "Filtros:",
-      "allYears": "Todos os anos",
-      "allMonths": "Todos os meses",
-      "refreshButton": "Atualizar",
       "summaryLoadError": "Não foi possível carregar o resumo financeiro.",
-      "transactionsLoadError": "Não foi possível carregar os movimentos.",
-      "newTransactionButton": "Novo movimento",
-      "transactionsTitle": "Movimentos",
-      "showing": "Exibindo {shown} de {total} movimentos.",
+      "transactionsLoadError": "Não foi possível carregar os lançamentos.",
+      "newTransactionButton": "Novo lançamento",
+      "showing": "Exibindo {shown} de {total} lançamentos.",
       "exportButton": "Exportar",
       "exportExcel": "Excel (.xlsx)",
       "exportPdf": "PDF",
@@ -9894,89 +9933,48 @@
       "pagination": "Paginação dos lançamentos"
     },
     "form": {
-      "titleNew": "Novo movimento",
-      "titleEdit": "Editar movimento",
+      "titleNew": "Novo lançamento",
+      "titleEdit": "Editar lançamento",
       "descriptionNew": "Registre uma nova receita ou despesa do clube.",
-      "descriptionEdit": "Modifique os dados do movimento financeiro.",
+      "descriptionEdit": "Modifique os dados do lançamento financeiro.",
       "categoryLabel": "Categoria",
       "categoryPlaceholder": "Selecione uma categoria",
       "categoryLoading": "Carregando categorias...",
       "dateLabel": "Data",
       "amountLabel": "Valor",
       "yearLabel": "Ano",
-      "yearPlaceholder": "Ano",
       "monthLabel": "Mês",
-      "monthPlaceholder": "Mês",
       "sectionLabel": "Seção do clube",
       "sectionPlaceholder": "Selecione uma seção",
       "sectionEmpty": "Nenhuma seção disponível",
-      "descriptionLabel": "Descrição",
-      "descriptionPlaceholder": "Descrição do movimento (opcional)",
+      "descriptionPlaceholder": "Descrição do lançamento (opcional)",
       "cancelButton": "Cancelar",
       "saveButton": "Salvar alterações",
-      "createButton": "Criar movimento",
+      "createButton": "Criar lançamento",
       "evidenceLabel": "Evidências",
       "evidenceHint": "Você pode anexar até 3 fotos do comprovante desta receita ou despesa.",
       "evidenceCount": "{count}/3 fotos",
-      "evidenceLimit": "São permitidas apenas 3 fotos de evidência por movimento.",
+      "evidenceLimit": "São permitidas apenas 3 fotos de evidência por lançamento.",
       "evidenceImageOnly": "Somente arquivos de imagem podem ser anexados.",
       "evidenceAdd": "Selecionar fotos do comprovante",
       "evidenceRemove": "Remover evidência",
-      "noteLabel": "Motivo da alteração",
-      "notePlaceholder": "Explique por que um mês fechado está sendo alterado",
-      "noteHelper": "O mês está fechado. Informe o motivo da alteração (de 5 a 500 caracteres); ele fica registrado."
-    },
-    "table": {
-      "colDate": "Data",
-      "colDescription": "Descrição",
-      "colCategory": "Categoria",
-      "colSection": "Seção",
-      "colPeriod": "Período",
-      "colType": "Tipo",
-      "colAmount": "Valor",
-      "emptyTitle": "Sem movimentos",
-      "emptyDescription": "Nenhum movimento financeiro encontrado para os filtros selecionados.",
-      "actionsLabel": "Ações",
-      "actionEdit": "Editar",
-      "actionDelete": "Excluir",
-      "typeIncome": "Receita",
-      "typeExpense": "Despesa",
-      "colEvidence": "Evidência",
-      "actionViewEvidence": "Ver evidências"
+      "noteLabel": "Nota de fechamento"
     },
     "evidenceViewer": {
-      "title": "Evidências do movimento",
-      "descriptionFallback": "Fotos do comprovante deste movimento.",
+      "title": "Evidências do lançamento",
+      "descriptionFallback": "Fotos do comprovante deste lançamento.",
       "itemLabel": "Evidência {n}",
       "openExternal": "Abrir em nova aba"
     },
     "delete": {
-      "title": "Excluir movimento?",
-      "descriptionPre": "Você está prestes a excluir o movimento de",
+      "title": "Excluir lançamento?",
+      "descriptionPre": "Você está prestes a excluir o lançamento de",
       "cannotUndo": "Esta ação não pode ser desfeita.",
       "descriptionFallback": "Esta ação não pode ser desfeita.",
       "cancelButton": "Cancelar",
       "confirmButton": "Excluir",
       "reasonLabel": "Motivo da exclusão",
-      "reasonPlaceholder": "Explique por que este lançamento está sendo excluído",
-      "reasonHelper": "O mês está fechado. Informe por que você está excluindo este lançamento (de 5 a 500 caracteres)."
-    },
-    "summary": {
-      "totalIncome": "Receitas do período",
-      "totalExpense": "Despesas do período",
-      "balance": "Saldo acumulado",
-      "movementsCount": "{count} movimento",
-      "movementsCountPlural": "{count} movimentos",
-      "incomeMovementsCount": "{count} receita",
-      "incomeMovementsCountPlural": "{count} receitas",
-      "expenseMovementsCount": "{count} despesa",
-      "expenseMovementsCountPlural": "{count} despesas",
-      "inPeriod": "no período",
-      "positiveBalance": "Saldo positivo",
-      "negativeBalance": "Saldo negativo",
-      "net": "Líquido do período",
-      "balanceHint": "Acumulado até o fim do período",
-      "inYear": "No ano: +{income} / −{expense}"
+      "reasonPlaceholder": "Explique por que este lançamento está sendo excluído"
     },
     "months": {
       "january": "Janeiro",
@@ -9992,33 +9990,14 @@
       "november": "Novembro",
       "december": "Dezembro"
     },
-    "categoryType": {
-      "income": "Receita",
-      "expense": "Despesa"
-    },
     "page": {
       "title": "Finanças",
-      "description": "Gestão de receitas e despesas por clube.",
       "empty_no_clubs_title": "Nenhum clube disponível",
-      "empty_no_clubs_description": "Nenhum clube ativo foi encontrado. Crie um clube primeiro para gerenciar suas finanças.",
-      "error_unexpected": "Erro inesperado ao carregar os clubes."
+      "empty_no_clubs_description": "Nenhum clube ativo foi encontrado. Crie um clube primeiro para gerenciar suas finanças."
     },
     "clubSelector": {
-      "label": "Clube",
-      "selectPlaceholder": "Selecione um clube",
-      "localFieldLabel": "Campo local",
-      "localFieldPlaceholder": "Selecione um campo local",
-      "localFieldAll": "Todos os campos",
       "emptyTitle": "Selecione um clube",
-      "emptyDescription": "Escolha um clube no seletor para ver e gerenciar seus movimentos financeiros.",
-      "sectionLabel": "Seção do clube",
-      "sectionPlaceholder": "Selecione uma seção",
-      "sectionAll": "Todas as seções"
-    },
-    "closed": {
-      "badge": "Mês fechado",
-      "summaryNotice": "Mês fechado: as alterações exigem um motivo e só podem ser feitas por um administrador.",
-      "rowTooltip": "Este lançamento pertence a um mês fechado."
+      "emptyDescription": "Escolha um clube no seletor para ver e gerenciar seus lançamentos financeiros."
     },
     "byCategory": {
       "title": "Por categoria",
@@ -10028,22 +10007,15 @@
       "movements": "{count, plural, one {# lançamento} other {# lançamentos}}",
       "empty": "Sem lançamentos neste período.",
       "loadError": "Não foi possível carregar o detalhamento por categoria.",
-      "yearRequired": "Escolha um ano para ver o detalhamento por categoria."
-    },
-    "views": {
-      "label": "Visão de finanças",
-      "byClub": "Por clube",
-      "overview": "Consolidado"
+      "yearRequired": "Escolha um ano para ver o detalhamento por categoria.",
+      "movementsSr": "{count, plural, one {lançamento} other {lançamentos}}"
     },
     "overview": {
       "title": "Consolidado de finanças",
       "description": "Receitas, despesas e saldo dos clubes do seu território.",
       "filters": {
         "localField": "Campo local",
-        "allLocalFields": "Todos os campos locais",
-        "year": "Ano",
-        "month": "Mês",
-        "allMonths": "Ano inteiro"
+        "allLocalFields": "Todos os campos locais"
       },
       "totals": {
         "label": "Totais do consolidado",
@@ -10066,16 +10038,208 @@
         "openClub": "Ver finanças de {club}"
       },
       "missed": {
-        "none": "Em dia",
-        "badge": "{count, plural, one {# mês} other {# meses}}",
         "tooltip": "Sem lançamentos em: {months}"
       },
-      "noLastMovement": "Sem lançamentos",
       "loadError": "Não foi possível carregar o consolidado de finanças.",
       "empty": {
         "title": "Nenhum clube para mostrar",
         "description": "Não há clubes no seu território para os filtros selecionados."
+      },
+      "list": {
+        "columnSections": "Seções",
+        "sectionsLabel": "Seções: {names}",
+        "sectionInactive": "{name} (inativa)",
+        "noSections": "Sem seções",
+        "findingClubs": "{total, plural, one {# clube} other {# clubes}}",
+        "findingBalance": "saldo do território {amount}",
+        "findingUnreported": "{count} sem movimentos em {month}",
+        "findingNegativeOne": "{club} com saldo negativo",
+        "findingNegativeMany": "{count} clubes com saldo negativo",
+        "periodOpen": "Aberto",
+        "periodClosed": "Fechado",
+        "periodMixed": "{closed} de {total} com o mês fechado",
+        "nothingIn": "Nada em {month}",
+        "searchLabel": "Buscar clube",
+        "searchClear": "Limpar busca",
+        "noMatchTitle": "Nenhum clube corresponde à busca",
+        "noMatchDescription": "Tente outro nome ou limpe a busca.",
+        "pageOnly": "A busca e a ordenação só valem para os clubes desta página.",
+        "footerTotals": "Receitas {income} · Despesas {expenses} · Líquido {net} · Saldo {balance}",
+        "mobileNet": "Líquido {amount}",
+        "mobileMovements": "{count} mov.",
+        "mobileMissed": "{count, plural, one {# mês sem mov.} other {# meses sem mov.}}",
+        "mobileLast": "Último {date}"
+      },
+      "yearChip": "{count, plural, one {# mês fechado} other {# meses fechados}} · {month} aberto",
+      "autoCloseNote": "No dia 25, os clubes sem lançamentos no mês recebem um aviso. No dia 1, o mês anterior fecha sozinho, às 00:00 UTC."
+    },
+    "history": {
+      "categoryFallback": "Categoria {id}",
+      "change": "{field}: {from} → {to}",
+      "empty": "Este lançamento não tem alterações após o fechamento.",
+      "listLabel": "Alterações após o fechamento",
+      "loadError": "Não foi possível carregar o histórico de alterações.",
+      "noValue": "sem valor",
+      "unknownActor": "Usuário desconhecido",
+      "action": {
+        "create": "Criado após o fechamento",
+        "update": "Corrigido após o fechamento",
+        "delete": "Excluído após o fechamento"
+      },
+      "field": {
+        "amount": "Valor",
+        "finance_date": "Data",
+        "finance_category_id": "Categoria",
+        "description": "Descrição"
       }
+    },
+    "period": {
+      "label": "Período",
+      "wholeYear": "{year} · ano inteiro",
+      "open": "aberto",
+      "closed": "fechado"
+    },
+    "state": {
+      "wholeYear": "Ano {year}",
+      "closed": "Mês fechado",
+      "closedOn": "Fechado em {date}",
+      "open": "Mês aberto",
+      "closedReadOnly": "Mês fechado: somente leitura. A administração corrige e exclui.",
+      "closedEvidence": "Você ainda pode adicionar fotos de comprovação.",
+      "closedLineAdmin": "Mês fechado. Você pode corrigir e excluir com uma nota de 5 a 500 caracteres que fica no histórico.",
+      "openLine": "Ele fecha sozinho em {date}. Até lá, pode ser editado livremente.",
+      "openLineView": "Ele fecha sozinho em {date}.",
+      "yearLineAdmin": "Visão do ano: soma de todos os meses. Para corrigir, abra o mês.",
+      "yearLineReadOnly": "Visão do ano: soma de todos os meses. Os meses fechados são somente leitura.",
+      "yearLineView": "Visão do ano: soma de todos os meses."
+    },
+    "figures": {
+      "label": "Números do período",
+      "opening": "Saldo inicial",
+      "income": "Receitas",
+      "expenses": "Despesas",
+      "netMonth": "Líquido do mês",
+      "netPeriod": "Líquido do período",
+      "netHint": "Receitas menos despesas",
+      "balance": "Saldo acumulado",
+      "openingMonth": "em {date} de {year}",
+      "openingYear": "em 1º jan. {year}",
+      "closingMonth": "no fechamento de {month}",
+      "closingOpenMonth": "em {date}, mês aberto",
+      "closingYear": "em 31 dez. {year}",
+      "closingToday": "em {date}",
+      "movements": "{count, plural, one {# lançamento} other {# lançamentos}}",
+      "churchYear": "Ano eclesiástico {name}",
+      "churchYearRange": "({from} a {to}):",
+      "churchYearTotals": "receitas {income}, despesas {expenses}."
+    },
+    "ledger": {
+      "allSections": "Todas as seções",
+      "movements": "Lançamentos",
+      "viewAll": "Todos",
+      "viewIncome": "Receitas",
+      "viewExpense": "Despesas",
+      "viewAfter": "Após o fechamento · {count}",
+      "typeFilter": "Tipo de lançamento",
+      "searchLabel": "Buscar lançamentos",
+      "searchPlaceholder": "Buscar por descrição ou categoria",
+      "typeIncome": "Receita",
+      "typeExpense": "Despesa",
+      "tableLabel": "Lançamentos do período",
+      "listLabel": "Lançamentos do período",
+      "colDate": "Data",
+      "colMovement": "Lançamento",
+      "colSection": "Seção",
+      "colCapturedBy": "Registrado por",
+      "colEvidence": "Fotos",
+      "colAmount": "Valor",
+      "openRow": "Abrir {title}, {amount}, {date}",
+      "deleted": "Excluído",
+      "deletedBy": "Excluído por {name} em {at}. {note}",
+      "deletedNoDetail": "Excluído após o fechamento",
+      "deletedNotCounted": " (excluído, não entra nos números)",
+      "changesChip": "{count, plural, one {# alteração} other {# alterações}}",
+      "hasChanges": "Tem alterações após o fechamento",
+      "closedRow": "Mês fechado",
+      "photos": "{count, plural, one {# foto} other {# fotos}}",
+      "noPhotos": "sem fotos",
+      "notCounted": "não soma",
+      "unknownActor": "usuário desconhecido",
+      "emptyTitle": "Sem lançamentos",
+      "emptyDescription": "Não há lançamentos em {period}.",
+      "emptyFilteredTitle": "Sem resultados",
+      "emptyFilteredDescription": "Nenhum lançamento corresponde ao filtro ou à busca."
+    },
+    "sheet": {
+      "context": "Livro de {club}",
+      "typeIncome": "Receita",
+      "typeExpense": "Despesa",
+      "data": "Dados",
+      "date": "Data",
+      "period": "Período",
+      "section": "Seção",
+      "category": "Categoria",
+      "record": "Registro",
+      "capturedBy": "Registrado por",
+      "modifiedBy": "Modificado por",
+      "neverModified": "Nunca modificado",
+      "history": "Alterações após o fechamento",
+      "noHistory": "Sem alterações após o fechamento.",
+      "evidence": "Fotos de comprovação",
+      "evidenceOf": "{count} de {max}",
+      "viewPhoto": "Ver foto {n} de {total}",
+      "addPhoto": "Adicionar foto",
+      "uploading": "Enviando…",
+      "noPhotos": "Este lançamento não tem fotos.",
+      "photosClosed": "As fotos não alteram os saldos, por isso podem ser adicionadas em um mês fechado.",
+      "photosKept": "Uma foto enviada não pode ser removida daqui.",
+      "evidenceLimit": "O máximo de fotos por lançamento foi atingido.",
+      "evidenceInvalid": "Escolha uma imagem de até 5 MB.",
+      "evidenceAdded": "Foto adicionada",
+      "evidenceFailed": "Não foi possível enviar a foto.",
+      "edit": "Editar",
+      "delete": "Excluir",
+      "deleteAsk": "Excluir…",
+      "close": "Fechar",
+      "closedNeedsNote": "O mês está fechado: para editar ou excluir você escreverá uma nota de 5 a 500 caracteres."
+    },
+    "libro": {
+      "crumbRoot": "Finanças",
+      "allSections": "Todas as seções",
+      "sectionsLabel": "Seção",
+      "categoryFilter": "Categoria",
+      "allCategories": "Todas as categorias",
+      "searchPlaceholder": "Buscar lançamento",
+      "colCapturedBy": "Registrou",
+      "colEvidence": "Evidências",
+      "capturedBy": "Registrou",
+      "modifiedBy": "Modificou",
+      "evidence": "Evidências",
+      "addPhoto": "Adicionar foto",
+      "tableFooter": "{count, plural, one {# lançamento} other {# lançamentos}} · mais recente primeiro",
+      "sum": "Soma {amount}",
+      "categoryNote": "Saldo acumulado: carrega o saldo dos meses anteriores e não reinicia ao mudar de ano. Saldo inicial = saldo acumulado − líquido do período.",
+      "closePending": "O fechamento automático deste mês está pendente.",
+      "allClubs": "Todos os clubes",
+      "clubsFooter": "{total, plural, one {# clube} other {# clubes}} em {scope}",
+      "findingUnreported": "{count} sem registro em {month}",
+      "noteLeadMove": "Mover um lançamento de um mês fechado pede uma nota.",
+      "noteLeadClosed": "Este mês está fechado: alterar um lançamento pede uma nota.",
+      "noteTail": "Fica em «Alterações após o fechamento» do lançamento, com o que mudou.",
+      "noteHelp": "Obrigatória, de 5 a 500 caracteres.",
+      "counter": "{count} / {max}",
+      "kindLabel": "Tipo",
+      "amountHelp": "Pesos inteiros, sem centavos.",
+      "dateHelp": "Se a data cair em outro mês, o lançamento passa para esse mês.",
+      "categoryHelp": "A categoria define se é receita ou despesa.",
+      "sectionReadOnly": "Editar não altera a seção.",
+      "descriptionLabel": "Descrição (opcional)",
+      "savesIn": "Salvo em {month}"
+    },
+    "formNotice": {
+      "monthMove": "Este lançamento passará de {from} para {to}.",
+      "blockedTitle": "Você não pode salvar esta alteração",
+      "blockedClosed": "Mês fechado: somente leitura. A administração corrige e exclui."
     }
   },
   "certifications": {
@@ -10417,7 +10581,7 @@
       "types": {
         "regular": "Regular",
         "especial": "Especial",
-        "camporee": "Camporee"
+        "camporee": "Campori"
       }
     },
     "table": {
@@ -11655,12 +11819,12 @@
       "lastCalculatedNone": "não registrado",
       "titleClass": "Classe",
       "titleInvestiture": "Investidura",
-      "titleCamporee": "Camporees",
+      "titleCamporee": "Camporis",
       "sectionsCompleted": "Seções concluídas:",
       "folder": "Pasta:",
       "status": "Status:",
       "participation": "Participação:",
-      "availableCamporees": "Camporees disponíveis:",
+      "availableCamporees": "Camporis disponíveis:",
       "yes": "Sim",
       "no": "Não",
       "statusNoRecord": "Sem registro",
@@ -11710,7 +11874,7 @@
       "colComposite": "Pontuação geral",
       "colClass": "Classe",
       "colInvestiture": "Investidura",
-      "colCamporee": "Camporees",
+      "colCamporee": "Camporis",
       "colCategory": "Categoria",
       "colAction": "Ação",
       "emptyTitle": "Sem classificações disponíveis",
@@ -11753,7 +11917,7 @@
       "colComposite": "Pontuação geral",
       "colClass": "Classe",
       "colInvestiture": "Investidura",
-      "colCamporee": "Camporees",
+      "colCamporee": "Camporis",
       "colCategory": "Categoria",
       "colAction": "Ação",
       "emptyTitle": "Sem membros com classificação",
@@ -12604,7 +12768,7 @@
           "investiture": "Investiduras e cerimônias.",
           "validation": "Validação de evidências.",
           "requests": "Solicitações de materiais e trâmites.",
-          "camporees": "Camporees e eventos regionais."
+          "camporees": "Camporis e eventos regionais."
         }
       }
     }
@@ -12739,11 +12903,9 @@
     },
     "tray": {
       "filterPurpose": "Propósito",
-      "filterStatus": "Status",
       "reviewQueue": "Para revisar",
       "refresh": "Atualizar",
       "loading": "Carregando…",
-      "empty": "Nenhuma ordem neste filtro",
       "colFolio": "Folio",
       "colPurpose": "Propósito",
       "colBeneficiaries": "Beneficiários",
@@ -12804,11 +12966,10 @@
       "downloadPdf": "Baixar PDF",
       "club": "Clube",
       "section": "Seção",
-      "camporee": "Camporee",
+      "camporee": "Campori",
       "localField": "Campo local"
     },
     "reassignments": {
-      "all": "Todas",
       "historyNote": "Histórico de reatribuições. A diretoria do clube as executa diretamente no app, sem aprovação do Campo Local.",
       "colDoneBy": "Realizada por",
       "colDate": "Data",
@@ -12816,15 +12977,9 @@
       "colFrom": "De",
       "colTo": "Para",
       "colReason": "Motivo",
-      "colRequested": "Solicitada",
       "PENDING": "Pendente",
       "APPROVED": "Aprovada",
-      "REJECTED": "Rejeitada",
-      "approve": "Aprovar",
-      "reject": "Rejeitar",
-      "rejectTitle": "Rejeitar reatribuição",
-      "approved": "Reatribuição aprovada",
-      "rejected": "Reatribuição rejeitada"
+      "REJECTED": "Rejeitada"
     },
     "camporeeTab": {
       "empty": "Este campori não tem ordens de pagamento"
@@ -13033,13 +13188,13 @@
         "honorProposalWithdrawn": "Proposta de instrutor de especialidade retirada",
         "honorProposalApproved": "Proposta de instrutor de especialidade aprovada",
         "honorProposalRejected": "Proposta de instrutor de especialidade rejeitada",
-        "camporeeOrderCreated": "Pedido de camporee criado",
+        "camporeeOrderCreated": "Pedido de campori criado",
         "camporeeOrderProofUploaded": "Comprovante de pagamento do pedido enviado",
-        "camporeeOrderCancelled": "Pedido de camporee cancelado",
-        "camporeeOrderApproved": "Pedido de camporee aprovado",
-        "camporeeOrderRejected": "Pedido de camporee rejeitado",
-        "camporeeOrderAuthorizedWithoutProof": "Pedido de camporee autorizado sem comprovante",
-        "camporeeOrderDelivered": "Pedido de camporee entregue",
+        "camporeeOrderCancelled": "Pedido de campori cancelado",
+        "camporeeOrderApproved": "Pedido de campori aprovado",
+        "camporeeOrderRejected": "Pedido de campori rejeitado",
+        "camporeeOrderAuthorizedWithoutProof": "Pedido de campori autorizado sem comprovante",
+        "camporeeOrderDelivered": "Pedido de campori entregue",
         "camporeeOrderLineDelivered": "Linha do pedido entregue a um membro",
         "supplyPlanSaved": "Plano de insumos salvo",
         "supplyPlanSubmitted": "Plano de insumos enviado",
@@ -13078,8 +13233,8 @@
         "institutionalRequest": "Solicitação institucional",
         "honor": "Especialidade",
         "honorProposal": "Proposta de instrutor",
-        "camporee": "Camporee",
-        "camporeeOrder": "Pedido de camporee",
+        "camporee": "Campori",
+        "camporeeOrder": "Pedido de campori",
         "camporeeOrderLine": "Linha do pedido",
         "supplyLine": "Linha de insumos",
         "supplyPayment": "Pagamento de insumos",
@@ -13124,15 +13279,15 @@
   "camporee_orders": {
     "catalogPage": {
       "title": "Catálogo de pedidos",
-      "description": "Biblioteca territorial de produtos para camporees"
+      "description": "Biblioteca territorial de produtos para camporis"
     },
     "reviewPage": {
       "title": "Bandeja de pedidos",
-      "description": "Comprovantes e entregas de artigos dos camporees do seu campo."
+      "description": "Comprovantes e entregas de artigos dos camporis do seu campo."
     },
     "gate": {
       "forbiddenTitle": "Acesso restrito",
-      "forbiddenDescription": "Você não tem permissão para acessar pedidos de camporee."
+      "forbiddenDescription": "Você não tem permissão para acessar pedidos de campori."
     },
     "tray": {
       "refresh": "Atualizar",
@@ -13281,14 +13436,14 @@
       "enabled": "Pedidos habilitados",
       "opensAt": "Abertura",
       "deadline": "Encerramento",
-      "offeringsTitle": "Ofertas do camporee",
+      "offeringsTitle": "Ofertas do campori",
       "offeringsEmpty": "Nenhum produto ativo no catálogo territorial",
       "priceLabel": "Preço de {product}",
       "save": "Salvar pedidos",
       "saved": "Configuração de pedidos salva"
     },
     "camporeeTab": {
-      "empty": "Este camporee não tem pedidos de mercadoria"
+      "empty": "Este campori não tem pedidos de mercadoria"
     },
     "toasts": {
       "approved": "Pedido aprovado",
@@ -13306,7 +13461,7 @@
       "proofNotFound": "Nenhum comprovante vigente",
       "rejectReasonRequired": "Rejeição exige motivo",
       "authorizationReasonRequired": "Autorização exige motivo",
-      "ordersDisabled": "Pedidos desativados para este camporee",
+      "ordersDisabled": "Pedidos desativados para este campori",
       "ordersNotOpen": "Janela de pedidos ainda não abriu",
       "ordersClosed": "Janela de pedidos encerrada",
       "productScopeInvalid": "Indique o território dono do produto",
@@ -13325,9 +13480,9 @@
       "errorTitle": "Não foi possível carregar a bandeja",
       "searchLabel": "Buscar pedido",
       "searchPlaceholder": "Folio, clube ou pessoa",
-      "camporeeFilter": "Camporee",
-      "allCamporees": "Todos os camporees",
-      "camporeeFallback": "Camporee {id}",
+      "camporeeFilter": "Campori",
+      "allCamporees": "Todos os camporis",
+      "camporeeFallback": "Campori {id}",
       "today": "Hoje {time}",
       "yesterday": "Ontem {time}",
       "articles": "{count, plural, one {# artigo} other {# artigos}}",
@@ -13404,18 +13559,18 @@
       "colCreated": "Criado"
     },
     "source": {
-      "CAMPOREE_ORDER": "Pedido camporee",
+      "CAMPOREE_ORDER": "Pedido campori",
       "FIELD_PAYMENT_ORDER": "Ordem de inscrição",
       "MATERIAL_ORDER": "Pedido de materiais",
       "CAMPOREE_SUPPLY_CHARGE": "Cargo de insumos",
       "CAMPOREE_SUPPLY_REFUND": "Devolução de insumos"
     },
     "purpose": {
-      "CAMPOREE_MATERIALS": "Materiais camporee",
-      "CAMPOREE": "Inscrição camporee",
+      "CAMPOREE_MATERIALS": "Materiais campori",
+      "CAMPOREE": "Inscrição campori",
       "INSURANCE": "Seguro",
       "MATERIALS": "Materiais",
-      "CAMPOREE_SUPPLIES": "Insumos camporee"
+      "CAMPOREE_SUPPLIES": "Insumos campori"
     },
     "status": {
       "PAYMENT_DUE": "Pagamento pendente",
@@ -13539,7 +13694,7 @@
       "UNIT": "Un"
     },
     "errors": {
-      "forbidden": "Você não tem permissão para insumos de camporee.",
+      "forbidden": "Você não tem permissão para insumos de campori.",
       "priceLocked": "O preço já não pode mudar: há um plano enviado.",
       "dayLocked": "Esse dia já está congelado para o clube.",
       "bypassReasonRequired": "O ajuste fora do corte exige um motivo.",

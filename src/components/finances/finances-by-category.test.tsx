@@ -1,20 +1,13 @@
 import React from "react";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { NextIntlClientProvider } from "next-intl";
 
 import messages from "../../../messages/es.json";
 import type { FinanceByCategory } from "@/lib/api/finances";
 import { FinancesByCategory } from "./finances-by-category";
 
-const mockGetByCategory = vi.fn();
-vi.mock("@/lib/api/finances", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("@/lib/api/finances")>();
-  return {
-    ...actual,
-    getFinanceByCategory: (...args: unknown[]) => mockGetByCategory(...args),
-  };
-});
+afterEach(cleanup);
 
 const DATA: FinanceByCategory = {
   club_id: 7,
@@ -28,78 +21,54 @@ const DATA: FinanceByCategory = {
   totals: { income: 1000, expenses: 300 },
 };
 
-beforeEach(() => vi.clearAllMocks());
-afterEach(cleanup);
-
 function renderBlock(props: Partial<React.ComponentProps<typeof FinancesByCategory>> = {}) {
   return render(
     <NextIntlClientProvider locale="es" messages={messages}>
-      <FinancesByCategory clubId={7} year={2026} month={3} {...props} />
+      <FinancesByCategory data={DATA} periodLabel="marzo 2026" {...props} />
     </NextIntlClientProvider>,
   );
 }
 
-describe("FinancesByCategory", () => {
-  it("renders income and expense lists with name, total, count and totals", async () => {
-    mockGetByCategory.mockResolvedValue(DATA);
-    renderBlock({ clubSectionId: 12 });
+describe("FinancesByCategory (props-based)", () => {
+  it("renders income and expense lists with name, count, whole-peso total and share", () => {
+    renderBlock();
 
-    const income = await screen.findByTestId("by-category-income");
+    const income = screen.getByTestId("by-category-income");
+    expect(within(income).getByText("$1,000")).toBeInTheDocument();
+    expect(within(income).getByText("$800")).toBeInTheDocument();
+    expect(within(income).getByText("80%")).toBeInTheDocument();
+    expect(within(income).getByText(/Cuotas/)).toBeInTheDocument();
     const expense = screen.getByTestId("by-category-expense");
-
-    expect(mockGetByCategory).toHaveBeenCalledWith(7, 2026, 3, 12);
-    expect(within(income).getByText("Cuotas")).toBeInTheDocument();
-    expect(within(income).getByText("Donativos")).toBeInTheDocument();
-    expect(within(income).getByText("4 movimientos")).toBeInTheDocument();
-    expect(within(income).getByText("1 movimiento")).toBeInTheDocument();
-    expect(within(income).getByText(/1,000/)).toBeInTheDocument();
-    expect(within(expense).getByText("Material")).toBeInTheDocument();
-    expect(within(expense).getByText(/300/, { selector: "span.font-semibold" })).toBeInTheDocument();
+    expect(within(expense).getAllByText("$300")).toHaveLength(2);
+    expect(screen.getByText("marzo 2026")).toBeInTheDocument();
   });
 
-  it("sizes the bars proportionally to the largest category", async () => {
-    mockGetByCategory.mockResolvedValue(DATA);
-    const { container } = renderBlock();
-
-    await screen.findByTestId("by-category-income");
-    const widths = Array.from(
-      container.querySelectorAll<HTMLElement>('[data-testid="by-category-income"] [style]'),
-    ).map((el) => el.style.width);
-    expect(widths).toEqual(["100%", "25%"]);
-  });
-
-  it("shows the empty state of each list", async () => {
-    mockGetByCategory.mockResolvedValue({
-      ...DATA,
-      income: [],
-      expenses: [],
-      totals: { income: 0, expenses: 0 },
-    });
+  it("sizes the bars proportionally to the largest category", () => {
     renderBlock();
-
-    await screen.findByTestId("by-category-income");
-    expect(screen.getAllByText("Sin movimientos en este periodo.")).toHaveLength(2);
+    const bars = screen
+      .getByTestId("by-category-income")
+      .querySelectorAll<HTMLElement>("[style*='width']");
+    expect(bars[0].style.width).toBe("100%");
+    expect(bars[1].style.width).toBe("25%");
   });
 
-  it("shows an error with retry", async () => {
-    mockGetByCategory.mockRejectedValueOnce(new Error("boom"));
-    renderBlock();
-
-    expect(await screen.findByText("No se pudo cargar el desglose por categoría.")).toBeInTheDocument();
-
-    mockGetByCategory.mockResolvedValueOnce(DATA);
-    fireEvent.click(screen.getByRole("button", { name: /reintentar/i }));
-
-    await waitFor(() => expect(screen.getByTestId("by-category-income")).toBeInTheDocument());
-    expect(mockGetByCategory).toHaveBeenCalledTimes(2);
-  });
-
-  it("does not request anything without a year", () => {
-    renderBlock({ year: undefined });
-
-    expect(mockGetByCategory).not.toHaveBeenCalled();
+  it("shows the empty state of a list", () => {
+    renderBlock({ data: { ...DATA, income: [], totals: { income: 0, expenses: 300 } } });
     expect(
-      screen.getByText("Elige un año para ver el desglose por categoría."),
+      within(screen.getByTestId("by-category-income")).getByText("Sin movimientos en este periodo."),
     ).toBeInTheDocument();
+  });
+
+  it("shows an error with retry and no data", () => {
+    const onRetry = vi.fn();
+    renderBlock({ data: null, error: true, onRetry });
+    expect(screen.getByText("No se pudo cargar el desglose por categoría.")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: /reintentar/i }));
+    expect(onRetry).toHaveBeenCalled();
+  });
+
+  it("shows a loading state while there is nothing to show", () => {
+    renderBlock({ data: null, loading: true });
+    expect(document.querySelector("[aria-busy='true']")).not.toBeNull();
   });
 });

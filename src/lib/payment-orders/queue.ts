@@ -1,8 +1,9 @@
 import type {
-  PaymentOrder,
-  PaymentOrderPurpose,
-  PaymentOrderStatus,
+  PaymentOrderQueueCounts,
+  PaymentOrderQueueItem,
+  PaymentOrderQueueServerTab,
 } from "@/lib/api/field-payment-orders";
+import { queueTiming, type QueueTiming } from "@/lib/review-queues/timing";
 
 /** Tabs of the payment-orders screen, in display order. */
 export const PAYMENT_ORDER_QUEUE_TABS = [
@@ -35,106 +36,123 @@ export function visiblePaymentOrderTabs(
   );
 }
 
-/** Orders waiting this many days or more get the waiting time marked. */
-export const LONG_WAIT_DAYS = 7;
-
-const TAB_STATUS: Record<
-  Exclude<PaymentOrderQueueTab, "all">,
-  PaymentOrderStatus
-> = {
-  review: "PROOF_SUBMITTED",
-  waiting: "ISSUED",
-  rejected: "PROOF_REJECTED",
-};
-
-export function ordersForTab(
-  orders: readonly PaymentOrder[],
-  tab: PaymentOrderQueueTab,
-): PaymentOrder[] {
-  return tab === "all"
-    ? [...orders]
-    : orders.filter((order) => order.status === TAB_STATUS[tab]);
-}
-
-export function countOrdersByTab(
-  orders: readonly PaymentOrder[],
-): Record<PaymentOrderQueueTab, number> {
-  return {
-    review: ordersForTab(orders, "review").length,
-    waiting: ordersForTab(orders, "waiting").length,
-    rejected: ordersForTab(orders, "rejected").length,
-    all: orders.length,
-  };
+export function isPaymentOrderTab(value: string): value is PaymentOrderTabId {
+  return (PAYMENT_ORDER_TAB_IDS as readonly string[]).includes(value);
 }
 
 /**
- * ISO date the current wait started: proof upload for orders under review
- * (falls back to issue date), issue date for orders waiting for payment.
- * Other statuses do not wait on anyone, so they return null.
+ * A proof waiting this many days or more is marked in «Por revisar». It never
+ * expires; the mark only tells the reviewer it has waited long enough.
  */
-export function waitStart(
-  order: PaymentOrder,
-  proofSubmittedAt?: string | null,
-): string | null {
-  if (order.status === "PROOF_SUBMITTED") {
-    return proofSubmittedAt ?? order.created_at;
+export const LONG_WAIT_DAYS = 7;
+
+/** A rejected or unpaid order is marked when it expires within this many days. */
+export const EXPIRY_MARK_DAYS = 3;
+
+/** UI tab id -> `tab` query param of `GET /payment-orders/queue`. */
+export const SERVER_TAB: Record<
+  PaymentOrderQueueTab,
+  PaymentOrderQueueServerTab
+> = {
+  review: "to_review",
+  waiting: "awaiting_payment",
+  rejected: "rejected",
+  all: "all",
+};
+
+/** Tab counts of the server, keyed by UI tab id. */
+export function countsByTab(
+  counts: PaymentOrderQueueCounts,
+): Record<PaymentOrderQueueTab, number> {
+  return {
+    review: counts.to_review,
+    waiting: counts.awaiting_payment,
+    rejected: counts.rejected,
+    all: counts.all,
+  };
+}
+
+export function isLongWait(days: number): boolean {
+  return days >= LONG_WAIT_DAYS;
+}
+
+/**
+ * How the time column reads for one row, in the vocabulary of the review-queue
+ * kit: a proof under review waits (late from `LONG_WAIT_DAYS`, using the days
+ * the server counted); an unpaid or rejected order counts down to its expiry.
+ * Orders that wait on nobody (approved, cancelled, expired) have no timing.
+ */
+export function orderTiming(
+  item: Pick<
+    PaymentOrderQueueItem,
+    | "status"
+    | "waiting_days"
+    | "waiting_since"
+    | "expires_at"
+    | "rejected_expires_at"
+  >,
+  now: number = Date.now(),
+): QueueTiming | null {
+  switch (item.status) {
+    case "PROOF_SUBMITTED":
+      return {
+        kind: "age",
+        days: item.waiting_days,
+        late: isLongWait(item.waiting_days),
+        slaDays: LONG_WAIT_DAYS,
+      };
+    case "ISSUED":
+      return queueTiming(
+        { sentAt: item.waiting_since, expiresAt: item.expires_at },
+        { now },
+      );
+    case "PROOF_REJECTED":
+      return item.rejected_expires_at
+        ? queueTiming(
+            {
+              sentAt: item.waiting_since,
+              expiresAt: item.rejected_expires_at,
+            },
+            { now },
+          )
+        : null;
+    default:
+      return null;
   }
-  if (order.status === "ISSUED") return order.created_at;
-  return null;
 }
 
-export function waitingDays(
-  start: string | null,
-  now: Date = new Date(),
+/**
+ * Whole days left until `expiresAt` (0 once it is due), the same way the
+ * review-queue kit counts them. Null when the date is missing or invalid.
+ */
+export function daysUntil(
+  expiresAt: string | null | undefined,
+  now: number = Date.now(),
 ): number | null {
-  if (!start) return null;
-  const from = new Date(start).getTime();
-  if (Number.isNaN(from)) return null;
-  return Math.max(0, Math.floor((now.getTime() - from) / 86_400_000));
+  if (!expiresAt) return null;
+  const time = new Date(expiresAt).getTime();
+  if (Number.isNaN(time)) return null;
+  return Math.max(0, Math.ceil((time - now) / 86_400_000));
 }
 
-/** Longest wait among the orders under review (days), or null when none. */
-export function oldestReviewWaitDays(
-  orders: readonly PaymentOrder[],
-  proofDates: ReadonlyMap<string, string>,
-  now: Date = new Date(),
+/** Whole days a proof has waited since `since` (0 when missing or in the future). */
+export function waitedDays(
+  since: string | null | undefined,
+  now: number = Date.now(),
 ): number | null {
-  let oldest: number | null = null;
-  for (const order of ordersForTab(orders, "review")) {
-    const days = waitingDays(
-      waitStart(order, proofDates.get(order.field_payment_order_id)),
-      now,
-    );
-    if (days !== null && (oldest === null || days > oldest)) oldest = days;
-  }
-  return oldest;
+  if (!since) return null;
+  const time = new Date(since).getTime();
+  if (Number.isNaN(time)) return null;
+  return Math.max(0, Math.floor((now - time) / 86_400_000));
 }
 
-/** Waiting queues show the oldest first; the rest show the newest first. */
-export function sortOrdersForTab(
-  orders: readonly PaymentOrder[],
-  tab: PaymentOrderQueueTab,
-  proofDates: ReadonlyMap<string, string>,
-): PaymentOrder[] {
-  const time = (order: PaymentOrder) =>
-    new Date(
-      waitStart(order, proofDates.get(order.field_payment_order_id)) ??
-        order.created_at,
-    ).getTime();
-  const oldestFirst = tab === "review" || tab === "waiting";
-  return [...orders].sort((a, b) => (oldestFirst ? time(a) - time(b) : time(b) - time(a)));
-}
-
-export function filterOrders(
-  orders: readonly PaymentOrder[],
-  filters: { purpose: PaymentOrderPurpose | "ALL"; search: string },
-): PaymentOrder[] {
-  const needle = filters.search.trim().toLowerCase();
-  return orders.filter(
-    (order) =>
-      (filters.purpose === "ALL" || order.purpose === filters.purpose) &&
-      (needle === "" || order.folio_reference.toLowerCase().includes(needle)),
-  );
+/** Rows of the page that have waited `LONG_WAIT_DAYS` or more. */
+export function countLongWaits(
+  items: readonly Pick<PaymentOrderQueueItem, "status" | "waiting_days">[],
+): number {
+  return items.filter(
+    (item) => item.status === "PROOF_SUBMITTED" && isLongWait(item.waiting_days),
+  ).length;
 }
 
 export function paginate<T>(items: readonly T[], page: number, limit: number) {
@@ -147,8 +165,4 @@ export function paginate<T>(items: readonly T[], page: number, limit: number) {
     total: items.length,
     items: items.slice(start, start + limit),
   };
-}
-
-export function isPaymentOrderTab(value: string): value is PaymentOrderTabId {
-  return (PAYMENT_ORDER_TAB_IDS as readonly string[]).includes(value);
 }

@@ -1,48 +1,39 @@
 import { describe, expect, it } from "vitest";
 
-import type { PaymentOrder } from "@/lib/api/field-payment-orders";
+import type { PaymentOrderQueueItem } from "@/lib/api/field-payment-orders";
 import {
-  countOrdersByTab,
-  filterOrders,
-  oldestReviewWaitDays,
-  ordersForTab,
+  EXPIRY_MARK_DAYS,
+  LONG_WAIT_DAYS,
+  SERVER_TAB,
+  countLongWaits,
+  countsByTab,
+  daysUntil,
+  isLongWait,
+  orderTiming,
   paginate,
-  sortOrdersForTab,
   visiblePaymentOrderTabs,
-  waitStart,
-  waitingDays,
+  waitedDays,
 } from "./queue";
 
-function order(
-  id: string,
-  status: PaymentOrder["status"],
-  createdAt: string,
-  extra: Partial<PaymentOrder> = {},
-): PaymentOrder {
+const NOW = new Date("2026-12-10T12:00:00.000Z").getTime();
+const DAY = 86_400_000;
+
+function item(
+  status: PaymentOrderQueueItem["status"],
+  extra: Partial<PaymentOrderQueueItem> = {},
+): PaymentOrderQueueItem {
   return {
-    field_payment_order_id: id,
-    purpose: "INSURANCE",
-    folio_reference: `ORD-${id}`,
     status,
-    created_at: createdAt,
-    total_centavos: 15000,
+    waiting_days: 0,
+    waiting_since: new Date(NOW).toISOString(),
+    expires_at: new Date(NOW + 10 * DAY).toISOString(),
+    rejected_expires_at: null,
     ...extra,
-  } as PaymentOrder;
+  } as PaymentOrderQueueItem;
 }
 
-const NOW = new Date("2026-11-24T12:00:00.000Z");
-const ORDERS = [
-  order("a", "PROOF_SUBMITTED", "2026-11-01T00:00:00.000Z"),
-  order("b", "PROOF_SUBMITTED", "2026-11-20T00:00:00.000Z", {
-    purpose: "CAMPOREE",
-  }),
-  order("c", "ISSUED", "2026-11-10T00:00:00.000Z"),
-  order("d", "PROOF_REJECTED", "2026-11-05T00:00:00.000Z"),
-  order("e", "APPROVED", "2026-10-05T00:00:00.000Z"),
-];
-
 describe("payment order queue helpers", () => {
-  it("shows the payment-orders tabs by what the actor can load", () => {
+  it("shows the tabs by what the actor can load", () => {
     expect(
       visiblePaymentOrderTabs({ orders: true, reassignments: true }),
     ).toEqual(["review", "waiting", "rejected", "all", "reassignments"]);
@@ -50,62 +41,95 @@ describe("payment order queue helpers", () => {
       visiblePaymentOrderTabs({ orders: false, reassignments: true }),
     ).toEqual(["reassignments"]);
     expect(
-      visiblePaymentOrderTabs({ orders: false, reassignments: false }),
-    ).toEqual([]);
+      visiblePaymentOrderTabs({ orders: true, reassignments: false }),
+    ).toEqual(["review", "waiting", "rejected", "all"]);
   });
 
-  it("splits orders by what has to be done", () => {
-    expect(countOrdersByTab(ORDERS)).toEqual({
-      review: 2,
-      waiting: 1,
-      rejected: 1,
-      all: 5,
+  it("maps UI tabs to server tabs and server counts to UI tabs", () => {
+    expect(SERVER_TAB).toEqual({
+      review: "to_review",
+      waiting: "awaiting_payment",
+      rejected: "rejected",
+      all: "all",
     });
-    expect(ordersForTab(ORDERS, "rejected").map((o) => o.field_payment_order_id)).toEqual(["d"]);
+    expect(
+      countsByTab({ to_review: 4, awaiting_payment: 3, rejected: 2, all: 20 }),
+    ).toEqual({ review: 4, waiting: 3, rejected: 2, all: 20 });
   });
 
-  it("measures the wait from the proof upload when known", () => {
-    const review = ORDERS[0]!;
-    expect(waitStart(review, "2026-11-20T00:00:00.000Z")).toBe(
-      "2026-11-20T00:00:00.000Z",
+  it("marks a proof as a long wait from LONG_WAIT_DAYS", () => {
+    expect(LONG_WAIT_DAYS).toBe(7);
+    expect(isLongWait(6)).toBe(false);
+    expect(isLongWait(7)).toBe(true);
+  });
+
+  it("times a proof under review with the days the server counted", () => {
+    expect(orderTiming(item("PROOF_SUBMITTED", { waiting_days: 3 }), NOW)).toEqual({
+      kind: "age",
+      days: 3,
+      late: false,
+      slaDays: 7,
+    });
+    expect(orderTiming(item("PROOF_SUBMITTED", { waiting_days: 9 }), NOW)).toMatchObject({
+      kind: "age",
+      days: 9,
+      late: true,
+    });
+  });
+
+  it("counts down a rejected order to its expiry and marks it close to expiring", () => {
+    const soon = orderTiming(
+      item("PROOF_REJECTED", {
+        rejected_expires_at: new Date(NOW + 2 * DAY).toISOString(),
+      }),
+      NOW,
     );
-    expect(waitStart(review)).toBe(review.created_at);
-    expect(waitStart(ORDERS[4]!)).toBeNull();
-    expect(waitingDays("2026-11-20T00:00:00.000Z", NOW)).toBe(4);
-    expect(waitingDays(null, NOW)).toBeNull();
+    expect(soon).toMatchObject({ kind: "expiry", days: 2, late: true });
+    const later = orderTiming(
+      item("PROOF_REJECTED", {
+        rejected_expires_at: new Date(NOW + 12 * DAY).toISOString(),
+      }),
+      NOW,
+    );
+    expect(later).toMatchObject({ kind: "expiry", days: 12, late: false });
+    expect(EXPIRY_MARK_DAYS).toBe(3);
   });
 
-  it("reports the oldest wait among orders under review", () => {
-    expect(oldestReviewWaitDays(ORDERS, new Map(), NOW)).toBe(23);
-    expect(oldestReviewWaitDays([ORDERS[2]!], new Map(), NOW)).toBeNull();
+  it("has no timing for a rejected order without its deadline, nor for closed orders", () => {
+    expect(orderTiming(item("PROOF_REJECTED"), NOW)).toBeNull();
+    expect(orderTiming(item("APPROVED"), NOW)).toBeNull();
+    expect(orderTiming(item("EXPIRED"), NOW)).toBeNull();
   });
 
-  it("sorts waiting queues oldest first and the rest newest first", () => {
-    const ids = (tab: Parameters<typeof sortOrdersForTab>[1]) =>
-      sortOrdersForTab(ordersForTab(ORDERS, tab), tab, new Map()).map(
-        (o) => o.field_payment_order_id,
-      );
-    expect(ids("review")).toEqual(["a", "b"]);
-    expect(ids("all")).toEqual(["b", "c", "d", "a", "e"]);
+  it("counts an unpaid order down to its own expiry", () => {
+    expect(orderTiming(item("ISSUED"), NOW)).toMatchObject({
+      kind: "expiry",
+      days: 10,
+    });
   });
 
-  it("filters by purpose and folio", () => {
+  it("counts the long waits of a page, only among proofs under review", () => {
     expect(
-      filterOrders(ORDERS, { purpose: "CAMPOREE", search: "" }).map(
-        (o) => o.field_payment_order_id,
-      ),
-    ).toEqual(["b"]);
-    expect(
-      filterOrders(ORDERS, { purpose: "ALL", search: " ord-c " }).length,
+      countLongWaits([
+        item("PROOF_SUBMITTED", { waiting_days: 9 }),
+        item("PROOF_SUBMITTED", { waiting_days: 2 }),
+        item("ISSUED", { waiting_days: 30 }),
+      ]),
     ).toBe(1);
   });
 
-  it("paginates and clamps the page", () => {
-    const items = Array.from({ length: 45 }, (_, i) => i);
-    const view = paginate(items, 3, 20);
-    expect(view.items).toHaveLength(5);
-    expect(view.totalPages).toBe(3);
-    expect(paginate(items, 99, 20).page).toBe(3);
-    expect(paginate([], 1, 20).totalPages).toBe(1);
+  it("computes whole days until a date and since a date", () => {
+    expect(daysUntil(new Date(NOW + 2.2 * DAY).toISOString(), NOW)).toBe(3);
+    expect(daysUntil(new Date(NOW - DAY).toISOString(), NOW)).toBe(0);
+    expect(daysUntil(null, NOW)).toBeNull();
+    expect(daysUntil("nope", NOW)).toBeNull();
+    expect(waitedDays(new Date(NOW - 9.5 * DAY).toISOString(), NOW)).toBe(9);
+    expect(waitedDays(undefined, NOW)).toBeNull();
+  });
+
+  it("paginates a plain list (used by the reassignments history)", () => {
+    const view = paginate([1, 2, 3, 4, 5], 2, 2);
+    expect(view).toMatchObject({ page: 2, totalPages: 3, total: 5, items: [3, 4] });
+    expect(paginate([1], 9, 2).page).toBe(1);
   });
 });

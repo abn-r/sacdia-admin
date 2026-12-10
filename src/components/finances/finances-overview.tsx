@@ -1,56 +1,46 @@
 "use client";
 
 import { useMemo, useState, type ReactNode } from "react";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useQuery } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
-import { Building2 } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
-import { Label } from "@/components/ui/label";
+import { Building2, Calendar, Lock, Search } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { NativeSelect } from "@/components/ui/native-select";
 import { Skeleton } from "@/components/ui/skeleton";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipProvider,
-  TooltipTrigger,
-} from "@/components/ui/tooltip";
+import { StatusBadge } from "@/components/ui/status-badge";
 import { DataTablePagination } from "@/components/shared/data-table-pagination";
 import { DataTableShell } from "@/components/shared/data-table-shell";
 import { EmptyState } from "@/components/shared/empty-state";
-import { EndpointErrorBanner } from "@/components/shared/endpoint-error-banner";
+import { ErrorState } from "@/components/shared/error-state";
 import { KpiStrip, KpiStripItem } from "@/components/shared/kpi-strip";
 import { PageHeader } from "@/components/shared/page-header";
+import { StaleDataNotice } from "@/components/shared/stale-data-notice";
+import { FinancesClubsTable } from "@/components/finances/finances-clubs-table";
+import { PeriodSelect } from "@/components/finances/period-select";
 import { rememberClubContext } from "@/lib/club-context/use-club-context";
-import {
-  getFinanceOverview,
-  type FinanceOverviewRow,
-} from "@/lib/api/finances";
+import { errorStateFromError } from "@/lib/api/error-state";
+import { getFinanceOverview } from "@/lib/api/finances";
 import type { LocalField } from "@/lib/api/geography";
 import {
-  pickYearOptions,
   type YearRow,
 } from "@/lib/ecclesiastical-year-options";
-import { formatFinanceAmount } from "@/lib/finances/amount";
-import { useFormatCurrency, useFormatDate } from "@/lib/format-locale";
-import { cn } from "@/lib/utils";
+import { useFinanceMoney } from "@/lib/finances/money";
+import {
+  DEFAULT_CLUBS_SORT,
+  defaultDirectionFor,
+  filterClubRows,
+  sortClubRows,
+  summarizePeriodClosure,
+  type ClubsSort,
+} from "@/lib/finances/clubs-table";
+import { formatSignedAmount, type FinancePeriod } from "@/lib/finances/period";
+import { useFormatDate } from "@/lib/format-locale";
 
 export const FINANCES_OVERVIEW_LIMIT = 100;
 
 const ALL = "";
-const HEAD_CLASS = "h-9 px-3 text-xs font-medium text-muted-foreground";
-const NUMBER_HEAD_CLASS = `${HEAD_CLASS} text-right`;
-// Only on md..lg: below md the table scrolls inside its shell, from xl it has room.
-const HIDE_NARROW = "md:max-xl:hidden";
 
 const MONTH_KEYS = [
   "january",
@@ -87,8 +77,8 @@ interface FinancesOverviewProps {
    * year filter, no KPIs). `consolidated`: the full /finances/overview view.
    */
   mode?: "consolidated" | "clubs";
-  /** «Por club / Consolidado» switcher, shown under the title. */
-  switcher?: ReactNode;
+  /** Open month (1-12): preselected while the chosen year is the current one; omit for the whole year. */
+  defaultMonth?: number;
 }
 
 export function FinancesOverview({
@@ -97,37 +87,33 @@ export function FinancesOverview({
   years,
   activeYearId,
   mode = "consolidated",
-  switcher,
+  defaultMonth,
 }: FinancesOverviewProps) {
   const t = useTranslations("finances");
   const tc = useTranslations("ops.club.finances");
+  const tl = useTranslations("finances.overview.list");
+  const tf = useTranslations("finances.libro");
   const isClubList = mode === "clubs";
   const router = useRouter();
-  const formatCurrency = useFormatCurrency();
+  const money = useFinanceMoney();
   const formatDate = useFormatDate();
-  const formatAmount = (value: number) => formatFinanceAmount(value, formatCurrency);
+  const formatAmount = money.plain;
 
-  const yearOptions = useMemo(
-    () => pickYearOptions(years, activeYearId),
-    [years, activeYearId],
-  );
-  const [yearChoice, setYearChoice] = useState<string | undefined>(undefined);
+  const [periodChoice, setPeriodChoice] = useState<FinancePeriod | undefined>(undefined);
   const [localFieldId, setLocalFieldId] = useState(ALL);
-  const [month, setMonth] = useState(ALL);
   const [page, setPage] = useState(1);
+  const [search, setSearch] = useState("");
+  const [sort, setSort] = useState<ClubsSort>(DEFAULT_CLUBS_SORT);
 
-  const yearValue =
-    yearChoice ??
-    (yearOptions.some((o) => o.value === String(activeYearId))
-      ? String(activeYearId)
-      : (yearOptions[0]?.value ?? ALL));
-  const selectedYearRow = years.find(
-    (row) => String(row.ecclesiastical_year_id) === yearValue,
-  );
-  const year =
-    (selectedYearRow ? calendarYearOf(selectedYearRow) : null) ??
-    new Date().getFullYear();
-  const monthNumber = month === ALL ? undefined : Number(month);
+  const currentYear = new Date().getFullYear();
+  const activeYearRow = years.find((row) => row.ecclesiastical_year_id === activeYearId);
+  const defaultYear = (activeYearRow ? calendarYearOf(activeYearRow) : null) ?? currentYear;
+  // Untouched, the period follows the open month while the year is the current one.
+  const period: FinancePeriod =
+    periodChoice ??
+    (defaultMonth ? { year: currentYear, month: defaultMonth } : { year: defaultYear });
+  const year = period.year;
+  const monthNumber = period.month;
   const localFieldFilter = localFieldId === ALL ? undefined : Number(localFieldId);
 
   const query = useQuery({
@@ -160,102 +146,149 @@ export function FinancesOverview({
     router.push(`/dashboard/finances?club=${clubId}`);
   }
 
-  const missingClubs = data ? data.data.filter((row) => row.months_without_movements > 0).length : 0;
-  const description = data
-    ? isClubList
-      ? tc(missingClubs > 0 ? "clubList.description" : "clubList.descriptionClean", {
-          total: data.meta.total,
-          missing: missingClubs,
-        })
-      : tc("consolidated.description", {
-          year,
-          clean: Math.max(0, data.data.length - missingClubs),
-          missing: missingClubs,
-        })
-    : isClubList
-      ? tc("clubList.loading")
-      : t("overview.description");
+  const rows = useMemo(() => data?.data ?? [], [data]);
+  const missingClubs = rows.filter((row) => row.months_without_movements > 0).length;
+  const visibleRows = useMemo(
+    () => sortClubRows(filterClubRows(rows, search), sort),
+    [rows, search, sort],
+  );
+  const closure = summarizePeriodClosure(rows, monthNumber);
+  const scopeLabel =
+    localFieldFilter !== undefined
+      ? (localFields.find((field) => field.local_field_id === localFieldFilter)?.name ?? "")
+      : tf("allClubs");
+  const formatDay = (iso: string) =>
+    formatDate(iso, { day: "numeric", month: "short" });
+
+  let description: ReactNode;
+  if (!data) {
+    description = isClubList ? tc("clubList.loading") : t("overview.description");
+  } else if (isClubList) {
+    description = (
+      <ClubsFinding
+        total={data.meta.total}
+        balance={formatAmount(data.totals.balance)}
+        unreported={
+          // Clubs with nothing captured in the OPEN month (the backend's
+          // `missed_months` only lists closed months).
+          monthNumber
+            ? rows.filter((row) => row.period_closed === false && row.movements === 0).length
+            : 0
+        }
+        monthLabel={monthNumber ? monthName(monthNumber).toLowerCase() : ""}
+        negative={rows.filter((row) => row.balance < 0).map((row) => row.club_name)}
+      />
+    );
+  } else {
+    description = tc("consolidated.description", {
+      year,
+      clean: Math.max(0, rows.length - missingClubs),
+      missing: missingClubs,
+    });
+  }
+
+  const closureChip =
+    closure.kind === "open" ? (
+      <StatusBadge intent="info" icon={Calendar} label={tl("periodOpen")} />
+    ) : closure.kind === "closed" ? (
+      <StatusBadge intent="neutral" icon={Lock} label={tl("periodClosed")} />
+    ) : closure.kind === "mixed" ? (
+      <StatusBadge
+        intent="neutral"
+        icon={Lock}
+        label={tl("periodMixed", { closed: closure.closed, total: closure.total })}
+      />
+    ) : null;
+
+  // Year view: how many months are already closed, taken from the clubs' closed months.
+  const closedMonthsCount = rows.reduce((max, row) => Math.max(max, row.closed_months.length), 0);
+  const yearChip =
+    !monthNumber && year === currentYear && closedMonthsCount > 0 ? (
+      <StatusBadge
+        intent="neutral"
+        icon={Lock}
+        label={t("overview.yearChip", {
+          count: closedMonthsCount,
+          month: monthName(new Date().getMonth() + 1),
+        })}
+      />
+    ) : null;
+
+  const error = query.isError ? errorStateFromError(query.error) : null;
 
   return (
-    <TooltipProvider>
-      <div className="space-y-6">
-        <PageHeader
-          title={isClubList ? t("page.title") : t("overview.title")}
-          description={description}
-        />
-        {switcher}
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
-          {showLocalFieldFilter ? (
-            <FilterSelect
-              id="finances-overview-local-field"
-              label={t("overview.filters.localField")}
-              value={localFieldId}
-              onChange={(value) => changeFilter(setLocalFieldId, value)}
-              allLabel={t("overview.filters.allLocalFields")}
-              options={localFields.map((field) => ({
-                value: String(field.local_field_id),
-                label: field.name,
-              }))}
-            />
-          ) : null}
-          <div className="flex flex-col gap-1.5">
-            <Label
-              htmlFor="finances-overview-year"
-              className="text-xs text-muted-foreground"
-            >
-              {t("overview.filters.year")}
-            </Label>
-            <NativeSelect
-              id="finances-overview-year"
-              className="w-full"
-              value={yearValue}
-              onChange={(event) => {
-                setYearChoice(event.target.value);
-                setPage(1);
-              }}
-            >
-              {yearOptions.length === 0 ? (
-                <option value={ALL}>{year}</option>
-              ) : null}
-              {yearOptions.map((option) => (
-                <option key={option.value} value={option.value}>
-                  {option.label}
-                </option>
-              ))}
-            </NativeSelect>
-          </div>
-          {isClubList ? null : (
+    <div className="space-y-6">
+      <PageHeader
+        title={isClubList ? t("page.title") : t("overview.title")}
+        description={description}
+      />
+      <div className="flex flex-wrap items-center gap-3">
+        {showLocalFieldFilter ? (
           <FilterSelect
-            id="finances-overview-month"
-            label={t("overview.filters.month")}
-            value={month}
-            onChange={(value) => changeFilter(setMonth, value)}
-            allLabel={t("overview.filters.allMonths")}
-            options={MONTH_KEYS.map((key, index) => ({
-              value: String(index + 1),
-              label: t(`months.${key}`),
+            id="finances-overview-local-field"
+            label={t("overview.filters.localField")}
+            value={localFieldId}
+            onChange={(value) => changeFilter(setLocalFieldId, value)}
+            allLabel={t("overview.filters.allLocalFields")}
+            options={localFields.map((field) => ({
+              value: String(field.local_field_id),
+              label: field.name,
             }))}
           />
-          )}
-        </div>
-
-        {query.isPending ? (
-          <div className="space-y-3" aria-busy="true" data-testid="finances-overview-loading">
-            <Skeleton className="h-20 w-full rounded-xl" />
-            {Array.from({ length: 4 }).map((_, index) => (
-              <Skeleton key={index} className="h-10 w-full" />
-            ))}
-          </div>
-        ) : query.isError && !data ? (
-          <EndpointErrorBanner
-            state="missing"
-            detail={t("overview.loadError")}
-            onRetry={() => void query.refetch()}
-            retrying={query.isFetching}
+        ) : null}
+        <PeriodSelect
+          value={period}
+          selectedState={
+            monthNumber && closure.kind === "closed"
+              ? "closed"
+              : monthNumber && closure.kind === "open"
+                ? "open"
+                : null
+          }
+          onChange={(next) => {
+            setPeriodChoice(next);
+            setPage(1);
+          }}
+        />
+        <div className="relative min-w-48 flex-1 sm:max-w-xs">
+          <Search
+            className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground"
+            aria-hidden="true"
           />
-        ) : data ? (
-          <>
-            {isClubList ? null : (
+          <Input
+            id="finances-overview-search"
+            type="search"
+            value={search}
+            maxLength={100}
+            aria-label={tl("searchLabel")}
+            placeholder={tl("searchLabel")}
+            onChange={(event) => setSearch(event.target.value)}
+            className="pl-8"
+          />
+        </div>
+        {closureChip ?? yearChip ?? null}
+      </div>
+      {data && data.meta.totalPages > 1 ? (
+        <p className="text-xs text-muted-foreground">{tl("pageOnly")}</p>
+      ) : null}
+
+      {query.isPending ? (
+        <div className="space-y-3" aria-busy="true" data-testid="finances-overview-loading">
+          {isClubList ? null : <Skeleton className="h-20 w-full rounded-xl" />}
+          {Array.from({ length: 6 }).map((_, index) => (
+            <Skeleton key={index} className="h-10 w-full" />
+          ))}
+        </div>
+      ) : error && !data ? (
+        <ErrorState
+          kind={error.kind}
+          detail={error.detail}
+          description={t("overview.loadError")}
+          onRetry={() => void query.refetch()}
+        />
+      ) : data ? (
+        <>
+          {isClubList ? null : (
             <KpiStrip rowFrom="xl" aria-label={t("overview.totals.label")}>
               <KpiStripItem
                 label={t("overview.totals.income")}
@@ -277,68 +310,71 @@ export function FinancesOverview({
                 valueClassName={data.totals.balance < 0 ? "text-destructive" : undefined}
                 emphasis
               />
-              <KpiStripItem
-                label={t("overview.totals.movements")}
-                value={data.totals.movements}
-              />
+              <KpiStripItem label={t("overview.totals.movements")} value={data.totals.movements} />
             </KpiStrip>
-            )}
+          )}
 
-            {data.data.length === 0 ? (
-              <EmptyState
-                icon={Building2}
-                title={t("overview.empty.title")}
-                description={t("overview.empty.description")}
-              />
-            ) : (
-              <>
-                {query.isError ? (
-                  <EndpointErrorBanner
-                    state="missing"
-                    detail={t("overview.loadError")}
-                    onRetry={() => void query.refetch()}
-                    retrying={query.isFetching}
-                  />
+          {rows.length === 0 ? (
+            <EmptyState
+              icon={Building2}
+              title={t("overview.empty.title")}
+              description={t("overview.empty.description")}
+            />
+          ) : visibleRows.length === 0 ? (
+            <EmptyState
+              icon={Search}
+              variant="no-results"
+              title={tl("noMatchTitle")}
+              description={tl("noMatchDescription")}
+            >
+              <Button type="button" variant="outline" size="sm" onClick={() => setSearch("")}>
+                {tl("searchClear")}
+              </Button>
+            </EmptyState>
+          ) : (
+            <>
+              {query.isError ? (
+                <StaleDataNotice at={query.dataUpdatedAt} onRetry={() => void query.refetch()} />
+              ) : null}
+              <DataTableShell aria-busy={query.isFetching}>
+                <FinancesClubsTable
+                  rows={visibleRows}
+                  month={monthNumber}
+                  sort={sort}
+                  onSort={(key) =>
+                    setSort((current) => ({
+                      key,
+                      dir:
+                        current.key === key
+                          ? current.dir === "asc"
+                            ? "desc"
+                            : "asc"
+                          : defaultDirectionFor(key),
+                    }))
+                  }
+                  formatAmount={formatAmount}
+                  formatDay={formatDay}
+                  monthName={monthName}
+                  onOpen={openClub}
+                />
+                {isClubList ? (
+                  <div className="flex flex-col gap-1 border-t px-3 py-2.5 text-xs text-muted-foreground md:flex-row md:items-center md:justify-between">
+                    <span>
+                      {tf("clubsFooter", { total: data.meta.total, scope: scopeLabel })}
+                    </span>
+                    <span className="tabular-nums">
+                      {tl("footerTotals", {
+                        income: formatAmount(data.totals.income),
+                        expenses: formatAmount(data.totals.expenses),
+                        net: formatSignedAmount(data.totals.net, formatAmount),
+                        balance: formatAmount(data.totals.balance),
+                      })}
+                    </span>
+                  </div>
                 ) : null}
-                <DataTableShell aria-busy={query.isFetching}>
-                  <Table>
-                    <TableHeader>
-                      <TableRow>
-                        <TableHead className={HEAD_CLASS}>{t("overview.table.club")}</TableHead>
-                        <TableHead className={cn(HEAD_CLASS, HIDE_NARROW)}>
-                          {t("overview.table.localField")}
-                        </TableHead>
-                        <TableHead className={NUMBER_HEAD_CLASS}>{t("overview.table.income")}</TableHead>
-                        <TableHead className={NUMBER_HEAD_CLASS}>{t("overview.table.expenses")}</TableHead>
-                        <TableHead className={NUMBER_HEAD_CLASS}>{t("overview.table.net")}</TableHead>
-                        <TableHead className={NUMBER_HEAD_CLASS}>{t("overview.table.balance")}</TableHead>
-                        <TableHead className={NUMBER_HEAD_CLASS}>{t("overview.table.movements")}</TableHead>
-                        <TableHead className={HEAD_CLASS}>{t("overview.table.missedMonths")}</TableHead>
-                        <TableHead className={HEAD_CLASS}>{t("overview.table.lastMovement")}</TableHead>
-                      </TableRow>
-                    </TableHeader>
-                    <TableBody>
-                      {data.data.map((row) => (
-                        <OverviewRow
-                          key={row.club_id}
-                          row={row}
-                          formatAmount={formatAmount}
-                          lastMovement={
-                            row.last_movement_at
-                              ? formatDate(row.last_movement_at, {
-                                  day: "2-digit",
-                                  month: "2-digit",
-                                  year: "numeric",
-                                })
-                              : t("overview.noLastMovement")
-                          }
-                          missedNames={row.missed_months.map(monthName).join(", ")}
-                          onOpen={() => openClub(row.club_id)}
-                        />
-                      ))}
-                    </TableBody>
-                  </Table>
-                </DataTableShell>
+              </DataTableShell>
+              <p className="text-xs text-muted-foreground">{t("overview.autoCloseNote")}</p>
+              {totalPages > 1 ? (
                 <DataTablePagination
                   page={data.meta.page}
                   totalPages={totalPages}
@@ -348,87 +384,55 @@ export function FinancesOverview({
                   onPageChange={setPage}
                   onPageSizeChange={() => setPage(1)}
                 />
-              </>
-            )}
-          </>
-        ) : null}
-      </div>
-    </TooltipProvider>
+              ) : null}
+            </>
+          )}
+        </>
+      ) : null}
+    </div>
   );
 }
 
-function OverviewRow({
-  row,
-  formatAmount,
-  lastMovement,
-  missedNames,
-  onOpen,
+/** «12 clubes · saldo del territorio $X · N sin movimientos en <mes> · Club Y con saldo negativo». */
+function ClubsFinding({
+  total,
+  balance,
+  unreported,
+  monthLabel,
+  negative,
 }: {
-  row: FinanceOverviewRow;
-  formatAmount: (value: number) => string;
-  lastMovement: string;
-  missedNames: string;
-  onOpen: () => void;
+  total: number;
+  balance: string;
+  unreported: number;
+  monthLabel: string;
+  negative: string[];
 }) {
-  const t = useTranslations("finances.overview");
-  const number = "px-3 py-2.5 align-middle text-right text-sm tabular-nums";
-
+  const tl = useTranslations("finances.overview.list");
+  const tf = useTranslations("finances.libro");
   return (
-    <TableRow
-      className="cursor-pointer hover:bg-muted/30"
-      onClick={onOpen}
-      data-testid={`finances-overview-row-${row.club_id}`}
-    >
-      <TableCell className="min-w-40 px-3 py-2.5 align-middle">
-        <Link
-          href={`/dashboard/finances?club=${row.club_id}`}
-          aria-label={t("table.openClub", { club: row.club_name })}
-          onClick={(event) => {
-            event.stopPropagation();
-            rememberClubContext(row.club_id, null);
-          }}
-          className="block max-w-full truncate rounded-sm text-sm font-medium hover:underline focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none"
-        >
-          {row.club_name}
-        </Link>
-      </TableCell>
-      <TableCell
-        className={cn(
-          "px-3 py-2.5 align-middle text-sm text-muted-foreground",
-          HIDE_NARROW,
-        )}
-      >
-        {row.local_field?.name ?? "—"}
-      </TableCell>
-      <TableCell className={cn(number, row.income > 0 && "text-success")}>
-        {formatAmount(row.income)}
-      </TableCell>
-      <TableCell className={number}>{formatAmount(row.expenses)}</TableCell>
-      <TableCell className={cn(number, row.net < 0 && "text-destructive")}>
-        {formatAmount(row.net)}
-      </TableCell>
-      <TableCell className={cn(number, row.balance < 0 && "text-destructive")}>
-        {formatAmount(row.balance)}
-      </TableCell>
-      <TableCell className={number}>{row.movements}</TableCell>
-      <TableCell className="px-3 py-2.5 align-middle">
-        {row.months_without_movements > 0 ? (
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <Badge variant="soft-warning" tabIndex={0}>
-                {t("missed.badge", { count: row.months_without_movements })}
-              </Badge>
-            </TooltipTrigger>
-            <TooltipContent>
-              {t("missed.tooltip", { months: missedNames })}
-            </TooltipContent>
-          </Tooltip>
-        ) : null}
-      </TableCell>
-      <TableCell className="px-3 py-2.5 align-middle text-sm text-muted-foreground tabular-nums">
-        {lastMovement}
-      </TableCell>
-    </TableRow>
+    <>
+      <span className="font-medium text-foreground">{tl("findingClubs", { total })}</span>
+      {" · "}
+      {tl("findingBalance", { amount: balance })}
+      {unreported > 0 ? (
+        <>
+          {" · "}
+          <span className="font-medium text-warning">
+            {tf("findingUnreported", { count: unreported, month: monthLabel })}
+          </span>
+        </>
+      ) : null}
+      {negative.length > 0 ? (
+        <>
+          {" · "}
+          <span className="font-medium text-destructive">
+            {negative.length === 1
+              ? tl("findingNegativeOne", { club: negative[0] })
+              : tl("findingNegativeMany", { count: negative.length })}
+          </span>
+        </>
+      ) : null}
+    </>
   );
 }
 
@@ -448,23 +452,19 @@ function FilterSelect({
   options: ReadonlyArray<{ value: string; label: string }>;
 }) {
   return (
-    <div className="flex flex-col gap-1.5">
-      <Label htmlFor={id} className="text-xs text-muted-foreground">
-        {label}
-      </Label>
-      <NativeSelect
-        id={id}
-        className="w-full"
-        value={value}
-        onChange={(event) => onChange(event.target.value)}
-      >
-        <option value={ALL}>{allLabel}</option>
-        {options.map((option) => (
-          <option key={option.value} value={option.value}>
-            {option.label}
-          </option>
-        ))}
-      </NativeSelect>
-    </div>
+    <NativeSelect
+      id={id}
+      aria-label={label}
+      className="w-full min-w-44"
+      value={value}
+      onChange={(event) => onChange(event.target.value)}
+    >
+      <option value={ALL}>{allLabel}</option>
+      {options.map((option) => (
+        <option key={option.value} value={option.value}>
+          {option.label}
+        </option>
+      ))}
+    </NativeSelect>
   );
 }

@@ -9,7 +9,6 @@ import { ErrorState } from "@/components/shared/error-state";
 import { PageHeader } from "@/components/shared/page-header";
 import { FinancesDashboard } from "@/components/finances/finances-dashboard";
 import { FinancesOverview } from "@/components/finances/finances-overview";
-import { FinancesViewSwitcher } from "@/components/finances/finances-view-switcher";
 import { getActiveEcclesiasticalYearId, listClubTypes, listEcclesiasticalYears } from "@/lib/api/catalogs";
 import { errorStateFromError } from "@/lib/api/error-state";
 import type { LocalField } from "@/lib/api/geography";
@@ -72,24 +71,35 @@ export default async function FinancesPage({
     );
   }
 
-  const { club, section } = resolveClubContext({
-    clubs,
-    searchParams: search,
-    cookie: cookieStore.get(CLUB_CONTEXT_COOKIE)?.value ?? null,
-  });
+  // The territorial entry is ALWAYS the club table: the ledger opens when a club is
+  // chosen (`?club=`). The remembered cookie never decides it for them.
+  const hasClubParam = Array.isArray(search.club) ? search.club.length > 0 : !!search.club;
+  const { club, section } =
+    isTerritoryRole && !hasClubParam
+      ? { club: null, section: null }
+      : resolveClubContext({
+          clubs,
+          searchParams: search,
+          cookie: cookieStore.get(CLUB_CONTEXT_COOKIE)?.value ?? null,
+        });
   // Club roles have one club: they go straight to it, with nothing to pick.
   const fixed = !isTerritoryRole && clubs.length === 1 && (club?.sections.length ?? 0) <= 1;
-  const switcher = isTerritoryRole ? <FinancesViewSwitcher active="by-club" /> : undefined;
+  const localFieldName = club?.local_field_id
+    ? localFields.find((field) => field.local_field_id === club.local_field_id)?.name
+    : undefined;
 
-  const bar = (
-    <ClubContextBar
-      clubs={clubs}
-      clubId={club?.club_id ?? null}
-      sectionId={section?.club_section_id ?? null}
-      fixed={fixed}
-      allowAllSections
-    />
-  );
+  // The ledger picks the section with its own segmented control; the shared bar
+  // only remains for club roles that reach several clubs.
+  const bar =
+    !isTerritoryRole && clubs.length > 1 ? (
+      <ClubContextBar
+        clubs={clubs}
+        clubId={club?.club_id ?? null}
+        sectionId={section?.club_section_id ?? null}
+        fixed={fixed}
+        allowAllSections
+      />
+    ) : null;
 
   if (club) {
     return (
@@ -99,9 +109,10 @@ export default async function FinancesPage({
           key={club.club_id}
           clubId={club.club_id}
           clubName={club.name}
+          localFieldName={localFieldName ?? club.group}
           sections={club.sections}
           sectionId={section?.club_section_id ?? "all"}
-          switcher={switcher}
+          showBreadcrumb={isTerritoryRole}
         />
       </div>
     );
@@ -114,14 +125,13 @@ export default async function FinancesPage({
     ]);
     return (
       <div className="space-y-6">
-        {bar}
         <FinancesOverview
           mode="clubs"
           localFields={localFields}
-          showLocalFieldFilter={canAdminFilterByLocalField(territoryScope)}
+          showLocalFieldFilter={canAdminFilterByLocalField(territoryScope) && localFields.length > 1}
           years={years}
           activeYearId={activeYearId}
-          switcher={switcher}
+          defaultMonth={new Date().getMonth() + 1}
         />
       </div>
     );

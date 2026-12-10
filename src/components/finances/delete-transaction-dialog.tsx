@@ -13,9 +13,8 @@ import {
   type Finance,
 } from "@/lib/api/finances";
 import { getClosedPeriodErrorKey } from "@/lib/finances/errors";
-import { formatFinanceAmount } from "@/lib/finances/amount";
+import { useFinanceMoney } from "@/lib/finances/money";
 import { FINANCE_MONTH_KEYS } from "@/lib/finances/period";
-import { useFormatCurrency } from "@/lib/format-locale";
 
 export interface DeleteTransactionDialogProps {
   open: boolean;
@@ -36,7 +35,7 @@ export function DeleteTransactionDialog({
 }: DeleteTransactionDialogProps) {
   const t = useTranslations("finances");
   const tc = useTranslations("ops.club.finances.delete");
-  const formatCurrency = useFormatCurrency();
+  const money = useFinanceMoney();
   const [pending, setPending] = useState(false);
 
   const needsReason = finance?.period_closed === true;
@@ -54,7 +53,7 @@ export function DeleteTransactionDialog({
     <>
       {t("delete.descriptionPre")}{" "}
       <strong className={isIncome ? "text-success" : "text-destructive"}>
-        {formatFinanceAmount(Math.abs(finance.amount), formatCurrency)}
+        {money.plain(Math.abs(finance.amount))}
       </strong>
       {finance.description ? ` — ${finance.description}` : ""}.{" "}
       {needsReason ? tc("closedNotice", { month: monthLabel }) : null}{" "}

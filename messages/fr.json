@@ -2403,8 +2403,15 @@
       }
     },
     "paymentOrders": {
-      "page": {
-        "summary": "{count, plural, =0 {Aucun justificatif n'attend de vérification.} one {1 justificatif attend une vérification · le plus ancien attend depuis {days, plural, =0 {moins d'un jour} one {1 jour} other {# jours}}.} other {# justificatifs attendent une vérification · le plus ancien attend depuis {days, plural, =0 {moins d'un jour} one {1 jour} other {# jours}}.}}"
+      "finding": {
+        "none": "Aucun justificatif n'attend de révision.",
+        "pending": "{count, plural, one {1 justificatif attend une révision} other {# justificatifs attendent une révision}}",
+        "pendingRead": "{count, plural, one {1 justificatif attend la révision du Champ local} other {# justificatifs attendent la révision du Champ local}}",
+        "oldest": "le plus ancien attend depuis {days, plural, =0 {moins d'un jour} one {1 jour} other {# jours}}"
+      },
+      "readOnly": {
+        "who": "Le Champ local qui encaisse chaque ordre les examine.",
+        "line": "Lecture seule. Le Champ local qui encaisse chaque ordre les examine."
       },
       "tabs": {
         "waiting": "En attente de paiement",
@@ -2412,19 +2419,27 @@
         "all": "Toutes"
       },
       "queue": {
-        "search": "Folio",
-        "searchPlaceholder": "Rechercher un folio",
+        "search": "Rechercher par folio ou club",
+        "searchPlaceholder": "Folio ou club",
+        "allPurposes": "Tous les objets",
+        "waitLate": "{count} j · plus de {days}",
+        "clubFilter": "Club",
+        "allClubs": "Tous les clubs",
+        "colClub": "Club et section",
+        "colDue": "Échéance",
+        "colDeadline": "Délai",
+        "colReason": "Motif",
+        "rejectedOn": "rejeté le {date}",
         "colWait": "Attente",
         "colActions": "Actions",
         "view": "Voir",
         "wait": "{days, plural, =0 {Aujourd'hui} one {1 jour} other {# jours}}",
-        "beneficiaries": "{count, plural, one {1 bénéficiaire} other {# bénéficiaires}}",
         "noResultsTitle": "Aucun résultat",
         "noResultsDescription": "Aucun ordre ne correspond à la recherche ou à l'objet choisi.",
         "clearFilters": "Effacer les filtres",
         "empty": {
           "review": {
-            "title": "Rien à vérifier",
+            "title": "Rien à examiner",
             "description": "Quand un club enverra un justificatif, il apparaîtra ici."
           },
           "waiting": {
@@ -2433,21 +2448,28 @@
           },
           "rejected": {
             "title": "Aucun justificatif rejeté",
-            "description": "Les justificatifs que vous rejetez apparaîtront ici jusqu'à ce que le club en envoie un autre."
+            "description": "Un justificatif rejeté laisse au club un délai pour en envoyer un autre avec le même folio ; sinon, l'ordre expire."
           },
           "all": {
             "title": "Aucun ordre de paiement pour l'instant",
             "description": "Les ordres d'assurance et d'inscription au camporee apparaîtront ici."
           }
+        },
+        "footer": {
+          "count": "{count, plural, one {1 ordre} other {# ordres}}",
+          "oldestFirst": " · le plus ancien d'abord",
+          "dueFirst": " · celui qui expire le plus tôt d'abord",
+          "newestFirst": " · le plus récent d'abord",
+          "longWaits": "{count, plural, one {1 attend} other {# attendent}} depuis {days} jours ou plus",
+          "openHint": "Sélectionnez une ligne pour ouvrir sa fiche"
         }
       },
       "sheet": {
+        "context": "Ordre de paiement · {purpose}",
         "totalToConfirm": "Total à confirmer",
         "total": "Total de l'ordre",
         "perBeneficiary": "{count, plural, one {1 bénéficiaire} other {# bénéficiaires}} · {amount} chacun",
-        "issuedExpires": "Émis le {issued} · expire le {expires}",
         "noVoucher": "Le club n'a pas encore envoyé de justificatif.",
-        "rejectedReason": "Motif du rejet :",
         "sameUploader": "Vous avez envoyé ce justificatif : une autre personne du Champ doit l'approuver. Vous pouvez le consulter et le rejeter, mais pas l'approuver.",
         "rejectAction": "Rejeter…",
         "approveAction": "Approuver le paiement",
@@ -2460,6 +2482,37 @@
         "consequence": {
           "INSURANCE": "{count, plural, one {Le bénéficiaire devient assuré.} other {Les # bénéficiaires deviennent assurés.}}",
           "CAMPOREE": "{count, plural, one {L'inscription du bénéficiaire est marquée comme payée.} other {Les # inscriptions sont marquées comme payées.}}"
+        },
+        "proofAttempt": "envoi {count}",
+        "proofCaption": "{file} · {date}",
+        "proofCaptionBy": "{file} · {who}, {date}",
+        "viewLarge": "Agrandir",
+        "facts": {
+          "title": "Ordre",
+          "purpose": "Objet",
+          "issued": "Émis",
+          "expires": "Expire",
+          "waiting": "Attend la révision",
+          "since": "depuis le {date}",
+          "deadline": "Délai pour un autre justificatif",
+          "deadlineLeft": "{days, plural, =0 {Expire aujourd'hui} one {Il reste 1 jour · expire le {date}} other {Il reste # jours · expire le {date}}}",
+          "expired": "Expiré"
+        },
+        "rejection": {
+          "current": "Motif du rejet",
+          "previous": "Rejet précédent",
+          "noReason": "Aucun motif enregistré.",
+          "on": "Rejeté le {date}.",
+          "afterRejected": "Expire le {date} si le club n'envoie pas d'autre justificatif ; à l'expiration, ses bénéficiaires sont libérés.",
+          "afterResubmitted": "Le club a de nouveau envoyé le justificatif ; tant qu'il attend la vérification, l'ordre n'expire pas."
+        },
+        "why": {
+          "cannotApprove": "Vous ne pouvez pas approuver ce justificatif.",
+          "ISSUED": "L'ordre attend le paiement : le club n'a pas encore envoyé de justificatif. Le panneau n'émet, n'annule ni n'envoie de justificatifs : c'est le club qui le fait dans l'application.",
+          "PROOF_REJECTED": "Le justificatif a été rejeté et le club peut en envoyer un autre. Le panneau n'émet, n'annule ni n'envoie de justificatifs : c'est le club qui le fait dans l'application.",
+          "APPROVED": "Cet ordre est déjà approuvé.",
+          "CANCELLED": "Le club a annulé cet ordre.",
+          "EXPIRED": "Cet ordre a expiré et ses bénéficiaires ont été libérés pour un autre ordre."
         }
       }
     },
@@ -9848,41 +9901,27 @@
   "finances": {
     "toasts": {
       "categories_load_failed": "Impossible de charger les catégories",
-      "transaction_updated": "Transaction mise à jour",
-      "transaction_created": "Transaction créée",
-      "transaction_deleted": "Transaction supprimée",
-      "evidence_upload_failed": "Impossible de téléverser les preuves"
+      "transaction_updated": "Mouvement mis à jour",
+      "transaction_created": "Mouvement créé",
+      "transaction_deleted": "Mouvement supprimé"
     },
     "validation": {
       "section_required": "Sélectionnez une section du club",
-      "year_invalid": "Saisissez une année valide",
-      "year_range": "Année invalide",
-      "month_invalid": "Saisissez un mois valide",
-      "month_range": "Mois invalide",
-      "amount_invalid": "Saisissez un montant valide",
-      "amount_positive": "Le montant doit être positif",
-      "category_required": "Sélectionnez une catégorie",
-      "date_required": "Saisissez la date",
       "note_invalid": "Le motif doit comporter entre 5 et 500 caractères"
     },
     "errors": {
-      "delete_transaction_failed": "Impossible de supprimer la transaction",
-      "update_transaction_failed": "Impossible de mettre à jour la transaction",
-      "create_transaction_failed": "Impossible de créer la transaction",
-      "upload_evidence_failed": "Impossible de téléverser la preuve",
+      "delete_transaction_failed": "Impossible de supprimer le mouvement",
+      "update_transaction_failed": "Impossible de mettre à jour le mouvement",
+      "create_transaction_failed": "Impossible de créer le mouvement",
+      "upload_evidence_failed": "Impossible d'envoyer la preuve",
       "closed_note_required": "Le mois est clôturé : indiquez le motif de la modification (de 5 à 500 caractères).",
       "period_closed": "Le mois est clôturé et seul un administrateur peut le modifier."
     },
     "dashboard": {
-      "filtersLabel": "Filtres :",
-      "allYears": "Toutes les années",
-      "allMonths": "Tous les mois",
-      "refreshButton": "Actualiser",
       "summaryLoadError": "Impossible de charger le résumé financier.",
-      "transactionsLoadError": "Impossible de charger les transactions.",
-      "newTransactionButton": "Nouvelle transaction",
-      "transactionsTitle": "Transactions",
-      "showing": "Affichage de {shown} sur {total} transactions.",
+      "transactionsLoadError": "Impossible de charger les mouvements.",
+      "newTransactionButton": "Nouveau mouvement",
+      "showing": "Affichage de {shown} sur {total} mouvements.",
       "exportButton": "Exporter",
       "exportExcel": "Excel (.xlsx)",
       "exportPdf": "PDF",
@@ -9894,89 +9933,48 @@
       "pagination": "Pagination des mouvements"
     },
     "form": {
-      "titleNew": "Nouvelle transaction",
-      "titleEdit": "Modifier la transaction",
-      "descriptionNew": "Enregistrez un nouveau revenu ou une dépense pour le club.",
-      "descriptionEdit": "Modifiez les données de la transaction financière.",
+      "titleNew": "Nouveau mouvement",
+      "titleEdit": "Modifier le mouvement",
+      "descriptionNew": "Enregistrez une nouvelle recette ou une dépense du club.",
+      "descriptionEdit": "Modifiez les données du mouvement financier.",
       "categoryLabel": "Catégorie",
       "categoryPlaceholder": "Sélectionnez une catégorie",
       "categoryLoading": "Chargement des catégories...",
       "dateLabel": "Date",
       "amountLabel": "Montant",
       "yearLabel": "Année",
-      "yearPlaceholder": "Année",
       "monthLabel": "Mois",
-      "monthPlaceholder": "Mois",
       "sectionLabel": "Section du club",
       "sectionPlaceholder": "Sélectionnez une section",
       "sectionEmpty": "Aucune section disponible",
-      "descriptionLabel": "Description",
-      "descriptionPlaceholder": "Description de la transaction (optionnel)",
+      "descriptionPlaceholder": "Description du mouvement (facultative)",
       "cancelButton": "Annuler",
       "saveButton": "Enregistrer les modifications",
-      "createButton": "Créer la transaction",
+      "createButton": "Créer le mouvement",
       "evidenceLabel": "Preuves",
-      "evidenceHint": "Vous pouvez joindre jusqu'à 3 photos du justificatif pour ce revenu ou cette dépense.",
+      "evidenceHint": "Vous pouvez joindre jusqu'à 3 photos du justificatif de la recette ou de la dépense.",
       "evidenceCount": "{count}/3 photos",
-      "evidenceLimit": "Seules 3 photos de preuve sont autorisées par transaction.",
+      "evidenceLimit": "Seules 3 photos de preuve sont autorisées par mouvement.",
       "evidenceImageOnly": "Seuls les fichiers image peuvent être joints.",
       "evidenceAdd": "Sélectionner des photos du justificatif",
       "evidenceRemove": "Retirer la preuve",
-      "noteLabel": "Motif de la modification",
-      "notePlaceholder": "Expliquez pourquoi un mois clôturé est modifié",
-      "noteHelper": "Le mois est clôturé. Indiquez le motif de la modification (de 5 à 500 caractères) ; il est enregistré."
-    },
-    "table": {
-      "colDate": "Date",
-      "colDescription": "Description",
-      "colCategory": "Catégorie",
-      "colSection": "Section",
-      "colPeriod": "Période",
-      "colType": "Type",
-      "colAmount": "Montant",
-      "emptyTitle": "Aucune transaction",
-      "emptyDescription": "Aucune transaction financière trouvée pour les filtres sélectionnés.",
-      "actionsLabel": "Actions",
-      "actionEdit": "Modifier",
-      "actionDelete": "Supprimer",
-      "typeIncome": "Revenu",
-      "typeExpense": "Dépense",
-      "colEvidence": "Preuve",
-      "actionViewEvidence": "Voir les preuves"
+      "noteLabel": "Note de clôture"
     },
     "evidenceViewer": {
-      "title": "Preuves de la transaction",
-      "descriptionFallback": "Photos du justificatif de cette transaction.",
+      "title": "Preuves du mouvement",
+      "descriptionFallback": "Photos du justificatif de ce mouvement.",
       "itemLabel": "Preuve {n}",
       "openExternal": "Ouvrir dans un nouvel onglet"
     },
     "delete": {
-      "title": "Supprimer la transaction ?",
-      "descriptionPre": "Vous êtes sur le point de supprimer la transaction de",
+      "title": "Supprimer le mouvement ?",
+      "descriptionPre": "Vous êtes sur le point de supprimer le mouvement de",
       "cannotUndo": "Cette action est irréversible.",
       "descriptionFallback": "Cette action est irréversible.",
       "cancelButton": "Annuler",
       "confirmButton": "Supprimer",
       "reasonLabel": "Motif de la suppression",
-      "reasonPlaceholder": "Expliquez pourquoi ce mouvement est supprimé",
-      "reasonHelper": "Le mois est clôturé. Indiquez pourquoi vous supprimez ce mouvement (de 5 à 500 caractères)."
-    },
-    "summary": {
-      "totalIncome": "Recettes de la période",
-      "totalExpense": "Dépenses de la période",
-      "balance": "Solde cumulé",
-      "movementsCount": "{count} transaction",
-      "movementsCountPlural": "{count} transactions",
-      "incomeMovementsCount": "{count} entrée de revenu",
-      "incomeMovementsCountPlural": "{count} entrées de revenu",
-      "expenseMovementsCount": "{count} dépense",
-      "expenseMovementsCountPlural": "{count} dépenses",
-      "inPeriod": "sur la période",
-      "positiveBalance": "Solde positif",
-      "negativeBalance": "Solde négatif",
-      "net": "Net de la période",
-      "balanceHint": "Cumulé jusqu’à la fin de la période",
-      "inYear": "Sur l’année : +{income} / −{expense}"
+      "reasonPlaceholder": "Expliquez pourquoi ce mouvement est supprimé"
     },
     "months": {
       "january": "Janvier",
@@ -9992,33 +9990,14 @@
       "november": "Novembre",
       "december": "Décembre"
     },
-    "categoryType": {
-      "income": "Revenu",
-      "expense": "Dépense"
-    },
     "page": {
       "title": "Finances",
-      "description": "Gestion des recettes et des dépenses par club.",
       "empty_no_clubs_title": "Aucun club disponible",
-      "empty_no_clubs_description": "Aucun club actif n'a été trouvé. Créez d'abord un club pour gérer ses finances.",
-      "error_unexpected": "Erreur inattendue lors du chargement des clubs."
+      "empty_no_clubs_description": "Aucun club actif n'a été trouvé. Créez d'abord un club pour gérer ses finances."
     },
     "clubSelector": {
-      "label": "Club",
-      "selectPlaceholder": "Sélectionnez un club",
-      "localFieldLabel": "Champ local",
-      "localFieldPlaceholder": "Sélectionnez un champ local",
-      "localFieldAll": "Tous les champs",
       "emptyTitle": "Sélectionnez un club",
-      "emptyDescription": "Choisissez un club dans le sélecteur pour voir et gérer ses mouvements financiers.",
-      "sectionLabel": "Section du club",
-      "sectionPlaceholder": "Sélectionnez une section",
-      "sectionAll": "Toutes les sections"
-    },
-    "closed": {
-      "badge": "Mois clôturé",
-      "summaryNotice": "Mois clôturé : les modifications exigent un motif et ne peuvent être faites que par un administrateur.",
-      "rowTooltip": "Ce mouvement appartient à un mois clôturé."
+      "emptyDescription": "Choisissez un club dans le sélecteur pour voir et gérer ses mouvements financiers."
     },
     "byCategory": {
       "title": "Par catégorie",
@@ -10028,22 +10007,15 @@
       "movements": "{count, plural, one {# mouvement} other {# mouvements}}",
       "empty": "Aucun mouvement sur cette période.",
       "loadError": "La ventilation par catégorie n’a pas pu être chargée.",
-      "yearRequired": "Choisissez une année pour voir la ventilation par catégorie."
-    },
-    "views": {
-      "label": "Vue des finances",
-      "byClub": "Par club",
-      "overview": "Consolidé"
+      "yearRequired": "Choisissez une année pour voir la ventilation par catégorie.",
+      "movementsSr": "{count, plural, one {mouvement} other {mouvements}}"
     },
     "overview": {
       "title": "Consolidé des finances",
       "description": "Recettes, dépenses et solde des clubs de votre territoire.",
       "filters": {
         "localField": "Champ local",
-        "allLocalFields": "Tous les champs locaux",
-        "year": "Année",
-        "month": "Mois",
-        "allMonths": "Toute l’année"
+        "allLocalFields": "Tous les champs locaux"
       },
       "totals": {
         "label": "Totaux du consolidé",
@@ -10066,16 +10038,208 @@
         "openClub": "Voir les finances de {club}"
       },
       "missed": {
-        "none": "À jour",
-        "badge": "{count, plural, one {# mois} other {# mois}}",
         "tooltip": "Aucun mouvement en : {months}"
       },
-      "noLastMovement": "Aucun mouvement",
       "loadError": "Le consolidé des finances n’a pas pu être chargé.",
       "empty": {
         "title": "Aucun club à afficher",
         "description": "Aucun club de votre territoire ne correspond aux filtres sélectionnés."
+      },
+      "list": {
+        "columnSections": "Sections",
+        "sectionsLabel": "Sections : {names}",
+        "sectionInactive": "{name} (inactive)",
+        "noSections": "Aucune section",
+        "findingClubs": "{total, plural, one {# club} other {# clubs}}",
+        "findingBalance": "solde du territoire {amount}",
+        "findingUnreported": "{count} sans mouvement en {month}",
+        "findingNegativeOne": "{club} a un solde négatif",
+        "findingNegativeMany": "{count} clubs avec un solde négatif",
+        "periodOpen": "Ouvert",
+        "periodClosed": "Clôturé",
+        "periodMixed": "{closed} sur {total} avec le mois clôturé",
+        "nothingIn": "Rien en {month}",
+        "searchLabel": "Rechercher un club",
+        "searchClear": "Effacer la recherche",
+        "noMatchTitle": "Aucun club ne correspond à la recherche",
+        "noMatchDescription": "Essayez un autre nom ou effacez la recherche.",
+        "pageOnly": "La recherche et le tri ne portent que sur les clubs de cette page.",
+        "footerTotals": "Recettes {income} · Dépenses {expenses} · Net {net} · Solde {balance}",
+        "mobileNet": "Net {amount}",
+        "mobileMovements": "{count} mouv.",
+        "mobileMissed": "{count, plural, one {# mois sans mouv.} other {# mois sans mouv.}}",
+        "mobileLast": "Dernier {date}"
+      },
+      "yearChip": "{count, plural, one {# mois clôturé} other {# mois clôturés}} · {month} ouvert",
+      "autoCloseNote": "Le 25, les clubs sans mouvement ce mois-ci reçoivent un rappel. Le 1er, le mois précédent se clôture seul, à 00:00 UTC."
+    },
+    "history": {
+      "categoryFallback": "Catégorie {id}",
+      "change": "{field} : {from} → {to}",
+      "empty": "Ce mouvement n'a aucun changement après la clôture.",
+      "listLabel": "Changements après la clôture",
+      "loadError": "Impossible de charger l'historique des changements.",
+      "noValue": "aucune valeur",
+      "unknownActor": "Utilisateur inconnu",
+      "action": {
+        "create": "Créé après la clôture",
+        "update": "Corrigé après la clôture",
+        "delete": "Supprimé après la clôture"
+      },
+      "field": {
+        "amount": "Montant",
+        "finance_date": "Date",
+        "finance_category_id": "Catégorie",
+        "description": "Description"
       }
+    },
+    "period": {
+      "label": "Période",
+      "wholeYear": "{year} · année complète",
+      "open": "ouvert",
+      "closed": "clôturé"
+    },
+    "state": {
+      "wholeYear": "Année {year}",
+      "closed": "Mois clôturé",
+      "closedOn": "Clôturé le {date}",
+      "open": "Mois ouvert",
+      "closedReadOnly": "Mois clôturé : lecture seule. L'administration corrige et supprime.",
+      "closedEvidence": "Vous pouvez encore ajouter des photos justificatives.",
+      "closedLineAdmin": "Mois clôturé. Vous pouvez corriger et supprimer avec une note de 5 à 500 caractères qui reste dans l'historique.",
+      "openLine": "Il se clôture seul le {date}. D'ici là, il peut être modifié librement.",
+      "openLineView": "Il se clôture seul le {date}.",
+      "yearLineAdmin": "Vue de l'année : somme de tous les mois. Pour corriger, ouvrez le mois.",
+      "yearLineReadOnly": "Vue de l'année : somme de tous les mois. Les mois clôturés sont en lecture seule.",
+      "yearLineView": "Vue de l'année : somme de tous les mois."
+    },
+    "figures": {
+      "label": "Chiffres de la période",
+      "opening": "Solde initial",
+      "income": "Recettes",
+      "expenses": "Dépenses",
+      "netMonth": "Net du mois",
+      "netPeriod": "Net de la période",
+      "netHint": "Recettes moins dépenses",
+      "balance": "Solde cumulé",
+      "openingMonth": "au {date} {year}",
+      "openingYear": "au 1er janv. {year}",
+      "closingMonth": "à la clôture de {month}",
+      "closingOpenMonth": "au {date}, mois ouvert",
+      "closingYear": "au 31 déc. {year}",
+      "closingToday": "au {date}",
+      "movements": "{count, plural, one {# mouvement} other {# mouvements}}",
+      "churchYear": "Année ecclésiastique {name}",
+      "churchYearRange": "({from} au {to}) :",
+      "churchYearTotals": "recettes {income}, dépenses {expenses}."
+    },
+    "ledger": {
+      "allSections": "Toutes les sections",
+      "movements": "Mouvements",
+      "viewAll": "Tous",
+      "viewIncome": "Recettes",
+      "viewExpense": "Dépenses",
+      "viewAfter": "Après la clôture · {count}",
+      "typeFilter": "Type de mouvement",
+      "searchLabel": "Rechercher des mouvements",
+      "searchPlaceholder": "Rechercher par description ou catégorie",
+      "typeIncome": "Recette",
+      "typeExpense": "Dépense",
+      "tableLabel": "Mouvements de la période",
+      "listLabel": "Mouvements de la période",
+      "colDate": "Date",
+      "colMovement": "Mouvement",
+      "colSection": "Section",
+      "colCapturedBy": "Saisi par",
+      "colEvidence": "Photos",
+      "colAmount": "Montant",
+      "openRow": "Ouvrir {title}, {amount}, {date}",
+      "deleted": "Supprimé",
+      "deletedBy": "Supprimé par {name} le {at}. {note}",
+      "deletedNoDetail": "Supprimé après la clôture",
+      "deletedNotCounted": " (supprimé, non compté dans les chiffres)",
+      "changesChip": "{count, plural, one {# changement} other {# changements}}",
+      "hasChanges": "A des changements après la clôture",
+      "closedRow": "Mois clôturé",
+      "photos": "{count, plural, one {# photo} other {# photos}}",
+      "noPhotos": "sans photo",
+      "notCounted": "non compté",
+      "unknownActor": "utilisateur inconnu",
+      "emptyTitle": "Aucun mouvement",
+      "emptyDescription": "Aucun mouvement en {period}.",
+      "emptyFilteredTitle": "Aucun résultat",
+      "emptyFilteredDescription": "Aucun mouvement ne correspond au filtre ou à la recherche."
+    },
+    "sheet": {
+      "context": "Livre de {club}",
+      "typeIncome": "Recette",
+      "typeExpense": "Dépense",
+      "data": "Données",
+      "date": "Date",
+      "period": "Période",
+      "section": "Section",
+      "category": "Catégorie",
+      "record": "Enregistrement",
+      "capturedBy": "Saisi par",
+      "modifiedBy": "Modifié par",
+      "neverModified": "Jamais modifié",
+      "history": "Changements après la clôture",
+      "noHistory": "Aucun changement après la clôture.",
+      "evidence": "Photos justificatives",
+      "evidenceOf": "{count} sur {max}",
+      "viewPhoto": "Voir la photo {n} sur {total}",
+      "addPhoto": "Ajouter une photo",
+      "uploading": "Envoi…",
+      "noPhotos": "Ce mouvement n'a pas de photo.",
+      "photosClosed": "Les photos ne modifient pas les soldes : on peut en ajouter dans un mois clôturé.",
+      "photosKept": "Une photo envoyée ne peut pas être retirée d'ici.",
+      "evidenceLimit": "Le maximum de photos par mouvement est atteint.",
+      "evidenceInvalid": "Choisissez une image de 5 Mo maximum.",
+      "evidenceAdded": "Photo ajoutée",
+      "evidenceFailed": "Impossible d'envoyer la photo.",
+      "edit": "Modifier",
+      "delete": "Supprimer",
+      "deleteAsk": "Supprimer…",
+      "close": "Fermer",
+      "closedNeedsNote": "Le mois est clôturé : pour modifier ou supprimer, vous écrirez une note de 5 à 500 caractères."
+    },
+    "libro": {
+      "crumbRoot": "Finances",
+      "allSections": "Toutes les sections",
+      "sectionsLabel": "Section",
+      "categoryFilter": "Catégorie",
+      "allCategories": "Toutes les catégories",
+      "searchPlaceholder": "Rechercher un mouvement",
+      "colCapturedBy": "Saisi par",
+      "colEvidence": "Preuves",
+      "capturedBy": "Saisi par",
+      "modifiedBy": "Modifié par",
+      "evidence": "Preuves",
+      "addPhoto": "Ajouter une photo",
+      "tableFooter": "{count, plural, one {# mouvement} other {# mouvements}} · plus récent d'abord",
+      "sum": "Somme {amount}",
+      "categoryNote": "Solde cumulé : reporte le solde des mois précédents et ne repart pas à zéro au changement d'année. Solde initial = solde cumulé − net de la période.",
+      "closePending": "La clôture automatique de ce mois est en attente.",
+      "allClubs": "Tous les clubs",
+      "clubsFooter": "{total, plural, one {# club} other {# clubs}} dans {scope}",
+      "findingUnreported": "{count} non saisis en {month}",
+      "noteLeadMove": "Déplacer un mouvement depuis un mois clôturé demande une note.",
+      "noteLeadClosed": "Ce mois est clôturé : modifier un mouvement demande une note.",
+      "noteTail": "Elle reste dans les « Changements après la clôture » du mouvement, avec ce qui a changé.",
+      "noteHelp": "Obligatoire, de 5 à 500 caractères.",
+      "counter": "{count} / {max}",
+      "kindLabel": "Type",
+      "amountHelp": "Pesos entiers, sans centimes.",
+      "dateHelp": "Si la date tombe dans un autre mois, le mouvement est rattaché à ce mois.",
+      "categoryHelp": "La catégorie détermine s'il s'agit d'une recette ou d'une dépense.",
+      "sectionReadOnly": "Modifier ne change pas la section.",
+      "descriptionLabel": "Description (facultative)",
+      "savesIn": "Enregistré en {month}"
+    },
+    "formNotice": {
+      "monthMove": "Ce mouvement passera de {from} à {to}.",
+      "blockedTitle": "Vous ne pouvez pas enregistrer ce changement",
+      "blockedClosed": "Mois clôturé : lecture seule. L'administration corrige et supprime."
     }
   },
   "certifications": {
@@ -12731,7 +12895,7 @@
     },
     "gate": {
       "forbiddenTitle": "Accès restreint",
-      "forbiddenDescription": "Vous n'avez pas la permission de réviser les ordres de paiement."
+      "forbiddenDescription": "Vous n'avez pas la permission d'examiner les ordres de paiement."
     },
     "tabs": {
       "orders": "Ordres",
@@ -12739,18 +12903,16 @@
     },
     "tray": {
       "filterPurpose": "Objet",
-      "filterStatus": "Statut",
-      "reviewQueue": "À réviser",
+      "reviewQueue": "À examiner",
       "refresh": "Actualiser",
       "loading": "Chargement…",
-      "empty": "Aucun ordre pour ce filtre",
       "colFolio": "Folio",
       "colPurpose": "Objet",
       "colBeneficiaries": "Bénéficiaires",
       "colTotal": "Total",
       "colStatus": "Statut",
       "colIssued": "Émis",
-      "openDetail": "Réviser"
+      "openDetail": "Examiner"
     },
     "purpose": {
       "ALL": "Tous",
@@ -12785,15 +12947,15 @@
       "colAmount": "Montant",
       "proof": "Justificatif de paiement",
       "viewProof": "Voir le justificatif",
-      "makerCheckerWarning": "Vous avez téléversé ce justificatif : une autre personne doit l'approuver (maker-checker).",
+      "makerCheckerWarning": "Vous avez envoyé ce justificatif : une autre personne doit l'approuver (maker-checker).",
       "approve": "Approuver",
       "reject": "Rejeter",
       "rejectTitle": "Rejeter le justificatif",
-      "rejectDescription": "Le club pourra téléverser un nouveau justificatif avec le même folio.",
+      "rejectDescription": "Le club pourra envoyer un nouveau justificatif avec le même folio.",
       "rejectPlaceholder": "Motif du rejet (obligatoire)",
       "confirmReject": "Confirmer le rejet",
       "approveTitle": "Approuver le paiement",
-      "approveDescription": "Vous allez approuver le justificatif de la commande {folio} d'un montant de {amount}. Cette action confirme le paiement.",
+      "approveDescription": "Vous allez approuver le justificatif de l'ordre {folio} d'un montant de {amount}. Cette action confirme le paiement.",
       "confirmApprove": "Confirmer l'approbation",
       "cancel": "Annuler",
       "proofFileGeneric": "Justificatif",
@@ -12808,7 +12970,6 @@
       "localField": "Champ local"
     },
     "reassignments": {
-      "all": "Toutes",
       "historyNote": "Historique des réaffectations. La direction du club les exécute directement depuis l'application, sans approbation du Champ Local.",
       "colDoneBy": "Effectuée par",
       "colDate": "Date",
@@ -12816,15 +12977,9 @@
       "colFrom": "De",
       "colTo": "Vers",
       "colReason": "Motif",
-      "colRequested": "Demandée",
       "PENDING": "En attente",
       "APPROVED": "Approuvée",
-      "REJECTED": "Rejetée",
-      "approve": "Approuver",
-      "reject": "Rejeter",
-      "rejectTitle": "Rejeter la réaffectation",
-      "approved": "Réaffectation approuvée",
-      "rejected": "Réaffectation rejetée"
+      "REJECTED": "Rejetée"
     },
     "camporeeTab": {
       "empty": "Ce camporee n'a pas d'ordres de paiement"
@@ -12851,7 +13006,7 @@
     "errors": {
       "forbidden": "Vous n'avez pas la permission d'effectuer cette action",
       "invalidTransition": "L'ordre a changé d'état ; actualisez la liste",
-      "makerChecker": "La personne qui a téléversé le justificatif ne peut pas l'approuver",
+      "makerChecker": "La personne qui a envoyé le justificatif ne peut pas l'approuver",
       "eligibilityFailed": "L'éligibilité d'un bénéficiaire a changé ; l'approbation a été annulée",
       "proofNotFound": "L'ordre n'a pas de justificatif en attente",
       "rejectReasonRequired": "Le motif du rejet est obligatoire",
