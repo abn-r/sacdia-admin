@@ -1,5 +1,13 @@
-import type { Activity } from "@/lib/api/activities";
-import { WEEK_STARTS_ON } from "@/lib/calendar/constants";
+import type {
+  Activity,
+  ActivityInstance,
+  ActivitySectionAttendance,
+  ActivitySectionMembers,
+  ActivitySeriesRef,
+  ActivitySeriesSession,
+  AttendanceRosterMember,
+  AttendeeProfile,
+} from "@/lib/api/activities";
 
 type AnyRecord = Record<string, unknown>;
 
@@ -51,21 +59,194 @@ function parseAudienceClasses(value: unknown): Activity["audience_classes"] {
   });
 }
 
+function parseInstances(value: unknown): ActivityInstance[] {
+  if (!Array.isArray(value)) return [];
+  return value.flatMap((item) => {
+    if (!item || typeof item !== "object") return [];
+    const row = item as AnyRecord;
+    const sectionId = Number(row.section_id ?? row.club_section_id);
+    if (!Number.isInteger(sectionId) || sectionId <= 0) return [];
+    const clubId = Number(row.club_id);
+    return [
+      {
+        section_id: sectionId,
+        club_id: Number.isInteger(clubId) && clubId > 0 ? clubId : null,
+        club_type_name: pickString(row.club_type_name),
+      },
+    ];
+  });
+}
+
+function parseAttendees(value: unknown): string[] | null {
+  if (!Array.isArray(value)) return null;
+  return value.filter((id): id is string => typeof id === "string" && id.trim().length > 0);
+}
+
+function countOrNull(value: unknown): number | null {
+  if (value === null || value === undefined) return null;
+  const parsed = Number(value);
+  return Number.isFinite(parsed) && parsed >= 0 ? parsed : null;
+}
+
+function parseSectionAttendance(value: unknown): ActivitySectionAttendance[] | null {
+  if (!Array.isArray(value)) return null;
+  return value.flatMap((item) => {
+    if (!item || typeof item !== "object") return [];
+    const row = item as AnyRecord;
+    const sectionId = Number(row.club_section_id);
+    if (!Number.isInteger(sectionId) || sectionId <= 0) return [];
+    return [{ club_section_id: sectionId, present: countOrNull(row.present), expected: countOrNull(row.expected) }];
+  });
+}
+
+function parseSeriesRef(value: unknown): ActivitySeriesRef | null {
+  if (!value || typeof value !== "object") return null;
+  const row = value as AnyRecord;
+  const id = Number(row.activity_series_id);
+  if (!Number.isInteger(id) || id <= 0) return null;
+  const interval = Number(row.interval_days);
+  return {
+    activity_series_id: id,
+    kind: typeof row.kind === "string" ? row.kind : "",
+    interval_days: row.interval_days != null && Number.isInteger(interval) && interval > 0 ? interval : null,
+    weekdays: Array.isArray(row.weekdays) ? row.weekdays.map(Number).filter((day) => Number.isInteger(day)) : [],
+    until_date: pickDateString(row.until_date) ?? "",
+  };
+}
+
+/** Full name from the name parts the API sends (`name`, then the two last names). */
+function personName(row: AnyRecord): string {
+  return [row.name, row.paternal_last_name, row.maternal_last_name]
+    .map((part) => (typeof part === "string" ? part.trim() : ""))
+    .filter(Boolean)
+    .join(" ");
+}
+
+function parseAttendeeProfiles(value: unknown): AttendeeProfile[] | undefined {
+  if (!Array.isArray(value)) return undefined;
+  return value.flatMap((item) => {
+    if (!item || typeof item !== "object") return [];
+    const row = item as AnyRecord;
+    const id = pickString(row.user_id);
+    if (!id) return [];
+    return [{ user_id: id, name: personName(row) || id, user_image: pickString(row.user_image) }];
+  });
+}
+
+/** Top-level `section_members` of the list response; empty when absent. */
+export function parseSectionMembers(payload: unknown): ActivitySectionMembers[] {
+  if (!payload || typeof payload !== "object" || Array.isArray(payload)) return [];
+  const root = payload as AnyRecord;
+  const nested = root.data && typeof root.data === "object" && !Array.isArray(root.data) ? (root.data as AnyRecord) : null;
+  const value = Array.isArray(root.section_members) ? root.section_members : nested?.section_members;
+  if (!Array.isArray(value)) return [];
+  return value.flatMap((item) => {
+    if (!item || typeof item !== "object") return [];
+    const row = item as AnyRecord;
+    const sectionId = Number(row.club_section_id);
+    const members = countOrNull(row.members);
+    if (!Number.isInteger(sectionId) || sectionId <= 0 || members === null) return [];
+    return [{ club_section_id: sectionId, members }];
+  });
+}
+
+/** `sessions[]` of `GET /activity-series/:id`, in date order. */
+export function parseSeriesSessions(value: unknown): ActivitySeriesSession[] {
+  if (!Array.isArray(value)) return [];
+  return value
+    .flatMap((item) => {
+      if (!item || typeof item !== "object") return [];
+      const row = item as AnyRecord;
+      const id = Number(row.activity_id);
+      const date = pickDateString(row.activity_date);
+      if (!Number.isInteger(id) || id <= 0 || !date) return [];
+      return [{ activity_id: id, activity_date: date, activity_time: pickString(row.activity_time), active: row.active !== false }];
+    })
+    .sort((a, b) => a.activity_date.localeCompare(b.activity_date) || a.activity_id - b.activity_id);
+}
+
+/** `members[]` of `GET /activities/:id/attendance-roster`. */
+export function parseRoster(payload: unknown): AttendanceRosterMember[] {
+  const root = payload && typeof payload === "object" ? (payload as AnyRecord) : {};
+  const data = root.data && typeof root.data === "object" && !Array.isArray(root.data) ? (root.data as AnyRecord) : root;
+  if (!Array.isArray(data.members)) return [];
+  return data.members.flatMap((item) => {
+    if (!item || typeof item !== "object") return [];
+    const row = item as AnyRecord;
+    const id = pickString(row.user_id);
+    if (!id) return [];
+    const sectionId = Number(row.club_section_id) || 0;
+    const sectionIds = Array.isArray(row.club_section_ids)
+      ? row.club_section_ids.map(Number).filter((n) => Number.isInteger(n) && n > 0)
+      : [];
+    const sections = Array.isArray(row.sections)
+      ? row.sections.flatMap((entry) => {
+          if (!entry || typeof entry !== "object") return [];
+          const sec = entry as AnyRecord;
+          const secId = Number(sec.club_section_id);
+          if (!Number.isInteger(secId) || secId <= 0) return [];
+          return [{ club_section_id: secId, role_name: pickString(sec.role_name), class_name: pickString(sec.class_name) }];
+        })
+      : [];
+    return [
+      {
+        user_id: id,
+        name: pickString(row.name) ?? id,
+        user_image: pickString(row.user_image),
+        rsvp: row.rsvp === "going" || row.rsvp === "not_going" ? row.rsvp : null,
+        confirmed: row.confirmed === true,
+        club_section_id: sectionId,
+        club_section_ids: sectionIds.length ? sectionIds : sectionId ? [sectionId] : [],
+        sections,
+      },
+    ];
+  });
+}
+
+/** The creator (`users: { name, paternal_last_name, user_image }`). */
+function parseCreator(value: unknown): { name: string | null; image: string | null } {
+  if (!value || typeof value !== "object") return { name: null, image: null };
+  const row = value as AnyRecord;
+  const name = [row.name, row.paternal_last_name]
+    .map((part) => (typeof part === "string" ? part.trim() : ""))
+    .filter(Boolean)
+    .join(" ");
+  const image = pickString(row.user_image);
+  return { name: name || null, image: image && /^https?:\/\//.test(image) ? image : null };
+}
+
+/** `club_id` arrives flat; older payloads only carry it under the owner section. */
+function pickClubId(raw: AnyRecord): number {
+  const flat = Number(raw.club_id);
+  if (Number.isInteger(flat) && flat > 0) return flat;
+  const nested = (raw.club_sections as AnyRecord | null | undefined)?.main_club_id;
+  const fromSection = Number(nested);
+  return Number.isInteger(fromSection) && fromSection > 0 ? fromSection : 0;
+}
+
 export function normalizeActivity(
   raw: AnyRecord,
   clubName?: string | null,
 ): Activity {
   const activityDate =
     pickDateString(raw.activity_date) ?? pickDateString(raw.created_at);
+  const ownerSectionId = Number(raw.club_section_id ?? 0);
+  const instances = parseInstances(raw.instances);
+  const sectionIds = [
+    ...new Set([
+      ...(ownerSectionId > 0 ? [ownerSectionId] : []),
+      ...instances.map((instance) => instance.section_id),
+    ]),
+  ];
 
   return {
     activity_id: Number(raw.activity_id ?? raw.id ?? 0),
     name: String(raw.name ?? ""),
     description: pickString(raw.description),
-    club_id: Number(raw.club_id ?? 0),
+    club_id: pickClubId(raw),
     club_name: clubName ?? pickString(raw.club_name),
     club_type_id: Number(raw.club_type_id ?? 0),
-    club_section_id: Number(raw.club_section_id ?? 0),
+    club_section_id: ownerSectionId,
     lat: Number(raw.lat ?? 0),
     long: Number(raw.long ?? 0),
     activity_date: activityDate,
@@ -78,7 +259,9 @@ export function normalizeActivity(
     activity_type:
       raw.activity_type && typeof raw.activity_type === "object"
         ? (raw.activity_type as Activity["activity_type"])
-        : null,
+        : raw.activity_types && typeof raw.activity_types === "object"
+          ? (raw.activity_types as Activity["activity_type"])
+          : null,
     link_meet: pickString(raw.link_meet),
     additional_data: pickString(raw.additional_data),
     classes: Array.isArray(raw.classes) ? (raw.classes as number[]) : [],
@@ -92,6 +275,15 @@ export function normalizeActivity(
     updated_at: pickString(raw.updated_at),
     activity_series_id:
       raw.activity_series_id == null ? null : Number(raw.activity_series_id),
+    is_joint: raw.is_joint === true || sectionIds.length > 1,
+    instances,
+    section_ids: sectionIds,
+    attendees: parseAttendees(raw.attendees),
+    section_attendance: parseSectionAttendance(raw.section_attendance),
+    series: parseSeriesRef(raw.series),
+    created_by_name: parseCreator(raw.users).name,
+    created_by_image: parseCreator(raw.users).image,
+    attendee_profiles: parseAttendeeProfiles(raw.attendee_profiles),
   };
 }
 
@@ -102,17 +294,6 @@ export function normalizeActivities(
   return extractArray(payload)
     .map((raw) => normalizeActivity(raw, clubName))
     .filter((activity) => activity.activity_id > 0);
-}
-
-export function getActivityDateKey(activity: Activity): string | null {
-  return activity.activity_date ?? null;
-}
-
-export function activityOccursOnDate(activity: Activity, dateKey: string): boolean {
-  const start = getActivityDateKey(activity);
-  if (!start) return false;
-  const end = activity.activity_end_date ?? start;
-  return dateKey >= start && dateKey <= end;
 }
 
 export function toDateKey(date: Date): string {
@@ -127,138 +308,11 @@ export function parseDateKey(value: string): Date {
   return new Date(year, (month ?? 1) - 1, day ?? 1);
 }
 
-export function startOfWeek(date: Date, weekStartsOn = WEEK_STARTS_ON): Date {
-  const result = new Date(date);
-  const day = result.getDay();
-  const diff = (day < weekStartsOn ? 7 : 0) + day - weekStartsOn;
-  result.setDate(result.getDate() - diff);
-  result.setHours(0, 0, 0, 0);
-  return result;
-}
-
-export function addDays(date: Date, days: number): Date {
-  const result = new Date(date);
-  result.setDate(result.getDate() + days);
-  return result;
-}
-
-export function startOfMonth(date: Date): Date {
-  return new Date(date.getFullYear(), date.getMonth(), 1);
-}
-
-export function endOfMonth(date: Date): Date {
-  return new Date(date.getFullYear(), date.getMonth() + 1, 0);
-}
-
-export function getMonthGridDays(anchor: Date, weekStartsOn = WEEK_STARTS_ON): Date[] {
-  const monthStart = startOfMonth(anchor);
-  const monthEnd = endOfMonth(anchor);
-  const gridStart = startOfWeek(monthStart, weekStartsOn);
-  const gridEnd = addDays(startOfWeek(monthEnd, weekStartsOn), 6);
-
-  const days: Date[] = [];
-  for (let cursor = new Date(gridStart); cursor <= gridEnd; cursor = addDays(cursor, 1)) {
-    days.push(new Date(cursor));
-  }
-  return days;
-}
-
-export function getWeekDays(anchor: Date, weekStartsOn = WEEK_STARTS_ON): Date[] {
-  const start = startOfWeek(anchor, weekStartsOn);
-  return Array.from({ length: 7 }, (_, index) => addDays(start, index));
-}
-
-export type ActivityCalendarView = "month" | "week" | "day";
-
-function compareDateKeys(a: string | null, b: string | null): number {
-  if (!a && !b) return 0;
-  if (!a) return 1;
-  if (!b) return -1;
-
-  const timeA = parseDateKey(a).getTime();
-  const timeB = parseDateKey(b).getTime();
-  if (Number.isNaN(timeA) || Number.isNaN(timeB)) {
-    return a.localeCompare(b);
-  }
-  return timeA - timeB;
-}
-
-function parseActivityTimeMinutes(time: string | null | undefined): number {
-  if (!time) return Number.MAX_SAFE_INTEGER;
-  const match = time.trim().match(/^(\d{1,2}):(\d{2})/);
-  if (!match) return Number.MAX_SAFE_INTEGER;
-  return Number(match[1]) * 60 + Number(match[2]);
-}
-
-export function activityOverlapsDateRange(
-  activity: Activity,
-  rangeStart: string,
-  rangeEnd: string,
-): boolean {
-  const start = getActivityDateKey(activity);
-  if (!start) return false;
-  const end = activity.activity_end_date ?? start;
-  return start <= rangeEnd && end >= rangeStart;
-}
-
-export function filterActivitiesByPeriod(
-  activities: Activity[],
-  view: ActivityCalendarView,
-  anchor: Date,
-): Activity[] {
-  if (view === "day") {
-    const dateKey = toDateKey(anchor);
-    return activities.filter((activity) => activityOccursOnDate(activity, dateKey));
-  }
-
-  if (view === "week") {
-    const weekDays = getWeekDays(anchor);
-    const rangeStart = toDateKey(weekDays[0]!);
-    const rangeEnd = toDateKey(weekDays[weekDays.length - 1]!);
-    return activities.filter((activity) =>
-      activityOverlapsDateRange(activity, rangeStart, rangeEnd),
-    );
-  }
-
-  const rangeStart = toDateKey(startOfMonth(anchor));
-  const rangeEnd = toDateKey(endOfMonth(anchor));
-  return activities.filter((activity) =>
-    activityOverlapsDateRange(activity, rangeStart, rangeEnd),
-  );
-}
-
-export function sortActivitiesByTime(activities: Activity[]): Activity[] {
-  return [...activities].sort((a, b) => {
-    const dateCmp = compareDateKeys(getActivityDateKey(a), getActivityDateKey(b));
-    if (dateCmp !== 0) return dateCmp;
-    return (
-      parseActivityTimeMinutes(a.activity_time) -
-      parseActivityTimeMinutes(b.activity_time)
-    );
-  });
-}
-
-export function groupActivitiesByDate(activities: Activity[]): Map<string, Activity[]> {
-  const map = new Map<string, Activity[]>();
-  for (const activity of activities) {
-    const start = getActivityDateKey(activity);
-    if (!start) continue;
-    const end = activity.activity_end_date ?? start;
-    for (
-      let cursor = parseDateKey(start);
-      toDateKey(cursor) <= end;
-      cursor = addDays(cursor, 1)
-    ) {
-      const key = toDateKey(cursor);
-      const bucket = map.get(key) ?? [];
-      bucket.push(activity);
-      map.set(key, bucket);
-    }
-  }
-  for (const [key, bucket] of map.entries()) {
-    map.set(key, sortActivitiesByTime(bucket));
-  }
-  return map;
+/** `YYYY-MM-DD` moved by `days` calendar days. */
+export function addDaysKey(key: string, days: number): string {
+  const date = parseDateKey(key);
+  date.setDate(date.getDate() + days);
+  return toDateKey(date);
 }
 
 export const ACTIVITIES_BASE_PATH = "/dashboard/clubs/activities";

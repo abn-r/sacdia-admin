@@ -1,15 +1,5 @@
 import { describe, expect, it } from "vitest";
-import {
-  activitiesInPeriod,
-  activityPhase,
-  formatPeriodLabel,
-  periodRange,
-  readAnchor,
-  readView,
-  shiftAnchorKey,
-  todayKey,
-  weekdayLabels,
-} from "./view";
+import { activityPhase, formatDateLabel, formatDayLabel, formatLongDayLabel, formatRangeLabel, todayKey } from "./view";
 import type { Activity } from "@/lib/api/activities";
 
 function activity(partial: Partial<Activity>): Activity {
@@ -27,27 +17,6 @@ function activity(partial: Partial<Activity>): Activity {
     ...partial,
   };
 }
-
-describe("readView", () => {
-  it("defaults to month and keeps week and list", () => {
-    expect(readView(undefined)).toBe("month");
-    expect(readView("week")).toBe("week");
-    expect(readView("list")).toBe("list");
-  });
-
-  it("maps the retired day view to week", () => {
-    expect(readView("day")).toBe("week");
-  });
-});
-
-describe("readAnchor", () => {
-  it("accepts a real date and falls back otherwise", () => {
-    expect(readAnchor("2026-11-24", "2026-01-01")).toBe("2026-11-24");
-    expect(readAnchor("2026-02-31", "2026-01-01")).toBe("2026-01-01");
-    expect(readAnchor("hoy", "2026-01-01")).toBe("2026-01-01");
-    expect(readAnchor(null, "2026-01-01")).toBe("2026-01-01");
-  });
-});
 
 describe("todayKey", () => {
   it("reads the calendar date in the panel zone, not in UTC", () => {
@@ -80,39 +49,27 @@ describe("activityPhase", () => {
   });
 });
 
-describe("period", () => {
-  it("moves a month or a week", () => {
-    expect(shiftAnchorKey("month", "2026-11-24", 1)).toBe("2026-12-01");
-    expect(shiftAnchorKey("list", "2026-01-15", -1)).toBe("2025-12-01");
-    expect(shiftAnchorKey("week", "2026-11-24", -1)).toBe("2026-11-17");
+describe("formatDayLabel", () => {
+  it("names the day in the panel language", () => {
+    expect(formatDayLabel("2026-11-24", "es")).toMatch(/^mar 24/);
+    expect(formatDayLabel("2026-11-24", "en")).toMatch(/Tue/);
   });
 
-  it("bounds a week from Sunday and a month by its days", () => {
-    expect(periodRange("week", "2026-11-24")).toEqual({ start: "2026-11-22", end: "2026-11-28" });
-    expect(periodRange("month", "2026-02-10")).toEqual({ start: "2026-02-01", end: "2026-02-28" });
-  });
-
-  it("lists the activities that touch the period, in order", () => {
-    const items = [
-      activity({ activity_id: 3, activity_date: "2026-12-01" }),
-      activity({ activity_id: 2, activity_date: "2026-11-28", activity_time: "19:00" }),
-      activity({ activity_id: 1, activity_date: "2026-10-30", activity_end_date: "2026-11-02" }),
-      activity({ activity_id: 4, activity_date: "2026-11-28", activity_time: "16:00" }),
-    ];
-    expect(activitiesInPeriod(items, "month", "2026-11-10").map((a) => a.activity_id)).toEqual([1, 4, 2]);
+  it("drops the «de» of the long Spanish form", () => {
+    expect(formatDayLabel("2026-10-10", "es")).toBe("sáb 10 oct");
   });
 });
 
-describe("labels follow the panel language", () => {
-  it("names the month in each locale", () => {
-    expect(formatPeriodLabel("month", "2026-11-24", "es")).toBe("Noviembre de 2026");
-    expect(formatPeriodLabel("month", "2026-11-24", "en")).toBe("November 2026");
-    expect(formatPeriodLabel("month", "2026-11-24", "fr")).toBe("Novembre 2026");
+describe("formatLongDayLabel / formatRangeLabel", () => {
+  it("reads «sábado 28 nov 2026»", () => {
+    expect(formatLongDayLabel("2026-11-28", "es")).toBe("sábado 28 nov 2026");
+    expect(formatDateLabel("2026-12-12", "es")).toBe("12 dic 2026");
   });
 
-  it("starts the weekday header on Sunday", () => {
-    expect(weekdayLabels("es")[0]).toBe("dom");
-    expect(weekdayLabels("en")[0]).toBe("Sun");
-    expect(weekdayLabels("en")).toHaveLength(7);
+  it("joins a span inside one month and across months", () => {
+    expect(formatRangeLabel("2026-12-04", "2026-12-07", "es")).toBe("4–7 dic");
+    expect(formatRangeLabel("2026-11-28", "2026-12-02", "es")).toBe("28 nov – 2 dic");
+    expect(formatRangeLabel("2026-12-04", "2026-12-07", "es", true)).toBe("4–7 dic 2026");
+    expect(formatRangeLabel("2026-12-04", "2026-12-07", "en")).toBe("Dec 4–7");
   });
 });

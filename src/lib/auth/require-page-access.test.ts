@@ -245,10 +245,18 @@ describe("canAccessDashboardPath for pastor-only users", () => {
   it("opens the clubs of their districts: the list and the detail, nothing else under clubs", () => {
     expect(canAccessDashboardPath(pastor, "/dashboard/clubs")).toBe(true);
     expect(canAccessDashboardPath(pastor, "/dashboard/clubs/42")).toBe(true);
-    expect(canAccessDashboardPath(pastor, "/dashboard/clubs/activities")).toBe(false);
     expect(canAccessDashboardPath(pastor, "/dashboard/clubs/evidence-folders")).toBe(false);
     expect(canAccessDashboardPath(pastor, "/dashboard/clubs/new")).toBe(false);
     expect(canAccessDashboardPath(pastor, "/dashboard/clubs/42/edit")).toBe(false);
+  });
+
+  it("opens the activities list and an activity, read only: never create or edit", () => {
+    const reader = buildUser(["pastor"], [...pastorPermissions, "activities:read"]);
+    expect(canAccessDashboardPath(reader, "/dashboard/clubs/activities")).toBe(true);
+    expect(canAccessDashboardPath(reader, "/dashboard/clubs/activities/7")).toBe(true);
+    expect(canAccessDashboardPath(reader, "/dashboard/clubs/activities/new")).toBe(false);
+    expect(canAccessDashboardPath(reader, "/dashboard/clubs/activities/7/edit")).toBe(false);
+    expect(canAccessDashboardPath(pastor, "/dashboard/clubs/activities")).toBe(false);
   });
 
   it("opens the credential review and enrollment validation queues the sidebar shows", () => {

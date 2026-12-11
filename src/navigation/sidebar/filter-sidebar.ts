@@ -22,6 +22,7 @@ const PASTOR_SIDEBAR_ITEM_IDS: ReadonlySet<string> = new Set([
   "service-credentials-review",
   "club-enrollments-review",
   "clubs",
+  "activities",
 ]);
 
 function isItemAllowed(
