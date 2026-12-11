@@ -1,10 +1,13 @@
 "use client";
 
+import type * as React from "react";
 import { cn } from "@/lib/utils";
 
 export type SegmentedOption<T extends string | number> = {
   value: T;
   label: string;
+  /** Optional mark before the label (e.g. a section logo); decorative, the label names it. */
+  icon?: React.ReactNode;
   disabled?: boolean;
 };
 
@@ -77,12 +80,14 @@ export function Segmented<T extends string | number>({
               }
             }}
             className={cn(
+              option.icon ? "inline-flex items-center gap-2" : null,
               "rounded-md font-medium whitespace-nowrap outline-none transition-colors focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:opacity-50",
               size === "sm" ? "px-2 py-1 text-xs" : "px-3 py-1 text-sm",
               fill && "min-h-8 flex-1 text-center",
               checked ? "bg-background text-foreground shadow-xs" : "text-muted-foreground hover:text-foreground",
             )}
           >
+            {option.icon}
             {option.label}
           </button>
         );

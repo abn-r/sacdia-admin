@@ -158,8 +158,9 @@ describe("sidebar localisation", () => {
     expect(titles("clubs-evidence-folders-list")).toEqual(["Carpetas de evidencias"]);
     expect(titles("finances")).toEqual(["Finanzas"]);
     expect(titles("club-inventory")).toEqual(["Inventario"]);
-    expect(titles("annual-folders")).toEqual(["Progreso anual", "Clubes", "Configuración"]);
-    expect(titles("section-rankings")).toEqual(["Progreso por sección"]);
+    expect(titles("annual-folders-rankings")).toEqual(["Progreso anual"]);
+    expect(titles("annual-folders")).toBeUndefined();
+    expect(titles("section-rankings")).toBeUndefined();
     expect(titles("campamentos")).toEqual([
       "Camporees",
       "Camporees",

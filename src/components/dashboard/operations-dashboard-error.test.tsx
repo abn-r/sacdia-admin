@@ -27,61 +27,54 @@ function renderError(error: ApiError) {
   );
 }
 
+const errors = es.dashboardHub.operations.errors;
+const home = es.dashboardHub.home.error;
+
 describe("OperationsDashboardError", () => {
-  it("maps 403 to forbidden banner", () => {
+  it("says the Inicio summary failed, why, and that the queues stay in the side menu", () => {
     renderError(new ApiError("Sin alcance", 403, { code: "GUARD_PERMISSION_DENIED" }));
-    expect(screen.getByText(es.shared.errorBanner.forbidden)).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: home.title })).toBeInTheDocument();
+    expect(screen.getByText(errors.forbiddenDescription)).toBeInTheDocument();
     expect(screen.getByText("Sin alcance")).toBeInTheDocument();
+    expect(screen.getByText(home.note)).toBeInTheDocument();
   });
 
-  it("shows an empty state, not an error, when the account has no scope yet", () => {
+  it("shows how to get a scope, not an error, when the account has none yet", () => {
     renderError(
       new ApiError("Tu cuenta no tiene un territorio ni secciones asignadas.", 403, {
         code: "ADMIN_USER_SCOPE_MISSING",
       }),
     );
-    expect(
-      screen.getByText(es.dashboardHub.operations.errors.scopeMissingTitle),
-    ).toBeInTheDocument();
-    expect(
-      screen.getByText(es.dashboardHub.operations.errors.scopeMissingDescription),
-    ).toBeInTheDocument();
-    expect(screen.queryByText(es.shared.errorBanner.forbidden)).not.toBeInTheDocument();
+    expect(screen.getByText(errors.scopeMissingTitle)).toBeInTheDocument();
+    expect(screen.getByText(errors.scopeMissingDescription)).toBeInTheDocument();
+    expect(screen.queryByText(home.title)).not.toBeInTheDocument();
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
   });
 
-  it("maps 404 to missing banner", () => {
+  it("explains 404 and 429 in their own words", () => {
     renderError(new ApiError("Año no encontrado", 404, { code: "ADMIN_ECCLESIASTICAL_YEAR_NOT_FOUND" }));
-    expect(screen.getByText(es.shared.errorBanner.missing)).toBeInTheDocument();
-  });
-
-  it("maps 429 to rate limited banner", () => {
-    renderError(new ApiError("Demasiadas solicitudes", 429, null));
-    expect(screen.getByText(es.shared.errorBanner.rateLimited)).toBeInTheDocument();
-  });
-
-  it("maps 401 to auth state with login link", () => {
-    renderError(new ApiError("No autorizado", 401, null));
-    expect(screen.getByText(es.dashboardHub.operations.errors.authTitle)).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: es.dashboardHub.operations.errors.goToLogin })).toHaveAttribute(
-      "href",
-      "/login",
-    );
-  });
-
-  it("offers a retry on server errors", () => {
-    renderError(new ApiError("Fallo interno", 500, null));
-    expect(
-      screen.getByRole("button", { name: es.shared.errorBanner.retry }),
-    ).toBeInTheDocument();
-  });
-
-  it("maps 400 and 500 to explicit error panels", () => {
-    renderError(new ApiError("Periodo inválido", 400, null));
-    expect(screen.getByText(es.dashboardHub.operations.errors.badRequestTitle)).toBeInTheDocument();
+    expect(screen.getByText(errors.notFoundDescription)).toBeInTheDocument();
 
     cleanup();
 
+    renderError(new ApiError("Demasiadas solicitudes", 429, null));
+    expect(screen.getByText(errors.rateLimitedDescription)).toBeInTheDocument();
+  });
+
+  it("sends a 401 to sign in", () => {
+    renderError(new ApiError("No autorizado", 401, null));
+    expect(screen.getByText(errors.authDescription)).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: errors.goToLogin })).toHaveAttribute("href", "/login");
+  });
+
+  it("offers a retry on server and request errors", () => {
     renderError(new ApiError("Fallo interno", 500, null));
-    expect(screen.getByText(es.dashboardHub.operations.errors.serverTitle)).toBeInTheDocument();
+    expect(screen.getByText(errors.serverDescription)).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: es.shared.errorBanner.retry })).toBeInTheDocument();
+
+    cleanup();
+
+    renderError(new ApiError("Periodo inválido", 400, null));
+    expect(screen.getByText(errors.badRequestDescription)).toBeInTheDocument();
   });
 });

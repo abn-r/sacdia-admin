@@ -110,7 +110,7 @@ describe("filterSidebarItems", () => {
     expect(field).toContain("Usuarios");
   });
 
-  it("shows a pastor-only user the authorization list and the clubs of their districts", () => {
+  it("shows a pastor-only user Inicio, the authorization list and the clubs of their districts", () => {
     const titles = collectTitles(
       filterSidebarItems(
         sidebarItems,
@@ -118,7 +118,7 @@ describe("filterSidebarItems", () => {
       ),
     );
 
-    expect(titles).toEqual(["Investiduras", "Clubes"]);
+    expect(titles).toEqual(["Inicio", "Investiduras", "Clubes"]);
   });
 
   it("shows a pastor-only reviewer the credential queue too (D7)", () => {
@@ -133,7 +133,7 @@ describe("filterSidebarItems", () => {
       ),
     );
 
-    expect(titles).toEqual(["Investiduras", "Constancias de consejería", "Clubes"]);
+    expect(titles).toEqual(["Inicio", "Investiduras", "Constancias de consejería", "Clubes"]);
   });
 
   it("shows a pastor-only validator the section enrollment queue too", () => {
@@ -148,7 +148,7 @@ describe("filterSidebarItems", () => {
       ),
     );
 
-    expect(titles).toEqual(["Registros anuales", "Investiduras", "Clubes"]);
+    expect(titles).toEqual(["Inicio", "Registros anuales", "Investiduras", "Clubes"]);
   });
 
   it("shows a pastor-only reader the activities of their clubs", () => {
@@ -159,7 +159,7 @@ describe("filterSidebarItems", () => {
       ),
     );
 
-    expect(titles).toEqual(["Investiduras", "Clubes", "Actividades"]);
+    expect(titles).toEqual(["Inicio", "Investiduras", "Clubes", "Actividades"]);
   });
 
   it("only shows a pastor-only user pages they can open", () => {
@@ -176,7 +176,7 @@ describe("filterSidebarItems", () => {
         filterSidebarItems(sidebarItems, checker(roles, permissions, { pastorOnly: true })),
       );
 
-      expect(urls).toHaveLength(5);
+      expect(urls).toHaveLength(6);
       for (const url of urls) {
         expect([roles.join("+"), url, canAccessDashboardPath(user, url)]).toEqual([
           roles.join("+"),
@@ -238,10 +238,9 @@ describe("filterSidebarItems", () => {
       "certifications-reviews",
       "service-credentials-review",
     ]);
-    expect(subs(4, "annual-folders")).toEqual([
-      "annual-folders-rankings",
-      "annual-folders-ranking-config",
-    ]);
+    // «Progreso anual» is one entry: Clubes, Secciones and Configuración are tabs.
+    expect(sidebarItems[4]!.items.map((item) => item.id)).toContain("annual-folders-rankings");
+    expect(subs(4, "annual-folders-rankings")).toBeUndefined();
     expect(subs(4, "campamentos")).toEqual([
       "campamentos-list-local",
       "campamentos-pedidos-bandeja",
@@ -268,6 +267,8 @@ describe("filterSidebarItems", () => {
     expect(all).not.toContain("annual-folders-evaluate");
     expect(all).not.toContain("annual-folders-templates");
     expect(all).not.toContain("annual-folders-categories");
+    expect(all).not.toContain("annual-folders-ranking-config");
+    expect(all).not.toContain("section-rankings");
   });
 
   it("shows the roles, audit and system entries to the user who can reach each page", () => {

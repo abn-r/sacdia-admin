@@ -62,6 +62,8 @@ const MANUAL = {
   ScrollText: "File01Icon",
   Trophy: "Award01Icon",
   Medal: "Medal01Icon",
+  Gem: "Diamond01Icon",
+  ChevronUp: "ArrowUp01Icon",
   Sparkles: "SparklesIcon",
   History: "Clock01Icon",
   Forward: "Forward01Icon",

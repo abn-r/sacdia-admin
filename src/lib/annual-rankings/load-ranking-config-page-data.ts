@@ -1,4 +1,5 @@
 import { cache } from "react";
+import { getTranslations } from "next-intl/server";
 import { requireAdminUser } from "@/lib/auth/session";
 import {
   filterLocalFieldsByTerritory,
@@ -65,10 +66,11 @@ async function listRankingConfigUnionsForScope(
   const territoryScope = resolveAdminTerritoryScope(user);
 
   if (territoryScope.level === "union") {
+    const t = await getTranslations("evaluation.progress.annual.config");
     return [
       {
         union_id: territoryScope.unionId,
-        name: territoryScope.unionName ?? `Unión #${territoryScope.unionId}`,
+        name: territoryScope.unionName ?? t("unionFallback", { id: territoryScope.unionId }),
         division_id: territoryScope.divisionId ?? undefined,
         country_id: 0,
         active: true,
@@ -135,10 +137,11 @@ export const loadRankingConfigPageData = cache(async function loadRankingConfigP
   ].find((result) => result.status === "rejected");
 
   if (firstRejected?.status === "rejected") {
+    const t = await getTranslations("evaluation.progress.annual.config");
     loadError =
       firstRejected.reason instanceof ApiError
         ? firstRejected.reason.message
-        : "No se pudo cargar la configuración anual de rankings.";
+        : t("loadError");
   }
 
   const createGap = findRankingConfigCreateGap({

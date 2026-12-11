@@ -23,7 +23,33 @@ export type ReviewQueueCounts = {
   evidence_folders: number | null;
 };
 
-export async function fetchReviewQueueCounts(): Promise<ReviewQueueCounts> {
+export type ReviewQueueCountKey = keyof ReviewQueueCounts;
+
+/**
+ * ISO date of the oldest pending item per queue, read from the same filter as
+ * its count. `null` when the count is `null` or `0`, and also when the read
+ * failed: a queue can have a count and no date.
+ */
+export type ReviewQueueOldest = Record<ReviewQueueCountKey, string | null>;
+
+export type ReviewQueueCountsWithOldest = {
+  counts: ReviewQueueCounts;
+  oldest: Partial<ReviewQueueOldest>;
+};
+
+/** Without options (the sidebar) the shape is the plain counts, as before. */
+export async function fetchReviewQueueCounts(): Promise<ReviewQueueCounts>;
+export async function fetchReviewQueueCounts(options: {
+  includeOldest: true;
+}): Promise<ReviewQueueCountsWithOldest>;
+export async function fetchReviewQueueCounts(options?: {
+  includeOldest: true;
+}): Promise<ReviewQueueCounts | ReviewQueueCountsWithOldest> {
+  if (options?.includeOldest) {
+    const res = await apiRequest<unknown>("/review-queues/counts", { params: { include: "oldest" } });
+    const data = unwrapApiData<{ counts: ReviewQueueCounts; oldest?: Partial<ReviewQueueOldest> | null }>(res);
+    return { counts: data.counts, oldest: data.oldest ?? {} };
+  }
   const res = await apiRequest<unknown>("/review-queues/counts");
   const data = unwrapApiData<{ counts: ReviewQueueCounts }>(res);
   return data.counts;

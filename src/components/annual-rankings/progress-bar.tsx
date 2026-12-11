@@ -1,14 +1,19 @@
 import { clampPercent } from "@/lib/progress/annual";
 import { cn } from "@/lib/utils";
 
-/** Neutral meter: muted track, foreground fill. The value is also written next to it. */
+/**
+ * Row meter of «Progreso anual»: blue fill on a muted rail. `gap` marks a value
+ * that needs support (sections under 50 %). The value is also written next to it.
+ */
 export function ProgressBar({
   value,
   label,
+  tone = "default",
   className,
 }: {
   value: number;
   label: string;
+  tone?: "default" | "gap";
   className?: string;
 }) {
   const percent = clampPercent(value);
@@ -22,7 +27,10 @@ export function ProgressBar({
       className={cn("h-1.5 w-full overflow-hidden rounded-full bg-muted", className)}
     >
       <div
-        className="h-full rounded-full bg-foreground/70 transition-[width] duration-200 motion-reduce:transition-none"
+        className={cn(
+          "h-full rounded-full transition-[width] duration-200 motion-reduce:transition-none",
+          tone === "gap" ? "bg-warning" : "bg-chart-1",
+        )}
         style={{ width: `${percent}%` }}
       />
     </div>

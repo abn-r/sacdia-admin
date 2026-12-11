@@ -36,6 +36,8 @@ export function EditRankingConfigModalContent({
       <AnnualBudgetConfigForm
         mode="edit"
         config={config}
+        configs={data.configs}
+        tiers={data.tiers}
         unions={data.unions}
         localFields={data.localFields}
         clubTypes={data.clubTypes}

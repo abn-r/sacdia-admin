@@ -562,28 +562,12 @@ export interface IntlMessages {
     progress: {
       annual: {
         title: string;
-        description: string;
-        descriptionMax: string;
-        settings: string;
-        recalc: string;
-        filters: {
-          clubType: string;
-          year: string;
-          yearActive: string;
-        };
-        cols: {
-          club: string;
-          points: string;
-          progress: string;
-          recognition: string;
-        };
-        recognition: {
-          none: string;
-          missing: string;
-        };
-        viewDetail: string;
-        listLabel: string;
-        empty: {
+        yearContext: string;
+        live: string;
+        closedAt: string;
+        allSystem: string;
+        crumbsLabel: string;
+        noScope: {
           title: string;
           description: string;
         };
@@ -591,22 +575,177 @@ export interface IntlMessages {
           title: string;
           description: string;
         };
-        recalcDialog: {
+        filters: {
+          clubType: string;
+          year: string;
+          yearCurrent: string;
+          moreActions: string;
+          recalculate: string;
+        };
+        tabs: {
+          label: string;
+          clubs: string;
+          sections: string;
+          config: string;
+        };
+        recalc: {
           title: string;
           description: string;
           confirm: string;
           failed: string;
-        };
-        recalcResult: {
           queued: string;
           skipped: string;
           updated: string;
           done: string;
         };
-        breakdown: {
+        recognition: {
+          none: string;
+        };
+        levels: {
+          plural: {
+            division: string;
+            union: string;
+            local_field: string;
+          };
+          singular: {
+            all: string;
+            division: string;
+            union: string;
+            local_field: string;
+          };
+        };
+        clubsField: {
           title: string;
-          paramsRequired: string;
-          summary: string;
+          metaAggregate: string;
+          metaField: string;
+          leadOf: string;
+          leadText: string;
+          clearText: string;
+          clearFoot: string;
+          barLabel: string;
+          closeTitle: string;
+          closeItem: string;
+          closePoints: string;
+          closeEmpty: string;
+          closeUnavailable: string;
+          footNoFolder: string;
+          footAllEvaluated: string;
+          noBudgetLead: string;
+          noBudgetFoot: string;
+          uncalculated: string;
+          noFolder: string;
+        };
+        childTable: {
+          title: string;
+          hint: string;
+          colClubs: string;
+          colRecognized: string;
+          colGold: string;
+          colBudget: string;
+          colNoFolder: string;
+          colOpen: string;
+          fieldsSub: string;
+          recognizedOf: string;
+          budgetHas: string;
+          budgetAll: string;
+          budgetNone: string;
+          budgetPartial: string;
+          emptyTitle: string;
+          emptyDescription: string;
+        };
+        fieldTable: {
+          title: string;
+          meta: string;
+          colClub: string;
+          colPoints: string;
+          colProgress: string;
+          colRecognition: string;
+          colNext: string;
+          pointsOf: string;
+          progressLabel: string;
+          missing: string;
+          top: string;
+          noFolderGroup: string;
+          noFolderRow: string;
+          noBudgetTitle: string;
+          noBudgetWriter: string;
+          noBudgetReader: string;
+          goToConfig: string;
+          emptyTitle: string;
+          emptyDescription: string;
+        };
+        sections: {
+          fieldTitle: string;
+          fieldMeta: string;
+          leadText: string;
+          band70: string;
+          band50: string;
+          bandLow: string;
+          withoutScore: string;
+          barLabel: string;
+          needsSupport: string;
+          needsSupportEmpty: string;
+          foot: string;
+          calculatedAt: string;
+          clearTitle: string;
+          clearDescription: string;
+          tableTitle: string;
+          tableMeta: string;
+          colSection: string;
+          colProgress: string;
+          colMembers: string;
+          colCalculated: string;
+          colOpen: string;
+          openSection: string;
+          progressLabel: string;
+          pickTitle: string;
+          pickDescription: string;
+          pickEmpty: string;
+        };
+        sheet: {
+          leadText: string;
+          leadLabel: string;
+          byComponent: string;
+          classes: string;
+          investiture: string;
+          camporees: string;
+          componentLabel: string;
+          noComposition: string;
+          data: string;
+          activeMembers: string;
+          year: string;
+          calculated: string;
+          note: string;
+          viewClub: string;
+        };
+        club: {
+          fieldTitle: string;
+          fieldMeta: string;
+          leadOf: string;
+          leadText: string;
+          barLabel: string;
+          missing: string;
+          top: string;
+          thresholdItem: string;
+          missingTitle: string;
+          missingNone: string;
+          pendingCount: string;
+          axisPoints: string;
+          pendingTitle: string;
+          pendingMeta: string;
+          sectionsTitle: string;
+          sectionsMeta: string;
+          sectionsMetaNoDate: string;
+          sectionsEmpty: string;
+          composition: string;
+          compositionMissing: string;
+          sectionsSwitch: string;
+          backToField: string;
+          back: string;
+          unavailableTitle: string;
+          unavailableDescription: string;
+        };
+        breakdown: {
           pointsOf: string;
           dueDate: string;
           pending: {
@@ -617,78 +756,149 @@ export interface IntlMessages {
           };
           componentsTitle: string;
           componentsEmpty: string;
-          pendingTitle: string;
           pendingEmpty: string;
         };
         config: {
-          title: string;
-          description: string;
-          breadcrumb: string;
+          fieldTitle: string;
+          fieldMeta: string;
+          pts: string;
+          noBudget: string;
+          ownField: string;
+          inherited: string;
+          unionWide: string;
+          axesLabel: string;
+          sourceTitle: string;
+          perFieldTitle: string;
+          sourceUnionActive: string;
+          sourceFieldUsesUnion: string;
+          sourceFieldOwn: string;
+          sourceNone: string;
+          foot: string;
+          aggTitle: string;
+          aggLead: string;
+          aggText: string;
+          aggBarLabel: string;
+          aggFoot: string;
+          withBudget: string;
+          withoutBudget: string;
+          byDivision: string;
+          byUnion: string;
+          completeChip: string;
+          missingChip: string;
+          budgetsTitleWriter: string;
+          budgetsTitleReader: string;
+          budgetsMeta: string;
+          readOnlyBudgets: string;
           newBudget: string;
-          tabsLabel: string;
-          tabs: {
-            budgets: string;
-            recognitions: string;
+          budgetsEmptyTitle: string;
+          budgetsEmptyWriter: string;
+          budgetsEmptyReader: string;
+          colScope: string;
+          colType: string;
+          colYear: string;
+          colMax: string;
+          colAxes: string;
+          scopeUnion: string;
+          scopeField: string;
+          edit: string;
+          delete: string;
+          deleteTitle: string;
+          deleteDescription: string;
+          deleteConfirm: string;
+          deleted: string;
+          deleteFailed: string;
+          tiersTitle: string;
+          tiersMetaApplied: string;
+          tiersMetaExample: string;
+          editTiers: string;
+          readOnlyTiers: string;
+          colTier: string;
+          colFrom: string;
+          colOver: string;
+          fromPct: string;
+          fromPoints: string;
+          belowPct: string;
+          belowPoints: string;
+          loadError: string;
+          unionFallback: string;
+        };
+        formPages: {
+          newTitle: string;
+          newDescription: string;
+          editTitle: string;
+          editDescription: string;
+          tiersTitle: string;
+          tiersDescription: string;
+          back: string;
+        };
+        tiersForm: {
+          warning: string;
+          fromLabel: string;
+          range: string;
+          descending: string;
+          saveFailed: string;
+          saved: string;
+          cancel: string;
+          save: string;
+        };
+        budgetForm: {
+          steps: {
+            scope: string;
+            axes: string;
+            components: string;
           };
-          budgets: {
-            new: string;
-            emptyTitle: string;
-            emptyDescription: string;
-            colScope: string;
-            colYear: string;
-            colClubType: string;
-            colMax: string;
-            colStatus: string;
-            scopeUnion: string;
-            scopeLocalField: string;
-            points: string;
-            active: string;
-            inactive: string;
-            edit: string;
-            delete: string;
+          scope: string;
+          scopePlaceholder: string;
+          wholeUnion: string;
+          year: string;
+          clubType: string;
+          maxPoints: string;
+          maxPointsHint: string;
+          editNote: string;
+          unionOverrides: string;
+          axesIntro: string;
+          axes: {
+            administrative: string;
+            operational: string;
           };
-          recognitions: {
-            title: string;
-            description: string;
-            bandLabel: string;
-            active: string;
-            inactive: string;
-            invalidPercent: string;
-            saved: string;
+          componentsIntro: string;
+          axisOf: string;
+          components: {
+            annual_evidence_folder: string;
+            monthly_reports_timeliness: string;
+            finance_compliance: string;
+            institutional_data_completeness: string;
+            activities_registered: string;
+            attendance_participation: string;
+            camporee_events: string;
+            class_investiture_progress: string;
+            sacdia_operational_usage: string;
+          };
+          restComplete: string;
+          restMissing: string;
+          restOver: string;
+          errors: {
+            scope: string;
+            year: string;
+            clubType: string;
+            maxPoints: string;
+            duplicate: string;
+            axesSum: string;
+            axisEmpty: string;
+            folderRequired: string;
+            componentsSum: string;
+            generic: string;
             saveFailed: string;
           };
+          created: string;
+          updated: string;
+          cancel: string;
+          saveEdit: string;
+          saveCreate: string;
         };
-      };
-      section: {
-        title: string;
-        description: string;
-        descriptionYear: string;
-        noYearTitle: string;
-        noYearDescription: string;
-        emptyTitle: string;
-        emptyDescription: string;
-        emptyFilteredDescription: string;
-        colSection: string;
-        colScore: string;
-        colMembers: string;
-        colCalculated: string;
-        noScore: string;
-        viewMembers: string;
-        listLabel: string;
-        membersCount: string;
-        filters: {
-          club: string;
-          allClubs: string;
-          year: string;
-        };
-        sheet: {
-          description: string;
-          loading: string;
-          emptyTitle: string;
-          emptyDescription: string;
-          invested: string;
-          inProgress: string;
-          detail: string;
+        sectionState: {
+          noMembers: string;
+          notCalculated: string;
         };
       };
       memberOfMonth: {
@@ -3940,7 +4150,6 @@ export interface IntlMessages {
       requests_reports: string;
       members: string;
       operations: string;
-      rankings_analytics: string;
       materials: string;
       campamentos: string;
     };
@@ -4000,8 +4209,6 @@ export interface IntlMessages {
       annual_folders_rankings: string;
       annual_folders_ranking_config: string;
       annual_folders_categories: string;
-      member_rankings: string;
-      member_ranking_weights: string;
       section_rankings: string;
       requests: string;
       requests_transfers: string;
@@ -5875,108 +6082,14 @@ export interface IntlMessages {
       noRole: string;
     };
     operations: {
-      title: string;
-      description: string;
-      currentScope: string;
-      breadcrumbLabel: string;
-      ecclesiasticalYear: string;
-      reportingMonth: string;
-      noClosedMonth: string;
-      computedAt: string;
-      cachedResponse: string;
-      backToMyScope: string;
-      home: {
-        title: string;
-        description: string;
-        finding: {
-          queue: string;
-          gaps: string;
-        };
-        kpis: {
-          label: string;
-          reports: {
-            label: string;
-            caption: string;
-          };
-          clubs: {
-            label: string;
-            total: string;
-            caption: string;
-          };
-          people: {
-            label: string;
-            caption: string;
-          };
-          enrollments: {
-            label: string;
-            caption: string;
-          };
-        };
-        gapTable: {
-          title: string;
-          description: string;
-          columns: {
-            name: string;
-            reports: string;
-            operational: string;
-          };
-          emptyTitle: string;
-          showAll: string;
-          showLess: string;
-        };
-        stats: {
-          label: string;
-          activities: string;
-          honorsPending: string;
-          honorsApproved: string;
-        };
-      };
-      attention: {
-        title: string;
-        roleAssignments: string;
-        transfers: string;
-        classValidations: string;
-        honorsReview: string;
-        annualFolders: string;
-        total: string;
-        empty: string;
-        actions: {
-          roles: string;
-          transfers: string;
-          classes: string;
-          honors: string;
-          folders: string;
-        };
-      };
-      formation: {
-        title: string;
-        chartAriaLabel: string;
-        summary: string;
-        legendLabel: string;
-        emptyTitle: string;
-      };
-      dataQuality: {
-        title: string;
-        description: string;
-        status: {
-          exact: string;
-          current_affiliation: string;
-          unavailable: string;
-          not_applicable: string;
-        };
-      };
       errors: {
-        title: string;
         forbiddenDescription: string;
         scopeMissingTitle: string;
         scopeMissingDescription: string;
         notFoundDescription: string;
         rateLimitedDescription: string;
-        authTitle: string;
         authDescription: string;
-        badRequestTitle: string;
         badRequestDescription: string;
-        serverTitle: string;
         serverDescription: string;
         goToLogin: string;
       };
@@ -5987,6 +6100,199 @@ export interface IntlMessages {
       bibleMessage: string;
       thanks: string;
       dismissToday: string;
+    };
+    home: {
+      title: string;
+      context: {
+        label: string;
+        allSystem: string;
+        mySections: string;
+        year: string;
+        reports: string;
+        noReports: string;
+        computed: string;
+        cached: string;
+        backToMyScope: string;
+        breadcrumb: string;
+      };
+      queues: {
+        names: {
+          transfers: string;
+          assignments: string;
+          membership: string;
+          enrollments: string;
+          classes: string;
+          investitures: string;
+          gm: string;
+          certImports: string;
+          certifications: string;
+          counseling: string;
+          folders: string;
+        };
+        groups: {
+          requests: string;
+          validations: string;
+          certificates: string;
+          folders: string;
+        };
+        parts: {
+          honors: string;
+          evidence: string;
+          instructor_proposals: string;
+          certification_requirements: string;
+          certification_final: string;
+        };
+        late: string;
+        oldest: string;
+      };
+      work: {
+        title: string;
+        meta: string;
+        lead: string;
+        leadEmpty: string;
+        barLabel: string;
+        linesTitle: string;
+        clearTitle: string;
+        clearText: string;
+        foot: string;
+        start: string;
+        lateMeta: string;
+        narrowLinesTitle: string;
+        narrowClear: string;
+        seeAll: string;
+        none: string;
+        pastorAsideTitle: string;
+        pastorFoot: string;
+        errorTitle: string;
+        errorText: string;
+      };
+      board: {
+        title: string;
+        compactTitle: string;
+        meta: string;
+        metaEmpty: string;
+        allEmpty: string;
+      };
+      territory: {
+        title: string;
+        childrenCount: string;
+        childrenWord: string;
+        metaOf: string;
+        leadValue: string;
+        leadText: string;
+        leadTextNoMonth: string;
+        barLabel: string;
+        withGap: string;
+        upToDate: string;
+        figuresLabel: string;
+        reportsOf: string;
+        reportsNoMonth: string;
+        operationalClubs: string;
+        valueOf: string;
+        linesTitle: string;
+        clearTitle: string;
+        clearText: string;
+        rule: string;
+        seeChildren: string;
+        reasonReports: string;
+        reasonNonOperational: string;
+        allSystemInline: string;
+        noClubs: string;
+      };
+      clubsField: {
+        title: string;
+        superviseTitle: string;
+        leadText: string;
+        ok: string;
+        missing: string;
+        nonOperational: string;
+        barLabel: string;
+        linesTitle: string;
+        linesTitleMore: string;
+        clearText: string;
+        lineReports: string;
+        lineNonOperational: string;
+        seeAll: string;
+      };
+      sectionsField: {
+        title: string;
+        meta: string;
+        leadText: string;
+        leadTextNoMonth: string;
+        withReport: string;
+        withoutReport: string;
+        barLabel: string;
+        linesTitle: string;
+        clearText: string;
+        line: string;
+        seeAll: string;
+      };
+      childrenTable: {
+        title: string;
+        meta: string;
+        colName: string;
+        colReports: string;
+        colReportsNoMonth: string;
+        colOperational: string;
+        colGap: string;
+        colDrill: string;
+        clubs: string;
+        withGap: string;
+        upToDate: string;
+        empty: string;
+        noClubs: string;
+        operationalShort: string;
+      };
+      clubsTable: {
+        titleMine: string;
+        titleSections: string;
+        titleOf: string;
+        meta: string;
+        colClub: string;
+        colReport: string;
+        colReportNoMonth: string;
+        colOperation: string;
+        missing: string;
+        sentOf: string;
+        sent: string;
+        operational: string;
+        nonOperational: string;
+        shown: string;
+        showAll: string;
+        showLess: string;
+        empty: string;
+      };
+      band: {
+        title: string;
+        recognized: string;
+        recognizedText: string;
+        noFolder: string;
+        barLabel: string;
+        open: string;
+        error: string;
+      };
+      more: {
+        title: string;
+        summary: string;
+        figuresLabel: string;
+        people: string;
+        enrollments: string;
+        activities: string;
+        honors: string;
+        classesTitle: string;
+        chartLabel: string;
+        chartSummary: string;
+        legendLabel: string;
+        classesEmpty: string;
+      };
+      pastorClubs: {
+        title: string;
+        text: string;
+      };
+      error: {
+        title: string;
+        note: string;
+      };
     };
   };
   post_registration: {
@@ -9216,35 +9522,6 @@ export interface IntlMessages {
       notFoundTitle: string;
       notFoundDescription: string;
     };
-    pageRankings: {
-      title: string;
-      description: string;
-      errorFallback: string;
-      emptyTitle: string;
-      emptyDescription: string;
-    };
-    pageRankingsBreakdown: {
-      title: string;
-      description: string;
-      errorFallback: string;
-      forbidden: string;
-      paramsRequired: string;
-      totalLabel: string;
-      progress: string;
-      tierLabel: string;
-      noTier: string;
-      nextTier: string;
-      pointsOf: string;
-      componentsTitle: string;
-      pendingTitle: string;
-      pendingEmpty: string;
-      pendingStatus: {
-        pending_delivery: string;
-        pending_validation: string;
-        pending_union_validation: string;
-        pending_review: string;
-      };
-    };
     awardCategoriesClient: {
       editCategoryTitle: string;
       deleteCategoryTitle: string;
@@ -9361,38 +9638,6 @@ export interface IntlMessages {
       publishButton: string;
       publishLoading: string;
     };
-    rankingsClientPage: {
-      searchButton: string;
-      searchLoading: string;
-      colPosition: string;
-      colClub: string;
-      colType: string;
-      colPoints: string;
-      colProgress: string;
-      colTier: string;
-      colComponents: string;
-      filterClubType: string;
-      filterLocalField: string;
-      filterYear: string;
-      selectLocalField: string;
-      selectYear: string;
-      yearActive: string;
-      recalculate: string;
-      clubsCount: string;
-      emptyTitle: string;
-      emptyDescription: string;
-      viewDetail: string;
-      listAria: string;
-      noTier: string;
-      pointsToReach: string;
-      noComponents: string;
-      moreComponents: string;
-      place1: string;
-      place2: string;
-      place3: string;
-      selectLocalFieldFirst: string;
-      loadError: string;
-    };
     budgetConfigList: {
       emptyTitle: string;
       emptyDescription: string;
@@ -9436,38 +9681,8 @@ export interface IntlMessages {
       tierPercentRequired: string;
       tierPercentPositive: string;
     };
-    rankingTiersPanel: {
-      title: string;
-      description: string;
-      colTier: string;
-      colBand: string;
-      colStatus: string;
-      colAction: string;
-      active: string;
-      inactive: string;
-      save: string;
-      bandLabel: string;
-      invalidPercent: string;
-      tierUpdated: string;
-      saveFailed: string;
-    };
     budgetSectionCard: {
       subsectionsAllocationLabel: string;
-    };
-    pageRankingConfig: {
-      title: string;
-      description: string;
-      breadcrumbRankingConfig: string;
-      breadcrumbNew: string;
-      breadcrumbEdit: string;
-      newTitle: string;
-      newDescription: string;
-      editTitle: string;
-      editDescription: string;
-      missingCatalogsTitle: string;
-      missingCatalogsDescription: string;
-      unavailableTitle: string;
-      unavailableDescription: string;
     };
     validation: {
       name_min: string;
@@ -11990,139 +12205,6 @@ export interface IntlMessages {
       unavailable: string;
       notFound: string;
       denied: string;
-    };
-  };
-  rankings: {
-    breakdown: {
-      weightsSource: string;
-      weightsSourceDefault: string;
-      weightsSourceOverride: string;
-    };
-    pageMember: {
-      title: string;
-      description: string;
-      emptyNoYearTitle: string;
-      emptyNoYearDescription: string;
-      emptyTitle: string;
-      emptyDescription: string;
-    };
-    pageMemberBreakdown: {
-      back: string;
-      breadcrumbParent: string;
-      position: string;
-      compositeScore: string;
-      category: string;
-      weightsTitle: string;
-      lastCalculated: string;
-      lastCalculatedNone: string;
-      titleClass: string;
-      titleInvestiture: string;
-      titleCamporee: string;
-      sectionsCompleted: string;
-      folder: string;
-      status: string;
-      participation: string;
-      availableCamporees: string;
-      yes: string;
-      no: string;
-      statusNoRecord: string;
-      statusInvestido: string;
-      statusCompleted: string;
-      statusInProgress: string;
-      statusPending: string;
-      statusNotStarted: string;
-      descriptionDetail: string;
-      title: string;
-      paramsRequired: string;
-      errorFallback: string;
-      notCounted: string;
-    };
-    pageSection: {
-      title: string;
-      description: string;
-      emptyNoYearTitle: string;
-      emptyNoYearDescription: string;
-      emptyTitle: string;
-      emptyDescription: string;
-    };
-    pageSectionMembers: {
-      title: string;
-      description: string;
-      descriptionNoYear: string;
-      sectionFallback: string;
-      memberSingular: string;
-      memberPlural: string;
-      back: string;
-      breadcrumbParent: string;
-    };
-    filters: {
-      labelYear: string;
-      labelClub: string;
-      labelSection: string;
-      placeholderYear: string;
-      placeholderClub: string;
-      placeholderSection: string;
-      apply: string;
-      clear: string;
-    };
-    table: {
-      colRank: string;
-      colMember: string;
-      colSection: string;
-      colComposite: string;
-      colClass: string;
-      colInvestiture: string;
-      colCamporee: string;
-      colCategory: string;
-      colAction: string;
-      emptyTitle: string;
-      emptyDescription: string;
-      countSingular: string;
-      countPlural: string;
-      investedLabel: string;
-      inProgressLabel: string;
-      viewDetail: string;
-    };
-    breakdownCard: {
-      weightLabel: string;
-      scoreLabel: string;
-    };
-    sectionFilters: {
-      labelYear: string;
-      labelClub: string;
-      placeholderYear: string;
-      placeholderClub: string;
-      apply: string;
-      clear: string;
-    };
-    sectionTable: {
-      colRank: string;
-      colSection: string;
-      colComposite: string;
-      colActiveMembers: string;
-      colCategory: string;
-      colCalculated: string;
-      colAction: string;
-      emptyTitle: string;
-      emptyDescription: string;
-      countSingular: string;
-      countPlural: string;
-      viewMembers: string;
-    };
-    sectionMembersTable: {
-      colRank: string;
-      colMember: string;
-      colComposite: string;
-      colClass: string;
-      colInvestiture: string;
-      colCamporee: string;
-      colCategory: string;
-      colAction: string;
-      emptyTitle: string;
-      emptyDescription: string;
-      investedLabel: string;
-      inProgressLabel: string;
-      viewDetail: string;
     };
   };
   system_jobs: {

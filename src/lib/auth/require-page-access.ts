@@ -33,8 +33,8 @@ export function canAccessDashboardPath(
 
   // A pastor-only user opens just their queues (PASTOR_SURFACE_PATHS) and the
   // clubs of their districts (isPastorClubPath), and each of those still
-  // passes its own gate below. `/dashboard` stays reachable
-  // so the home page can redirect them to the landing queue.
+  // passes its own gate below. `/dashboard` stays reachable: it is his
+  // Inicio, which lists those queues.
   if (isPastorOnlyUser(user)) {
     if (path === "/dashboard") {
       return true;

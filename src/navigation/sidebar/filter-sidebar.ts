@@ -12,12 +12,14 @@ export type SidebarAccessChecker = AccessSubject & {
    * Pastor-only user: only the pastor's own queues are shown — investiture
    * authorizations (decision 2026-10-08), counselor credential review
    * (D7, 2026-11-10) and club section enrollment validation — plus the clubs
-   * of their districts (2026-12-04).
+   * of their districts (2026-12-04) and Inicio, which lists those queues
+   * (2026-12-09).
    */
   pastorOnly?: boolean;
 };
 
 const PASTOR_SIDEBAR_ITEM_IDS: ReadonlySet<string> = new Set([
+  "home",
   "investiture-requests",
   "service-credentials-review",
   "club-enrollments-review",

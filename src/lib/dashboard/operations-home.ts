@@ -1,33 +1,15 @@
 import type { AuthUser } from "@/lib/auth/types";
+import { isPastorOnlyUser } from "@/lib/auth/permission-utils";
 import { canAccessDashboardPath } from "@/lib/auth/require-page-access";
+import { readAuthorizationTerritory } from "@/lib/auth/territory-scope";
 import type {
+  ChildLevel,
   ClassBreakdownItem,
   DashboardMetrics,
   OperationsDashboardChild,
   OperationsDashboardQuery,
   OperationsDashboardScope,
 } from "@/lib/api/operations-dashboard";
-
-export type OperationsQueueId =
-  | "roles"
-  | "transfers"
-  | "classes"
-  | "honors"
-  | "folders";
-
-export const OPERATIONS_QUEUE_HREFS: Record<OperationsQueueId, string> = {
-  roles: "/dashboard/requests/assignments",
-  transfers: "/dashboard/requests/transfers",
-  classes: "/dashboard/clubs/validations?tab=sections",
-  honors: "/dashboard/clubs/validations?tab=honors",
-  folders: "/dashboard/annual-folders/evaluate",
-};
-
-export type OperationsWorkItem = {
-  id: OperationsQueueId;
-  count: number;
-  href: string;
-};
 
 export function hrefPath(href: string): string {
   return href.split("?")[0] ?? href;
@@ -40,45 +22,11 @@ export function firstAccessibleHref(
   return hrefs.find((href) => canAccessDashboardPath(user, hrefPath(href)));
 }
 
-export function buildWorkQueue(summary: DashboardMetrics): OperationsWorkItem[] {
-  const rows: Array<{ id: OperationsQueueId; count: number | null; href: string }> = [
-    {
-      id: "roles",
-      count: summary.queues.role_assignments_pending,
-      href: OPERATIONS_QUEUE_HREFS.roles,
-    },
-    {
-      id: "transfers",
-      count: summary.queues.transfers_pending,
-      href: OPERATIONS_QUEUE_HREFS.transfers,
-    },
-    {
-      id: "classes",
-      count: summary.queues.class_validations_pending,
-      href: OPERATIONS_QUEUE_HREFS.classes,
-    },
-    {
-      id: "honors",
-      count: summary.queues.honors_review_pending,
-      href: OPERATIONS_QUEUE_HREFS.honors,
-    },
-    {
-      id: "folders",
-      count: summary.queues.annual_folders_pending_union,
-      href: OPERATIONS_QUEUE_HREFS.folders,
-    },
-  ];
-
-  return rows
-    .filter((row): row is OperationsWorkItem => row.count != null && row.count > 0)
-    .sort((a, b) => b.count - a.count);
-}
-
 export type HomeMode = "supervise" | "dispatch";
 
 /**
- * Dispatch (work queue first) only for the actor's own local field or
- * coordinator scope. Wider levels and any drill-down supervise.
+ * Dispatch (work first) only for the actor's own local field or coordinator
+ * scope. Wider levels and any drill-down supervise.
  */
 export function resolveHomeMode(
   scope: OperationsDashboardScope,
@@ -92,104 +40,126 @@ export function resolveHomeMode(
   return dispatchLevel && !drilledDown ? "dispatch" : "supervise";
 }
 
-export type ChildGap = {
-  missingSections: number;
-  nonOperationalClubs: number;
-  pendingTotal: number;
-  hasGap: boolean;
-};
+/** Which Inicio a user gets: the pastor's, or one of the two modes. */
+export type HomeLayoutKind = "pastor" | HomeMode;
 
-function pendingTotal(queues: DashboardMetrics["queues"]): number {
-  return (
-    queues.role_assignments_pending +
-    queues.transfers_pending +
-    queues.class_validations_pending +
-    (queues.honors_review_pending ?? 0) +
-    queues.annual_folders_pending_union
-  );
+/**
+ * Layout guess before any data arrives (the loading skeleton): territories
+ * above a field supervise, a field or a coordinator dispatches.
+ */
+export function homeLayoutKind(user: AuthUser | null | undefined): HomeLayoutKind {
+  if (isPastorOnlyUser(user)) return "pastor";
+  const level = readAuthorizationTerritory(user).level;
+  return level === "all" || level === "division" || level === "union" ? "supervise" : "dispatch";
 }
 
+/** What one row under a scope is: the next territory down, or a club from a field (or a coordinator's set). */
+export function homeChildLevel(scope: Pick<OperationsDashboardScope, "level">): ChildLevel {
+  if (scope.level === "all") return "division";
+  if (scope.level === "division") return "union";
+  if (scope.level === "union") return "local_field";
+  return "club";
+}
+
+/** The scope's rows are clubs: Inicio shows clubs (or sections) instead of territories. */
+export function isClubsScope(scope: Pick<OperationsDashboardScope, "level">): boolean {
+  return homeChildLevel(scope) === "club";
+}
+
+/** A child is below the rule when fewer reports than this came in for the month… */
+export const REPORT_COVERAGE_TARGET_PCT = 85;
+/** …or more than this share of its clubs does not operate. */
+export const NON_OPERATIONAL_MAX_SHARE = 0.1;
+
+export type GapReason =
+  | { kind: "reports"; coveragePct: number }
+  | { kind: "nonOperational"; count: number };
+
+export type ChildGap = {
+  reasons: GapReason[];
+  hasGap: boolean;
+  /** No clubs at all: neither a gap nor up to date, there is nothing to report on. */
+  noClubs: boolean;
+};
+
+export function clubsOf(metrics: Pick<DashboardMetrics, "operations">): number {
+  return metrics.operations.operational_clubs + metrics.operations.non_operational_clubs;
+}
+
+/**
+ * Gap of a child territory for Inicio. Reports count only when a reporting
+ * month exists. No pending-queue figure: per child there are only the five
+ * territorial queues, which would not match Inicio's own count.
+ */
 export function childGap(
-  child: OperationsDashboardChild,
+  child: Pick<DashboardMetrics, "operations" | "monthly_reports">,
   hasReportingMonth: boolean,
 ): ChildGap {
-  const missingSections = hasReportingMonth ? child.monthly_reports.missing_sections : 0;
-  const nonOperationalClubs = child.operations.non_operational_clubs;
-  return {
-    missingSections,
-    nonOperationalClubs,
-    pendingTotal: pendingTotal(child.queues),
-    hasGap: missingSections > 0 || nonOperationalClubs > 0,
-  };
+  if (clubsOf(child) === 0) return { reasons: [], hasGap: false, noClubs: true };
+  const reasons: GapReason[] = [];
+  const coverage = child.monthly_reports.coverage_pct;
+  if (hasReportingMonth && coverage !== null && coverage < REPORT_COVERAGE_TARGET_PCT) {
+    reasons.push({ kind: "reports", coveragePct: coverage });
+  }
+  const clubs = clubsOf(child);
+  const nonOperational = child.operations.non_operational_clubs;
+  if (clubs > 0 && nonOperational / clubs > NON_OPERATIONAL_MAX_SHARE) {
+    reasons.push({ kind: "nonOperational", count: nonOperational });
+  }
+  return { reasons, hasGap: reasons.length > 0, noClubs: false };
 }
 
 export type RankedChild = { child: OperationsDashboardChild; gap: ChildGap };
 
+/**
+ * Children with a gap first (more reasons first), then the lowest report
+ * coverage, then the name. Children without clubs go last.
+ */
 export function rankChildrenByGap(
   children: OperationsDashboardChild[],
   hasReportingMonth: boolean,
 ): RankedChild[] {
+  const coverage = (entry: RankedChild) =>
+    hasReportingMonth ? (entry.child.monthly_reports.coverage_pct ?? Number.POSITIVE_INFINITY) : 0;
   return children
     .map((child) => ({ child, gap: childGap(child, hasReportingMonth) }))
     .sort(
       (a, b) =>
-        Number(b.gap.hasGap) - Number(a.gap.hasGap) ||
-        b.gap.missingSections - a.gap.missingSections ||
-        b.gap.nonOperationalClubs - a.gap.nonOperationalClubs ||
-        b.gap.pendingTotal - a.gap.pendingTotal ||
+        Number(a.gap.noClubs) - Number(b.gap.noClubs) ||
+        b.gap.reasons.length - a.gap.reasons.length ||
+        coverage(a) - coverage(b) ||
         a.child.name.localeCompare(b.child.name, "es"),
     );
 }
 
-/** Pending queues with work AND a screen the user can open. */
-export function visibleWorkQueue(
-  summary: DashboardMetrics,
-  user: AuthUser,
-): OperationsWorkItem[] {
-  return buildWorkQueue(summary).filter((item) => firstAccessibleHref(user, [item.href]));
+/** A club on Inicio: does not operate, owes reports for the month, or is up to date. */
+export type ClubHomeState = "nonOperational" | "missingReport" | "ok";
+
+export function clubHomeState(
+  club: Pick<DashboardMetrics, "operations" | "monthly_reports">,
+  hasReportingMonth: boolean,
+): ClubHomeState {
+  if (club.operations.operational_clubs === 0 && club.operations.non_operational_clubs > 0) {
+    return "nonOperational";
+  }
+  if (hasReportingMonth && club.monthly_reports.missing_sections > 0) return "missingReport";
+  return "ok";
 }
 
-export function attentionTotal(items: OperationsWorkItem[]): number {
-  return items.reduce((total, item) => total + item.count, 0);
-}
+export type RankedClub = { club: OperationsDashboardChild; state: ClubHomeState };
 
-export type HomeFinding =
-  | { kind: "queue"; total: number; top: OperationsWorkItem }
-  | { kind: "gaps"; count: number }
-  | { kind: "clear" };
+const CLUB_STATE_ORDER: Record<ClubHomeState, number> = { missingReport: 0, nonOperational: 1, ok: 2 };
 
-/**
- * The one fact the title row leads with. Dispatch names the pending work first;
- * supervision names the territories with gaps first. Each falls back to the other.
- */
-export function homeFinding(
-  mode: HomeMode,
-  items: OperationsWorkItem[],
-  ranked: RankedChild[],
-): HomeFinding {
-  const queue: HomeFinding | null =
-    items.length > 0 ? { kind: "queue", total: attentionTotal(items), top: items[0] } : null;
-  const gapCount = ranked.filter((entry) => entry.gap.hasGap).length;
-  const gaps: HomeFinding | null = gapCount > 0 ? { kind: "gaps", count: gapCount } : null;
-  const [first, second] = mode === "dispatch" ? [queue, gaps] : [gaps, queue];
-  return first ?? second ?? { kind: "clear" };
-}
-
-export type HomeSection = "breakdown" | "attention";
-
-/** Dispatch leads with the work queue; supervision leads with the territorial breakdown. */
-export function homeSectionOrder(mode: HomeMode): [HomeSection, HomeSection] {
-  return mode === "dispatch" ? ["attention", "breakdown"] : ["breakdown", "attention"];
-}
-
-export type ProgressTone = "destructive" | "warning" | "neutral" | "none";
-
-/** <50% destructive, 50–79% warning, ≥80% neutral (on target is not news); no value → no fill. */
-export function progressTone(pct: number | null | undefined): ProgressTone {
-  if (pct === null || pct === undefined || Number.isNaN(pct)) return "none";
-  if (pct < 50) return "destructive";
-  if (pct < 80) return "warning";
-  return "neutral";
+/** Clubs that owe reports first (most missing on top), then the ones that do not operate, then the rest. */
+export function rankClubs(clubs: OperationsDashboardChild[], hasReportingMonth: boolean): RankedClub[] {
+  return clubs
+    .map((club) => ({ club, state: clubHomeState(club, hasReportingMonth) }))
+    .sort(
+      (a, b) =>
+        CLUB_STATE_ORDER[a.state] - CLUB_STATE_ORDER[b.state] ||
+        b.club.monthly_reports.missing_sections - a.club.monthly_reports.missing_sections ||
+        a.club.name.localeCompare(b.club.name, "es"),
+    );
 }
 
 const CHART_FALLBACK_COLORS = [

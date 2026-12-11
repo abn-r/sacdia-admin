@@ -1,3 +1,5 @@
+import { cache } from "react";
+
 import { apiRequest } from "@/lib/api/client";
 import { unwrapApiData } from "@/lib/api/unwrap";
 
@@ -292,10 +294,6 @@ export function buildDashboardHref(query: OperationsDashboardQuery): string {
   return buildDashboardPath("/dashboard", query);
 }
 
-export function buildDashboardV2Href(query: OperationsDashboardQuery): string {
-  return buildDashboardPath("/dashboard/v2", query);
-}
-
 function buildDashboardPath(basePath: string, query: OperationsDashboardQuery): string {
   const params = serializeOperationsDashboardParams(query);
   const search = new URLSearchParams();
@@ -337,15 +335,31 @@ export function formatMetricPercent(
 
 const OPERATIONS_DASHBOARD_PATH = "/admin/analytics/operations-dashboard";
 
-export async function fetchOperationsDashboard(
+/**
+ * One call per request and query: the layout (sidebar scope name) and Inicio
+ * both read the dashboard. React `cache` compares arguments by identity, so
+ * the query is keyed by its serialized params.
+ */
+const fetchOperationsDashboardByKey = cache(
+  async (key: string): Promise<OperationsDashboardData> => {
+    const params = JSON.parse(key) as Record<string, string | number>;
+    const payload = await apiRequest<unknown>(OPERATIONS_DASHBOARD_PATH, {
+      params,
+      cache: "no-store",
+    });
+
+    return unwrapApiData<OperationsDashboardData>(payload);
+  },
+);
+
+export function fetchOperationsDashboard(
   query: OperationsDashboardQuery = {},
 ): Promise<OperationsDashboardData> {
-  const payload = await apiRequest<unknown>(OPERATIONS_DASHBOARD_PATH, {
-    params: serializeOperationsDashboardParams(query),
-    cache: "no-store",
-  });
-
-  return unwrapApiData<OperationsDashboardData>(payload);
+  const params = serializeOperationsDashboardParams(query);
+  const key = JSON.stringify(
+    Object.fromEntries(Object.entries(params).sort(([a], [b]) => a.localeCompare(b))),
+  );
+  return fetchOperationsDashboardByKey(key);
 }
 
 /**

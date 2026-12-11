@@ -157,16 +157,19 @@ export function isSuperAdminUser(user: AuthUser | null | undefined): boolean {
 }
 
 /**
- * Where a pastor-only user lands (decision 2026-10-08: investiture
- * authorizations are the pastor's main queue).
+ * The pastor's main queue (decision 2026-10-08: investiture authorizations).
+ * Since Inicio V2 (2026-12-09) a pastor-only user lands on `/dashboard` like
+ * everyone else: his Inicio lists his three queues. The constant stays as the
+ * first of his surface paths.
  */
 export const PASTOR_LANDING_PATH = "/dashboard/investiture-requests" as const;
 
 /**
  * The only dashboard subtrees a pastor-only user can open: their three queues,
  * investiture authorizations, counselor credential review (D7, 2026-11-10) and
- * annual section enrollment validation. The sidebar shows exactly these items
- * (`PASTOR_SIDEBAR_ITEM_IDS`); each page still checks its own catalog gate.
+ * annual section enrollment validation. The sidebar shows these items plus
+ * Inicio and the clubs of their districts (`PASTOR_SIDEBAR_ITEM_IDS`); each
+ * page still checks its own catalog gate.
  */
 export const PASTOR_SURFACE_PATHS = [
   PASTOR_LANDING_PATH,
