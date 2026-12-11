@@ -75,6 +75,12 @@ export interface KpiStripItemProps {
   valueClassName?: string;
   /** Makes the whole cell a link. */
   href?: string;
+  /**
+   * Makes the whole cell a toggle button (e.g. a filter the figure stands
+   * for). `pressed` is its state, announced with `aria-pressed`.
+   */
+  onToggle?: () => void;
+  pressed?: boolean;
   "data-kpi"?: string;
   className?: string;
 }
@@ -88,6 +94,8 @@ export function KpiStripItem({
   meter,
   valueClassName,
   href,
+  onToggle,
+  pressed = false,
   className,
   ...rest
 }: KpiStripItemProps) {
@@ -126,6 +134,8 @@ export function KpiStripItem({
     </>
   );
   const cell = "flex h-full min-w-0 flex-col px-4 py-3.5";
+  const interactive =
+    "outline-none transition-colors duration-150 hover:bg-muted/50 focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:ring-inset motion-reduce:transition-none";
 
   return (
     <div
@@ -135,15 +145,18 @@ export function KpiStripItem({
       className={cn("min-w-0", className)}
     >
       {href ? (
-        <Link
-          href={href}
-          className={cn(
-            cell,
-            "outline-none transition-colors duration-150 hover:bg-muted/50 focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:ring-inset motion-reduce:transition-none",
-          )}
-        >
+        <Link href={href} className={cn(cell, interactive)}>
           {inner}
         </Link>
+      ) : onToggle ? (
+        <button
+          type="button"
+          aria-pressed={pressed}
+          onClick={onToggle}
+          className={cn(cell, interactive, "w-full text-left", pressed && "bg-primary-soft hover:bg-primary-soft")}
+        >
+          {inner}
+        </button>
       ) : (
         <div className={cell}>{inner}</div>
       )}

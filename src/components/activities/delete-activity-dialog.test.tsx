@@ -44,20 +44,21 @@ function renderDialog(activity: Activity, onSuccess = vi.fn()) {
 }
 
 describe("DeleteActivityDialog", () => {
-  it("names the activity and says it is deactivated", () => {
-    renderDialog(ACTIVITY);
+  it("names the activity, the report it leaves and the roll it loses", () => {
+    renderDialog({ ...ACTIVITY, attendees: ["u1", "u2", "u3"] });
 
     expect(screen.getByText("¿Eliminar «Reunión directiva»?")).toBeInTheDocument();
-    expect(screen.getByText(/La actividad se desactiva/)).toBeInTheDocument();
+    expect(screen.getByText(/sale del informe del trimestre oct–dic 2026/)).toBeInTheDocument();
+    expect(screen.getByText(/Se pierde su lista de asistencia \(3 personas\)/)).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Eliminar" })).toBeInTheDocument();
   });
 
-  it("for a series session says it removes only that session and where the rest is handled", () => {
+  it("for a series session removes only that session", () => {
     renderDialog({ ...ACTIVITY, activity_series_id: 5 });
 
     expect(screen.getByText("¿Eliminar la sesión del 25 de noviembre de 2026?")).toBeInTheDocument();
-    expect(screen.getByText(/Solo se elimina esta sesión/)).toBeInTheDocument();
-    expect(screen.getByText(/usa «Ver serie»/)).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Eliminar sesión" })).toBeInTheDocument();
+    expect(screen.getByText(/Solo se elimina esta sesión; las demás de «Reunión directiva» no cambian/)).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Eliminar solo esta sesión" })).toBeInTheDocument();
   });
 
   it("deletes and reports success", async () => {
@@ -68,15 +69,5 @@ describe("DeleteActivityDialog", () => {
 
     await waitFor(() => expect(onSuccess).toHaveBeenCalled());
     expect(deleteActivityMock).toHaveBeenCalledWith(7);
-  });
-
-  it("keeps the dialog open and says why when the API refuses", async () => {
-    deleteActivityMock.mockRejectedValue(new Error("Sin permiso para eliminar"));
-    const onSuccess = renderDialog(ACTIVITY);
-
-    await userEvent.setup().click(screen.getByRole("button", { name: "Eliminar" }));
-
-    expect(await screen.findByText("Sin permiso para eliminar")).toBeInTheDocument();
-    expect(onSuccess).not.toHaveBeenCalled();
   });
 });

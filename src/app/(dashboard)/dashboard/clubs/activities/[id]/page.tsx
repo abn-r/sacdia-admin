@@ -1,30 +1,25 @@
-import type { ReactNode } from "react";
 import { notFound, redirect } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
-import { ActivityAudienceValue } from "@/components/activities/activity-audience-label";
-import { ActivityDetailActions } from "@/components/activities/activity-detail-actions";
-import { ActivityImageCard } from "@/components/activities/activity-image-card";
-import { ActivitySeriesPanel } from "@/components/activities/activity-series-panel";
-import { AttendancePanel } from "@/components/activities/attendance-panel";
-import { DetailHeader } from "@/components/shared/detail-header";
+import { ActivityDetail } from "@/components/activities/activity-detail";
+import type { BoardCapabilities, BoardSection } from "@/components/activities/activity-row-parts";
 import { ErrorState } from "@/components/shared/error-state";
 import { PageHeader } from "@/components/shared/page-header";
-import { StatusBadge } from "@/components/ui/status-badge";
 import { ApiError, apiRequest } from "@/lib/api/client";
 import { errorStateFromError } from "@/lib/api/error-state";
-import { getActivity, getAttendance, listActivities } from "@/lib/api/activities";
-import type { Activity, ActivitySeriesSummary, AttendanceRecord } from "@/lib/api/activities";
+import { getActivity } from "@/lib/api/activities";
+import type { Activity, ActivitySeriesSummary } from "@/lib/api/activities";
 import { listClubTypes } from "@/lib/api/catalogs";
 import { canCapability, canViewScreen } from "@/lib/auth/screen-catalog";
 import { requireAdminUser } from "@/lib/auth/session";
 import { loadClubContextClubs } from "@/lib/club-context/load-clubs";
-import { getFinanceSectionLabel } from "@/lib/finances/club-sections";
-import { formatCalendarDate } from "@/lib/format-locale";
-import { PLATFORM_HYBRID, PLATFORM_IN_PERSON, PLATFORM_VIRTUAL, hasRealCoordinates } from "@/lib/activities/form";
-import { ACTIVITIES_BASE_PATH, extractArray, normalizeActivities, normalizeActivity } from "@/lib/activities/helpers";
+import { periodLabel } from "@/lib/activities/format";
+import { ACTIVITIES_BASE_PATH, normalizeActivity } from "@/lib/activities/helpers";
+import { periodOf } from "@/lib/activities/period";
+import { visibleSections } from "@/lib/activities/sections";
 import { todayKey } from "@/lib/activities/view";
 
 type Params = Promise<{ id: string }>;
+type Search = Promise<Record<string, string | string[] | undefined>>;
 type AnyRecord = Record<string, unknown>;
 
 function toPositiveNumber(value: unknown): number | null {
@@ -45,11 +40,6 @@ function extractActivity(payload: unknown): AnyRecord | null {
   return null;
 }
 
-function extractAttendance(payload: unknown): AttendanceRecord[] {
-  if (Array.isArray(payload)) return payload as AttendanceRecord[];
-  return extractArray(payload) as unknown as AttendanceRecord[];
-}
-
 function unwrapSeries(payload: unknown): ActivitySeriesSummary | null {
   if (!payload || typeof payload !== "object") return null;
   const root = payload as AnyRecord;
@@ -57,31 +47,30 @@ function unwrapSeries(payload: unknown): ActivitySeriesSummary | null {
   return data.activity_series_id != null ? (data as unknown as ActivitySeriesSummary) : null;
 }
 
-function Fact({ label, children }: { label: string; children: ReactNode }) {
-  return (
-    <div className="flex flex-col gap-1">
-      <dt className="text-xs font-medium text-muted-foreground">{label}</dt>
-      <dd className="text-sm leading-snug">{children}</dd>
-    </div>
-  );
+/** Sections named from the activity itself when the club is not in the reader's list. */
+function sectionsFromActivity(activity: Activity): BoardSection[] {
+  return (activity.section_ids ?? [activity.club_section_id]).map((id) => ({
+    id,
+    name: activity.instances?.find((instance) => instance.section_id === id)?.club_type_name ?? "—",
+    logoSrc: null,
+  }));
 }
 
-const linkClass = "text-primary underline-offset-4 hover:underline";
-
-export default async function ActivityDetailPage({ params }: { params: Params }) {
+export default async function ActivityDetailPage({ params, searchParams }: { params: Params; searchParams?: Search }) {
   const user = await requireAdminUser();
   if (!canViewScreen(user, "activities")) redirect("/dashboard");
   const t = await getTranslations("people.activities");
-  const tOld = await getTranslations("activities");
   const locale = await getLocale();
 
   const { id } = await params;
   const activityId = toPositiveNumber(id);
   if (!activityId) notFound();
+  const search = searchParams ? await searchParams : {};
 
   let activity: Activity;
   try {
-    const raw = extractActivity(await getActivity(activityId));
+    // `attendee_profiles` (names of who came) and `section_attendance` come with the detail.
+    const raw = extractActivity(await getActivity(activityId, { include: "section_attendance" }));
     if (!raw) notFound();
     activity = normalizeActivity(raw);
   } catch (error) {
@@ -92,177 +81,50 @@ export default async function ActivityDetailPage({ params }: { params: Params })
     return (
       <div className="space-y-6">
         <PageHeader
-          breadcrumbs={[{ label: tOld("page.title"), href: ACTIVITIES_BASE_PATH }]}
-          title={tOld("page.title")}
+          breadcrumbs={[{ label: t("screen.activities"), href: ACTIVITIES_BASE_PATH }]}
+          title={t("screen.activities")}
         />
         <ErrorState kind={kind} detail={detail} description={t("detail.errorLoad")} retry />
       </div>
     );
   }
 
-  const today = todayKey();
-  const canEdit = canCapability(user, "activities", "update");
+  const capabilities: BoardCapabilities = {
+    create: canCapability(user, "activities", "create"),
+    update: canCapability(user, "activities", "update"),
+    delete: canCapability(user, "activities", "delete"),
+    attendance: canCapability(user, "activities", "attendance"),
+  };
+  const readOnly = !capabilities.create && !capabilities.update && !capabilities.delete && !capabilities.attendance;
+  const seriesId = activity.activity_series_id ?? activity.series?.activity_series_id ?? null;
 
-  // The rest of the page is best effort: each block says on its own if it failed.
-  const [attendanceResult, clubsResult, seriesResult] = await Promise.all([
-    getAttendance(activityId).then(extractAttendance, (error: unknown) => error),
+  // The rest is best effort: the page still shows the activity without it.
+  const [clubsResult, series] = await Promise.all([
     listClubTypes()
       .catch(() => [])
       .then((clubTypes) => loadClubContextClubs(clubTypes)),
-    activity.activity_series_id
-      ? apiRequest<unknown>(`/activity-series/${activity.activity_series_id}`).then(unwrapSeries, () => null)
-      : Promise.resolve(null),
+    seriesId ? apiRequest<unknown>(`/activity-series/${seriesId}`).then(unwrapSeries, () => null) : Promise.resolve(null),
   ]);
-  const attendance = Array.isArray(attendanceResult) ? attendanceResult : null;
-  const attendanceError = attendance === null ? errorStateFromError(attendanceResult) : null;
-
   const club = clubsResult.ok ? clubsResult.clubs.find((candidate) => candidate.club_id === activity.club_id) : undefined;
-  const section = club?.sections.find((candidate) => candidate.club_section_id === activity.club_section_id);
-  const clubName = club?.name ?? activity.club_name ?? null;
-  const sectionName = section ? getFinanceSectionLabel(section) : null;
+  const sections = club ? await visibleSections(club, readOnly) : sectionsFromActivity(activity);
 
-  let sessions: Activity[] = [];
-  let sessionsFailed = false;
-  if (seriesResult) {
-    try {
-      sessions = normalizeActivities(
-        await listActivities(activity.club_id, { seriesId: seriesResult.activity_series_id, active: true, limit: 100 }),
-      ).sort((a, b) => (a.activity_date ?? "").localeCompare(b.activity_date ?? ""));
-    } catch {
-      sessionsFailed = true;
-    }
-  }
-
-  const typeLabel =
-    activity.activity_type_id === 1
-      ? tOld("view.types.regular")
-      : activity.activity_type_id === 2
-        ? tOld("view.types.especial")
-        : activity.activity_type_id === 3
-          ? tOld("view.types.camporee")
-          : (activity.activity_type?.name ?? null);
-
-  const platform = activity.platform ?? PLATFORM_IN_PERSON;
-  const platformLabel =
-    platform === PLATFORM_VIRTUAL
-      ? t("modalities.virtual")
-      : platform === PLATFORM_HYBRID
-        ? t("modalities.hybrid")
-        : t("modalities.inPerson");
-  const isVirtual = platform === PLATFORM_VIRTUAL;
-
-  const placeText = activity.activity_place.trim();
-  const mapsUrl = hasRealCoordinates(activity.lat, activity.long)
-    ? `https://maps.google.com/?q=${activity.lat},${activity.long}`
-    : placeText
-      ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(placeText)}`
-      : null;
-
-  const hasEnd =
-    activity.activity_end_date &&
-    activity.activity_end_date.slice(0, 10) !== (activity.activity_date ?? "").slice(0, 10);
+  const today = todayKey();
+  const quarter = periodOf("trimestre", activity.activity_date ?? today);
+  const tScreen = await getTranslations("people.activities.screen");
   const listHref = `${ACTIVITIES_BASE_PATH}?club=${activity.club_id}`;
-  const subtitle = [clubName, sectionName, typeLabel].filter(Boolean).join(" · ");
 
   return (
-    <div className="space-y-8">
-      <DetailHeader
-        breadcrumbs={[
-          { label: tOld("page.title"), href: listHref },
-          { label: activity.name },
-        ]}
-        title={activity.name}
-        subtitle={
-          <span className="inline-flex flex-wrap items-center gap-x-2 gap-y-1">
-            {subtitle ? <span>{subtitle}</span> : null}
-            {activity.active ? null : <StatusBadge intent="neutral" label={tOld("pageDetail.badge_inactive")} />}
-          </span>
-        }
-        actions={<ActivityDetailActions activity={activity} canEdit={canEdit} listHref={listHref} />}
-      />
-
-      {activity.description ? <p className="max-w-prose text-sm text-muted-foreground">{activity.description}</p> : null}
-
-      <section aria-labelledby="activity-data" className="space-y-3">
-        <h2 id="activity-data" className="text-base font-semibold tracking-tight">
-          {t("detail.data")}
-        </h2>
-        <dl className="grid grid-cols-1 gap-x-8 gap-y-4 sm:grid-cols-2">
-          <Fact label={tOld("pageDetail.info_date")}>
-            {formatCalendarDate(activity.activity_date, locale, "long")}
-            {hasEnd ? ` – ${formatCalendarDate(activity.activity_end_date, locale, "long")}` : null}
-          </Fact>
-          <Fact label={tOld("pageDetail.info_time")}>{activity.activity_time ?? "—"}</Fact>
-          <Fact label={tOld("pageDetail.info_audience")}>
-            <ActivityAudienceValue
-              activity={activity}
-              withLogos
-              labels={{
-                all: tOld("audience.all"),
-                board: tOld("audience.board"),
-                classes: tOld("audience.classes"),
-              }}
-            />
-          </Fact>
-          <Fact label={tOld("pageDetail.info_mode")}>{platformLabel}</Fact>
-          {!isVirtual && placeText ? (
-            <Fact label={tOld("pageDetail.info_place")}>
-              {mapsUrl ? (
-                <a href={mapsUrl} target="_blank" rel="noopener noreferrer" className={linkClass}>
-                  {placeText}
-                </a>
-              ) : (
-                placeText
-              )}
-            </Fact>
-          ) : null}
-          {activity.link_meet ? (
-            <Fact label={tOld("pageDetail.info_meet_link")}>
-              <a href={activity.link_meet} target="_blank" rel="noopener noreferrer" className={`${linkClass} break-all`}>
-                {activity.link_meet}
-              </a>
-            </Fact>
-          ) : null}
-          {seriesResult ? (
-            <Fact label={tOld("series.badge")}>
-              <ActivitySeriesPanel
-                series={seriesResult}
-                sessions={sessions}
-                sessionsFailed={sessionsFailed}
-                currentActivityId={activity.activity_id}
-                today={today}
-                canEdit={canEdit}
-              />
-            </Fact>
-          ) : null}
-        </dl>
-      </section>
-
-      {activity.image ? (
-        <ActivityImageCard title={tOld("pageDetail.card_image_title")} src={activity.image} alt={activity.name} />
-      ) : null}
-
-      <section aria-labelledby="activity-registered" className="space-y-3">
-        <h2 id="activity-registered" className="flex items-center gap-2 text-base font-semibold tracking-tight">
-          {t("detail.registered")}
-          {attendance && attendance.length > 0 ? (
-            <span className="rounded-full bg-muted px-2 text-xs font-medium tabular-nums leading-5 text-muted-foreground">
-              {attendance.length}
-            </span>
-          ) : null}
-        </h2>
-        {attendanceError ? (
-          <ErrorState
-            variant="inline"
-            kind={attendanceError.kind}
-            detail={attendanceError.detail}
-            description={tOld("pageDetail.error_attendance_load")}
-            retry
-          />
-        ) : (
-          <AttendancePanel records={attendance ?? []} />
-        )}
-      </section>
-    </div>
+    <ActivityDetail
+      activity={activity}
+      clubName={club?.name ?? activity.club_name ?? ""}
+      sections={sections}
+      capabilities={capabilities}
+      today={today}
+      listHref={listHref}
+      quarter={quarter}
+      quarterText={periodLabel(quarter, locale, tScreen)}
+      series={series}
+      startRoll={search.pasar === "1"}
+    />
   );
 }

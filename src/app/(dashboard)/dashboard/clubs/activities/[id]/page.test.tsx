@@ -24,58 +24,33 @@ vi.mock("next/navigation", () => ({
 }));
 
 vi.mock("@/lib/auth/session", () => ({ requireAdminUser: async () => ({}) }));
+const canCapabilityMock = vi.fn();
 vi.mock("@/lib/auth/screen-catalog", () => ({
   canViewScreen: () => true,
-  canCapability: () => true,
-}));
-
-vi.mock("@/components/shared/detail-header", () => ({
-  DetailHeader: ({
-    title,
-    subtitle,
-    breadcrumbs,
-  }: {
-    title: string;
-    subtitle?: React.ReactNode;
-    breadcrumbs?: Array<{ label: string; href?: string }>;
-  }) => (
-    <header>
-      <nav>{breadcrumbs?.map((crumb) => <a key={crumb.label} href={crumb.href}>{crumb.label}</a>)}</nav>
-      <h1>{title}</h1>
-      <p data-testid="subtitle">{subtitle}</p>
-    </header>
-  ),
+  canCapability: (...args: unknown[]) => canCapabilityMock(...args),
 }));
 vi.mock("@/components/shared/page-header", () => ({
   PageHeader: ({ title }: { title?: string }) => <h1>{title}</h1>,
 }));
 vi.mock("@/components/shared/error-state", () => ({
   ErrorState: ({ kind, description }: { kind: string; description?: string }) => (
-    <div role="alert" data-kind={kind}>{description}</div>
+    <div role="alert" data-kind={kind}>
+      {description}
+    </div>
   ),
 }));
-vi.mock("@/components/activities/activity-detail-actions", () => ({
-  ActivityDetailActions: () => null,
-}));
-vi.mock("@/components/activities/attendance-panel", () => ({
-  AttendancePanel: ({ records }: { records: unknown[] }) => <div data-testid="attendance">{records.length}</div>,
-}));
-vi.mock("@/components/activities/activity-audience-label", () => ({
-  ActivityAudienceValue: () => <span>Toda la sección</span>,
-}));
-vi.mock("@/components/activities/activity-series-panel", () => ({
-  ActivitySeriesPanel: ({ series }: { series: { name: string } }) => (
-    <span data-testid="series">Ver serie · {series.name}</span>
-  ),
+const detailProps = vi.fn();
+vi.mock("@/components/activities/activity-detail", () => ({
+  ActivityDetail: (props: Record<string, unknown>) => {
+    detailProps(props);
+    return <div data-testid="detail" />;
+  },
 }));
 
 const getActivityMock = vi.fn();
-const getAttendanceMock = vi.fn();
 vi.mock("@/lib/api/activities", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/lib/api/activities")>()),
   getActivity: (...args: unknown[]) => getActivityMock(...args),
-  getAttendance: (...args: unknown[]) => getAttendanceMock(...args),
-  listActivities: async () => ({ data: [] }),
 }));
 vi.mock("@/lib/api/catalogs", () => ({ listClubTypes: async () => [] }));
 vi.mock("@/lib/club-context/load-clubs", () => ({
@@ -90,6 +65,8 @@ vi.mock("@/lib/club-context/load-clubs", () => ({
     ],
   }),
 }));
+const fetchClubMock = vi.fn();
+vi.mock("@/lib/clubs/fetch-detail", () => ({ fetchClubById: (...args: unknown[]) => fetchClubMock(...args) }));
 const apiRequestMock = vi.fn();
 vi.mock("@/lib/api/client", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/lib/api/client")>()),
@@ -105,20 +82,19 @@ const ACTIVITY = {
   club_id: 1,
   club_type_id: 2,
   club_section_id: 3,
-  lat: 19.17,
-  long: -96.13,
   activity_date: "2026-11-05",
   activity_time: "09:00",
   activity_place: "Camp Zacatecas",
   activity_type_id: 1,
-  platform: 0,
   active: true,
+  activity_series_id: 5,
 };
 
 beforeEach(() => {
+  canCapabilityMock.mockReturnValue(true);
   getActivityMock.mockResolvedValue({ data: ACTIVITY });
-  getAttendanceMock.mockResolvedValue([]);
-  apiRequestMock.mockResolvedValue({ data: { activity_series_id: 5, name: "Serie" } });
+  apiRequestMock.mockResolvedValue({ data: { activity_series_id: 5, name: "Serie", sessions: [] } });
+  fetchClubMock.mockResolvedValue(null);
 });
 
 afterEach(() => {
@@ -126,98 +102,49 @@ afterEach(() => {
   vi.clearAllMocks();
 });
 
-async function renderPage() {
-  render(await ActivityDetailPage({ params: Promise.resolve({ id: "7" }) }));
+async function renderPage(search: Record<string, string> = {}) {
+  render(await ActivityDetailPage({ params: Promise.resolve({ id: "7" }), searchParams: Promise.resolve(search) }));
+  return detailProps.mock.calls.at(-1)?.[0] as Record<string, unknown>;
 }
 
-describe("ActivityDetailPage dates", () => {
-  it("formats the date for the active locale instead of showing raw ISO", async () => {
-    await renderPage();
+describe("ActivityDetailPage", () => {
+  it("loads the detail with each section's roll and its series, and keeps the club in the back link", async () => {
+    const props = await renderPage();
 
-    expect(screen.getByText("5 de noviembre de 2026")).toBeInTheDocument();
-    expect(screen.queryByText("2026-11-05")).toBeNull();
+    expect(getActivityMock).toHaveBeenCalledWith(7, { include: "section_attendance" });
+    expect(apiRequestMock).toHaveBeenCalledWith("/activity-series/5");
+    expect(props.listHref).toBe("/dashboard/clubs/activities?club=1");
+    expect(props.clubName).toBe("Club Orión");
+    expect((props.activity as { club_id: number }).club_id).toBe(1);
+    expect(props.quarterText).toMatch(/^Trimestre/);
+    expect((props.quarter as { from: string }).from).toBe("2026-10-01");
+    expect((props.series as { activity_series_id: number }).activity_series_id).toBe(5);
+    expect(props.startRoll).toBe(false);
   });
 
-  it("shows a formatted end date when the activity spans several days", async () => {
-    getActivityMock.mockResolvedValue({ data: { ...ACTIVITY, activity_end_date: "2026-11-07" } });
-
-    await renderPage();
-
-    expect(screen.getByText(/5 de noviembre de 2026 – 7 de noviembre de 2026/)).toBeInTheDocument();
-  });
-});
-
-describe("ActivityDetailPage content", () => {
-  it("says the club and the section", async () => {
-    await renderPage();
-
-    expect(screen.getByTestId("subtitle")).toHaveTextContent("Club Orión · Conquistadores · Regular");
+  it("opens the roll when «Siguiente sin lista» lands with ?pasar=1", async () => {
+    const props = await renderPage({ pasar: "1" });
+    expect(props.startRoll).toBe(true);
   });
 
-  it("shows the address of an in-person activity, never its coordinates", async () => {
-    await renderPage();
+  it("gives a read-only reader no write capability and only the sections they cover", async () => {
+    canCapabilityMock.mockReturnValue(false);
+    fetchClubMock.mockResolvedValue({ sections_scope: "covered", club_sections: [] });
 
-    expect(screen.getByRole("link", { name: "Camp Zacatecas" })).toBeInTheDocument();
-    expect(screen.queryByText(/19\.17/)).toBeNull();
-    expect(screen.queryByText("Coordenadas")).toBeNull();
+    const props = await renderPage();
+
+    expect(props.capabilities).toEqual({ create: false, update: false, delete: false, attendance: false });
+    expect(fetchClubMock).toHaveBeenCalledWith(1);
   });
 
-  it("shows a virtual activity with its link and no address or coordinates", async () => {
-    getActivityMock.mockResolvedValue({
-      data: {
-        ...ACTIVITY,
-        platform: 1,
-        lat: 0,
-        long: 0,
-        activity_place: "Virtual",
-        link_meet: "https://meet.example.test/abc-defg",
-      },
-    });
-
-    await renderPage();
-
-    expect(screen.getByRole("link", { name: "https://meet.example.test/abc-defg" })).toBeInTheDocument();
-    expect(screen.queryByText("Lugar")).toBeNull();
-    expect(screen.queryByRole("link", { name: "Virtual" })).toBeNull();
-    expect(screen.queryByText("Coordenadas")).toBeNull();
+  it("sends a missing or forbidden activity to not found", async () => {
+    getActivityMock.mockRejectedValue(new ApiError("missing", 404, null));
+    await expect(ActivityDetailPage({ params: Promise.resolve({ id: "7" }) })).rejects.toThrow("notFound");
   });
 
-  it("offers the series of a session", async () => {
-    getActivityMock.mockResolvedValue({ data: { ...ACTIVITY, activity_series_id: 5 } });
-
-    await renderPage();
-
-    expect(screen.getByTestId("series")).toHaveTextContent("Ver serie");
-  });
-
-  it("is plain sections: no tabs and no cards", async () => {
-    const { container } = render(await ActivityDetailPage({ params: Promise.resolve({ id: "7" }) }));
-
-    expect(screen.queryByRole("tablist")).toBeNull();
-    expect(container.querySelector('[data-slot="card"]')).toBeNull();
-    expect(screen.getByRole("heading", { name: "Registrados" })).toBeInTheDocument();
-  });
-
-  it("says when the attendance failed to load instead of showing it empty", async () => {
-    getAttendanceMock.mockRejectedValue(new ApiError("boom", 500, null));
-
-    await renderPage();
-
-    expect(screen.getByRole("alert")).toHaveAttribute("data-kind", "error");
-    expect(screen.queryByTestId("attendance")).toBeNull();
-  });
-
-  it("sends a missing activity to not found", async () => {
-    getActivityMock.mockRejectedValue(new ApiError("nope", 404, null));
-
-    await expect(renderPage()).rejects.toThrow("notFound");
-  });
-
-  it("says so when the activity cannot be loaded", async () => {
-    getActivityMock.mockRejectedValue(new ApiError("boom", 500, null));
-
-    await renderPage();
-
-    expect(screen.getByRole("alert")).toHaveTextContent("No pudimos cargar la actividad");
+  it("shows the error state when the activity cannot load", async () => {
+    getActivityMock.mockRejectedValue(new ApiError("down", 500, null));
+    render(await ActivityDetailPage({ params: Promise.resolve({ id: "7" }) }));
+    expect(screen.getByRole("alert")).toHaveTextContent(/No pudimos cargar la actividad/);
   });
 });

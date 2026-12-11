@@ -14,9 +14,12 @@ function lookup(namespace: string, key: string) {
 vi.mock("next-intl/server", () => ({
   getLocale: async () => "es",
   getTranslations: async (namespace: string) => (key: string, values?: Record<string, unknown>) =>
-    lookup(namespace, key).replace("{count, plural, one {# actividad próxima} other {# actividades próximas}}", `${values?.count} actividades próximas`),
+    lookup(namespace, key).replace(/\{(\w+)\}/g, (_, name: string) => String(values?.[name] ?? "")),
 }));
-vi.mock("next/headers", () => ({ cookies: async () => ({ get: () => undefined }) }));
+const cookieValues = new Map<string, string>();
+vi.mock("next/headers", () => ({
+  cookies: async () => ({ get: (name: string) => (cookieValues.has(name) ? { value: cookieValues.get(name) } : undefined) }),
+}));
 vi.mock("next/navigation", () => ({
   redirect: (href: string) => {
     throw new Error(`redirect:${href}`);
@@ -26,7 +29,11 @@ vi.mock("next/link", () => ({
   default: ({ href, children }: { href: string; children: React.ReactNode }) => <a href={href}>{children}</a>,
 }));
 vi.mock("@/lib/auth/session", () => ({ requireAdminUser: async () => ({}) }));
-vi.mock("@/lib/auth/screen-catalog", () => ({ canViewScreen: () => true, canCapability: () => true }));
+const capabilityMock = vi.fn<(user: unknown, screen: string, capability: string) => boolean>();
+vi.mock("@/lib/auth/screen-catalog", () => ({
+  canViewScreen: () => true,
+  canCapability: (user: unknown, screen: string, capability: string) => capabilityMock(user, screen, capability),
+}));
 vi.mock("@/lib/auth/territory-scope", () => ({
   resolveAdminTerritoryScope: () => ({}),
   canAdminFilterByLocalField: () => false,
@@ -36,11 +43,8 @@ vi.mock("@/lib/api/catalogs", () => ({ listClubTypes: async () => [] }));
 
 const loadClubsMock = vi.fn();
 vi.mock("@/lib/club-context/load-clubs", () => ({ loadClubContextClubs: (...args: unknown[]) => loadClubsMock(...args) }));
-const listActivitiesMock = vi.fn();
-vi.mock("@/lib/api/activities", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@/lib/api/activities")>()),
-  listActivities: (...args: unknown[]) => listActivitiesMock(...args),
-}));
+const fetchClubMock = vi.fn();
+vi.mock("@/lib/clubs/fetch-detail", () => ({ fetchClubById: (...args: unknown[]) => fetchClubMock(...args) }));
 
 vi.mock("@/components/shared/page-header", () => ({
   PageHeader: ({ title, description, actions }: { title?: string; description?: string; actions?: React.ReactNode }) => (
@@ -52,21 +56,32 @@ vi.mock("@/components/shared/page-header", () => ({
   ),
 }));
 vi.mock("@/components/shared/club-context-bar", () => ({
-  ClubContextBar: ({ clubId, sectionId }: { clubId: number | null; sectionId: number | null }) => (
-    <div data-testid="bar" data-club={clubId ?? ""} data-section={sectionId ?? ""} />
-  ),
+  ClubContextBar: ({ clubId }: { clubId: number | null }) => <div data-testid="bar" data-club={clubId ?? ""} />,
   ClubPickList: () => <div data-testid="pick-list" />,
 }));
 vi.mock("@/components/shared/error-state", () => ({
   ErrorState: ({ kind, description }: { kind: string; description?: string }) => (
-    <div role="alert" data-kind={kind}>{description}</div>
+    <div role="alert" data-kind={kind}>
+      {description}
+    </div>
   ),
 }));
-vi.mock("@/components/activities/activities-view", () => ({
-  ActivitiesView: ({ activities }: { activities: Array<{ activity_id: number }> }) => (
-    <div data-testid="view">{activities.map((a) => a.activity_id).join(",")}</div>
-  ),
+
+type BoardProps = {
+  sections: Array<{ id: number; name: string }>;
+  sectionId: number | null;
+  defaultView: string;
+  period: { kind: string; from: string; to: string };
+  capabilities: Record<string, boolean>;
+};
+const boardProps = vi.fn<(props: BoardProps) => void>();
+vi.mock("./board-data", () => ({
+  BoardData: (props: BoardProps) => {
+    boardProps(props);
+    return <div data-testid="board" />;
+  },
 }));
+vi.mock("@/components/activities/activities-board", () => ({ ActivitiesBoard: () => <div data-testid="skeleton" /> }));
 
 import ClubActivitiesPage from "./page";
 import { ApiError } from "@/lib/api/client";
@@ -74,29 +89,26 @@ import { ApiError } from "@/lib/api/client";
 const section = (id: number, name: string) => ({ club_section_id: id, club_type_id: id, name, club_type: { name } });
 const CLUB = { club_id: 1, name: "Club Orión", sections: [section(3, "Conquistadores"), section(4, "Aventureros")] };
 
-const row = (id: number, sectionId: number, date: string) => ({
-  activity_id: id,
-  name: `Actividad ${id}`,
-  club_id: 1,
-  club_type_id: sectionId,
-  club_section_id: sectionId,
-  activity_date: date,
-  activity_place: "x",
-  activity_type_id: 1,
-});
-
 beforeEach(() => {
   loadClubsMock.mockResolvedValue({ ok: true, clubs: [CLUB] });
-  listActivitiesMock.mockResolvedValue({ data: [row(1, 3, "2999-01-01"), row(2, 4, "2999-01-02")] });
+  capabilityMock.mockReturnValue(true);
+  fetchClubMock.mockResolvedValue(null);
 });
 
 afterEach(() => {
   cleanup();
+  cookieValues.clear();
   vi.clearAllMocks();
 });
 
-async function renderPage(search: { club?: string; section?: string } = {}) {
+async function renderPage(search: Record<string, string> = {}) {
   render(await ClubActivitiesPage({ searchParams: Promise.resolve(search) }));
+}
+
+function lastBoard(): BoardProps {
+  const call = boardProps.mock.calls.at(-1);
+  if (!call) throw new Error("board not rendered");
+  return call[0];
 }
 
 describe("ClubActivitiesPage", () => {
@@ -106,37 +118,58 @@ describe("ClubActivitiesPage", () => {
     await renderPage();
 
     expect(screen.getByTestId("pick-list")).toBeInTheDocument();
-    expect(listActivitiesMock).not.toHaveBeenCalled();
+    expect(boardProps).not.toHaveBeenCalled();
   });
 
-  it("shows the activities of the chosen club and a way to create one", async () => {
+  it("opens the chosen club on «Por sección» and the current quarter, with a way to create", async () => {
     await renderPage({ club: "1" });
 
-    expect(screen.getByTestId("view")).toHaveTextContent("1,2");
-    expect(screen.getByRole("link", { name: /Nueva actividad/ })).toHaveAttribute(
-      "href",
-      "/dashboard/clubs/activities/new?club=1",
-    );
+    expect(screen.getByTestId("description")).toHaveTextContent("Club Orión");
+    expect(screen.getByRole("link", { name: /Nueva actividad/ })).toHaveAttribute("href", "/dashboard/clubs/activities/new?club=1");
+    expect(lastBoard()).toMatchObject({ defaultView: "seccion", sectionId: null, period: { kind: "trimestre" } });
+    expect(lastBoard().sections.map((item) => item.name)).toEqual(["Conquistadores", "Aventureros"]);
   });
 
-  it("narrows to one section", async () => {
-    await renderPage({ club: "1", section: "4" });
+  it("reads the period from the URL and the remembered view from the cookie", async () => {
+    cookieValues.set("sacdia_admin_activities_view", "lista");
 
-    expect(screen.getByTestId("view")).toHaveTextContent("2");
+    await renderPage({ club: "1", section: "4", periodo: "mes", fecha: "2026-02-10" });
+
+    expect(lastBoard()).toMatchObject({
+      defaultView: "lista",
+      sectionId: 4,
+      period: { kind: "mes", from: "2026-02-01", to: "2026-02-28" },
+    });
     expect(screen.getByRole("link", { name: /Nueva actividad/ })).toHaveAttribute(
       "href",
       "/dashboard/clubs/activities/new?club=1&section=4",
     );
   });
 
-  it("says so when the activities fail to load, instead of an empty calendar", async () => {
-    listActivitiesMock.mockRejectedValue(new ApiError("boom", 500, null));
+  it("passes each capability and marks a read-only reader", async () => {
+    capabilityMock.mockReturnValue(false);
 
     await renderPage({ club: "1" });
 
-    expect(screen.getByRole("alert")).toHaveAttribute("data-kind", "error");
-    expect(screen.queryByTestId("view")).toBeNull();
-    expect(screen.getByTestId("bar")).toBeInTheDocument();
+    expect(lastBoard().capabilities).toEqual({ create: false, update: false, delete: false, attendance: false });
+    expect(screen.getByText("Solo lectura")).toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: /Nueva actividad/ })).toBeNull();
+  });
+
+  it("shows a coordinator only the sections they cover", async () => {
+    capabilityMock.mockReturnValue(false);
+    fetchClubMock.mockResolvedValue({ club_id: 1, sections_scope: "covered", club_sections: [{ club_section_id: 4 }] });
+
+    await renderPage({ club: "1" });
+
+    expect(fetchClubMock).toHaveBeenCalledWith(1);
+    expect(lastBoard().sections.map((item) => item.id)).toEqual([4]);
+  });
+
+  it("does not read the club detail for who can write", async () => {
+    await renderPage({ club: "1" });
+
+    expect(fetchClubMock).not.toHaveBeenCalled();
   });
 
   it("says so when the clubs fail to load", async () => {
@@ -145,18 +178,6 @@ describe("ClubActivitiesPage", () => {
     await renderPage({ club: "1" });
 
     expect(screen.getByRole("alert")).toBeInTheDocument();
-    expect(screen.queryByTestId("view")).toBeNull();
-  });
-
-  it("reads every page the API returns (it caps a page at 100)", async () => {
-    const page = (start: number) => Array.from({ length: 100 }, (_, i) => row(start + i, 3, "2999-01-01"));
-    listActivitiesMock
-      .mockResolvedValueOnce({ data: page(1), meta: { hasNextPage: true } })
-      .mockResolvedValueOnce({ data: [row(500, 3, "2999-01-01")], meta: { hasNextPage: false } });
-
-    await renderPage({ club: "1" });
-
-    expect(listActivitiesMock).toHaveBeenCalledTimes(2);
-    expect(listActivitiesMock).toHaveBeenLastCalledWith(1, expect.objectContaining({ page: 2, limit: 100 }));
+    expect(boardProps).not.toHaveBeenCalled();
   });
 });
