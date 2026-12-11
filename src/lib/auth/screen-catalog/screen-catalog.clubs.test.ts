@@ -27,6 +27,33 @@ describe("activities", () => {
   });
 });
 
+describe("activities delete and attendance", () => {
+  it("gates delete on activities:delete alone", () => {
+    expect(
+      canCapability(buildUser(["director-lf"], ["activities:delete"]), "activities", "delete"),
+    ).toBe(true);
+    expect(
+      canCapability(buildUser(["director-lf"], ["activities:update"]), "activities", "delete"),
+    ).toBe(false);
+  });
+
+  it("needs both attendance:manage and activities:update to take the roll", () => {
+    expect(
+      canCapability(
+        buildUser(["director-lf"], ["attendance:manage", "activities:update"]),
+        "activities",
+        "attendance",
+      ),
+    ).toBe(true);
+    expect(
+      canCapability(buildUser(["director-lf"], ["attendance:manage"]), "activities", "attendance"),
+    ).toBe(false);
+    expect(
+      canCapability(buildUser(["director-lf"], ["activities:update"]), "activities", "attendance"),
+    ).toBe(false);
+  });
+});
+
 describe("coordination", () => {
   it("requires coordination:manage AND a class-level GlobalRoles role", () => {
     expect(

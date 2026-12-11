@@ -151,12 +151,24 @@ describe("filterSidebarItems", () => {
     expect(titles).toEqual(["Registros anuales", "Investiduras", "Clubes"]);
   });
 
+  it("shows a pastor-only reader the activities of their clubs", () => {
+    const titles = collectTitles(
+      filterSidebarItems(
+        sidebarItems,
+        checker(["pastor"], ["dashboard:read", "clubs:read", "activities:read"], { pastorOnly: true }),
+      ),
+    );
+
+    expect(titles).toEqual(["Investiduras", "Clubes", "Actividades"]);
+  });
+
   it("only shows a pastor-only user pages they can open", () => {
     const permissions = [
       "dashboard:read",
       "clubs:read",
       "service_credentials:review",
       "club_enrollments:validate",
+      "activities:read",
     ];
     for (const roles of [["pastor"], ["pastor", "user"]]) {
       const user = buildAuthUser({ roles, permissions });
@@ -164,7 +176,7 @@ describe("filterSidebarItems", () => {
         filterSidebarItems(sidebarItems, checker(roles, permissions, { pastorOnly: true })),
       );
 
-      expect(urls).toHaveLength(4);
+      expect(urls).toHaveLength(5);
       for (const url of urls) {
         expect([roles.join("+"), url, canAccessDashboardPath(user, url)]).toEqual([
           roles.join("+"),

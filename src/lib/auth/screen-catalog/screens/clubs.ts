@@ -1,7 +1,9 @@
 import {
   ACTIVITIES_CREATE,
+  ACTIVITIES_DELETE,
   ACTIVITIES_READ,
   ACTIVITIES_UPDATE,
+  ATTENDANCE_MANAGE,
   AWARD_CATEGORIES_READ,
   CLUB_MEMBERS_APPROVE,
   CLUB_ROLES_ASSIGN,
@@ -210,6 +212,14 @@ export const clubsScreens: ScreenDefinition[] = [
     capabilities: [
       { id: "create", kind: "button", gate: { permissions: [ACTIVITIES_CREATE] } },
       { id: "update", kind: "button", gate: { permissions: [ACTIVITIES_UPDATE] } },
+      // Admin-only: the app mirror does not gate these yet.
+      { id: "delete", kind: "button", surfaces: ["admin"], gate: { permissions: [ACTIVITIES_DELETE] } },
+      {
+        id: "attendance",
+        kind: "button",
+        surfaces: ["admin"],
+        gate: { permissions: [ATTENDANCE_MANAGE, ACTIVITIES_UPDATE], requireAll: true },
+      },
     ],
   },
 
