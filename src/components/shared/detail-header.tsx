@@ -12,13 +12,26 @@ export interface DetailHeaderProps {
   /** Logo or avatar (rendered in a 56px box). */
   media?: ReactNode;
   title: string;
+  /** Chip on the title line, e.g. the state of the entity. */
+  titleBadge?: ReactNode;
   subtitle?: ReactNode;
   facts?: DetailHeaderFact[];
   actions?: ReactNode;
   className?: string;
 }
 
-export function DetailHeader({ breadcrumbs, media, title, subtitle, facts, actions, className }: DetailHeaderProps) {
+export function DetailHeader({
+  breadcrumbs,
+  media,
+  title,
+  titleBadge,
+  subtitle,
+  facts,
+  actions,
+  className,
+}: DetailHeaderProps) {
+  const heading = <h1 className="font-semibold text-2xl text-foreground tracking-tight">{title}</h1>;
+
   return (
     <div className={cn("space-y-3", className)}>
       {breadcrumbs && breadcrumbs.length > 0 && <PageHeader breadcrumbs={breadcrumbs} />}
@@ -28,7 +41,14 @@ export function DetailHeader({ breadcrumbs, media, title, subtitle, facts, actio
             <div className="flex size-14 shrink-0 items-center justify-center overflow-hidden rounded-xl">{media}</div>
           )}
           <div className="min-w-0 space-y-1">
-            <h1 className="font-semibold text-2xl text-foreground tracking-tight">{title}</h1>
+            {titleBadge ? (
+              <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                {heading}
+                {titleBadge}
+              </div>
+            ) : (
+              heading
+            )}
             {subtitle && <p className="text-muted-foreground text-sm">{subtitle}</p>}
             {facts && facts.length > 0 && (
               <dl className="flex flex-wrap items-center gap-x-2 gap-y-1 pt-1 text-sm">

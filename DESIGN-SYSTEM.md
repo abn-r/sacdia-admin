@@ -517,7 +517,7 @@ Fuente: `src/lib/animations.ts` + variables de `globals.css`. No copies duracion
 | `useToastError` / `toastError` | Toast de error con acción «Reintentar» |
 | `ExceptionStatus` | `StatusBadge` solo para la excepción: no pinta nada cuando el valor es el normal («Activo» no se marca) |
 | `UrlTabs` / `useUrlTab` | Pestañas en la URL (`?tab=`) con conteo; base de la cola A y del detalle A |
-| `DetailHeader`, `DetailAsideLayout` | Encabezado de detalle (medio, título, subtítulo, línea de datos clave, acciones) y detalle B (columna fija de 300px) |
+| `DetailHeader`, `DetailAsideLayout` | Encabezado de detalle (medio, título, `titleBadge` para el chip de estado en la línea del título, subtítulo, línea de datos clave, acciones) y detalle B (columna fija de 300px) |
 | `SplitInbox`, `SplitInboxItemContent`, `SplitInboxFooter` | Bandeja dividida (lista + revisión) con «Guardar y seguir»; ↑/↓ mueve la selección |
 | `RailLayout` | Lista lateral agrupada con conteos + contenido (Catálogos, Configuración); `Select` en móvil |
 | `SettingsSection`, `SettingsRow`, `SettingsSaveBar` | Ajustes: etiqueta + panel y un solo «Guardar» |
