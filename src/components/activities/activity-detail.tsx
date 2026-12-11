@@ -21,7 +21,7 @@ import {
 import { ActivitySeriesSheet, useSeriesRule } from "@/components/activities/activity-series-sheet";
 import { DeleteActivityDialog } from "@/components/activities/delete-activity-dialog";
 import { NextMissingBar } from "@/components/activities/next-missing-bar";
-import { PageHeader } from "@/components/shared/page-header";
+import { DetailHeader } from "@/components/shared/detail-header";
 import { UserAvatar } from "@/components/users/user-avatar";
 import { Button } from "@/components/ui/button";
 import {
@@ -546,20 +546,13 @@ export function ActivityDetail({
   return (
     <BoardEnvProvider value={env}>
       <div className="space-y-6">
-        {/* The shared DetailHeader takes a plain title; the mockup puts the state chip on the h1 line. */}
-        <div className="space-y-3">
-          <PageHeader breadcrumbs={[{ label: tScreen("activities"), href: listHref }, { label: activity.name }]} />
-          <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-            <div className="min-w-0 space-y-1">
-              <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-                <h1 className="text-2xl font-semibold tracking-tight text-foreground">{activity.name}</h1>
-                <ActivityStateBadge activity={activity} today={today} />
-              </div>
-              <p className="text-sm text-muted-foreground">{subtitle}</p>
-            </div>
-            <div className="flex flex-wrap items-center gap-2 sm:shrink-0">{actions}</div>
-          </div>
-        </div>
+        <DetailHeader
+          breadcrumbs={[{ label: tScreen("activities"), href: listHref }, { label: activity.name }]}
+          title={activity.name}
+          titleBadge={<ActivityStateBadge activity={activity} today={today} />}
+          subtitle={subtitle}
+          actions={actions}
+        />
         <DetailSummary activity={activity} today={today} quarterText={quarterText} />
         <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
           <div className="space-y-2">

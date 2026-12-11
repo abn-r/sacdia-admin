@@ -37,6 +37,14 @@ describe("DetailHeader", () => {
     expect(screen.getByRole("navigation", { name: "Ruta" })).toBeInTheDocument();
   });
 
+  it("puts the title badge on the title line, outside the heading", () => {
+    wrap(<DetailHeader title="Campamento" titleBadge={<span data-testid="state">Hoy</span>} />);
+    const heading = screen.getByRole("heading", { level: 1, name: "Campamento" });
+    const badge = screen.getByTestId("state");
+    expect(heading).not.toContainElement(badge);
+    expect(badge.parentElement).toBe(heading.parentElement);
+  });
+
   it("omits optional regions", () => {
     wrap(<DetailHeader title="Solo" />);
     expect(screen.queryByRole("navigation")).toBeNull();
