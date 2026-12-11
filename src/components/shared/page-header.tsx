@@ -11,6 +11,8 @@ export interface PageHeaderBreadcrumb {
 export interface PageHeaderProps {
   /** Omit on detail pages whose hero already carries the h1; breadcrumbs still render. */
   title?: string;
+  /** Optional mark before the title in the same row (e.g. a club type logo). */
+  titleLeading?: React.ReactNode;
   description?: React.ReactNode;
   breadcrumbs?: PageHeaderBreadcrumb[];
   children?: React.ReactNode;
@@ -20,6 +22,7 @@ export interface PageHeaderProps {
 
 export function PageHeader({
   title,
+  titleLeading,
   description,
   breadcrumbs,
   children,
@@ -58,7 +61,14 @@ export function PageHeader({
         <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
           {title ? (
             <div className="min-w-0 space-y-1">
-              <h1 className="font-semibold text-2xl text-foreground tracking-tight">{title}</h1>
+              {titleLeading ? (
+                <div className="flex items-center gap-3">
+                  <span className="flex shrink-0 items-center">{titleLeading}</span>
+                  <h1 className="font-semibold text-2xl text-foreground tracking-tight">{title}</h1>
+                </div>
+              ) : (
+                <h1 className="font-semibold text-2xl text-foreground tracking-tight">{title}</h1>
+              )}
               {description && <p className="max-w-prose text-muted-foreground text-sm">{description}</p>}
             </div>
           ) : null}

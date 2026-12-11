@@ -39,9 +39,14 @@ describe("capability gates", () => {
   });
 
   it("has no role-replicating gates left in the catalog", () => {
+    // Recalculate mirrors @GlobalRoles(admin, super_admin) on the API, which
+    // publishes no capability for it yet (assistant-lf holds the permission
+    // but gets 403). Follow-up: an `annual_progress.recalculate` capability.
+    const allowed = new Set(["annual-folders-rankings.recalculate"]);
     const roleGates = gates()
       .filter(({ gate }) => (gate.roles ?? []).length > 0)
-      .map(({ where }) => where);
+      .map(({ where }) => where)
+      .filter((where) => !allowed.has(where));
     expect(roleGates).toEqual([]);
   });
 

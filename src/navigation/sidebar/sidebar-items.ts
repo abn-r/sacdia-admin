@@ -2,7 +2,6 @@ import {
   Activity,
   Award,
   ArrowUpDown,
-  BarChart3,
   Building2,
   Banknote,
   Bell,
@@ -248,15 +247,15 @@ export const sidebarItems: NavGroup[] = [
     label: "Evaluación y eventos",
     items: [
       {
-        id: "annual-folders",
+        // Clubes, Secciones and Configuración are tabs of one page.
+        id: "annual-folders-rankings",
         title: "Progreso anual",
+        url: "/dashboard/annual-folders/rankings",
         icon: Trophy,
-        subItems: [
-          { id: "annual-folders-rankings", title: "Clubes", url: "/dashboard/annual-folders/rankings", icon: Trophy, activeMatch: "prefix" },
-          { id: "annual-folders-ranking-config", title: "Configuración", url: "/dashboard/annual-folders/ranking-config", icon: Settings2, activeMatch: "prefix" },
-        ],
+        activeMatch: "prefix",
+        // Budget forms and the old paths that redirect into the tabs.
+        matchPaths: ["/dashboard/annual-folders/ranking-config", "/dashboard/section-rankings"],
       },
-      { id: "section-rankings", title: "Progreso por sección", url: "/dashboard/section-rankings", icon: BarChart3, activeMatch: "prefix" },
       {
         // Mensual, trimestral and anual are tabs of one page; territory roles see their scope there.
         id: "reports-list",

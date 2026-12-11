@@ -8,10 +8,9 @@ describe("development deployment entrypoints", () => {
   it("keeps every route dependency required by the development panel", () => {
     const requiredModules = [
       "components/catalogs/catalog-crud-page.tsx",
-      "components/annual-rankings/annual-ranking-breakdown-view.tsx",
+      "components/annual-rankings/club-progress-page.tsx",
       "lib/api/analytics.ts",
       "lib/catalogs/actions.ts",
-      "lib/api/member-rankings.ts",
       "lib/ui/app-alerts.ts",
       "lib/ui/app-alert-params.ts",
     ];

@@ -1,14 +1,11 @@
 "use client";
 
 import Link from "next/link";
-import { AlertCircle, Key, MapPin, ServerOff } from "lucide-react";
+import { AlertCircle, Info, Key, MapPin, ServerOff, ShieldAlert, Clock, SearchX } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { isScopeMissingError, type ApiErrorInfo } from "@/lib/api/error-code";
 import { EmptyState } from "@/components/shared/empty-state";
-import { StatusBadge } from "@/components/ui/status-badge";
 import { Button } from "@/components/ui/button";
-import { PageHeader } from "@/components/shared/page-header";
-import { EndpointErrorBanner } from "@/components/shared/endpoint-error-banner";
 import { RefreshButton } from "@/components/shared/refresh-button";
 
 type ErrorKind =
@@ -28,86 +25,57 @@ function classifyError(error: ApiErrorInfo): ErrorKind {
   return "server";
 }
 
+const KIND_ICON = {
+  auth: Key,
+  forbidden: ShieldAlert,
+  "bad-request": AlertCircle,
+  "not-found": SearchX,
+  "rate-limited": Clock,
+  server: ServerOff,
+} as const;
+
+const KIND_DESCRIPTION = {
+  auth: "authDescription",
+  forbidden: "forbiddenDescription",
+  "bad-request": "badRequestDescription",
+  "not-found": "notFoundDescription",
+  "rate-limited": "rateLimitedDescription",
+  server: "serverDescription",
+} as const;
+
 interface OperationsDashboardErrorProps {
   /** Built with `toApiErrorInfo`: an ApiError instance loses its status as a prop. */
   error: ApiErrorInfo;
 }
 
+/**
+ * Inicio when the dashboard read fails (the page renders the «Inicio» header
+ * above). A missing scope is a setup gap, not a failure: it explains how to get
+ * one. Any other failure says what happened, offers a retry and reminds that
+ * the queues stay in the side menu.
+ */
 export function OperationsDashboardError({ error }: OperationsDashboardErrorProps) {
   const t = useTranslations("dashboardHub.operations.errors");
-  const kind = classifyError(error);
+  const tHome = useTranslations("dashboardHub.home.error");
 
   if (isScopeMissingError(error)) {
     return (
-      <div className="space-y-6">
-        <PageHeader title={t("title")} />
-        <EmptyState
-          icon={MapPin}
-          title={t("scopeMissingTitle")}
-          description={t("scopeMissingDescription")}
-        />
-      </div>
+      <EmptyState icon={MapPin} title={t("scopeMissingTitle")} description={t("scopeMissingDescription")} />
     );
   }
 
-  if (kind === "forbidden") {
-    return (
-      <div className="space-y-6">
-        <PageHeader title={t("title")} description={t("forbiddenDescription")} />
-        <EndpointErrorBanner state="forbidden" detail={error.message} action={<RefreshButton />} />
-      </div>
-    );
-  }
-
-  if (kind === "not-found") {
-    return (
-      <div className="space-y-6">
-        <PageHeader title={t("title")} description={t("notFoundDescription")} />
-        <EndpointErrorBanner state="missing" detail={error.message} action={<RefreshButton />} />
-      </div>
-    );
-  }
-
-  if (kind === "rate-limited") {
-    return (
-      <div className="space-y-6">
-        <PageHeader title={t("title")} description={t("rateLimitedDescription")} />
-        <EndpointErrorBanner state="rate-limited" detail={error.message} action={<RefreshButton />} />
-      </div>
-    );
-  }
-
-  const icon = kind === "auth" ? Key : kind === "bad-request" ? AlertCircle : ServerOff;
-
-  const Icon = icon;
-  const titleKey =
-    kind === "auth"
-      ? "authTitle"
-      : kind === "bad-request"
-        ? "badRequestTitle"
-        : "serverTitle";
-  const descriptionKey =
-    kind === "auth"
-      ? "authDescription"
-      : kind === "bad-request"
-        ? "badRequestDescription"
-        : "serverDescription";
+  const kind = classifyError(error);
+  const Icon = KIND_ICON[kind];
 
   return (
-    <div className="space-y-6">
-      <PageHeader title={t("title")} description={t(descriptionKey)} />
-      <div className="rounded-lg border border-destructive/30 bg-destructive/5 p-4">
+    <div className="space-y-3">
+      <section role="alert" className="rounded-2xl border bg-card p-5 sm:p-6">
         <div className="flex items-start gap-3">
-          <Icon className="mt-0.5 size-5 text-destructive" aria-hidden />
-          <div className="flex-1 space-y-2">
-            <div className="flex items-center gap-2">
-              <StatusBadge
-                intent="destructive"
-                label={t(titleKey)}
-                icon={kind === "auth" ? Key : kind === "server" ? ServerOff : undefined}
-              />
-            </div>
-            <p className="text-sm text-muted-foreground">{error.message}</p>
+          <Icon className="mt-0.5 size-5 shrink-0 text-destructive" aria-hidden />
+          <div className="min-w-0 flex-1 space-y-2">
+            <h2 className="text-base font-semibold tracking-tight text-foreground">{tHome("title")}</h2>
+            <p className="text-sm text-muted-foreground">{t(KIND_DESCRIPTION[kind])}</p>
+            {error.message ? <p className="text-xs text-muted-foreground/80">{error.message}</p> : null}
             {kind === "auth" ? (
               <Button variant="outline" size="sm" asChild>
                 <Link href="/login">{t("goToLogin")}</Link>
@@ -117,7 +85,11 @@ export function OperationsDashboardError({ error }: OperationsDashboardErrorProp
             )}
           </div>
         </div>
-      </div>
+      </section>
+      <p className="flex items-start gap-2 text-sm text-muted-foreground">
+        <Info className="mt-0.5 size-4 shrink-0" aria-hidden />
+        {tHome("note")}
+      </p>
     </div>
   );
 }

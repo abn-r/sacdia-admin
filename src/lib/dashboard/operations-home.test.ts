@@ -4,7 +4,7 @@ import type {
   OperationsDashboardChild,
   OperationsDashboardScope,
 } from "@/lib/api/operations-dashboard";
-import type { AuthUser } from "@/lib/auth/types";
+import { buildAuthUser } from "@/lib/auth/testing/auth-user-fixture";
 
 vi.mock("@/lib/auth/require-page-access", () => ({
   canAccessDashboardPath: vi.fn(),
@@ -12,34 +12,30 @@ vi.mock("@/lib/auth/require-page-access", () => ({
 
 import { canAccessDashboardPath } from "@/lib/auth/require-page-access";
 import {
-  attentionTotal,
-  buildWorkQueue,
   childGap,
+  clubHomeState,
   clubTypeColor,
+  firstAccessibleHref,
   groupClassesByClubType,
-  homeFinding,
-  homeSectionOrder,
-  hrefPath,
-  OPERATIONS_QUEUE_HREFS,
-  progressTone,
+  homeLayoutKind,
   rankChildrenByGap,
+  rankClubs,
   resolveHomeMode,
-  visibleWorkQueue,
 } from "@/lib/dashboard/operations-home";
 
 const mockCanAccess = vi.mocked(canAccessDashboardPath);
 
 function metrics(
   overrides: {
-    queues?: Partial<DashboardMetrics["queues"]>;
     reports?: Partial<DashboardMetrics["monthly_reports"]>;
     nonOperational?: number;
+    operational?: number;
   } = {},
 ): DashboardMetrics {
   return {
     administrative_clubs: { total: 2, active: 2, inactive: 0 },
     operations: {
-      operational_clubs: 1,
+      operational_clubs: overrides.operational ?? 1,
       non_operational_clubs: overrides.nonOperational ?? 0,
       operational_sections: 2,
       operational_rate_pct: 50,
@@ -75,7 +71,6 @@ function metrics(
       class_validations_pending: 0,
       honors_review_pending: 0,
       annual_folders_pending_union: 0,
-      ...overrides.queues,
     },
   };
 }
@@ -95,7 +90,6 @@ const scope = (level: OperationsDashboardScope["level"]): OperationsDashboardSco
   path: [],
 });
 
-const user = {} as AuthUser;
 
 beforeEach(() => {
   mockCanAccess.mockReset();
@@ -127,87 +121,104 @@ describe("resolveHomeMode", () => {
 });
 
 describe("childGap", () => {
-  it("counts missing reports only when a reporting month exists", () => {
-    const lagging = child(1, "A", { reports: { missing_sections: 3 } });
-    expect(childGap(lagging, true)).toMatchObject({ missingSections: 3, hasGap: true });
-    expect(childGap(lagging, false)).toMatchObject({ missingSections: 0, hasGap: false });
-  });
-
-  it("treats unavailable honors review as zero in the pending total", () => {
-    const value = child(1, "A", {
-      queues: { transfers_pending: 2, honors_review_pending: null, role_assignments_pending: 1 },
+  it("flags report coverage under 85 % only when a reporting month exists", () => {
+    const lagging = child(1, "Campo Valle Alto", { reports: { coverage_pct: 84.4, missing_sections: 5 } });
+    expect(childGap(lagging, true)).toEqual({
+      hasGap: true,
+      noClubs: false,
+      reasons: [{ kind: "reports", coveragePct: 84.4 }],
     });
-    expect(childGap(value, true).pendingTotal).toBe(3);
+    expect(childGap(lagging, false).hasGap).toBe(false);
   });
 
-  it("flags non-operational clubs as a gap", () => {
-    expect(childGap(child(1, "A", { nonOperational: 1 }), true).hasGap).toBe(true);
+  it("does not flag a child at the target", () => {
+    expect(childGap(child(1, "A", { reports: { coverage_pct: 85, missing_sections: 1 } }), true).hasGap).toBe(false);
+  });
+
+  it("flags more than 10 % of clubs not operating", () => {
+    expect(childGap(child(1, "A", { operational: 14, nonOperational: 3 }), true).reasons).toEqual([
+      { kind: "nonOperational", count: 3 },
+    ]);
+    expect(childGap(child(1, "A", { operational: 9, nonOperational: 1 }), true).hasGap).toBe(false);
+  });
+});
+
+describe("children without clubs", () => {
+  it("are neither a gap nor up to date, and go last", () => {
+    const empty = child(4, "Campo Arenal", { operational: 0, nonOperational: 0, reports: { coverage_pct: null, expected_sections: 0, submitted_sections: 0 } });
+    expect(childGap(empty, true)).toEqual({ reasons: [], hasGap: false, noClubs: true });
+
+    const ranked = rankChildrenByGap(
+      [empty, child(1, "Campo Los Pinos", { reports: { coverage_pct: 100 } }), child(2, "Campo Valle Alto", { reports: { coverage_pct: 80 } })],
+      true,
+    );
+    expect(ranked.map((row) => row.child.name)).toEqual(["Campo Valle Alto", "Campo Los Pinos", "Campo Arenal"]);
   });
 });
 
 describe("rankChildrenByGap", () => {
-  it("orders by gap, missing reports, non-operational, pending, then name", () => {
+  it("puts children with more reasons first, then the lowest coverage, then the name", () => {
     const ranked = rankChildrenByGap(
       [
-        child(1, "Sin brecha B", { queues: { transfers_pending: 9 } }),
-        child(2, "Pocos faltantes", { reports: { missing_sections: 1 } }),
-        child(3, "Muchos faltantes", { reports: { missing_sections: 5 } }),
-        child(4, "Sin brecha A"),
-        child(5, "No operativo", { nonOperational: 2 }),
-        child(6, "Pocos faltantes con pendientes", {
-          reports: { missing_sections: 1 },
-          queues: { role_assignments_pending: 4 },
-        }),
+        child(1, "Campo Los Pinos", { reports: { coverage_pct: 100 } }),
+        child(2, "Campo Valle Alto", { reports: { coverage_pct: 84.4 } }),
+        child(3, "Campo Río Claro", { reports: { coverage_pct: 96.7 } }),
+        child(4, "Campo Sierra Verde", { reports: { coverage_pct: 70 }, operational: 14, nonOperational: 3 }),
+        child(5, "Campo Meseta Sur", { reports: { coverage_pct: 96.7 } }),
       ],
       true,
     );
 
     expect(ranked.map((row) => row.child.name)).toEqual([
-      "Muchos faltantes",
-      "Pocos faltantes con pendientes",
-      "Pocos faltantes",
-      "No operativo",
-      "Sin brecha B",
-      "Sin brecha A",
+      "Campo Sierra Verde",
+      "Campo Valle Alto",
+      "Campo Meseta Sur",
+      "Campo Río Claro",
+      "Campo Los Pinos",
     ]);
   });
 });
 
-describe("progressTone", () => {
-  it("maps coverage to destructive, warning and success thresholds", () => {
-    expect(progressTone(0)).toBe("destructive");
-    expect(progressTone(49.9)).toBe("destructive");
-    expect(progressTone(50)).toBe("warning");
-    expect(progressTone(79.99)).toBe("warning");
-    expect(progressTone(80)).toBe("neutral");
-    expect(progressTone(100)).toBe("neutral");
+describe("clubs on Inicio", () => {
+  it("reads a club that does not operate before its reports", () => {
+    expect(clubHomeState(child(1, "Club Betel", { operational: 0, nonOperational: 1 }), true)).toBe("nonOperational");
+    expect(clubHomeState(child(2, "Club Lucero", { reports: { missing_sections: 1 } }), true)).toBe("missingReport");
+    expect(clubHomeState(child(2, "Club Lucero", { reports: { missing_sections: 1 } }), false)).toBe("ok");
+    expect(clubHomeState(child(3, "Club Orión"), true)).toBe("ok");
   });
 
-  it("has no tone without a value", () => {
-    expect(progressTone(null)).toBe("none");
-    expect(progressTone(undefined)).toBe("none");
-  });
-});
-
-describe("homeSectionOrder", () => {
-  it("puts the attention queue first in dispatch mode", () => {
-    expect(homeSectionOrder("dispatch")).toEqual(["attention", "breakdown"]);
-  });
-
-  it("puts the territorial breakdown first in supervision mode", () => {
-    expect(homeSectionOrder("supervise")).toEqual(["breakdown", "attention"]);
+  it("orders clubs that owe reports first, then the ones that do not operate", () => {
+    const ranked = rankClubs(
+      [
+        child(1, "Club Orión"),
+        child(2, "Club Betel", { operational: 0, nonOperational: 1 }),
+        child(3, "Club Lucero", { reports: { missing_sections: 1 } }),
+        child(4, "Club Peregrinos", { reports: { missing_sections: 2 } }),
+      ],
+      true,
+    );
+    expect(ranked.map((row) => row.club.name)).toEqual(["Club Peregrinos", "Club Lucero", "Club Betel", "Club Orión"]);
   });
 });
 
-describe("attentionTotal", () => {
-  it("adds every visible queue count", () => {
-    expect(
-      attentionTotal([
-        { id: "roles", count: 2, href: "/a" },
-        { id: "folders", count: 5, href: "/b" },
-      ]),
-    ).toBe(7);
-    expect(attentionTotal([])).toBe(0);
+describe("homeLayoutKind", () => {
+  it("gives the pastor his own Inicio", () => {
+    expect(homeLayoutKind(buildAuthUser({ roles: ["pastor"], permissions: ["dashboard:read"] }))).toBe("pastor");
+  });
+
+  it("dispatches for a field and supervises for wider territories", () => {
+    expect(homeLayoutKind(buildAuthUser({ roles: ["director-lf"] }))).toBe("dispatch");
+    expect(homeLayoutKind(buildAuthUser({ roles: ["director-union"] }))).toBe("supervise");
+    expect(homeLayoutKind(buildAuthUser({ roles: ["super-admin"] }))).toBe("supervise");
+  });
+});
+
+describe("firstAccessibleHref", () => {
+  it("checks the path without its query", () => {
+    mockCanAccess.mockImplementation((_user, path) => path === "/dashboard/clubs/validations");
+    expect(firstAccessibleHref(buildAuthUser({ roles: ["director-lf"] }), ["/dashboard/x", "/dashboard/clubs/validations?tab=honors"])).toBe(
+      "/dashboard/clubs/validations?tab=honors",
+    );
   });
 });
 
@@ -249,76 +260,5 @@ describe("class formation grouping", () => {
       ["Otro club", 1, "var(--chart-1)"],
     ]);
     expect(groups[0]?.items.map((row) => row.class_id)).toEqual([1, 3]);
-  });
-});
-
-describe("work queue", () => {
-  it("keeps only pending queues and sorts by count", () => {
-    const queue = buildWorkQueue(
-      metrics({
-        queues: {
-          transfers_pending: 1,
-          class_validations_pending: 4,
-          honors_review_pending: 3,
-        },
-      }),
-    );
-
-    expect(queue.map((item) => item.id)).toEqual(["classes", "honors", "transfers"]);
-    expect(queue[0]?.href).toContain("/dashboard/clubs/validations");
-  });
-
-  it("drops unavailable honors review instead of coercing to zero", () => {
-    const queue = buildWorkQueue(
-      metrics({ queues: { honors_review_pending: null, transfers_pending: 2 } }),
-    );
-    expect(queue.map((item) => item.id)).toEqual(["transfers"]);
-  });
-
-  it("shows only queues the user can open", () => {
-    mockCanAccess.mockImplementation((_user, path) => path !== "/dashboard/annual-folders/evaluate");
-
-    const queue = visibleWorkQueue(
-      metrics({ queues: { annual_folders_pending_union: 7, transfers_pending: 1 } }),
-      user,
-    );
-
-    expect(queue.map((item) => item.id)).toEqual(["transfers"]);
-    expect(mockCanAccess).toHaveBeenCalledWith(user, "/dashboard/annual-folders/evaluate");
-  });
-
-  it("strips query strings for access checks", () => {
-    expect(hrefPath("/dashboard/clubs/validations?tab=honors")).toBe(
-      "/dashboard/clubs/validations",
-    );
-  });
-
-  it("sends the class queue to class section evidence", () => {
-    expect(OPERATIONS_QUEUE_HREFS.classes).toBe("/dashboard/clubs/validations?tab=sections");
-  });
-});
-
-describe("homeFinding", () => {
-  const items = [
-    { id: "roles" as const, count: 5, href: OPERATIONS_QUEUE_HREFS.roles },
-    { id: "transfers" as const, count: 2, href: OPERATIONS_QUEUE_HREFS.transfers },
-  ];
-  const ranked = rankChildrenByGap(
-    [child(1, "A", { reports: { missing_sections: 2 } }), child(2, "B")],
-    true,
-  );
-
-  it("dispatch leads with the pending work and its longest queue", () => {
-    expect(homeFinding("dispatch", items, ranked)).toEqual({ kind: "queue", total: 7, top: items[0] });
-  });
-
-  it("supervise leads with the territories that have gaps", () => {
-    expect(homeFinding("supervise", items, ranked)).toEqual({ kind: "gaps", count: 1 });
-  });
-
-  it("falls back to the other finding, then to clear", () => {
-    expect(homeFinding("dispatch", [], ranked)).toEqual({ kind: "gaps", count: 1 });
-    expect(homeFinding("supervise", items, [])).toEqual({ kind: "queue", total: 7, top: items[0] });
-    expect(homeFinding("dispatch", [], rankChildrenByGap([child(2, "B")], true))).toEqual({ kind: "clear" });
   });
 });

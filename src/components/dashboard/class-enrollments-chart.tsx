@@ -67,9 +67,12 @@ export function ClassEnrollmentsChart({
                     <li
                       key={`${item.club_type_id}-${item.class_id}`}
                       data-club-type={group.name}
-                      className="grid grid-cols-[minmax(0,7rem)_minmax(0,1fr)_2.5rem] items-center gap-3 text-sm sm:grid-cols-[minmax(0,10rem)_minmax(0,1fr)_3rem]"
+                      className="grid grid-cols-[minmax(0,1fr)_2.5rem] items-center gap-x-3 gap-y-1 text-sm sm:grid-cols-[minmax(0,10rem)_minmax(0,1fr)_3rem]"
                     >
-                      <span className="truncate text-muted-foreground">{item.class_name}</span>
+                      {/* Phones: full class name on its own line, bar and count under it. */}
+                      <span className="col-span-2 break-words text-muted-foreground sm:col-span-1">
+                        {item.class_name}
+                      </span>
                       <span aria-hidden className="h-2 overflow-hidden rounded-full bg-muted">
                         <span
                           data-slot="formation-bar"

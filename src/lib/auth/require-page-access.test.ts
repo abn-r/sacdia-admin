@@ -284,41 +284,40 @@ describe("canAccessDashboardPath for pastor-only users", () => {
   });
 });
 
-describe("canAccessDashboardPath for the member breakdown", () => {
-  const breakdown = "/dashboard/member-rankings/42/breakdown";
-
-  it("opens it with a member ranking read", () => {
+describe("canAccessDashboardPath for «Progreso anual» and its old paths", () => {
+  it("closes the deleted member breakdown even with a member ranking read", () => {
     expect(
       canAccessDashboardPath(
         buildUser(["director-lf"], ["member_rankings:read_lf"]),
-        breakdown,
-      ),
-    ).toBe(true);
-  });
-
-  it("blocks it without a member ranking read", () => {
-    expect(
-      canAccessDashboardPath(
-        buildUser(["director-lf"], ["section_rankings:read_lf"]),
-        breakdown,
+        "/dashboard/member-rankings/42/breakdown",
       ),
     ).toBe(false);
   });
-});
 
-describe("canAccessDashboardPath for union and division ranking reads", () => {
   it.each([
-    ["director-union", "section_rankings:read_union", "member_rankings:read_union"],
-    ["director-dia", "section_rankings:read_division", "member_rankings:read_division"],
-  ])("%s opens section rankings and the member breakdown", (role, section, member) => {
-    const user = buildUser([role], [section, member]);
+    ["director-union", "section_rankings:read_union"],
+    ["director-dia", "section_rankings:read_division"],
+  ])("%s still reaches the section paths that redirect into the tab", (role, section) => {
+    const user = buildUser([role], [section]);
     expect(canAccessDashboardPath(user, "/dashboard/section-rankings")).toBe(true);
-    expect(
-      canAccessDashboardPath(user, "/dashboard/section-rankings/7/members"),
-    ).toBe(true);
-    expect(
-      canAccessDashboardPath(user, "/dashboard/member-rankings/42/breakdown"),
-    ).toBe(true);
+    expect(canAccessDashboardPath(user, "/dashboard/section-rankings/7/members")).toBe(true);
+  });
+
+  it("keeps the budget routes reachable without a sidebar leaf", () => {
+    const user = buildUser(["director-union"], ["ranking_weights:read"]);
+    for (const path of [
+      "/dashboard/annual-folders/ranking-config",
+      "/dashboard/annual-folders/ranking-config/new",
+      "/dashboard/annual-folders/ranking-config/tiers",
+    ]) {
+      expect(canAccessDashboardPath(user, path), path).toBe(true);
+    }
+  });
+
+  it("opens the club page with the rankings read", () => {
+    const user = buildUser(["director-lf"], ["rankings:read"]);
+    expect(canAccessDashboardPath(user, "/dashboard/annual-folders/rankings/7")).toBe(true);
+    expect(canAccessDashboardPath(buildUser(["director-lf"], []), "/dashboard/annual-folders/rankings")).toBe(false);
   });
 });
 

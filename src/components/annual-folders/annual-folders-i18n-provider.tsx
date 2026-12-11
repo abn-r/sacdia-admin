@@ -9,7 +9,6 @@ const ANNUAL_FOLDERS_CLIENT_NAMESPACES = [
   "evaluation",
   "clubs",
   "evaluation",
-  "rankings",
   "scoring_categories",
   // Review queue kit (age, finding, sort) used by the evidence folder queue.
   "queues",

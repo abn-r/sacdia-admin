@@ -18,16 +18,11 @@ import {
   COORDINATION_MANAGE,
   ECCLESIASTICAL_YEARS_UPDATE,
   MEMBER_RANKING_WEIGHTS_READ,
-  MEMBER_RANKINGS_READ_CLUB,
-  MEMBER_RANKINGS_READ_DIVISION,
-  MEMBER_RANKINGS_READ_GLOBAL,
-  MEMBER_RANKINGS_READ_LF,
-  MEMBER_RANKINGS_READ_SECTION,
-  MEMBER_RANKINGS_READ_UNION,
   MOM_SUPERVISE,
   RANKING_WEIGHTS_READ,
   RANKING_WEIGHTS_WRITE,
   RANKINGS_READ,
+  RANKINGS_RECALCULATE,
   REPORTS_DOWNLOAD,
   REPORTS_READ,
   REPORTS_UPDATE,
@@ -312,7 +307,20 @@ export const clubsScreens: ScreenDefinition[] = [
       },
     ],
   },
-  viewOnlyScreen("annual-folders-rankings", { permissions: [RANKINGS_READ] }, { surfaces: ["admin", "app"] }),
+  {
+    ...viewOnlyScreen("annual-folders-rankings", { permissions: [RANKINGS_READ] }, { surfaces: ["admin", "app"] }),
+    capabilities: [
+      {
+        // POST annual-folders/rankings/recalculate is @GlobalRoles(admin,
+        // super_admin): a whole-system job. Admin surface only, so the app
+        // dump does not change.
+        id: "recalculate",
+        kind: "button",
+        surfaces: ["admin"],
+        gate: { permissions: [RANKINGS_RECALCULATE], roles: ["admin"] },
+      },
+    ],
+  },
   // Redirect routes, no longer sidebar leaves.
   viewOnlyScreen(
     "annual-folders-templates",
@@ -320,9 +328,13 @@ export const clubsScreens: ScreenDefinition[] = [
     { path: "/dashboard/annual-folders/templates" },
   ),
   {
-    ...viewOnlyScreen("annual-folders-ranking-config", {
-      permissions: [RANKING_WEIGHTS_READ, MEMBER_RANKING_WEIGHTS_READ],
-    }),
+    // Tab of «Progreso anual», no sidebar leaf: the path keeps the redirect,
+    // /new, /[id] and /tiers reachable.
+    ...viewOnlyScreen(
+      "annual-folders-ranking-config",
+      { permissions: [RANKING_WEIGHTS_READ, MEMBER_RANKING_WEIGHTS_READ] },
+      { path: "/dashboard/annual-folders/ranking-config" },
+    ),
     capabilities: [
       {
         // POST/PATCH/DELETE annual-ranking-configs: ranking_weights:write. The
@@ -347,8 +359,10 @@ export const clubsScreens: ScreenDefinition[] = [
     { path: "/dashboard/annual-folders/categories" },
   ),
 
-  {
-    ...viewOnlyScreen("section-rankings", {
+  // Tab «Secciones» of «Progreso anual»; the old path only redirects there.
+  viewOnlyScreen(
+    "section-rankings",
+    {
       permissions: [
         SECTION_RANKINGS_READ_CLUB,
         SECTION_RANKINGS_READ_LF,
@@ -356,28 +370,9 @@ export const clubsScreens: ScreenDefinition[] = [
         SECTION_RANKINGS_READ_DIVISION,
         SECTION_RANKINGS_READ_GLOBAL,
       ],
-    }),
-    capabilities: [
-      {
-        // Member breakdown opened from a section's member list. Not a sidebar
-        // leaf: without this route the path had no gate and failed closed.
-        // GET member-rankings/:enrollmentId/breakdown accepts these reads.
-        id: "member_breakdown",
-        kind: "route",
-        href: "/dashboard/member-rankings",
-        gate: {
-          permissions: [
-            MEMBER_RANKINGS_READ_SECTION,
-            MEMBER_RANKINGS_READ_CLUB,
-            MEMBER_RANKINGS_READ_LF,
-            MEMBER_RANKINGS_READ_UNION,
-            MEMBER_RANKINGS_READ_DIVISION,
-            MEMBER_RANKINGS_READ_GLOBAL,
-          ],
-        },
-      },
-    ],
-  },
+    },
+    { path: "/dashboard/section-rankings" },
+  ),
   viewOnlyScreen("member-of-month", { permissions: [MOM_SUPERVISE] }),
 
   viewOnlyScreen("reports-list", { permissions: [REPORTS_READ] }, { surfaces: ["admin", "app"] }),

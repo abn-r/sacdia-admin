@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 
-import { buildSectionMembersHref, buildSectionRankingLabel } from "./section-label";
+import * as sectionLabel from "./section-label";
+
+const { buildSectionRankingLabel } = sectionLabel;
 
 describe("buildSectionRankingLabel", () => {
   it("joins club and section", () => {
@@ -20,18 +22,6 @@ describe("buildSectionRankingLabel", () => {
   });
 });
 
-describe("buildSectionMembersHref", () => {
-  it("carries the year and the display names", () => {
-    expect(
-      buildSectionMembersHref(5, 3, { sectionName: "Guías Mayores", clubName: "Club Orión" }),
-    ).toBe(
-      "/dashboard/section-rankings/5/members?year_id=3&section_name=Gu%C3%ADas+Mayores&club_name=Club+Ori%C3%B3n",
-    );
-  });
-
-  it("omits names that are unknown", () => {
-    expect(buildSectionMembersHref(5, 3, {})).toBe(
-      "/dashboard/section-rankings/5/members?year_id=3",
-    );
-  });
+it("no longer builds a link to a per-member list", () => {
+  expect(sectionLabel).not.toHaveProperty("buildSectionMembersHref");
 });

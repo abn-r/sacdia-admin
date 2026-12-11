@@ -1,82 +1,62 @@
 "use client";
 
-import { useState } from "react";
-import { AlertTriangle } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
 import { toast } from "sonner";
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogMedia,
-  AlertDialogTitle,
-} from "@/components/ui/alert-dialog";
-import { deactivateAnnualRankingConfig } from "@/lib/api/annual-rankings";
-import type { AnnualRankingConfig } from "@/lib/api/annual-rankings";
 
-interface AnnualBudgetDeleteDialogProps {
+import { ConfirmDialog } from "@/components/shared/confirm-dialog";
+import { deactivateAnnualRankingConfig, type AnnualRankingConfig } from "@/lib/api/annual-rankings";
+
+export type AnnualBudgetDeleteDialogProps = {
   config: AnnualRankingConfig | null;
-  scopeLabel: string;
+  /** Union or field that owns the budget. */
+  scopeName: string;
+  clubTypeName: string;
+  yearName: string;
+  /** Fields whose clubs use this budget today. */
+  fieldsUsing: number;
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  onDeleted: () => void;
-}
+};
 
+/** Says who loses the budget (how many fields) before it goes away. */
 export function AnnualBudgetDeleteDialog({
   config,
-  scopeLabel,
+  scopeName,
+  clubTypeName,
+  yearName,
+  fieldsUsing,
   open,
   onOpenChange,
-  onDeleted,
 }: AnnualBudgetDeleteDialogProps) {
-  const [loading, setLoading] = useState(false);
+  const t = useTranslations("evaluation.progress.annual.config");
+  const router = useRouter();
 
   async function handleConfirm() {
     if (!config) return;
-
-    setLoading(true);
     try {
       await deactivateAnnualRankingConfig(config.annual_ranking_config_id);
-      toast.success("Configuración eliminada correctamente");
-      onDeleted();
     } catch (error) {
-      const message =
-        error instanceof Error ? error.message : "No se pudo eliminar";
-      toast.error(message);
-    } finally {
-      setLoading(false);
+      throw new Error(error instanceof Error && error.message ? error.message : t("deleteFailed"));
     }
+    toast.success(t("deleted"));
+    router.refresh();
   }
 
   return (
-    <AlertDialog open={open} onOpenChange={onOpenChange}>
-      <AlertDialogContent>
-        <AlertDialogHeader>
-          <AlertDialogMedia className="bg-destructive/10">
-            <AlertTriangle className="size-5 text-destructive" />
-          </AlertDialogMedia>
-          <AlertDialogTitle>¿Eliminar configuración?</AlertDialogTitle>
-          <AlertDialogDescription>
-            Estás a punto de eliminar la configuración de presupuesto para{" "}
-            <strong className="text-foreground">{scopeLabel}</strong>. El
-            registro dejará de estar disponible, pero no se borrará el historial
-            de forma permanente.
-          </AlertDialogDescription>
-        </AlertDialogHeader>
-        <AlertDialogFooter>
-          <AlertDialogCancel disabled={loading}>Cancelar</AlertDialogCancel>
-          <AlertDialogAction
-            variant="destructive-solid"
-            onClick={handleConfirm}
-            loading={loading}
-          >
-            {loading ? "Procesando..." : "Eliminar"}
-          </AlertDialogAction>
-        </AlertDialogFooter>
-      </AlertDialogContent>
-    </AlertDialog>
+    <ConfirmDialog
+      open={open}
+      onOpenChange={onOpenChange}
+      tone="destructive"
+      title={t("deleteTitle", { type: clubTypeName, year: yearName })}
+      description={t("deleteDescription", {
+        scope: scopeName,
+        fields: fieldsUsing,
+        type: clubTypeName,
+        year: yearName,
+      })}
+      confirmLabel={t("deleteConfirm")}
+      onConfirm={handleConfirm}
+    />
   );
 }

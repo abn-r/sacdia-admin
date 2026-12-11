@@ -2,7 +2,6 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 import { ApiError } from "@/lib/api/client";
 import {
   buildDashboardHref,
-  buildDashboardV2Href,
   buildDrillDownQuery,
   buildResetScopeQuery,
   fetchOperationsDashboard,
@@ -277,13 +276,6 @@ describe("buildDashboardHref", () => {
   it("builds dashboard path with query string", () => {
     expect(buildDashboardHref({ local_field_id: 7 })).toBe("/dashboard?local_field_id=7");
     expect(buildDashboardHref({})).toBe("/dashboard");
-  });
-});
-
-describe("buildDashboardV2Href", () => {
-  it("builds v2 dashboard path with query string", () => {
-    expect(buildDashboardV2Href({ union_id: 4 })).toBe("/dashboard/v2?union_id=4");
-    expect(buildDashboardV2Href({})).toBe("/dashboard/v2");
   });
 });
 

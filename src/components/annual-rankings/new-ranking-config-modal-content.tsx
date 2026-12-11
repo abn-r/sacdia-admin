@@ -6,9 +6,18 @@ import type { RankingConfigPageData } from "@/lib/annual-rankings/load-ranking-c
 
 /**
  * Body of the "new ranking config" modal: load error or setup gap replace the
- * form (same gating as the former full page); otherwise the two-step form.
+ * form (same gating as the former full page); otherwise the three-step form.
  */
-export function NewRankingConfigModalContent({ data }: { data: RankingConfigPageData }) {
+export function NewRankingConfigModalContent({
+  data,
+  initialClubTypeId,
+  initialYearId,
+}: {
+  data: RankingConfigPageData;
+  /** Filters of «Progreso anual» the user came from. */
+  initialClubTypeId?: number;
+  initialYearId?: number;
+}) {
   if (data.loadError) {
     return (
       <FormModalBody>
@@ -28,6 +37,10 @@ export function NewRankingConfigModalContent({ data }: { data: RankingConfigPage
   return (
     <AnnualBudgetConfigForm
       mode="create"
+      configs={data.configs}
+      tiers={data.tiers}
+      initialClubTypeId={initialClubTypeId}
+      initialYearId={initialYearId}
       unions={data.unions}
       localFields={data.localFields}
       clubTypes={data.clubTypes}

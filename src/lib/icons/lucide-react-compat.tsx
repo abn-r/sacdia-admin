@@ -45,6 +45,7 @@ import {
   DashboardSquare01Icon as __Huge_DashboardSquare01Icon,
   Database01Icon as __Huge_Database01Icon,
   Delete02Icon as __Huge_Delete02Icon,
+  Diamond01Icon as __Huge_Diamond01Icon,
   DirectionLeft01Icon as __Huge_DirectionLeft01Icon,
   DollarSignIcon as __Huge_DollarSignIcon,
   DownloadIcon as __Huge_DownloadIcon,
@@ -76,6 +77,7 @@ import {
   Mail01Icon as __Huge_Mail01Icon,
   MailValidationIcon as __Huge_MailValidationIcon,
   MapPinIcon as __Huge_MapPinIcon,
+  Medal01Icon as __Huge_Medal01Icon,
   MinusPlusCircle01Icon as __Huge_MinusPlusCircle01Icon,
   MinusSignCircleIcon as __Huge_MinusSignCircleIcon,
   Money01Icon as __Huge_Money01Icon,
@@ -100,7 +102,6 @@ import {
   Search01Icon as __Huge_Search01Icon,
   SearchRemoveIcon as __Huge_SearchRemoveIcon,
   SentIcon as __Huge_SentIcon,
-  Settings01Icon as __Huge_Settings01Icon,
   Settings02Icon as __Huge_Settings02Icon,
   Shield01Icon as __Huge_Shield01Icon,
   ShieldEnergyIcon as __Huge_ShieldEnergyIcon,
@@ -233,6 +234,7 @@ const ICONS = {
   DashboardSquare01Icon: __Huge_DashboardSquare01Icon,
   Database01Icon: __Huge_Database01Icon,
   Delete02Icon: __Huge_Delete02Icon,
+  Diamond01Icon: __Huge_Diamond01Icon,
   DirectionLeft01Icon: __Huge_DirectionLeft01Icon,
   DollarSignIcon: __Huge_DollarSignIcon,
   DownloadIcon: __Huge_DownloadIcon,
@@ -264,6 +266,7 @@ const ICONS = {
   Mail01Icon: __Huge_Mail01Icon,
   MailValidationIcon: __Huge_MailValidationIcon,
   MapPinIcon: __Huge_MapPinIcon,
+  Medal01Icon: __Huge_Medal01Icon,
   MinusPlusCircle01Icon: __Huge_MinusPlusCircle01Icon,
   MinusSignCircleIcon: __Huge_MinusSignCircleIcon,
   Money01Icon: __Huge_Money01Icon,
@@ -288,7 +291,6 @@ const ICONS = {
   Search01Icon: __Huge_Search01Icon,
   SearchRemoveIcon: __Huge_SearchRemoveIcon,
   SentIcon: __Huge_SentIcon,
-  Settings01Icon: __Huge_Settings01Icon,
   Settings02Icon: __Huge_Settings02Icon,
   Shield01Icon: __Huge_Shield01Icon,
   ShieldEnergyIcon: __Huge_ShieldEnergyIcon,
@@ -373,6 +375,7 @@ export const Flag = createLucideIcon(ICONS.FlagIcon, "Flag");
 export const FolderOpen = createLucideIcon(ICONS.FolderOpenIcon, "FolderOpen");
 export const FolderPlus = createLucideIcon(ICONS.FolderAddIcon, "FolderPlus");
 export const FolderSearch = createLucideIcon(ICONS.FolderSearchIcon, "FolderSearch");
+export const Gem = createLucideIcon(ICONS.Diamond01Icon, "Gem");
 export const Globe = createLucideIcon(ICONS.GlobeIcon, "Globe");
 export const GraduationCap = createLucideIcon(ICONS.GraduationCapIcon, "GraduationCap");
 export const Grid3X3 = createLucideIcon(ICONS.GridIcon, "Grid3X3");
@@ -396,6 +399,7 @@ export const LogOut = createLucideIcon(ICONS.Logout01Icon, "LogOut");
 export const Mail = createLucideIcon(ICONS.Mail01Icon, "Mail");
 export const MailCheck = createLucideIcon(ICONS.MailValidationIcon, "MailCheck");
 export const MapPin = createLucideIcon(ICONS.MapPinIcon, "MapPin");
+export const Medal = createLucideIcon(ICONS.Medal01Icon, "Medal");
 export const Minus = createLucideIcon(ICONS.AlarmClockMinusIcon, "Minus");
 export const MinusCircle = createLucideIcon(ICONS.MinusSignCircleIcon, "MinusCircle");
 export const Monitor = createLucideIcon(ICONS.ComputerIcon, "Monitor");
@@ -425,7 +429,6 @@ export const Search = createLucideIcon(ICONS.Search01Icon, "Search");
 export const SearchX = createLucideIcon(ICONS.SearchRemoveIcon, "SearchX");
 export const Send = createLucideIcon(ICONS.SentIcon, "Send");
 export const ServerOff = createLucideIcon(ICONS.Database01Icon, "ServerOff");
-export const Settings = createLucideIcon(ICONS.Settings01Icon, "Settings");
 export const Settings2 = createLucideIcon(ICONS.Settings02Icon, "Settings2");
 export const Shield = createLucideIcon(ICONS.Shield01Icon, "Shield");
 export const ShieldAlert = createLucideIcon(ICONS.ShieldEnergyIcon, "ShieldAlert");
