@@ -25,6 +25,7 @@ import {
 import {
   Form,
   FormControl,
+  FormDescription,
   FormField,
   FormItem,
   FormLabel,
@@ -36,7 +37,6 @@ import {
   createInventoryItem,
   updateInventoryItem,
   DEFAULT_INVENTORY_CONDITION,
-  INSTANCE_TYPE_LABELS,
   INVENTORY_CONDITIONS,
 } from "@/lib/api/inventory";
 import type {
@@ -46,6 +46,7 @@ import type {
   InstanceType,
   UpdateInventoryPayload,
 } from "@/lib/api/inventory";
+import { describeInventoryError } from "@/lib/inventory/errors";
 
 // ─── Schema factory ───────────────────────────────────────────────────────────
 
@@ -225,6 +226,8 @@ interface DetailTextFieldProps {
   label: string;
   placeholder?: string;
   type?: "text" | "date" | "number";
+  /** Short help under the field (e.g. the value is per piece). */
+  hint?: string;
   className?: string;
 }
 
@@ -234,6 +237,7 @@ function DetailTextField({
   label,
   placeholder,
   type = "text",
+  hint,
   className,
 }: DetailTextFieldProps) {
   return (
@@ -251,6 +255,7 @@ function DetailTextField({
               {...field}
             />
           </FormControl>
+          {hint ? <FormDescription>{hint}</FormDescription> : null}
           <FormMessage />
         </FormItem>
       )}
@@ -264,6 +269,8 @@ export interface InventoryItemFormProps {
   /** Club section id: the inventory API calls it `clubId`. */
   clubId: number;
   instanceType: InstanceType;
+  /** Name of the section the new item goes to (club type name). */
+  sectionName?: string;
   categories: InventoryCategory[];
   item?: InventoryItem | null;
   /** Where Cancel / save return to when the form is not inside the route modal. */
@@ -275,6 +282,7 @@ export interface InventoryItemFormProps {
 export function InventoryItemForm({
   clubId,
   instanceType,
+  sectionName,
   categories,
   item,
   listHref,
@@ -282,6 +290,8 @@ export function InventoryItemForm({
   const isEdit = !!item;
   const { close, complete } = useFormModal(listHref);
   const t = useTranslations("inventory");
+  const tf = useTranslations("inventory.item.form");
+  const tErrors = useTranslations("inventory.club.errors");
   const tVal = useTranslations("inventory.validation");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [step, setStep] = useState<Step>("main");
@@ -305,7 +315,7 @@ export function InventoryItemForm({
           amount: values.amount,
           ...buildUpdateExtendedFields(values),
         });
-        toast.success(t("toasts.item_updated"));
+        toast.success(tf("updated", { name: values.name }));
       } else {
         await createInventoryItem(clubId, {
           name: values.name,
@@ -315,13 +325,11 @@ export function InventoryItemForm({
           ...buildCreateExtendedFields(values),
           instanceType,
         });
-        toast.success(t("toasts.item_created"));
+        toast.success(tf("created", { name: values.name }));
       }
       complete();
     } catch (err: unknown) {
-      const message =
-        err instanceof Error ? err.message : t("errors.save_item_failed");
-      toast.error(message);
+      toast.error(tErrors(describeInventoryError(err)));
     } finally {
       setIsSubmitting(false);
     }
@@ -342,11 +350,11 @@ export function InventoryItemForm({
 
   const submitLabel = isSubmitting
     ? isEdit
-      ? "Guardando..."
-      : "Creando..."
+      ? tf("saving")
+      : tf("creating")
     : isEdit
-      ? "Guardar cambios"
-      : "Crear ítem";
+      ? tf("save")
+      : tf("create");
 
   return (
     <Form {...form}>
@@ -369,7 +377,7 @@ export function InventoryItemForm({
                 render={({ field }) => (
                   <FormItem>
                     <FormLabel>
-                      Nombre{" "}
+                      {tf("name")}{" "}
                       <span aria-hidden="true" className="text-destructive">*</span>
                     </FormLabel>
                     <FormControl>
@@ -390,7 +398,7 @@ export function InventoryItemForm({
                 name="description"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Descripción</FormLabel>
+                    <FormLabel>{tf("description")}</FormLabel>
                     <FormControl>
                       <Textarea
                         placeholder={t("placeholders.description")}
@@ -410,7 +418,7 @@ export function InventoryItemForm({
                 render={({ field }) => (
                   <FormItem>
                     <FormLabel>
-                      Categoría{" "}
+                      {tf("category")}{" "}
                       <span aria-hidden="true" className="text-destructive">*</span>
                     </FormLabel>
                     <Select
@@ -434,7 +442,7 @@ export function InventoryItemForm({
                           ))
                         ) : (
                           <SelectItem value="0" disabled>
-                            No hay categorías disponibles
+                            {tf("noCategories")}
                           </SelectItem>
                         )}
                       </SelectContent>
@@ -451,7 +459,7 @@ export function InventoryItemForm({
                 render={({ field }) => (
                   <FormItem>
                     <FormLabel>
-                      Cantidad{" "}
+                      {tf("amount")}{" "}
                       <span aria-hidden="true" className="text-destructive">*</span>
                     </FormLabel>
                     <FormControl>
@@ -495,14 +503,14 @@ export function InventoryItemForm({
               />
 
               {/* Tipo de instancia (solo al crear, informativo) */}
-              {!isEdit && (
-                <div className="rounded-lg border border-border bg-muted/40 px-3 py-2.5 text-sm text-muted-foreground">
-                  Se agregará al inventario de{" "}
-                  <span className="font-medium text-foreground">
-                    {INSTANCE_TYPE_LABELS[instanceType]}
-                  </span>
-                </div>
-              )}
+              {!isEdit && sectionName ? (
+                <p className="text-sm text-muted-foreground">
+                  {tf.rich("addTo", {
+                    section: sectionName,
+                    b: (chunks) => <b className="font-medium text-foreground">{chunks}</b>,
+                  })}
+                </p>
+              ) : null}
             </div>
 
             {/* Paso 2: detalles adicionales (todos opcionales) */}
@@ -529,6 +537,7 @@ export function InventoryItemForm({
                   type="number"
                   label={t("form.estimated_value")}
                   placeholder={t("placeholders.estimated_value")}
+                  hint={tf("valueHint")}
                 />
                 <DetailTextField
                   control={form.control}
@@ -573,7 +582,7 @@ export function InventoryItemForm({
                     onClick={close}
                     disabled={isSubmitting}
                   >
-                    Cancelar
+                    {tf("cancel")}
                   </Button>
                   <Button
                     type="button"

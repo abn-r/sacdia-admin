@@ -8,11 +8,9 @@
  * the same frame so the rail follows the user across them.
  */
 
-export type ConfigurationRailGroupId = "local_field" | "investiture" | "evaluation" | "system";
+export type ConfigurationRailGroupId = "investiture" | "evaluation" | "system";
 
 export type ConfigurationRailItemId =
-  | "paymentMethods"
-  | "delivery"
   | "investitureWindow"
   | "districtPastors"
   | "evidenceTemplates"
@@ -37,13 +35,6 @@ export interface ConfigurationRailGroupDef {
 export const INVESTITURE_SETTINGS_URL = "/dashboard/configuration/investiture";
 
 export const CONFIGURATION_RAIL_GROUPS: readonly ConfigurationRailGroupDef[] = [
-  {
-    id: "local_field",
-    entries: [
-      { id: "paymentMethods", url: "/dashboard/configuration/local-field/payment-methods" },
-      { id: "delivery", url: "/dashboard/configuration/local-field/delivery" },
-    ],
-  },
   {
     id: "investiture",
     entries: [

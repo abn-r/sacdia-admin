@@ -1,12 +1,13 @@
 import { redirect } from "next/navigation";
+import { materialOrdersHref } from "@/lib/materials/routes";
 
 type SearchParams = Promise<Record<string, string | string[] | undefined>>;
 
-/** Comprobantes stopped being a separate queue: it is a tab of the one queue. */
+/** Comprobantes is the «Confirmar comprobante» step of «Te toca». */
 export default async function MaterialsReceiptsRedirectPage({ searchParams }: { searchParams: SearchParams }) {
   const raw = await searchParams;
-  const params = new URLSearchParams({ tab: "receipts" });
   const q = raw["q"];
-  if (typeof q === "string" && q) params.set("q", q);
-  redirect(`/dashboard/materials/inbox?${params.toString()}`);
+  redirect(
+    materialOrdersHref({ tab: "todo", step: "receipt", ...(typeof q === "string" && q ? { q } : {}) }),
+  );
 }

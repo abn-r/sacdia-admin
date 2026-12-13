@@ -25,8 +25,6 @@ import {
 import userEvent from "@testing-library/user-event";
 import { NextIntlClientProvider } from "next-intl";
 import messages from "../../../messages/es.json";
-import type { InventoryItem } from "@/lib/api/inventory";
-
 // ---------------------------------------------------------------------------
 // jsdom polyfills
 // ---------------------------------------------------------------------------
@@ -65,56 +63,54 @@ vi.mock("sonner", () => ({
   },
 }));
 
-import { DeleteInventoryDialog } from "@/components/inventory/delete-inventory-dialog";
+import { ApiError } from "@/lib/api/client";
+import { DeleteInventoryDialog, type DeleteInventoryTarget } from "@/components/inventory/delete-inventory-dialog";
 
 // ---------------------------------------------------------------------------
-// Fixtures
+// Fixtures (fictional: Club Orión)
 // ---------------------------------------------------------------------------
 
-const STUB_ITEM: InventoryItem = {
+const STUB_ITEM: DeleteInventoryTarget = {
   inventory_id: 33,
   name: "Tienda de campaña grande",
-  description: "Tienda 6 personas",
-  inventory_category_id: 1,
-  club_id: 10,
   amount: 2,
-  active: true,
+  value: 3000,
 };
 
-const t = messages.inventory;
-
-// ---------------------------------------------------------------------------
-// Render helper
-// ---------------------------------------------------------------------------
+const t = messages.inventory.delete;
+const tErrors = messages.inventory.club.errors;
 
 interface RenderOpts {
   open?: boolean;
-  item?: InventoryItem | null;
-  onSuccess?: ReturnType<typeof vi.fn>;
+  item?: DeleteInventoryTarget | null;
+  origin?: "row" | "sheet";
 }
 
 function renderDialog(opts: RenderOpts = {}) {
-  const { open = true, item = STUB_ITEM, onSuccess } = opts;
+  const { open = true, item = STUB_ITEM, origin = "row" } = opts;
   const onOpenChange = vi.fn();
-  const successCb = onSuccess ?? vi.fn();
-
+  const onSuccess = vi.fn();
   const utils = render(
     <NextIntlClientProvider locale="es" messages={messages}>
       <DeleteInventoryDialog
         open={open}
         onOpenChange={onOpenChange}
         item={item}
-        onSuccess={successCb}
+        clubName="Club Orión"
+        sectionName="Conquistadores"
+        origin={origin}
+        onSuccess={onSuccess}
       />
     </NextIntlClientProvider>,
   );
-
-  return { ...utils, onOpenChange, onSuccess: successCb };
+  return { ...utils, onOpenChange, onSuccess };
 }
 
-// ---------------------------------------------------------------------------
-// Tests
-// ---------------------------------------------------------------------------
+async function confirm() {
+  await act(async () => {
+    fireEvent.click(screen.getByRole("button", { name: t.confirm }));
+  });
+}
 
 describe("DeleteInventoryDialog", () => {
   beforeEach(() => {
@@ -126,161 +122,79 @@ describe("DeleteInventoryDialog", () => {
     cleanup();
   });
 
-  // ── 1. Renders title and buttons ─────────────────────────────────────────
-
-  it("renders title, cancel and confirm buttons when open", () => {
+  it("from a row: names the item and where it stops showing", () => {
     renderDialog();
+    expect(screen.getByRole("heading", { name: "¿Eliminar «Tienda de campaña grande»?" })).toBeInTheDocument();
+    expect(screen.getByText(/Deja de verse en el inventario de Club Orión · Conquistadores/)).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: t.cancel })).toBeInTheDocument();
+  });
 
+  it("from the sheet: says the pieces and value that stop counting", () => {
+    renderDialog({ origin: "sheet" });
     expect(
-      screen.getByRole("heading", { name: /¿eliminar ítem\?/i }),
+      screen.getByRole("heading", { name: "¿Eliminar «Tienda de campaña grande» del inventario?" }),
     ).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: /cancelar/i })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: /eliminar/i })).toBeInTheDocument();
+    expect(screen.getByText(/2 piezas y .*3,000\.00 de valor estimado/)).toBeInTheDocument();
   });
 
-  // ── 2. Shows item name in description ───────────────────────────────────
-
-  it("shows the item name in the description", () => {
-    renderDialog({ item: STUB_ITEM });
-
-    expect(screen.getByText(/Tienda de campaña grande/)).toBeInTheDocument();
-    expect(screen.getByText(/desactivará el ítem del inventario/i)).toBeInTheDocument();
+  it("from the sheet without a value: leaves the value out", () => {
+    renderDialog({ origin: "sheet", item: { ...STUB_ITEM, value: null } });
+    expect(screen.getByText(/2 piezas\. El historial se conserva\./)).toBeInTheDocument();
   });
 
-  // ── 3. Dialog not in DOM when closed ────────────────────────────────────
-
-  it("does not render dialog content when open=false", () => {
+  it("does not render content when closed", () => {
     renderDialog({ open: false });
-
-    expect(
-      screen.queryByRole("heading", { name: /¿eliminar ítem\?/i }),
-    ).not.toBeInTheDocument();
+    expect(screen.queryByRole("heading")).not.toBeInTheDocument();
   });
 
-  // ── 4. Null item — early return, no API call ─────────────────────────────
-
-  it("does not call deleteInventoryItem when item is null", async () => {
+  it("does not call the API without an item", async () => {
     renderDialog({ item: null });
-
-    const confirmBtn = screen.getByRole("button", { name: /eliminar/i });
-    await act(async () => {
-      fireEvent.click(confirmBtn);
-    });
-
+    await confirm();
     expect(mockDeleteInventoryItem).not.toHaveBeenCalled();
   });
 
-  // ── 5. Happy path — calls deleteInventoryItem with inventory_id ──────────
-
-  it("calls deleteInventoryItem with inventory_id, shows success toast, calls onSuccess and closes", async () => {
-    const { onOpenChange, onSuccess } = renderDialog({ item: STUB_ITEM });
-
-    const confirmBtn = screen.getByRole("button", { name: /eliminar/i });
-    await act(async () => {
-      fireEvent.click(confirmBtn);
-    });
-
-    await waitFor(() => {
-      expect(mockDeleteInventoryItem).toHaveBeenCalledWith(33);
-    });
-
-    expect(mockToastSuccess).toHaveBeenCalledWith(t.toasts.item_deleted);
+  it("deletes by inventory_id, toasts, closes and calls onSuccess", async () => {
+    const { onOpenChange, onSuccess } = renderDialog();
+    await confirm();
+    await waitFor(() => expect(mockDeleteInventoryItem).toHaveBeenCalledWith(33));
+    expect(mockToastSuccess).toHaveBeenCalledWith("Eliminaste Tienda de campaña grande del inventario.");
     expect(onSuccess).toHaveBeenCalledOnce();
     expect(onOpenChange).toHaveBeenCalledWith(false);
   });
 
-  // ── 6. Cancel does not call API ──────────────────────────────────────────
-
-  it("calls onOpenChange(false) and does NOT call deleteInventoryItem on cancel", async () => {
+  it("cancel closes without calling the API", async () => {
     const user = userEvent.setup();
     const { onOpenChange } = renderDialog();
-
-    await user.click(screen.getByRole("button", { name: /cancelar/i }));
-
+    await user.click(screen.getByRole("button", { name: t.cancel }));
     expect(onOpenChange).toHaveBeenCalledWith(false);
     expect(mockDeleteInventoryItem).not.toHaveBeenCalled();
   });
 
-  // ── 7. API error — shows error message from Error instance ───────────────
-
-  it("shows error toast from Error.message when deleteInventoryItem throws", async () => {
-    mockDeleteInventoryItem.mockRejectedValue(new Error("Item not found"));
-
-    const { onSuccess } = renderDialog();
-
-    const confirmBtn = screen.getByRole("button", { name: /eliminar/i });
-    await act(async () => {
-      fireEvent.click(confirmBtn);
-    });
-
-    await waitFor(() => {
-      expect(mockToastError).toHaveBeenCalledWith("Item not found");
-    });
-
-    expect(mockToastSuccess).not.toHaveBeenCalled();
-    expect(onSuccess).not.toHaveBeenCalled();
-  });
-
-  // ── 8. API error — falls back to i18n message for non-Error throws ───────
-
-  it("shows i18n fallback error toast when deleteInventoryItem throws a non-Error", async () => {
-    mockDeleteInventoryItem.mockRejectedValue({ code: "ECONNRESET" });
-
-    renderDialog();
-
-    const confirmBtn = screen.getByRole("button", { name: /eliminar/i });
-    await act(async () => {
-      fireEvent.click(confirmBtn);
-    });
-
-    await waitFor(() => {
-      expect(mockToastError).toHaveBeenCalledWith(t.errors.delete_failed);
-    });
-  });
-
-  // ── 9. In-flight state — buttons disabled while deleting ─────────────────
-
-  it("disables both buttons while deletion is in flight", async () => {
-    let resolveDelete!: () => void;
-    mockDeleteInventoryItem.mockReturnValue(
-      new Promise<unknown>((res) => {
-        resolveDelete = () => res({ ok: true });
-      }),
+  it("shows the territory read-only message inside the dialog on 403", async () => {
+    mockDeleteInventoryItem.mockRejectedValue(
+      new ApiError("Forbidden", 403, { code: "INVENTORY_TERRITORY_READ_ONLY" }),
     );
-
-    renderDialog();
-
-    const confirmBtn = screen.getByRole("button", { name: /eliminar/i });
-    await act(async () => {
-      fireEvent.click(confirmBtn);
-    });
-
-    await waitFor(() => {
-      expect(screen.getByRole("button", { name: /eliminando/i })).toBeDisabled();
-      expect(screen.getByRole("button", { name: /cancelar/i })).toBeDisabled();
-    });
-
-    await act(async () => {
-      resolveDelete();
-    });
+    const { onSuccess } = renderDialog();
+    await confirm();
+    expect(await screen.findByRole("alert")).toHaveTextContent(tErrors.territoryReadOnly);
+    expect(onSuccess).not.toHaveBeenCalled();
+    expect(mockToastSuccess).not.toHaveBeenCalled();
   });
 
-  // ── 10. onSuccess NOT called on error ────────────────────────────────────
+  it("shows the generic message for an unknown failure", async () => {
+    mockDeleteInventoryItem.mockRejectedValue("boom");
+    renderDialog();
+    await confirm();
+    expect(await screen.findByRole("alert")).toHaveTextContent(tErrors.generic);
+  });
 
-  it("does NOT call onSuccess when deleteInventoryItem fails", async () => {
-    mockDeleteInventoryItem.mockRejectedValue(new Error("Server error"));
-
-    const { onSuccess } = renderDialog();
-
-    const confirmBtn = screen.getByRole("button", { name: /eliminar/i });
-    await act(async () => {
-      fireEvent.click(confirmBtn);
-    });
-
-    await waitFor(() => {
-      expect(mockToastError).toHaveBeenCalled();
-    });
-
-    expect(onSuccess).not.toHaveBeenCalled();
+  it("disables both buttons while deleting", async () => {
+    let resolveDelete!: () => void;
+    mockDeleteInventoryItem.mockReturnValue(new Promise<unknown>((res) => (resolveDelete = () => res({ ok: true }))));
+    renderDialog();
+    await confirm();
+    expect(screen.getByRole("button", { name: t.deleting })).toBeDisabled();
+    expect(screen.getByRole("button", { name: t.cancel })).toBeDisabled();
+    await act(async () => resolveDelete());
   });
 });

@@ -61,14 +61,11 @@
         "emptyTitle": "No settings available",
         "emptyDescription": "Your account has no access to any configuration section.",
         "groups": {
-          "local_field": "Local field",
           "investiture": "Investitures and evidence",
           "evaluation": "Evaluation",
           "system": "System"
         },
         "items": {
-          "paymentMethods": "Payment methods",
-          "delivery": "Material delivery",
           "investitureWindow": "Investiture window",
           "districtPastors": "Pastors by district",
           "evidenceTemplates": "Evidence templates",
@@ -2801,35 +2798,6 @@
         "consolidated": {
           "description": "{year} · {clean, plural, one {# club up to date} other {# clubs up to date}}, {missing, plural, one {# with unrecorded months} other {# with unrecorded months}}."
         }
-      },
-      "inventory": {
-        "description": "{count, plural, =0 {No items in this section} one {# item} other {# items}} · {attention, plural, =0 {none in fair or poor condition} one {# in fair or poor condition} other {# in fair or poor condition}}.",
-        "pickSection": {
-          "title": "Pick a section of {club}",
-          "description": "This club has several sections. Pick one to see its inventory."
-        },
-        "sheet": {
-          "tabsLabel": "Detail and history",
-          "detail": "Detail",
-          "history": "History",
-          "historyTo": "to"
-        },
-        "status": {
-          "active": "Active",
-          "inactive": "Inactive",
-          "all": "All"
-        },
-        "noResults": {
-          "title": "No results",
-          "description": "No item matches the filters.",
-          "clear": "Clear filters"
-        },
-        "form": {
-          "titleNew": "New inventory item",
-          "descriptionNew": "Add an item to the section's inventory.",
-          "titleEdit": "Edit item",
-          "descriptionEdit": "Change the inventory item's details."
-        }
       }
     },
     "paymentOrders": {
@@ -2947,232 +2915,11 @@
       }
     },
     "materials": {
-      "queue": {
-        "title": "Materials orders",
-        "tabsLabel": "Order queue steps",
-        "tabs": {
-          "review": "To review",
-          "receipts": "Receipt to confirm",
-          "deliver": "To deliver",
-          "closed": "Closed"
-        },
-        "findingReview": "{count, plural, =0 {Nothing to review} one {# order to review} other {# orders to review}}",
-        "findingReceipts": "{count, plural, =0 {no receipts to confirm} one {# receipt to confirm} other {# receipts to confirm}}",
-        "colDirector": "Director",
-        "colWait": "Waiting",
-        "wait": "{days, plural, =0 {Today} one {# day} other {# days}}",
-        "action": {
-          "review": "Review",
-          "receipts": "Confirm receipt",
-          "deliver": "Deliver",
-          "closed": "View"
-        },
-        "empty": {
-          "review": {
-            "title": "Nothing to review",
-            "description": "New orders from directors show up here."
-          },
-          "receipts": {
-            "title": "No receipts to confirm",
-            "description": "Approved orders waiting for payment show up here."
-          },
-          "deliver": {
-            "title": "Nothing to deliver",
-            "description": "Paid orders ready to hand over show up here."
-          },
-          "closed": {
-            "title": "No closed orders",
-            "description": "Delivered or cancelled orders show up here."
-          }
-        }
-      },
-      "closedFilter": {
-        "label": "Show",
-        "entregada": "Delivered",
-        "cancelada": "Cancelled"
-      },
-      "detail": {
-        "breadcrumbRoot": "Orders",
-        "untitled": "Order {id}",
-        "createdOn": "created on {date}",
-        "director": "Director",
-        "directorFallback": "the director",
-        "directorUnknown": "Director (id: {id}…)",
-        "copyDirectorId": "Copy director ID",
-        "delivery": "Delivery",
-        "deliveryShip": "Home delivery",
-        "deliveryPickup": "Pick up at the Field office",
-        "noPickupAddress": "No address configured",
-        "notes": "Director’s notes"
-      },
-      "lines": {
-        "title": "Lines",
-        "progress": "{resolved} of {total} resolved",
-        "product": "Product",
-        "qty": "Qty",
-        "qtyAt": "{qty} × ",
-        "availability": "Availability",
-        "price": "Price",
-        "amount": "Amount",
-        "variant": "Variant: {label}",
-        "untitled": "Unnamed product",
-        "empty": "This order has no lines.",
-        "subtotal": "Subtotal",
-        "shipping": "Shipping",
-        "total": "Total"
-      },
-      "availability": {
-        "pendiente": "Pending",
-        "disponible": "Available",
-        "parcial": "Partial",
-        "agotado": "Out of stock",
-        "partial": "Partial · {available} of {qty}",
-        "group": "Availability of {product}",
-        "qtyLabel": "Available quantity (1–{max})",
-        "qtyInvalid": "The quantity must be between 1 and {max}.",
-        "save": "Save",
-        "saved": "Availability updated.",
-        "saveError": "We couldn’t save the availability."
-      },
-      "rail": {
-        "summary": "Summary",
-        "counts": "{lines, plural, one {# line} other {# lines}} · {pieces, plural, one {# piece} other {# pieces}}",
-        "state": "Current state",
-        "since": {
-          "en_revision": "Created on {date}",
-          "aprobada": "Approved on {date}",
-          "pagada": "Paid on {date}",
-          "entregada": "Delivered on {date}",
-          "cancelada": "Cancelled on {date}"
-        },
-        "cancelReason": "Reason: {reason}",
-        "refundPending": "Refund pending: the Field processes it by hand.",
-        "noApprovePermission": "You don’t have permission to approve orders.",
-        "noDeliverPermission": "You don’t have permission to record deliveries."
-      },
-      "next": {
-        "noLines": "The order has no lines, so it can’t be approved.",
-        "resolveLines": "{count, plural, one {# line is} other {# lines are}} still missing availability before you can approve.",
-        "readyToApprove": "Every line has availability. You can approve the order.",
-        "awaitingReceipt": "The director still has to upload the payment receipt.",
-        "receiptToConfirm": "{count, plural, one {# payment receipt} other {# payment receipts}} left to confirm.",
-        "readyToDeliver": "Paid. The materials still have to be handed to the director.",
-        "delivered": "Order closed: it was delivered.",
-        "cancelled": "Order closed: it was cancelled."
-      },
-      "actions": {
-        "approve": "Approve order",
-        "approved": "Order approved.",
-        "approveError": "We couldn’t approve the order.",
-        "deliver": "Mark as delivered",
-        "cancel": "Cancel order…"
-      },
-      "deliver": {
-        "title": "Mark {folio} as delivered?",
-        "description": "You confirm that {director} received the {pieces, plural, one {# piece} other {# pieces}}. The order closes and can no longer be cancelled.",
-        "confirm": "Mark as delivered",
-        "back": "Back",
-        "done": "Order delivered.",
-        "error": "We couldn’t record the delivery."
-      },
-      "cancel": {
-        "title": "Cancel this order?",
-        "summary": "{folio} · {estado}",
-        "consequence": {
-          "close": "The order closes and the director is notified. No stock had been reserved yet.",
-          "restoreStock": "The order is already approved: cancelling restores the reserved stock and notifies the director.",
-          "refund": "The order is already paid: cancelling creates a pending refund that the Field processes by hand. The director is notified."
-        },
-        "reasonLabel": "Reason for cancelling",
-        "reasonPlaceholder": "Why it is being cancelled. The director will see it.",
-        "confirm": "Cancel order",
-        "done": "Order cancelled.",
-        "error": "We couldn’t cancel the order."
-      },
-      "bank": {
-        "title": "Payment details",
-        "notConfiguredTitle": "Bank details not configured",
-        "notConfiguredBody": "Set up the bank account in <link>Settings → Local field → Payment methods</link> before sharing this order with the director.",
-        "folio": "Folio",
-        "total": "Total",
-        "bank": "Bank",
-        "clabe": "CLABE",
-        "holder": "Account holder",
-        "copyAll": "Copy all",
-        "copied": "Copied",
-        "copyFolio": "Copy folio",
-        "copyTotal": "Copy total",
-        "copyBank": "Copy bank",
-        "copyClabe": "Copy CLABE",
-        "copyHolder": "Copy account holder"
-      },
       "print": {
         "sheet": "Print payment sheet",
         "receipt": "Print receipt",
         "blocked": "The print view could not be opened.",
         "blockedHint": "Check that your browser allows pop-ups."
-      },
-      "receipts": {
-        "title": "Payment receipt",
-        "empty": "The director hasn’t uploaded a receipt yet.",
-        "status": {
-          "pendiente": "To confirm",
-          "aprobado": "Approved",
-          "rechazado": "Rejected"
-        },
-        "uploadedOn": "Uploaded on {date}",
-        "amount": "Amount",
-        "paidOn": "Payment date",
-        "reference": "Reference",
-        "rejectReason": "Rejection reason: {reason}",
-        "view": "View file",
-        "approve": "Approve",
-        "reject": "Reject…",
-        "approveTitle": "Approve the receipt?",
-        "approveDescription": "The order becomes Paid and is ready to deliver. This can’t be undone.",
-        "approveConfirm": "Approve receipt",
-        "approved": "Receipt approved. The order is now paid.",
-        "approveError": "We couldn’t approve the receipt.",
-        "rejectTitle": "Reject receipt",
-        "rejectDescription": "The director can upload a new one and will see the reason.",
-        "rejectReasonLabel": "Reason for rejection",
-        "rejectConfirm": "Reject receipt",
-        "rejected": "Receipt rejected.",
-        "rejectError": "We couldn’t reject the receipt."
-      },
-      "catalog": {
-        "title": "Materials catalog",
-        "tabsLabel": "Catalog sections",
-        "finding": "{products, plural, one {# product} other {# products}} in {categories, plural, one {# category} other {# categories}}",
-        "tabs": {
-          "products": "Products",
-          "categories": "Categories"
-        },
-        "newProduct": "New product",
-        "newCategory": "New category",
-        "noResultsTitle": "No results",
-        "clearFilters": "Clear filters",
-        "soldOut": "Out of stock",
-        "deactivate": "Deactivate",
-        "colName": "Name",
-        "colOrder": "Order",
-        "colProducts": "Products",
-        "colStatus": "Status",
-        "productCount": "{count, plural, one {# product} other {# products}}",
-        "deactivateProduct": {
-          "title": "Deactivate “{name}”?",
-          "description": "It stops appearing in the directors’ catalog. It isn’t deleted. It can’t be deactivated while it has open orders.",
-          "done": "Product deactivated.",
-          "openOrders": "Can’t deactivate: the product has open orders.",
-          "error": "We couldn’t deactivate the product."
-        },
-        "deactivateCategory": {
-          "title": "Deactivate the category “{name}”?",
-          "description": "Directors stop seeing it. It isn’t deleted. It can’t be deactivated while it has products: reassign them first.",
-          "done": "Category deactivated.",
-          "hasProducts": "Can’t deactivate: the category has products.",
-          "error": "We couldn’t deactivate the category."
-        }
       },
       "form": {
         "product": {
@@ -4181,7 +3928,6 @@
       "materials_receipts": "Receipts",
       "materials_inventory": "Inventory",
       "materials_categories": "Categories",
-      "materials_config": "Settings",
       "certificate_bulk_imports": "Certificate uploads",
       "honor_instructor_proposals": "Instructor proposals",
       "institutional_certificate_requests": "GM institutional inbox",
@@ -4220,13 +3966,13 @@
       "notifications_categories": "Categories",
       "catalogs_certifications": "Master Guide certifications",
       "catalogs_camporee_event_types": "Event types",
-      "admin_local_field_delivery": "Materials delivery",
       "admin_campamentos_config_local": "Local field",
       "admin_campamentos_config_union": "Union",
       "admin_system_jobs_history": "Job history",
       "investiture_requests": "Investiture authorizations",
       "investiture_settings": "Investitures",
-      "investiture_pastors": "Pastors by district"
+      "investiture_pastors": "Pastors by district",
+      "materials_collection": "Collection and delivery"
     },
     "sidebar": {
       "home": "Home",
@@ -4280,8 +4026,6 @@
       "catalogs_honors": "Honors",
       "catalogs_honor_categories": "Categories",
       "catalogs_campamentos": "Camporees",
-      "admin_local_field": "Local field",
-      "admin_local_field_payment_methods": "Payment methods",
       "admin_campamentos_config": "Camporee settings",
       "admin_settings": "Settings",
       "admin_settings_scoring_categories": "Scoring categories",
@@ -11043,64 +10787,6 @@
     }
   },
   "inventory": {
-    "toasts": {
-      "item_deleted": "Item deleted",
-      "item_updated": "Item updated",
-      "item_created": "Item created"
-    },
-    "errors": {
-      "delete_failed": "Could not delete the item",
-      "save_item_failed": "Error saving the item",
-      "load_history_failed": "Could not load history",
-      "load_items_failed": "Could not load inventory items",
-      "failed_load_clubs": "Could not load the clubs list."
-    },
-    "table": {
-      "col_name": "Name",
-      "col_description": "Description",
-      "col_category": "Category",
-      "col_amount": "Quantity",
-      "col_status": "Status",
-      "empty_title": "No inventory items",
-      "empty_description": "No items found for the selected filters.",
-      "category_fallback": "Category {id}",
-      "col_condition": "Condition"
-    },
-    "status": {
-      "active": "Active",
-      "inactive": "Inactive"
-    },
-    "actions": {
-      "view_history": "View history",
-      "history_sr": "History",
-      "edit_item": "Edit item",
-      "edit_sr": "Edit",
-      "delete_item": "Delete item",
-      "delete_sr": "Delete",
-      "view_details": "View details",
-      "view_details_sr": "Details"
-    },
-    "history": {
-      "dialog_title": "Change history",
-      "loading": "Loading history...",
-      "empty": "This item has no change history yet.",
-      "action_create": "Created",
-      "action_update": "Updated",
-      "action_delete": "Deleted",
-      "performed_by_system": "System",
-      "field_name": "Name",
-      "field_description": "Description",
-      "field_amount": "Quantity",
-      "field_category": "Category",
-      "field_active": "Status",
-      "field_condition": "Condition",
-      "field_serial_number": "Serial number",
-      "field_purchase_date": "Purchase date",
-      "field_estimated_value": "Estimated value",
-      "field_location": "Location",
-      "field_assigned_to": "Assigned to",
-      "field_notes": "Notes"
-    },
     "condition": {
       "bueno": "Good",
       "regular": "Fair",
@@ -11108,8 +10794,8 @@
     },
     "form": {
       "step_indicator": "Step {current} of {total}",
-      "step_main": "Item details",
-      "step_details": "Additional details",
+      "step_main": "Main",
+      "step_details": "Details",
       "step_details_hint": "All fields in this step are optional.",
       "next": "More details",
       "back": "Back",
@@ -11120,37 +10806,6 @@
       "location": "Location",
       "assigned_to": "Assigned to",
       "notes": "Notes"
-    },
-    "detail": {
-      "title": "Item details",
-      "description": "Complete information for this inventory item.",
-      "close": "Close",
-      "section_general": "General",
-      "section_extra": "Additional details",
-      "no_value": "Not specified"
-    },
-    "view": {
-      "select_local_field_placeholder": "Select local field",
-      "local_field_all": "All local fields",
-      "select_club_type_placeholder": "Club type",
-      "club_type_all": "All types",
-      "select_club_placeholder": "Select club",
-      "all_categories": "All categories",
-      "label_local_field": "Local field",
-      "label_club_type": "Club type",
-      "label_club": "Club",
-      "label_category": "Category",
-      "refresh_title": "Refresh",
-      "refresh_sr": "Refresh",
-      "new_item": "New item",
-      "loading": "Loading inventory...",
-      "items_found_label": "{count, plural, =0 {items found} one {item found} other {items found}}"
-    },
-    "page": {
-      "title": "Inventory",
-      "description": "Manage inventory by club.",
-      "empty_no_clubs_title": "No clubs registered",
-      "empty_no_clubs_description": "Register at least one club to manage its inventory."
     },
     "validation": {
       "name_min": "Name must be at least {min} characters",
@@ -11176,6 +10831,265 @@
       "location": "E.g. Club storage room",
       "assigned_to": "E.g. John Smith",
       "notes": "Remarks about condition, usage or maintenance"
+    },
+    "landing": {
+      "metaTitle": "Club inventory",
+      "title": "Club inventory",
+      "breadcrumb": "Inventory",
+      "loading": "Loading the inventory…",
+      "finding": {
+        "attention": "{count, plural, one {# club needs attention} other {# clubs need attention}}",
+        "none": "No club needs attention.",
+        "bad": "{count, plural, one {# item in poor condition} other {# items in poor condition}}",
+        "scopeField": "{count, plural, one {# club} other {# clubs}} in {field}",
+        "scopeMany": "{count, plural, one {# club} other {# clubs}} in {fields, plural, one {# local field} other {# local fields}}",
+        "error": "The inventory could not be loaded."
+      },
+      "columns": {
+        "club": "Club",
+        "sections": "Sections",
+        "field": "Local field",
+        "bad": "In poor condition",
+        "lastChange": "Last change",
+        "open": "Open",
+        "items": "Items",
+        "pieces": "Pieces",
+        "attention": "Fair or poor",
+        "value": "Estimated value"
+      },
+      "attention": {
+        "heading": "Need attention",
+        "label": "Clubs that need attention",
+        "showAll": "Show all ({count})",
+        "showLess": "Show less",
+        "bad": "{count} poor",
+        "regular": "{count} fair",
+        "mobileValue": "{count} in poor condition",
+        "mobileSub": "{count, plural, one {# item} other {# items}}",
+        "rowLabel": "{club}, {bad} poor, {regular} fair",
+        "emptyTitle": "No club needs attention.",
+        "emptyText": "A club shows up here with 1 item in Poor or 3 in Fair.",
+        "error": "The clubs that need attention could not be loaded."
+      },
+      "all": {
+        "heading": "All clubs",
+        "label": "Inventory by club",
+        "allFields": "All local fields",
+        "search": "Club",
+        "searchLabel": "Search club",
+        "inBad": "{count} poor",
+        "noInventory": "No inventory",
+        "allGood": "All in good condition",
+        "mobileAttention": "{count} fair or poor",
+        "mobileSub": "{items, plural, one {# item} other {# items}} · {pieces, plural, one {# piece} other {# pieces}}",
+        "rowLabel": "{club}, {items} items, {attention} fair or poor",
+        "footerSort": "Clubs with items in fair or poor condition first",
+        "footerSource": "Assets of each section, which the club records in the app",
+        "empty": "There are no clubs in your territory.",
+        "searchEmpty": "No club matches the search.",
+        "clearSearch": "Clear search"
+      }
+    },
+    "club": {
+      "metaTitle": "Club inventory",
+      "register": "Record item",
+      "registerIn": "In {section}",
+      "chooseSection": "Which section?",
+      "readOnly": "<b>Read only.</b> The club corrects its inventory in the app; Administration can also do it from the panel. Open an item to see its photos and its history.",
+      "footer": "Tap the condition or the quantity to change them in the row; the rest of the item, its photos and its history are in its sheet.",
+      "summary": {
+        "label": "Club summary",
+        "sections": "Sections",
+        "items": "Items",
+        "pieces": "Pieces",
+        "attention": "Fair or poor",
+        "value": "Estimated value",
+        "lastChange": "Last change"
+      },
+      "filters": {
+        "search": "Name, serial or location",
+        "searchLabel": "Search by name, serial or location",
+        "condition": "Condition",
+        "all": "All",
+        "category": "Category",
+        "allCategories": "All categories",
+        "jump": "Go to section",
+        "matching": "{count, plural, one {# item matches} other {# items match}} the filters.",
+        "clear": "Clear filters"
+      },
+      "section": {
+        "meta": "· {count, plural, one {# item} other {# items}}",
+        "metaAttention": " · {count} fair or poor",
+        "new": "New item",
+        "newIn": "New item in {section}",
+        "tableLabel": "Items of {section}",
+        "emptyTitle": "{section} has no items recorded.",
+        "emptyText": "No items yet: the club records its inventory in the app.",
+        "emptyTextCreate": "No items yet: the club records its inventory in the app, and you can also record it here.",
+        "filtered": "None match the filters.",
+        "error": "The inventory of {section} could not be loaded."
+      },
+      "group": {
+        "items": "{count, plural, one {# item} other {# items}}",
+        "bad": "{count} poor",
+        "regular": "{count} fair",
+        "noCategory": "No category"
+      },
+      "columns": {
+        "photo": "Photo",
+        "item": "Item",
+        "condition": "Condition",
+        "amount": "Quantity",
+        "value": "Estimated value",
+        "assigned": "In charge",
+        "updated": "Updated",
+        "actions": "Actions"
+      },
+      "row": {
+        "serial": "Serial {serial}",
+        "noSerial": "No serial or location",
+        "noPhoto": "No photo",
+        "label": "{name}, {amount}, {condition}"
+      },
+      "menu": {
+        "label": "Actions for {name}",
+        "history": "View history",
+        "edit": "Edit…",
+        "delete": "Delete…",
+        "deleteWhy": "Administration assistant records and corrects the inventory but does not delete items. Ask Administration to delete it."
+      },
+      "condition": {
+        "title": "Change condition",
+        "trigger": "Condition: {condition}. Change condition of {name}",
+        "note": "It stays in the item's history, with your name.",
+        "saved": "{name}: {from} → {to}."
+      },
+      "amount": {
+        "title": "Quantity",
+        "has": "{name} · there are <b>{count}</b>",
+        "label": "Quantity",
+        "decrease": "Remove one",
+        "increase": "Add one",
+        "note": "It stays in the item's history, with your name.",
+        "result": "{from} → {to}. It stays in the history with your name.",
+        "invalid": "Enter a whole number, 0 or more.",
+        "trigger": "Quantity {count} of {name}: change",
+        "saved": "{name}: quantity {from} → {to}."
+      },
+      "cancel": "Cancel",
+      "save": "Save",
+      "noChanges": "There were no changes.",
+      "notFound": {
+        "title": "That club does not exist.",
+        "text": "It may have been removed or the link may be incomplete.",
+        "back": "See my clubs"
+      },
+      "error": {
+        "title": "The club's inventory could not be loaded."
+      },
+      "errors": {
+        "territoryReadOnly": "Your role only reads this inventory: the club corrects it in the app and Administration from the panel.",
+        "scopeMissing": "Your account has no territory assigned.",
+        "notFound": "That item no longer exists. Refresh the page.",
+        "forbidden": "Your account cannot make this change.",
+        "invalid": "The server did not accept the value. Check it and try again.",
+        "offline": "No connection. Check your network and try again.",
+        "generic": "It could not be saved. Try again."
+      }
+    },
+    "item": {
+      "context": "Inventory · {club} · {section}",
+      "noCategory": "No category",
+      "photos": "Photos",
+      "photo": "Photo {index} of {total} of {name}",
+      "noPhotos": "No photos. The club uploads them from the app; up to 3 fit.",
+      "close": "Close",
+      "quick": {
+        "heading": "Quick change",
+        "amount": "Quantity",
+        "condition": "Condition",
+        "decrease": "Remove one",
+        "increase": "Add one",
+        "diffAmount": "Quantity {from} → {to}",
+        "undo": "Undo",
+        "save": "Save",
+        "saved": "You saved {name}: {amount} · {condition}."
+      },
+      "data": {
+        "heading": "Details",
+        "amount": "Quantity",
+        "value": "Estimated value",
+        "valueDetail": "{total} · {unit} per piece",
+        "noValue": "No value",
+        "location": "Location",
+        "assigned": "In charge",
+        "serial": "Serial",
+        "purchased": "Purchase date",
+        "description": "Description",
+        "notes": "Notes"
+      },
+      "history": {
+        "heading": "History",
+        "created": "Recorded the item",
+        "deleted": "Deleted the item",
+        "system": "System",
+        "loading": "Loading the history…",
+        "error": "The history could not be loaded.",
+        "empty": "No changes recorded.",
+        "byAt": "{by} · {at}",
+        "empty_value": "—",
+        "yes": "Yes",
+        "no": "No"
+      },
+      "fields": {
+        "name": "Name",
+        "description": "Description",
+        "inventory_category_id": "Category",
+        "amount": "Quantity",
+        "condition": "Condition",
+        "serial_number": "Serial",
+        "purchase_date": "Purchase date",
+        "estimated_value": "Estimated value",
+        "location": "Location",
+        "assigned_to": "In charge",
+        "notes": "Notes",
+        "active": "Active"
+      },
+      "edit": "Edit all",
+      "delete": "Delete…",
+      "readOnly": "Read only: the club corrects its inventory in the app; Administration can also do it from the panel.",
+      "deleteWhy": "Administration assistant records and corrects the inventory but does not delete items. Ask Administration to delete it.",
+      "form": {
+        "titleNew": "Record item · {club}",
+        "titleEdit": "Edit {name}",
+        "where": "{club} · {section}",
+        "name": "Name",
+        "description": "Description",
+        "category": "Category",
+        "amount": "Quantity",
+        "noCategories": "No categories available",
+        "addTo": "It is recorded in the inventory of <b>{section}</b>.",
+        "valueHint": "In pesos, per piece: the record's value is this value times the quantity.",
+        "cancel": "Cancel",
+        "create": "Record item",
+        "save": "Save changes",
+        "creating": "Recording…",
+        "saving": "Saving…",
+        "created": "You recorded {name} in the inventory.",
+        "updated": "You saved {name}.",
+        "titleEditFallback": "Edit item"
+      }
+    },
+    "delete": {
+      "title": "Delete “{name}”?",
+      "text": "It is no longer shown in the inventory of {club} · {section}. It cannot be recovered from the panel; the history is kept.",
+      "sheetTitle": "Delete “{name}” from the inventory?",
+      "sheetText": "It no longer counts in the inventory of {club} · {section}: {pieces, plural, one {# piece} other {# pieces}}. The history is kept.",
+      "sheetTextValue": "It no longer counts in the inventory of {club} · {section}: {pieces, plural, one {# piece} other {# pieces}} and {value} of estimated value. The history is kept.",
+      "confirm": "Delete",
+      "cancel": "Cancel",
+      "deleting": "Deleting…",
+      "done": "You deleted {name} from the inventory."
     }
   },
   "units_admin": {
@@ -11569,86 +11483,6 @@
     }
   },
   "materials": {
-    "pages": {
-      "categories": {
-        "title": "Material categories",
-        "description": "Shared taxonomy across all local fields.",
-        "loadError": "Could not load categories.",
-        "emptyTitle": "No categories",
-        "emptyDescription": "No category has been created yet. Create the first one."
-      },
-      "config": {
-        "title": "Materials configuration",
-        "description": "Bank details and delivery options per local field.",
-        "selectLocalField": "Select a local field to view and edit its configuration."
-      },
-      "configForm": {
-        "clabePlaceholder": "18 digits",
-        "pickupAddressPlaceholder": "Full address for in-person pickup..."
-      },
-      "inbox": {
-        "title": "Orders",
-        "description": "Material orders submitted by club directors.",
-        "loadError": "Could not load requests.",
-        "emptyTitle": "No requests",
-        "emptyDescriptionPending": "There are no requests pending review.",
-        "emptyDescriptionFiltered": "No requests match the selected status and filters.",
-        "filtersTitle": "Filtros",
-        "filtersHint": "Refine the list by status",
-        "filterSearch": "Buscar",
-        "filterStatus": "Estado",
-        "searchPlaceholder": "Search folio or director…",
-        "colFolio": "Folio",
-        "colDirector": "Director / Club",
-        "colStatus": "Estado",
-        "colTotal": "Total",
-        "colDate": "Fecha",
-        "colActions": "Acciones",
-        "viewDetail": "View detail",
-        "emptyFilteredTitle": "No results",
-        "emptyFilteredDescription": "No orders match the selected filters.",
-        "statusOptions": {
-          "all": "All statuses",
-          "en_revision": "In review",
-          "aprobada": "Approved",
-          "pagada": "Paid",
-          "entregada": "Delivered",
-          "cancelada": "Cancelled"
-        }
-      },
-      "receipts": {
-        "title": "Receipt validation",
-        "description": "Approved orders awaiting payment confirmation.",
-        "loadError": "Could not load orders.",
-        "emptyTitle": "No pending orders",
-        "emptyDescriptionDefault": "There are no orders pending payment validation.",
-        "emptyDescriptionSearch": "No approved order matches your search."
-      },
-      "inventory": {
-        "title": "Inventory",
-        "description": "Manage the product catalog, prices, and stock per local field.",
-        "loadError": "Could not load inventory.",
-        "emptyTitle": "No products",
-        "emptyDescriptionDefault": "There are no products in inventory yet. Create the first one.",
-        "emptyDescriptionFiltered": "No product matches the selected filters.",
-        "filtersTitle": "Filtros",
-        "filtersHint": "Refine catalog by category or field",
-        "filterSearch": "Buscar",
-        "filterCategory": "Categoría",
-        "filterLocalField": "Local field",
-        "searchPlaceholder": "Search by name or SKU…",
-        "categoryAll": "All categories",
-        "localFieldAll": "All fields"
-      },
-      "receiptsDetail": {
-        "backLink": "Back to receipts",
-        "title": "Receipts — {folio}",
-        "description": "Review and validate payment receipts attached to this request."
-      },
-      "inventoryForm": {
-        "descriptionPlaceholder": "Product description..."
-      }
-    },
     "components": {
       "categoriesTable": {
         "editAriaLabel": "Edit",
@@ -11669,17 +11503,728 @@
         "colStock": "Stock",
         "colStatus": "Status",
         "colActions": "Actions"
+      }
+    },
+    "orders": {
+      "metaTitle": "Material orders",
+      "title": "Material orders",
+      "loading": "Loading orders…",
+      "finding": {
+        "operate": "{count, plural, one {# order is yours} other {# orders are yours}}",
+        "late": "{count, plural, one {1 late} other {# late}}",
+        "oldestOperate": "the oldest has been {days, plural, one {# day} other {# days}} {step}",
+        "superviseMany": "{count, plural, one {# order waits} other {# orders wait}} on {fields} fields",
+        "superviseOne": "{count, plural, one {# order waits} other {# orders wait}} on {field}",
+        "oldestSupervise": "the field furthest behind is {field}: {days, plural, one {# day} other {# days}} with {folio} {step}",
+        "steps": {
+          "review": "awaiting review",
+          "receipt": "awaiting confirmation",
+          "deliver": "awaiting delivery"
+        },
+        "noneOperate": "No orders are waiting on you.",
+        "noneSupervise": "No orders are waiting on the fields.",
+        "waitingClub": "{count, plural, one {# order is waiting} other {# orders are waiting}} for the club's payment.",
+        "error": "The orders could not be loaded."
       },
-      "bankSnapshotCard": {
-        "labelPickupAddress": "Pickup address",
-        "copyPickupAddress": "Copy address",
-        "liveConfigNotice": "This order was approved without saved bank details. Showing the current local field configuration."
+      "account": {
+        "single": "Your field has no collection account.",
+        "singleText": "You cannot approve orders until it is registered.",
+        "many": "{names} {count, plural, one {has no} other {have no}} collection account.",
+        "manyCount": "{count} local fields have no collection account.",
+        "operateText": "Their orders cannot be approved until it is registered.",
+        "superviseText": "{count, plural, one {Their orders cannot be approved until the Field registers it.} other {Their orders cannot be approved until each Field registers it.}}",
+        "register": "Register account",
+        "view": "View Collection and delivery"
       },
-      "cancelDialog": {
-        "reasonPlaceholder": "Cancellation reason (required, minimum 10 characters)"
+      "tabs": {
+        "label": "Orders",
+        "todoOperate": "Your turn",
+        "todoSupervise": "Waiting on the Field",
+        "waiting": "Waiting on the club",
+        "refunds": "Pending refunds",
+        "closed": "Closed"
       },
-      "orderStickyBar": {
-        "moreActionsAriaLabel": "More actions"
+      "steps": {
+        "labelOperate": "What's next",
+        "labelSupervise": "What's missing",
+        "all": "All",
+        "operate": {
+          "review": "Review",
+          "receipt": "Confirm receipt",
+          "deliver": "Deliver"
+        },
+        "supervise": {
+          "review": "To review",
+          "receipt": "Receipt to confirm",
+          "deliver": "To deliver"
+        }
+      },
+      "filters": {
+        "field": "Local field",
+        "allFields": "All local fields",
+        "club": "Club",
+        "allClubs": "All clubs",
+        "entrega": "Delivery",
+        "entregaAll": "Pickup and shipping",
+        "recoger": "Pickup at the office",
+        "envio": "Home delivery",
+        "search": "Folio, club or director",
+        "searchLabel": "Search by folio, club or director",
+        "closedLabel": "Show",
+        "closedAll": "Delivered and cancelled",
+        "entregada": "Delivered",
+        "cancelada": "Cancelled"
+      },
+      "columns": {
+        "order": "Order",
+        "club": "Club and section",
+        "field": "Local field",
+        "todoOperate": "What's next",
+        "todoSupervise": "What's missing",
+        "pieces": "Pieces",
+        "total": "Total",
+        "inStep": "In this step",
+        "action": "Action",
+        "unpaidSince": "Unpaid since",
+        "toRefund": "To refund",
+        "waiting": "Waiting",
+        "reason": "Reason",
+        "state": "Status",
+        "closedOn": "Closed on",
+        "paymentData": "Payment details"
+      },
+      "row": {
+        "created": "created {date}",
+        "unresolved": "{count} of {total, plural, one {# line} other {# lines}} unresolved",
+        "soldOut": "All sold out",
+        "ready": "Ready to approve",
+        "receiptNth": "Receipt no. {count}",
+        "receiptNew": "New receipt",
+        "envio": "Home delivery",
+        "recoger": "Pickup at the office",
+        "late": "Late · {days} d",
+        "days": "{days} d",
+        "today": "Today",
+        "unpaidLong": "Unpaid for {days} days",
+        "waitingDays": "{days, plural, one {# day} other {# days}}",
+        "cancelledOn": "cancelled {date}",
+        "mobileUnpaid": "{days} d unpaid",
+        "mobileWaiting": "{days} d waiting",
+        "label": "{folio}, {club}, {step}, {total}",
+        "shortage": "Not enough stock",
+        "mismatch": " · does not match",
+        "paymentInOrder": "In the order",
+        "paymentMissing": "No payment details"
+      },
+      "actions": {
+        "review": "Review",
+        "receipt": "Confirm",
+        "deliver": "Deliver",
+        "view": "View",
+        "refund": "Mark refund done",
+        "refundAria": "Mark refund done for {folio}, {amount}"
+      },
+      "notes": {
+        "readOnly": "<b>Read only.</b> Each order is handled by its Local Field; Super admin covers it if needed.",
+        "anchor": "Your profile is anchored to {level, select, union {your union} division {your division} other {your territory}}, so you supervise; anchored to a Local Field, you would handle that field.",
+        "waiting": "The club pays by transfer and uploads the receipt in the app. There is nothing to do here until then; the system sends no reminders.",
+        "refundsOperate": "Paid and cancelled orders. The refund is done by hand, outside the system; once you do it, mark it here and it stays on the order with the date and your name.",
+        "refundsSupervise": "<b>Read only.</b> Paid and cancelled orders awaiting their refund. Each Field does it by hand and marks it here.",
+        "panel": "The panel does not create orders or upload receipts: the club does that in the app. It sends no notices either: the club sees the changes when it opens its order."
+      },
+      "footer": {
+        "count": "{count, plural, one {# order} other {# orders}} · longest wait first",
+        "lateRule": "The wait counts from when the order entered its step; after {days} days, «Late»"
+      },
+      "empty": {
+        "noneOperate": "No orders are waiting on you.",
+        "noneSupervise": "No orders are waiting on the fields.",
+        "noneText": "When a club sends an order or uploads a receipt, it shows up here, longest wait first.",
+        "filtered": "No orders match the filters.",
+        "clearFilters": "Clear filters",
+        "waiting": "No orders are waiting for payment.",
+        "refunds": "There are no pending refunds.",
+        "refundsText": "No paid and cancelled orders to refund.",
+        "closed": "There are no closed orders yet."
+      },
+      "scope": {
+        "title": "Your profile is not anchored to a territory",
+        "description": "Your profile is not anchored to a territory. Ask for it to point to your union, field or division to see the orders."
+      },
+      "refund": {
+        "title": "Mark the refund of {folio} as done?",
+        "description": "Confirm that you refunded {amount} to {club} · {section}. It stays on the order with today's date and your name, and leaves Pending refunds. It cannot be undone from the panel.",
+        "confirm": "Mark refund done",
+        "back": "Back",
+        "done": "You marked the refund of {folio} as done: {amount} to {club}."
+      }
+    },
+    "order": {
+      "metaTitle": "Material order",
+      "breadcrumb": "Orders",
+      "loadingTitle": "Loading the order…",
+      "subtitle": "{club} · {section} · {field} · ordered by {director} on {date}",
+      "states": {
+        "en_revision": "In review",
+        "aprobada": "Approved",
+        "pagada": "Paid",
+        "entregada": "Delivered",
+        "cancelada": "Cancelled"
+      },
+      "chips": {
+        "refundPending": "Refund pending",
+        "refundDone": "Refund done",
+        "late": "Late · {days} d",
+        "matches": "Matches",
+        "mismatch": "Doesn't match",
+        "soldOut": "Sold out",
+        "low": "Low · {count}"
+      },
+      "cancelNote": {
+        "title": "Cancellation reason",
+        "by": "{name} · {date}"
+      },
+      "lines": {
+        "title": "Lines",
+        "meta": "· {count} · {pieces, plural, one {# piece ordered} other {# pieces ordered}}",
+        "unresolved": "{count} of {total} unresolved",
+        "markFit": "{count, plural, one {Mark 1 available} other {Mark # available}}",
+        "markedToast": "{count, plural, one {You marked 1 line as Available.} other {You marked # lines as Available.}}",
+        "label": "Order lines",
+        "columns": {
+          "product": "Product",
+          "ordered": "Ordered",
+          "stockToday": "Stock today",
+          "availability": "Availability",
+          "price": "Price",
+          "amount": "Amount"
+        },
+        "avail": {
+          "disponible": "Available",
+          "parcial": "Partial",
+          "agotado": "Sold out",
+          "pendiente": "To resolve"
+        },
+        "partialOf": "Partial · {count} of {qty}",
+        "partialThere": "There are",
+        "partialOfQty": "of {qty}",
+        "partialHint": "From 1 to {max} pieces.",
+        "partialError": "Enter a number from 1 to {max}. If there are {qty}, choose Available.",
+        "short": "Asks for {asked} and there are {have} in stock.",
+        "availabilityOf": "Availability of {product}",
+        "partialLabel": "Available pieces of {product}",
+        "inStock": "{count} in stock",
+        "saveHint": "Each line is saved when you choose. «Mark available» only touches the pending lines that fit in today's stock.",
+        "subtotal": "Subtotal · {pieces, plural, one {# piece} other {# pieces}}",
+        "shipping": "Shipping",
+        "shippingFrozen": "Shipping · set when the order was created",
+        "notApplicable": "Not applicable",
+        "total": "Total"
+      },
+      "notes": {
+        "title": "Club note"
+      },
+      "receipt": {
+        "pendingTitle": "Receipt to confirm",
+        "nth": "· upload no. {count}",
+        "meta": "{file} · {size} · uploaded by {name}, {date}",
+        "viewLarge": "View larger",
+        "older": "{count, plural, one {# earlier upload} other {# earlier uploads}} · {states}",
+        "listTitle": "{count, plural, one {Receipt} other {Receipts}}",
+        "status": {
+          "pendiente": "To confirm",
+          "aprobado": "Approved",
+          "rechazado": "Rejected"
+        },
+        "rejectedBy": "rejected by {name}",
+        "approvedBy": "approved by {name}",
+        "reason": "Reason:",
+        "viewFile": "View file",
+        "previewLabel": "Receipt of {folio}",
+        "noPreview": "The receipt preview could not be loaded.",
+        "someone": "the club"
+      },
+      "rail": {
+        "label": "Order status and actions",
+        "state": "Current status",
+        "viewStates": "View statuses",
+        "since": "since {date} · {days, plural, =0 {today} one {# day} other {# days}}",
+        "closedOn": "on {date}"
+      },
+      "next": {
+        "resolveLines": "{count, plural, one {# line} other {# lines}} still to resolve.",
+        "soldOutOperate": "Every line is sold out: there is nothing to approve. Cancel it with a reason.",
+        "soldOutSupervise": "Every line is sold out: there is nothing to approve.",
+        "shortOperate": "Not enough stock to approve: fix the marked line.",
+        "shortSupervise": "Not enough stock to approve.",
+        "noAccount": "The Field's collection account is missing to approve.",
+        "readyOperate": "You can approve.",
+        "readySupervise": "Ready to approve.",
+        "receiptOperate": "Confirm the receipt: compare the declared amount with the total.",
+        "receiptSupervise": "The receipt is still to be confirmed.",
+        "awaiting": "The club still has to upload the receipt.",
+        "deliverEnvio": "Paid. Home delivery is pending.",
+        "deliverRecoger": "Paid. Delivery is pending: the club picks it up at the office.",
+        "refundDone": "Order closed. Refund done on {date} by {name}.",
+        "refundPending": "Order closed. The refund remains, done by hand.",
+        "closed": "Order closed."
+      },
+      "compare": {
+        "label": "Total versus declared amount",
+        "total": "Order total",
+        "declared": "Declared amount",
+        "diff": "Difference",
+        "note": "Reference {ref} · paid on {date}, according to the club. The system does not compare amounts: {who, select, operate {you decide} other {the Field decides}}."
+      },
+      "totals": {
+        "total": "Total",
+        "pieces": "{count, plural, one {# piece} other {# pieces}}",
+        "shipping": "shipping {amount}",
+        "shippingFrozen": "Shipping set when the order was created.",
+        "refundPending": "Refund of {amount} pending · {days, plural, one {# day} other {# days}} waiting.",
+        "refundDone": "{amount} was refunded."
+      },
+      "actions": {
+        "approve": "Approve order",
+        "approvePayment": "Approve payment",
+        "reject": "Reject…",
+        "deliver": "Mark delivered",
+        "cancel": "Cancel order…",
+        "refund": "Mark refund done",
+        "refundHint": "The refund is done by hand, outside the system. Once marked it stays here with the date and your name.",
+        "waitingClub": "Waiting on the club {wait}. There is nothing to do here until it uploads the receipt in the app.",
+        "waitToday": "since today",
+        "waitDays": "{days, plural, one {# day} other {# days}}",
+        "next": "Next: {folio} · {club}",
+        "nextHint": "The next one waiting «{step}».",
+        "back": "Back to Orders",
+        "backRefunds": "Back to Pending refunds",
+        "noneLeft": "No orders left {left}.",
+        "stepLabel": {
+          "review": "Review",
+          "receipt": "Confirm receipt",
+          "deliver": "Deliver"
+        },
+        "stepLeft": {
+          "review": "to review",
+          "receipt": "to confirm",
+          "deliver": "to deliver"
+        },
+        "toastLeft": "{message} {count, plural, =0 {None left {left}.} other {# left {left}.}}"
+      },
+      "blocked": {
+        "unresolved": "{count, plural, one {# line} other {# lines}} still to resolve: mark each one as Available, Partial or Sold out.",
+        "soldOut": "Every line is sold out: there is nothing to approve.",
+        "short": "Not enough stock in {count, plural, one {# line} other {# lines}}. Mark them Partial or Sold out, or adjust stock in Catalog.",
+        "shortOne": "Not enough stock: {name} asks for {asked} and there are {stock}. Mark the line Partial or Sold out, or adjust stock in Catalog.",
+        "noAccount": "{field} has no collection account. Register it to approve:",
+        "noAccountLink": "Go to Collection and delivery"
+      },
+      "supervise": {
+        "operates": "Handled by {field}.",
+        "waiting": "Waiting on the club {wait}. Then {field} handles it.",
+        "refund": "The refund is done and marked by {field}.",
+        "closed": "Order closed. Read only."
+      },
+      "pay": {
+        "title": "Payment",
+        "frozen": "Frozen when approved on {date}",
+        "preview": "{source, select, materials {Separate account for materials} other {Field account}} · frozen on approval",
+        "bank": "Bank",
+        "holder": "Holder",
+        "clabe": "CLABE",
+        "copy": "Copy {what}",
+        "copyClabe": "the CLABE",
+        "copyAll": "Copy all",
+        "copyAllWhat": "the payment details",
+        "copied": "You copied {what}.",
+        "keeps": "If the Field changes its account, this order keeps these details.",
+        "previewNote": "This is how the club will see it in the app once the order is approved.",
+        "noAccount": "No collection account: the order cannot be approved until it is registered.",
+        "approvedWithout": "It was approved without payment details: {field} had no collection account. The order does not update itself and the club cannot see which account to transfer to.",
+        "cancelledBefore": "No payment details: it was cancelled before being approved."
+      },
+      "delivery": {
+        "title": "Delivery",
+        "mode": "Delivery",
+        "envio": "Home delivery",
+        "recoger": "Pickup at the Field office",
+        "where": "Where",
+        "noAddress": "No address"
+      },
+      "approve": {
+        "title": "Approve order {folio}?",
+        "description": "Approving deducts the stock and freezes the payment details on the order: {source, select, materials {the separate materials account} other {the Field account}}, {bank} {clabe}. {club} will see in the app the total of {total} and the account to transfer to.",
+        "shipping": "Shipping of {amount} was set when the order was created.",
+        "confirm": "Approve order",
+        "back": "Back",
+        "done": "You approved {folio}: the stock was deducted and the order is waiting for the club's payment."
+      },
+      "approvePayment": {
+        "title": "Approve the receipt of {folio}?",
+        "description": "The order becomes Paid and is ready to deliver. Confirm that the transfer reached the account of {field}.",
+        "mismatch": "The club declares {declared} and the total is {total}. If you approve, the order is paid anyway: the system does not keep the difference.",
+        "confirm": "Approve payment",
+        "back": "Back",
+        "done": "{folio} is paid and moves to To deliver."
+      },
+      "reject": {
+        "label": "Rejection reason",
+        "placeholder": "What the club must fix: amount, reference, full photo…",
+        "hint": "The club sees it in the app and can upload another receipt. 5 to 500 characters.",
+        "tooShort": "Write at least 5 characters.",
+        "counter": "{count} / {max}",
+        "back": "Back",
+        "confirm": "Confirm rejection",
+        "done": "You rejected the receipt of {folio}. The order stays approved and waits for another receipt from the club."
+      },
+      "deliver": {
+        "title": "Mark {folio} as delivered?",
+        "envio": "Confirm that the shipment left for home delivery. The order is closed.",
+        "recoger": "Confirm that {club} picked up the material at the Field office. The order is closed.",
+        "confirm": "Mark delivered",
+        "back": "Back",
+        "done": "{folio} is delivered and closed."
+      },
+      "cancel": {
+        "title": "Cancel order {folio}?",
+        "close": "The order is closed. Since it was not approved yet, there is no stock to return.",
+        "restoreStock": "The order is closed and {count, plural, one {# line returns its} other {# lines return their}} pieces to the catalog stock.",
+        "refund": "The order is closed, the pieces return to stock and a <b>Refund pending</b> of {total} remains: the Field processes it by hand, outside the system.",
+        "seesReason": "The club sees the reason in the app.",
+        "label": "Cancellation reason",
+        "hint": "10 to 500 characters.",
+        "tooShort": "Write at least 10 characters.",
+        "counter": "{count} / {max}",
+        "confirm": "Cancel order",
+        "back": "Back",
+        "done": "You cancelled {folio}.",
+        "doneRefund": "You cancelled {folio}. Refund pending: the Field processes it by hand."
+      },
+      "refund": {
+        "done": "You marked the refund of {amount} as done."
+      },
+      "statesSheet": {
+        "context": "Material order · {field}",
+        "title": "Statuses of {folio}",
+        "created": "Created",
+        "approved": "Approved",
+        "receiptUploaded": "Receipt uploaded",
+        "receiptRejected": "Receipt rejected",
+        "receiptApproved": "Receipt approved",
+        "paid": "Paid",
+        "delivered": "Delivered",
+        "cancelled": "Cancelled",
+        "refundDone": "Refund done",
+        "refundPendingExtra": "refund pending",
+        "note": "Only the statuses the order has already gone through appear.",
+        "label": "Statuses the order went through"
+      },
+      "notFound": {
+        "title": "That order does not exist or is not in your territory.",
+        "back": "Back to Orders"
+      },
+      "error": {
+        "title": "The order data could not be loaded."
+      },
+      "errors": {
+        "superviseOnly": "Read only: this order is handled by its Local Field.",
+        "panelScope": "Your account has no access to the panel orders.",
+        "scopeMissing": "Your profile is not anchored to a territory. Ask for it to point to your union, field or division to see the orders.",
+        "accountMissing": "The Field has no collection account: it cannot be approved until it is registered in Collection and delivery.",
+        "folioAmbiguous": "That folio appears in more than one field. Open the order from the list.",
+        "refundNotPending": "This order no longer has a pending refund.",
+        "cancelReasonTooShort": "Write at least 10 characters to cancel.",
+        "notFound": "That order does not exist or is not in your territory.",
+        "linesFrozen": "The lines can no longer change: the order is no longer in review.",
+        "unresolvedLines": "Some lines are still unresolved.",
+        "insufficientStock": "There is no longer enough stock of {product}: {available} left, you asked for {required}. Adjust the line.",
+        "insufficientStockGeneric": "There is no longer enough stock for one line. Adjust the line.",
+        "stateChanged": "The order changed status while you were viewing it. You now see the latest.",
+        "cancelForbidden": "You cannot cancel this order.",
+        "forbidden": "You do not have permission to do this on this order.",
+        "rejectReasonInvalid": "The reason must have 5 to 500 characters.",
+        "offline": "No connection. Check your network and try again.",
+        "generic": "The action could not be completed. Try again.",
+        "stockNegative": "It cannot go below zero.",
+        "variantRequired": "Choose the size or colour you are adjusting.",
+        "stockQtyInvalid": "Enter a whole number greater than 0.",
+        "productNotFound": "That product no longer exists or is not in your territory.",
+        "skuDuplicate": "That SKU already exists in this field. Use another one.",
+        "hasOpenOrders": "It has open orders: it cannot be deactivated until they close.",
+        "categoryShared": "Other fields use it. Ask Administration to change it.",
+        "categoryInUse": "A category with products cannot be deactivated.",
+        "categoryNotFound": "That category no longer exists.",
+        "slugDuplicate": "That identifier already exists.",
+        "overrideIncomplete": "Enter the bank, the holder and the CLABE of the materials account.",
+        "localFieldRequired": "Choose the Local Field you are configuring.",
+        "fieldNotFound": "That Local Field is not in your territory."
+      }
+    },
+    "catalog": {
+      "metaTitle": "Catalog",
+      "title": "Catalog",
+      "loading": "Loading the catalog…",
+      "finding": {
+        "products": "{count, plural, one {# product} other {# products}}",
+        "productsIn": "{count, plural, one {# product} other {# products}} in {field}",
+        "agotados": "{count, plural, one {# out of stock} other {# out of stock}}",
+        "pocas": "{count} running low",
+        "none": "No products yet.",
+        "chooseField": "Each local field has its own catalog.",
+        "error": "The catalog could not be loaded."
+      },
+      "newProduct": "New product",
+      "newCategory": "New category",
+      "tabs": {
+        "label": "Catalog",
+        "stock": "Stock",
+        "categories": "Categories"
+      },
+      "filters": {
+        "field": "Local Field",
+        "chooseField": "Choose a field",
+        "program": "Program",
+        "allPrograms": "All programs",
+        "stock": "Stock",
+        "all": "All",
+        "out": "Out of stock",
+        "low": "Low",
+        "status": "Status",
+        "active": "Active",
+        "inactive": "Inactive",
+        "allStatus": "All",
+        "search": "Name or SKU",
+        "searchLabel": "Search by name or SKU"
+      },
+      "table": {
+        "label": "Stock by category",
+        "product": "Product",
+        "price": "Price",
+        "stock": "Stock",
+        "status": "Status",
+        "actions": "Actions"
+      },
+      "group": {
+        "products": "{count, plural, one {# product} other {# products}}",
+        "agotados": "{count} out of stock",
+        "pocas": "{count} low"
+      },
+      "row": {
+        "tallas": "{count, plural, one {# size} other {# sizes}}",
+        "colores": "{count, plural, one {# colour} other {# colours}}",
+        "option": "{type, select, talla {Size} other {Colour}} {label}",
+        "label": "{title}, {sku}, {count, plural, one {# piece} other {# pieces}}",
+        "labelInactive": "{title}, {sku}, {count, plural, one {# piece} other {# pieces}}, inactive",
+        "pieces": "pieces",
+        "inactive": "Inactive",
+        "out": "Out of stock",
+        "low": "Low",
+        "menu": "Actions for {title}",
+        "edit": "Edit details",
+        "deactivate": "Deactivate…",
+        "activate": "Activate"
+      },
+      "stock": {
+        "trigger": "{count, plural, one {# piece} other {# pieces}} of {title}: adjust stock",
+        "triggerOption": "{count, plural, one {# piece} other {# pieces}} of {title}, {option}: adjust stock",
+        "title": "Stock",
+        "titleOption": "Stock · {option}",
+        "line": "{title} · <b>{count}</b> on hand",
+        "mode": "Kind of adjustment",
+        "add": "Add",
+        "subtract": "Subtract",
+        "set": "Set",
+        "qty": "Pieces",
+        "result": "Will remain",
+        "integer": "Enter a whole number",
+        "negative": "It cannot go below zero",
+        "cancel": "Cancel",
+        "save": "Save",
+        "saved": "Stock of {title}: {from} → {to}.",
+        "savedOption": "Stock of {title} ({option}): {from} → {to}."
+      },
+      "sheet": {
+        "context": "Catalog · {field}",
+        "figures": "Product figures",
+        "price": "Price",
+        "stock": "Stock",
+        "byOption": "Stock by {type, select, talla {size} other {colour}}",
+        "total": "{count} in total",
+        "pieces": "Pieces in stock",
+        "optionsNote": "Options are created through the API; the panel only adjusts their stock.",
+        "data": "Details",
+        "program": "Program",
+        "category": "Category",
+        "field": "Local Field",
+        "description": "Description",
+        "noDescription": "No description",
+        "edit": "Edit",
+        "deactivate": "Deactivate",
+        "activate": "Activate",
+        "readOnly": "Read only: each Local Field keeps its catalog."
+      },
+      "toggle": {
+        "title": "Deactivate {title}?",
+        "text": "It stops showing in the app catalog. Orders already placed do not change; you can activate it again.",
+        "confirm": "Deactivate",
+        "deactivated": "{title} is now inactive.",
+        "activated": "{title} is active again."
+      },
+      "footer": {
+        "count": "{count, plural, one {# product} other {# products}} · by category, out of stock and low first",
+        "tap": "Tap the figure to adjust; {max} or fewer is «Low»",
+        "low": "{max} or fewer is «Low»"
+      },
+      "notes": {
+        "readOnly": "<b>Read only.</b> Each Local Field keeps its catalog; Super admin covers it if needed.",
+        "stock": "Stock already discounts what approved orders set aside. An adjustment leaves no movement record."
+      },
+      "empty": {
+        "filtered": "No product matches the filters.",
+        "clearFilters": "Clear filters",
+        "none": "There are no products in this field yet.",
+        "noneOperate": "What you register here is what clubs see to order in the app.",
+        "noneSupervise": "Each Local Field registers what clubs see to order in the app.",
+        "chooseField": "Choose a field above to see its products and stock."
+      },
+      "categories": {
+        "intro": "Categories belong to every field. What you change here, everyone sees.",
+        "label": "Materials categories",
+        "category": "Category",
+        "usedBy": "Used by",
+        "usedByLine": "Used by: {fields}",
+        "nobody": "No field",
+        "products": "Products",
+        "order": "Order",
+        "status": "Status",
+        "action": "Action",
+        "active": "Active",
+        "inactive": "Inactive",
+        "edit": "Edit",
+        "editLabel": "Edit {label}",
+        "locked": "Other fields use it. Ask Administration to change it.",
+        "footer": "You only change or deactivate categories that no other field uses. A category with products cannot be deactivated.",
+        "empty": "There are no categories yet.",
+        "emptyText": "Categories belong to every field: their catalogs share them.",
+        "error": "The categories could not be loaded.",
+        "activeLocked": "It cannot be deactivated: it has {count, plural, one {# linked product} other {# linked products}}."
+      },
+      "scope": {
+        "title": "Your profile is not anchored to a territory",
+        "description": "Ask for it to point to your union, field or division to see the catalog."
+      }
+    },
+    "collection": {
+      "metaTitle": "Collection and delivery",
+      "title": "Collection and delivery",
+      "titleField": "Collection and delivery · {field}",
+      "loading": "Loading…",
+      "breadcrumb": "Breadcrumb",
+      "chip": {
+        "ready": "Ready to collect",
+        "missing": "Account missing"
+      },
+      "finding": {
+        "source": "{field} collects by bank transfer to {source, select, materials {another account for materials} other {the Field account}}.",
+        "missing": "{field} has no collection account: its orders cannot be approved.",
+        "many": "<b>{ready} of {total, plural, one {# field} other {# fields}}</b> ready to collect",
+        "without": "{names} without an account",
+        "withoutCount": "{count} without an account",
+        "error": "The settings could not be loaded."
+      },
+      "readOnly": "<b>Read only.</b> Each Local Field sets up its account and its delivery.",
+      "account": {
+        "heading": "Collection account",
+        "field": "Field account",
+        "notUsed": "· not used by Materials",
+        "bank": "Bank",
+        "holder": "Holder",
+        "clabe": "CLABE",
+        "account": "Account",
+        "unregistered": "Not registered",
+        "unusable": "The CLABE registered in Payment orders does not have 18 digits",
+        "sharedRead": "There is one per Field, shared by Materials and Payment orders (Insurance and Camporees). Here it is read only.",
+        "sharedEdit": "There is one per Field, shared by Materials and Payment orders (Insurance and Camporees). Here it is read only: it is edited in <link>Payment orders › Payment instructions</link>.",
+        "switch": "Use another account for materials",
+        "switchHint": "It only changes the account that materials orders copy when approved. Insurance and Camporees keep the Field account.",
+        "materials": "Account for materials",
+        "edit": "Edit account",
+        "uses": "When approved, each order copies {source, select, materials {the account for materials} other {the Field account}}.",
+        "missingEdit": "Without a collection account, orders cannot be approved. Register it in <link>Payment orders › Payment instructions</link> or use another account for materials.",
+        "missingRead": "Without a collection account, orders cannot be approved. The Local Field registers it.",
+        "usesWaiting": "{count, plural, one {# order in review will receive it.} other {# orders in review will receive it.}}",
+        "missingEditWaiting": "Without a collection account, orders cannot be approved: {count, plural, one {# is} other {# are}} waiting for review. Register it in <link>Payment orders › Payment instructions</link> or use another account for materials.",
+        "missingReadWaiting": "Without a collection account, orders cannot be approved: {count, plural, one {# is} other {# are}} waiting for review. The Local Field registers it."
+      },
+      "form": {
+        "label": "Another account for materials",
+        "bank": "Bank",
+        "holder": "Holder",
+        "clabe": "CLABE",
+        "clabeHint": "18 digits, no spaces. Only method: bank transfer.",
+        "bankRequired": "Enter the bank.",
+        "holderRequired": "Enter the account holder.",
+        "clabeLength": "The CLABE has 18 digits (you typed {count}).",
+        "clabeEmpty": "The CLABE has 18 digits.",
+        "cancel": "Cancel",
+        "save": "Save account",
+        "saved": "You saved the materials account of {field}. Orders approved from now on copy it."
+      },
+      "off": {
+        "title": "Go back to the Field account?",
+        "text": "Materials orders approved from now on copy the account of {field}. Orders already approved keep the account they were approved with.",
+        "textMissing": "Materials orders approved from now on copy the account of {field}, which is not registered: they cannot be approved until it is. Orders already approved keep the account they were approved with.",
+        "confirm": "Use the Field account",
+        "done": "Materials collects with the account of {field} again."
+      },
+      "delivery": {
+        "heading": "Delivery",
+        "shipping": "Home delivery",
+        "pickup": "Pick up at",
+        "noPickup": "No address",
+        "note": "Each order fixes its shipping when it is created. If you change the rate, orders already placed keep theirs.",
+        "updated": "Updated on {date}",
+        "edit": "Edit delivery",
+        "title": "Delivery · {field}",
+        "subtitle": "The rate applies to orders created from now on; those already placed keep their shipping.",
+        "shippingCost": "Home delivery cost",
+        "pickupAddress": "Pickup address",
+        "shippingInvalid": "Enter an amount in pesos, 0 or more, with up to two decimals.",
+        "pickupShort": "Enter the full address (10 characters or more).",
+        "cancel": "Cancel",
+        "save": "Save",
+        "saved": "You saved the delivery of {field}."
+      },
+      "table": {
+        "label": "Collection and delivery by Local Field",
+        "field": "Local Field",
+        "account": "Account",
+        "source": "Collects with",
+        "bank": "Bank",
+        "clabe": "CLABE",
+        "shipping": "Shipping",
+        "updated": "Updated",
+        "open": "Open",
+        "sourceField": "Field account",
+        "sourceMaterials": "Another account for materials",
+        "rowLabel": "{field}, {status, select, ready {ready to collect} other {account missing}}",
+        "noAccount": "No account",
+        "shippingShort": "Shipping {amount}"
+      },
+      "footer": {
+        "order": "Fields without an account first · only method: transfer",
+        "tap": "Tap a field to see its account and its delivery"
+      },
+      "noteEdit": "The collection account is one per Field, shared by Materials and Payment orders (Insurance and Camporees). It is edited in <link>Payment orders › Payment instructions</link>; each Field may use another one only for materials.",
+      "noteRead": "The collection account is one per Field, shared by Materials and Payment orders (Insurance and Camporees). Each Field may use another one only for materials.",
+      "empty": "No Local Fields in your territory.",
+      "outOfReach": "That Local Field is not in your territory.",
+      "back": "Back to Collection and delivery",
+      "error": "The collection account and the delivery could not be loaded.",
+      "scope": {
+        "title": "Your profile is not anchored to a territory",
+        "description": "Ask for it to point to your union, field or division to see Collection and delivery."
       }
     }
   },
@@ -12769,82 +13314,6 @@
       "empty": "No results",
       "loadError": "Failed to load sections",
       "clearSelection": "Clear selection"
-    }
-  },
-  "localFieldConfig": {
-    "pages": {
-      "paymentMethods": {
-        "title": "Payment methods",
-        "description": "Manage payment methods per local field.",
-        "breadcrumbRoot": "Home",
-        "breadcrumbGroup": "Local field settings",
-        "selectLocalField": "Select a local field to manage its payment methods.",
-        "localFieldLabel": "Local field",
-        "localFieldPlaceholder": "Select a local field",
-        "scopedLocalFieldHint": "You are editing settings for your assigned local field.",
-        "editingFor": "Editing settings for {name}.",
-        "transferTitle": "Bank transfer",
-        "transferDescription": "These details are shown to the club director when the order is approved.",
-        "bankName": "Bank",
-        "bankNamePlaceholder": "e.g. BBVA Bancomer",
-        "accountHolder": "Account holder",
-        "accountHolderPlaceholder": "Full account holder name",
-        "clabe": "Interbank CLABE",
-        "clabePlaceholder": "18 digits",
-        "clabeHelp": "CLABE must be exactly 18 numeric digits.",
-        "save": "Save changes",
-        "saveSuccess": "Payment methods updated.",
-        "saveError": "Failed to update payment methods.",
-        "loadError": "Failed to load configuration.",
-        "deliveryHint": "For shipping cost and pickup address, use",
-        "deliveryLink": "Materials delivery",
-        "tableDescription": "Payment methods overview per local field. You can only manage your assigned field's record.",
-        "colLocalField": "Local field",
-        "colStatus": "Status",
-        "colMethod": "Method",
-        "colBank": "Bank",
-        "colHolder": "Holder",
-        "colClabe": "CLABE",
-        "colUpdated": "Updated",
-        "colActions": "Actions",
-        "statusConfigured": "Configured",
-        "statusMissing": "Not configured",
-        "methodTransfer": "Bank transfer",
-        "actionCreate": "Create",
-        "actionEdit": "Edit",
-        "actionDelete": "Delete",
-        "actionReadonly": "Read only",
-        "dialogCreateTitle": "Create payment method",
-        "dialogEditTitle": "Edit payment method",
-        "dialogDescription": "Bank transfer for {name}.",
-        "cancel": "Cancel",
-        "deleteTitle": "Delete payment method",
-        "deleteDescription": "Bank details for {name} will be removed. Already approved orders keep their previous snapshot.",
-        "deleteSuccess": "Payment method deleted.",
-        "deleteError": "Could not delete the payment method.",
-        "emptyTitle": "No local fields",
-        "emptyDescription": "There are no local fields available to configure.",
-        "fallbackLocalFieldName": "Local field #{id}"
-      },
-      "delivery": {
-        "title": "Materials delivery",
-        "description": "Default shipping cost and pickup address per local field.",
-        "breadcrumbRoot": "Home",
-        "breadcrumbGroup": "Local field settings",
-        "selectLocalField": "Select a local field to configure delivery.",
-        "localFieldLabel": "Local field",
-        "localFieldPlaceholder": "Select a local field",
-        "sectionTitle": "Delivery options",
-        "sectionDescription": "Default values for new materials orders.",
-        "shippingCost": "Default shipping cost",
-        "pickupAddress": "Pickup address",
-        "pickupAddressPlaceholder": "Full address for in-person pickup...",
-        "optional": "optional",
-        "save": "Save changes",
-        "saveSuccess": "Delivery settings updated.",
-        "saveError": "Failed to update delivery settings.",
-        "loadError": "Failed to load configuration."
-      }
     }
   },
   "configuration": {

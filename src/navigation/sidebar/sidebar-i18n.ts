@@ -61,7 +61,6 @@ export const NAV_ITEM_KEY_BY_SIDEBAR_ID: Readonly<Record<string, string>> = {
   "catalogs-relationship-types": "relationship_types",
   "catalogs-master-honors": "catalog_master_honors",
   "catalogs-camporee-event-types": "catalogs_camporee_event_types",
-  "admin-local-field-delivery": "admin_local_field_delivery",
   "admin-campamentos-config-local": "admin_campamentos_config_local",
   "admin-campamentos-config-union": "admin_campamentos_config_union",
   "admin-system-jobs": "jobs_queues",

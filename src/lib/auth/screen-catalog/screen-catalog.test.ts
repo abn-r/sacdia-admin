@@ -459,6 +459,42 @@ describe("materials and camporees", () => {
     ).toBe(true);
   });
 
+  it("Pedidos, Catálogo and Cobro y entrega open with materiales:read", () => {
+    const reader = buildUser(["coordinator"], ["materiales:read"]);
+    for (const id of ["materials-inbox", "materials-inventory", "materials-categories", "materials-collection"]) {
+      expect(canViewScreen(reader, id)).toBe(true);
+    }
+    expect(canCapability(reader, "materials-inventory", "manage")).toBe(false);
+    expect(canCapability(reader, "materials-collection", "configure")).toBe(false);
+    expect(canCapability(reader, "materials-collection", "materials_config")).toBe(true);
+    const configurer = buildUser(["coordinator"], ["materiales:read", "materiales:configure"]);
+    expect(canCapability(configurer, "materials-collection", "configure")).toBe(true);
+    expect(canViewScreen(buildUser(["coordinator"], []), "materials-collection")).toBe(false);
+  });
+
+  it("resolves the Pedidos pages and the config route", () => {
+    expect(resolvePathEntry("/dashboard/materials/orders")?.screenId).toBe("materials-inbox");
+    expect(resolvePathEntry("/dashboard/materials/orders/0b6f8a52-3c1d-4e7a-9f20-6d1e2a4b8c90")?.screenId).toBe(
+      "materials-inbox",
+    );
+    expect(resolvePathEntry("/dashboard/materials/collection")?.screenId).toBe("materials-collection");
+    expect(resolvePathEntry("/dashboard/materials/config")).toMatchObject({
+      screenId: "materials-collection",
+      capabilityId: "materials_config",
+    });
+  });
+
+  it("drops the old Campo local pages: Cobro y entrega replaces them", () => {
+    expect(getScreen("admin-local-field-payment-methods")).toBeUndefined();
+    expect(getScreen("admin-local-field-delivery")).toBeUndefined();
+    for (const path of [
+      "/dashboard/configuration/local-field/payment-methods",
+      "/dashboard/configuration/local-field/delivery",
+    ]) {
+      expect(resolvePathEntry(path)?.screenId ?? "").not.toMatch(/^admin-local-field/);
+    }
+  });
+
   it("does not let camporees:* stand in for camporee_events:*", () => {
     const creator = buildUser(["director-lf"], ["camporees:read", "camporees:create"]);
     expect(canCapability(creator, "campamentos-list-local", "create")).toBe(true);

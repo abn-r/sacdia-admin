@@ -1,209 +1,199 @@
 import type { Metadata } from "next";
+import type { ReactNode } from "react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { Package, Plus, Tag } from "lucide-react";
 import { getTranslations } from "next-intl/server";
-import { DataTablePagination } from "@/components/shared/data-table-pagination";
-import { EmptyState } from "@/components/shared/empty-state";
+import { Eye, MapPin, Package, Plus } from "lucide-react";
+import { QuietNote } from "@/components/materials/quiet-note";
 import { ErrorState } from "@/components/shared/error-state";
 import { PageHeader } from "@/components/shared/page-header";
 import { UrlTabs } from "@/components/shared/url-tabs";
 import { Button } from "@/components/ui/button";
-import { listCategoriesAdmin, listInventory } from "@/lib/api/materials";
-import { errorStateFromError, type ErrorStateFromError } from "@/lib/api/error-state";
-import { canCapability, canViewScreen } from "@/lib/auth/screen-catalog";
+import { errorStateFromError } from "@/lib/api/error-state";
+import { listCategoriesAdminV2, listCollection, listInventoryV2 } from "@/lib/api/materials";
+import { canViewScreen } from "@/lib/auth/screen-catalog";
 import { requireAdminUser } from "@/lib/auth/session";
-import { listLocalFieldsForTerritory } from "@/lib/auth/territory-scope";
-import {
-  canPickLocalField,
-  pickLocalFieldIdInScope,
-  resolveUserLocalField,
-  toLocalFieldOptions,
-} from "@/lib/auth/user-local-field";
+import { catalogQuery, parseCatalogParams } from "@/lib/materials/catalog-state";
+import { isScopeMissing } from "@/lib/materials/errors";
 import { MATERIALS_CATALOG_HREF, MATERIALS_CATEGORIES_HREF } from "@/lib/materials/routes";
-import type { LocalFieldOption, MaterialCategoryAdmin, MaterialProduct } from "@/lib/types/materials";
-import { CatalogFilters } from "./_components/catalog-filters";
-import { CategoriesTable } from "./_components/categories-table";
-import { ProductsTable } from "./_components/products-table";
+import type { MaterialInventoryList } from "@/lib/types/materials";
+import { CatalogFieldSelect } from "./_components/catalog-filters";
+import { CatalogView } from "./_components/catalog-view";
+import { CategoriesTab } from "./_components/categories-tab";
 
 type SearchParams = Promise<Record<string, string | string[] | undefined>>;
 
-const LIMIT_OPTIONS = [20, 50, 100];
-
-function first(raw: string | string[] | undefined): string | undefined {
-  return Array.isArray(raw) ? raw[0] : raw;
-}
-
-function positiveInt(raw: string | undefined): number | undefined {
-  const n = raw ? Number.parseInt(raw, 10) : Number.NaN;
-  return Number.isFinite(n) && n > 0 ? n : undefined;
-}
+const WARN_TEXT = "font-medium text-warning-foreground dark:text-warning";
 
 export async function generateMetadata(): Promise<Metadata> {
-  const t = await getTranslations("ops.materials.catalog");
-  return { title: t("title") };
+  const t = await getTranslations("materials.catalog");
+  return { title: t("metaTitle") };
+}
+
+function settledValue<T>(result: PromiseSettledResult<T>): T | null {
+  return result.status === "fulfilled" ? result.value : null;
 }
 
 export default async function CatalogPage({ searchParams }: { searchParams: SearchParams }) {
   const user = await requireAdminUser();
   if (!canViewScreen(user, "materials-inventory")) redirect("/dashboard");
 
-  const t = await getTranslations("ops.materials.catalog");
-  const tInv = await getTranslations("materials.pages.inventory");
-  const tCat = await getTranslations("materials.pages.categories");
-  const raw = await searchParams;
+  const t = await getTranslations("materials.catalog");
+  const state = parseCatalogParams(await searchParams);
 
-  const tab = first(raw["tab"]) === "categories" ? "categories" : "products";
-  const q = (first(raw["q"]) ?? "").trim();
-  const cat = (first(raw["cat"]) ?? "").trim();
-  const page = positiveInt(first(raw["page"])) ?? 1;
-  const limitRaw = positiveInt(first(raw["limit"]));
-  const limit = limitRaw && LIMIT_OPTIONS.includes(limitRaw) ? limitRaw : LIMIT_OPTIONS[0]!;
-  const canManage = canCapability(user, "materials-inventory", "manage");
-
-  const scope = resolveUserLocalField(user);
-  const canPickField = canPickLocalField(scope);
-  const [categoriesResult, fields] = await Promise.all([
-    listCategoriesAdmin().then(
-      (data) => ({ ok: true as const, data }),
-      (error: unknown) => ({ ok: false as const, error }),
-    ),
-    canPickField ? listLocalFieldsForTerritory(user).catch(() => []) : Promise.resolve([]),
+  // C1 answers who operates (`viewer`) even when the products tab is not shown.
+  const [listResult, categoriesResult, collectionResult] = await Promise.allSettled([
+    listInventoryV2(state.tab === "products" ? catalogQuery(state) : { pageSize: 1, active: "all" }),
+    state.tab === "categories" ? listCategoriesAdminV2() : Promise.resolve(null),
+    listCollection(),
   ]);
-  const localFields: LocalFieldOption[] = toLocalFieldOptions(fields);
-  const effectiveLocalFieldId = pickLocalFieldIdInScope(
-    scope,
-    positiveInt(first(raw["local_field_id"])),
-    new Set(localFields.map((field) => field.local_field_id)),
+
+  const scopeFailure = [listResult, categoriesResult].find(
+    (r) => r.status === "rejected" && isScopeMissing(r.reason),
   );
-
-  const categories: MaterialCategoryAdmin[] = categoriesResult.ok ? categoriesResult.data : [];
-
-  // Products are only loaded for their tab; the header finding needs the unfiltered total.
-  let products: MaterialProduct[] = [];
-  let productsTotal = 0;
-  let overallProducts: number | null = null;
-  let failure: ErrorStateFromError | null = null;
-
-  if (tab === "products") {
-    try {
-      const result = await listInventory({
-        cat: cat || undefined,
-        q: q || undefined,
-        page,
-        pageSize: limit,
-        local_field_id: effectiveLocalFieldId,
-      });
-      products = result.data;
-      productsTotal = result.total;
-      if (!cat && !q) overallProducts = result.total;
-    } catch (error) {
-      failure = errorStateFromError(error);
-    }
-    if (overallProducts === null && !failure) {
-      overallProducts = await listInventory({ page: 1, pageSize: 1, local_field_id: effectiveLocalFieldId })
-        .then((r) => r.total)
-        .catch(() => null);
-    }
-  } else if (!categoriesResult.ok) {
-    failure = errorStateFromError(categoriesResult.error);
-  } else {
-    overallProducts = await listInventory({ page: 1, pageSize: 1, local_field_id: effectiveLocalFieldId })
-      .then((r) => r.total)
-      .catch(() => null);
+  if (scopeFailure) {
+    return (
+      <div className="space-y-6">
+        <PageHeader title={t("title")} />
+        <ErrorState kind="forbidden" icon={MapPin} title={t("scope.title")} description={t("scope.description")} />
+      </div>
+    );
   }
 
-  const description =
-    overallProducts !== null && categoriesResult.ok
-      ? t("finding", { products: overallProducts, categories: categories.length })
-      : undefined;
+  const list = settledValue(listResult);
+  const canOperate = list?.viewer.can_operate ?? false;
+  const multiField = list?.viewer.multi_field ?? false;
+  const fields = (settledValue(collectionResult) ?? []).map((item) => ({
+    local_field_id: item.local_field.local_field_id,
+    name: item.local_field.name,
+  }));
+  const fieldName =
+    state.field !== null ? (fields.find((f) => f.local_field_id === state.field)?.name ?? null) : null;
+  const showField = multiField || (state.field !== null && fields.length > 1);
+  const chooseField = state.tab === "products" && multiField && state.field === null;
 
-  const totalPages = Math.max(1, Math.ceil(productsTotal / limit));
-  const filtered = Boolean(q || cat);
+  const bold = (chunks: ReactNode) => <b className="font-semibold text-foreground">{chunks}</b>;
+
+  const actions = canOperate ? (
+    state.tab === "categories" ? (
+      <Button asChild>
+        <Link href={`${MATERIALS_CATEGORIES_HREF}/new`}>
+          <Plus className="size-4" aria-hidden="true" />
+          {t("newCategory")}
+        </Link>
+      </Button>
+    ) : (
+      <Button asChild>
+        <Link href={`${MATERIALS_CATALOG_HREF}/new`}>
+          <Plus className="size-4" aria-hidden="true" />
+          {t("newProduct")}
+        </Link>
+      </Button>
+    )
+  ) : null;
+
+  let description: ReactNode = null;
+  if (!list) description = t("finding.error");
+  else if (chooseField) description = t("finding.chooseField");
+  else if (state.tab === "products") description = finding(t, list, fields.length > 1 ? fieldName : null);
+
+  const readOnlyNote =
+    !canOperate && state.tab === "products" ? (
+      <QuietNote icon={Eye}>{t.rich("notes.readOnly", { b: bold })}</QuietNote>
+    ) : null;
+
+  let body: ReactNode;
+  if (state.tab === "categories") {
+    const categories = settledValue(categoriesResult);
+    body = (
+      <CategoriesTab
+        categories={categories ?? []}
+        canOperate={canOperate}
+        loadFailure={
+          categories ? null : errorStateFromError((categoriesResult as PromiseRejectedResult).reason)
+        }
+      />
+    );
+  } else if (chooseField) {
+    body = (
+      <div className="space-y-4">
+        <CatalogFieldSelect value={null} fields={fields} />
+        <div
+          className="flex flex-col items-center gap-2 rounded-xl bg-card px-6 py-12 text-center shadow-card"
+          data-slot="catalog-choose-field"
+        >
+          <Package className="size-6 text-muted-foreground" aria-hidden="true" />
+          <p className="font-medium">{t("filters.chooseField")}</p>
+          <p className="max-w-md text-sm text-muted-foreground">{t("empty.chooseField")}</p>
+        </div>
+      </div>
+    );
+  } else {
+    body = (
+      <div className="space-y-4">
+        {readOnlyNote}
+        <CatalogView
+          state={state}
+          rows={list?.data ?? []}
+          total={list?.total ?? 0}
+          {...(list ? { pageSize: list.pageSize } : {})}
+          byCategory={list?.counts.by_category ?? []}
+          counts={list ? list.counts : null}
+          canOperate={canOperate}
+          showField={showField}
+          fields={fields}
+          loadFailure={list ? null : errorStateFromError((listResult as PromiseRejectedResult).reason)}
+        />
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-6">
-      <PageHeader
-        title={t("title")}
-        description={description}
-        actions={
-          canManage ? (
-            <Button asChild size="sm">
-              <Link href={tab === "products" ? `${MATERIALS_CATALOG_HREF}/new` : `${MATERIALS_CATEGORIES_HREF}/new`}>
-                <Plus className="size-4" />
-                {tab === "products" ? t("newProduct") : t("newCategory")}
-              </Link>
-            </Button>
-          ) : undefined
-        }
-      />
-
-      <div className="space-y-4">
+      <PageHeader title={t("title")} description={description} actions={actions} />
+      <div className="space-y-5">
         <UrlTabs
-          ariaLabel={t("tabsLabel")}
+          ariaLabel={t("tabs.label")}
           defaultValue="products"
+          value={state.tab}
           tabs={[
-            {
-              value: "products",
-              label: t("tabs.products"),
-              ...(overallProducts !== null ? { count: overallProducts } : {}),
-            },
-            {
-              value: "categories",
-              label: t("tabs.categories"),
-              ...(categoriesResult.ok ? { count: categories.length } : {}),
-            },
+            { value: "products", label: t("tabs.stock") },
+            { value: "categories", label: t("tabs.categories") },
           ]}
         />
-
-        {failure ? (
-          <ErrorState kind={failure.kind} detail={failure.detail} retry />
-        ) : tab === "products" ? (
-          <>
-            <CatalogFilters
-              currentQ={q}
-              currentCat={cat}
-              categories={categories}
-              currentLocalFieldId={effectiveLocalFieldId ?? null}
-              localFields={localFields}
-            />
-            {products.length === 0 ? (
-              <EmptyState
-                icon={<Package className="size-6 text-muted-foreground" aria-hidden="true" />}
-                title={filtered ? t("noResultsTitle") : tInv("emptyTitle")}
-                description={filtered ? tInv("emptyDescriptionFiltered") : tInv("emptyDescriptionDefault")}
-                variant={filtered ? "no-results" : "default"}
-              >
-                {filtered ? (
-                  <Button asChild variant="outline" size="sm">
-                    <Link href={MATERIALS_CATALOG_HREF}>{t("clearFilters")}</Link>
-                  </Button>
-                ) : null}
-              </EmptyState>
-            ) : (
-              <>
-                <ProductsTable
-                  products={products}
-                  showLocalFieldColumn={canPickField}
-                  localFields={localFields}
-                  canManage={canManage}
-                />
-                {productsTotal > 0 ? (
-                  <DataTablePagination page={page} totalPages={totalPages} total={productsTotal} limit={limit} />
-                ) : null}
-              </>
-            )}
-          </>
-        ) : categories.length === 0 ? (
-          <EmptyState
-            icon={<Tag className="size-6 text-muted-foreground" aria-hidden="true" />}
-            title={tCat("emptyTitle")}
-            description={tCat("emptyDescription")}
-          />
-        ) : (
-          <CategoriesTable categorias={categories} canManage={canManage} />
-        )}
+        {body}
       </div>
     </div>
+  );
+}
+
+/** «12 productos[ en el Campo Norte] · 2 agotados · 3 con pocas existencias». */
+function finding(
+  t: Awaited<ReturnType<typeof getTranslations<"materials.catalog">>>,
+  list: MaterialInventoryList,
+  fieldName: string | null,
+): ReactNode {
+  const { total, agotados, pocas } = list.counts;
+  if (total === 0) return t("finding.none");
+  return (
+    <span>
+      <b className="font-semibold text-foreground">
+        {fieldName
+          ? t("finding.productsIn", { count: total, field: fieldName })
+          : t("finding.products", { count: total })}
+      </b>
+      {agotados > 0 ? (
+        <>
+          {" · "}
+          <span className="font-medium text-destructive">{t("finding.agotados", { count: agotados })}</span>
+        </>
+      ) : null}
+      {pocas > 0 ? (
+        <>
+          {" · "}
+          <span className={WARN_TEXT}>{t("finding.pocas", { count: pocas })}</span>
+        </>
+      ) : null}
+    </span>
   );
 }

@@ -205,10 +205,14 @@ export const sidebarItems: NavGroup[] = [
           {
             id: "materials-inbox",
             title: "Pedidos",
-            url: "/dashboard/materials/inbox",
+            url: "/dashboard/materials/orders",
             icon: Package,
             activeMatch: "prefix",
-            matchPaths: ["/dashboard/materials/request", "/dashboard/materials/receipts"],
+            matchPaths: [
+              "/dashboard/materials/request",
+              "/dashboard/materials/receipts",
+              "/dashboard/materials/inbox",
+            ],
           },
           {
             // The catalog page keeps the products screen id; categories are a tab.
@@ -221,13 +225,13 @@ export const sidebarItems: NavGroup[] = [
             matchPaths: ["/dashboard/materials/inventory", "/dashboard/materials/categories"],
           },
           {
-            id: "admin-local-field-payment-methods",
-            title: "Configuración",
-            labelKey: "items.materials_config",
-            url: "/dashboard/configuration/local-field/payment-methods",
-            icon: Settings2,
+            id: "materials-collection",
+            title: "Cobro y entrega",
+            labelKey: "items.materials_collection",
+            url: "/dashboard/materials/collection",
+            icon: Landmark,
             activeMatch: "prefix",
-            matchPaths: ["/dashboard/configuration/local-field", "/dashboard/materials/config"],
+            matchPaths: ["/dashboard/materials/config", "/dashboard/configuration/local-field"],
           },
         ],
       },

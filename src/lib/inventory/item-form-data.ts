@@ -1,75 +1,75 @@
-import { listClubTypes } from "@/lib/api/catalogs";
-import { listClubInventory, listInventoryCategories } from "@/lib/api/inventory";
-import type { InstanceType, InventoryCategory, InventoryItem } from "@/lib/api/inventory";
-import { canCapability } from "@/lib/auth/screen-catalog";
-import type { AuthUser } from "@/lib/auth/types";
-import { loadClubContextClubs } from "@/lib/club-context/load-clubs";
-import { resolveClubContext } from "@/lib/club-context/scope";
-import type { ClubContextClub } from "@/lib/club-context/types";
-import type { FinanceClubSection } from "@/lib/finances/club-sections";
+import {
+  getInventoryClubOverview,
+  listInventoryCategories,
+  type InstanceType,
+  type InventoryCategory,
+  type InventoryClubOverview,
+  type InventoryItem,
+  type InventoryOverviewSection,
+} from "@/lib/api/inventory";
 import { normalizeInventoryCategories } from "@/lib/inventory/categories";
-import { clubTypeIdToInstanceType, extractArray } from "@/lib/inventory/club-sections";
+import { clubTypeIdToInstanceType } from "@/lib/inventory/club-sections";
 import { normalizeInventoryItem } from "@/lib/inventory/normalize-item";
-
-export type InventoryItemFormData = {
-  club: ClubContextClub;
-  section: FinanceClubSection;
-  instanceType: InstanceType;
-  categories: InventoryCategory[];
-  item: InventoryItem | null;
-};
+import { positiveIntParam } from "@/lib/inventory/routes";
 
 type SearchValue = string | string[] | undefined;
 
+export type InventoryItemFormData =
+  | { kind: "ok"; overview: InventoryClubOverview; section: InventoryOverviewSection; instanceType: InstanceType; categories: InventoryCategory[]; item: InventoryItem | null }
+  /** The club page says why: the actor may not do it. */
+  | { kind: "forbidden"; overview: InventoryClubOverview }
+  /** Unknown club, section or item: back to the club page (or the landing). */
+  | { kind: "missing"; clubId: number | null };
+
 /**
  * Data of the new / edit item modal, shared by the intercepted and the direct
- * route. `null` when the actor cannot do it or the section / item is unknown.
+ * route. Who may write comes from the club overview (I2 `viewer`), so the
+ * modal agrees with the page underneath.
  */
-export async function loadInventoryItemFormData(
-  user: AuthUser,
-  args: {
-    searchParams: { club?: SearchValue; section?: SearchValue };
-    cookie?: string | null;
-    itemId?: number;
-  },
-): Promise<InventoryItemFormData | null> {
+export async function loadInventoryItemFormData(args: {
+  searchParams: { club?: SearchValue; section?: SearchValue };
+  itemId?: number;
+}): Promise<InventoryItemFormData> {
+  const clubId = positiveIntParam(args.searchParams.club);
+  if (clubId === null) return { kind: "missing", clubId: null };
   const isEdit = args.itemId !== undefined;
-  if (!canCapability(user, "club-inventory", isEdit ? "update" : "create")) return null;
 
-  const clubTypes = await listClubTypes().catch(() => []);
-  const loaded = await loadClubContextClubs(clubTypes);
-  if (!loaded.ok) return null;
-
-  const { club, section } = resolveClubContext({
-    clubs: loaded.clubs,
-    searchParams: args.searchParams,
-    cookie: args.cookie,
-  });
-  if (!club || !section) return null;
-  const instanceType = clubTypeIdToInstanceType(section.club_type_id);
-
-  const [categoriesPayload, itemsPayload] = await Promise.all([
-    listInventoryCategories().catch(() => []),
-    isEdit
-      ? listClubInventory(section.club_section_id, { instanceType }).catch(() => null)
-      : Promise.resolve(null),
+  const [overviewResult, categoriesResult] = await Promise.allSettled([
+    getInventoryClubOverview(clubId),
+    listInventoryCategories(),
   ]);
+  if (overviewResult.status === "rejected") return { kind: "missing", clubId };
+  const overview = overviewResult.value;
+  if (isEdit ? !overview.viewer.can_update : !overview.viewer.can_create) return { kind: "forbidden", overview };
 
+  let section: InventoryOverviewSection | undefined;
   let item: InventoryItem | null = null;
   if (isEdit) {
-    if (itemsPayload === null) return null;
-    item =
-      extractArray(itemsPayload)
-        .map(normalizeInventoryItem)
-        .find((candidate) => candidate.inventory_id === args.itemId) ?? null;
-    if (!item) return null;
+    for (const candidate of overview.sections) {
+      const found = candidate.items.find((i) => i.inventory_id === args.itemId);
+      if (found) {
+        section = candidate;
+        item = normalizeInventoryItem(found as unknown as Record<string, unknown>);
+        break;
+      }
+    }
+  } else {
+    const sectionId = positiveIntParam(args.searchParams.section);
+    section =
+      sectionId !== null
+        ? overview.sections.find((s) => s.club_section_id === sectionId)
+        : overview.sections.length === 1
+          ? overview.sections[0]
+          : undefined;
   }
+  if (!section) return { kind: "missing", clubId };
 
   return {
-    club,
+    kind: "ok",
+    overview,
     section,
-    instanceType,
-    categories: normalizeInventoryCategories(categoriesPayload),
+    instanceType: clubTypeIdToInstanceType(section.club_type_id),
+    categories: normalizeInventoryCategories(categoriesResult.status === "fulfilled" ? categoriesResult.value : []),
     item,
   };
 }

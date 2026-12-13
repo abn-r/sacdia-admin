@@ -7,8 +7,20 @@ import type {
   MaterialProduct,
   MaterialConfig,
   MaterialCategoryAdmin,
+  MaterialOrderCounts,
+  MaterialTodoStep,
+  OrdenSummaryV2,
+  OrdenV2,
+  ComprobanteV2,
 } from "@/lib/types/materials";
 import { extractComprobantes } from "@/lib/materials/comprobantes";
+import type {
+  MaterialCategoryAdminV2,
+  MaterialCollectionItem,
+  MaterialInventoryList,
+  MaterialInventoryProduct,
+  MaterialStockMode,
+} from "@/lib/types/materials";
 import type { MaterialEstado } from "@/lib/types/materials";
 
 // ─── Categories (admin CRUD) ─────────────────────────────────────────────────
@@ -73,6 +85,13 @@ export type ListOrdersQuery = {
   page?: number;
   pageSize?: number;
   local_field_id?: number;
+  // Materiales V2 (O1): work queues of the panel.
+  queue?: "todo" | "waiting" | "refunds" | "closed";
+  step?: MaterialTodoStep;
+  closed?: "entregada" | "cancelada";
+  club_id?: number;
+  entrega?: "recoger" | "envio";
+  sort?: "step_since" | "-step_since" | "-created_at";
 };
 
 export type ListInventoryQuery = {
@@ -130,8 +149,66 @@ export async function listOrders(
   if (query.page) params.page = query.page;
   if (query.pageSize) params.pageSize = query.pageSize;
   if (query.local_field_id != null) params.local_field_id = query.local_field_id;
+  if (query.queue) params.queue = query.queue;
+  if (query.step) params.step = query.step;
+  if (query.closed) params.closed = query.closed;
+  if (query.club_id != null) params.club_id = query.club_id;
+  if (query.entrega) params.entrega = query.entrega;
+  if (query.sort) params.sort = query.sort;
 
   return apiRequest<Paginated<OrdenSummary>>("/materials/orders", { params });
+}
+
+// ─── Orders V2 (queues, counts, full order page) ─────────────────────────────
+
+/** O1 with the V2 row shape. Works on the server and in the browser. */
+export async function listOrdersV2(
+  query: ListOrdersQuery = {},
+): Promise<Paginated<OrdenSummaryV2>> {
+  return listOrders(query) as Promise<Paginated<OrdenSummaryV2>>;
+}
+
+/** O2: who the viewer is (operate / supervise) and the queue counters. */
+export async function getOrderCounts(
+  options: { localFieldId?: number } = {},
+): Promise<MaterialOrderCounts> {
+  const params: Record<string, string | number | undefined> = {};
+  if (options.localFieldId != null) params.local_field_id = options.localFieldId;
+  return apiRequest<MaterialOrderCounts>("/materials/orders/counts", { params });
+}
+
+/** O3 by UUID. Works on the server and in the browser (refetch after a mutation). */
+export async function getOrderV2(orderId: string): Promise<OrdenV2> {
+  return apiRequest<OrdenV2>(`/materials/orders/${encodeURIComponent(orderId)}`);
+}
+
+/** O10 with the uploader / validator names. */
+export async function listReceiptsV2(orderId: string): Promise<ComprobanteV2[]> {
+  const payload = await apiRequest<ComprobanteV2[] | { data?: ComprobanteV2[] }>(
+    `/materials/receipts/${encodeURIComponent(orderId)}`,
+  );
+  return extractComprobantes(payload) as ComprobanteV2[];
+}
+
+export type BulkOrderLinePayload = PatchOrderLinePayload & { line_id: string };
+
+/** O5: «Marcar N disponibles» in one call. Answers a reduced order. */
+export async function patchOrderLines(
+  orderId: string,
+  lines: BulkOrderLinePayload[],
+): Promise<Orden> {
+  return apiRequestFromClient<Orden>(`/materials/orders/${orderId}/lines`, {
+    method: "PATCH",
+    body: { lines },
+  });
+}
+
+/** O9: the refund was done outside the system (records date and who). */
+export async function markRefundDone(orderId: string): Promise<Orden> {
+  return apiRequestFromClient<Orden>(`/materials/orders/${orderId}/refund-done`, {
+    method: "POST",
+    body: {},
+  });
 }
 
 export async function getOrder(folioOrId: string): Promise<Orden> {
@@ -329,4 +406,80 @@ export async function clearPaymentMethod(
     },
     { localFieldId },
   );
+}
+
+// ─── Materiales V2: catalog ──────────────────────────────────────────────────
+
+export type ListInventoryV2Query = {
+  local_field_id?: number;
+  cat?: string;
+  stock?: "agotado" | "pocas" | "disponible";
+  club_type_id?: number;
+  active?: "true" | "false" | "all";
+  sort?: "title" | "catalog";
+  q?: string;
+  page?: number;
+  pageSize?: number;
+};
+
+/** C1: products of the reach, their counts and what the viewer may do. */
+export async function listInventoryV2(query: ListInventoryV2Query = {}): Promise<MaterialInventoryList> {
+  const params: Record<string, string | number | undefined> = {};
+  for (const [key, value] of Object.entries(query)) {
+    if (value !== undefined && value !== "") params[key] = value;
+  }
+  return apiRequest<MaterialInventoryList>("/materials/inventory", { params });
+}
+
+/** C2: one product of the reach (404 outside it). */
+export async function getInventoryProduct(id: string): Promise<MaterialInventoryProduct> {
+  return apiRequest<MaterialInventoryProduct>(`/materials/inventory/${encodeURIComponent(id)}`);
+}
+
+export type AdjustStockPayload = {
+  mode: MaterialStockMode;
+  qty: number;
+  /** Required when the product has variants (422 `MATERIALS_VARIANT_REQUIRED`). */
+  variant_option_id?: string;
+};
+
+/** C6: add, subtract or set the stock of a product or of one of its options. */
+export async function adjustStock(productId: string, payload: AdjustStockPayload): Promise<MaterialInventoryProduct> {
+  return apiRequestFromClient<MaterialInventoryProduct>(
+    `/materials/inventory/${encodeURIComponent(productId)}/stock`,
+    { method: "POST", body: payload },
+  );
+}
+
+/** C8: shared categories with `used_by` and `can_edit` for this actor. */
+export async function listCategoriesAdminV2(): Promise<MaterialCategoryAdminV2[]> {
+  return apiRequest<MaterialCategoryAdminV2[]>("/materials/categories");
+}
+
+// ─── Materiales V2: «Cobro y entrega» ────────────────────────────────────────
+
+/** K1: collection account and delivery of every field in the reach (fields without account first). */
+export async function listCollection(
+  options: { localFieldId?: number } = {},
+): Promise<MaterialCollectionItem[]> {
+  const params: Record<string, number | undefined> = {};
+  if (options.localFieldId != null) params.local_field_id = options.localFieldId;
+  return apiRequest<MaterialCollectionItem[]>("/materials/collection", { params });
+}
+
+export type PatchCollectionConfigDto = Partial<{
+  use_own_account: boolean;
+  bank_name: string | null;
+  account_holder: string | null;
+  bank_account_clabe: string | null;
+  envio_centavos_default: number;
+  pickup_address: string;
+}>;
+
+/** K2: changes the materials account or the delivery of one field. */
+export async function patchCollectionConfig(
+  localFieldId: number,
+  dto: PatchCollectionConfigDto,
+): Promise<unknown> {
+  return apiRequestFromClient<unknown>(`/materials/config/${localFieldId}`, { method: "PATCH", body: dto });
 }

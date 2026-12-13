@@ -61,14 +61,11 @@
         "emptyTitle": "Aucun paramètre disponible",
         "emptyDescription": "Votre compte n'a accès à aucune section de configuration.",
         "groups": {
-          "local_field": "Champ local",
           "investiture": "Investitures et preuves",
           "evaluation": "Évaluation",
           "system": "Système"
         },
         "items": {
-          "paymentMethods": "Moyens de paiement",
-          "delivery": "Remise du matériel",
           "investitureWindow": "Fenêtre d'investiture",
           "districtPastors": "Pasteurs par district",
           "evidenceTemplates": "Modèles de preuves",
@@ -2801,35 +2798,6 @@
         "consolidated": {
           "description": "{year} · {clean, plural, one {# club à jour} other {# clubs à jour}}, {missing, plural, one {# avec des mois non enregistrés} other {# avec des mois non enregistrés}}."
         }
-      },
-      "inventory": {
-        "description": "{count, plural, =0 {Aucun article dans cette section} one {# article} other {# articles}} · {attention, plural, =0 {aucun en état moyen ou mauvais} one {# en état moyen ou mauvais} other {# en état moyen ou mauvais}}.",
-        "pickSection": {
-          "title": "Choisissez une section de {club}",
-          "description": "Ce club a plusieurs sections. Choisissez-en une pour voir son inventaire."
-        },
-        "sheet": {
-          "tabsLabel": "Détail et historique",
-          "detail": "Détail",
-          "history": "Historique",
-          "historyTo": "vers"
-        },
-        "status": {
-          "active": "Actifs",
-          "inactive": "Inactifs",
-          "all": "Tous"
-        },
-        "noResults": {
-          "title": "Aucun résultat",
-          "description": "Aucun article ne correspond aux filtres.",
-          "clear": "Effacer les filtres"
-        },
-        "form": {
-          "titleNew": "Nouvel article d'inventaire",
-          "descriptionNew": "Ajoutez un article à l'inventaire de la section.",
-          "titleEdit": "Modifier l'article",
-          "descriptionEdit": "Modifiez les données de l'article d'inventaire."
-        }
       }
     },
     "paymentOrders": {
@@ -2947,232 +2915,11 @@
       }
     },
     "materials": {
-      "queue": {
-        "title": "Commandes de matériel",
-        "tabsLabel": "Étapes de la file de commandes",
-        "tabs": {
-          "review": "À examiner",
-          "receipts": "Justificatif à confirmer",
-          "deliver": "À livrer",
-          "closed": "Clôturées"
-        },
-        "findingReview": "{count, plural, =0 {Rien à examiner} one {# commande à examiner} other {# commandes à examiner}}",
-        "findingReceipts": "{count, plural, =0 {aucun justificatif à confirmer} one {# justificatif à confirmer} other {# justificatifs à confirmer}}",
-        "colDirector": "Directeur",
-        "colWait": "Attente",
-        "wait": "{days, plural, =0 {Aujourd’hui} one {# jour} other {# jours}}",
-        "action": {
-          "review": "Examiner",
-          "receipts": "Confirmer le justificatif",
-          "deliver": "Livrer",
-          "closed": "Voir"
-        },
-        "empty": {
-          "review": {
-            "title": "Rien à examiner",
-            "description": "Les nouvelles commandes des directeurs apparaissent ici."
-          },
-          "receipts": {
-            "title": "Aucun justificatif à confirmer",
-            "description": "Les commandes approuvées en attente de paiement apparaissent ici."
-          },
-          "deliver": {
-            "title": "Rien à livrer",
-            "description": "Les commandes payées prêtes à être livrées apparaissent ici."
-          },
-          "closed": {
-            "title": "Aucune commande clôturée",
-            "description": "Les commandes livrées ou annulées apparaissent ici."
-          }
-        }
-      },
-      "closedFilter": {
-        "label": "Afficher",
-        "entregada": "Livrées",
-        "cancelada": "Annulées"
-      },
-      "detail": {
-        "breadcrumbRoot": "Commandes",
-        "untitled": "Commande {id}",
-        "createdOn": "créée le {date}",
-        "director": "Directeur",
-        "directorFallback": "le directeur",
-        "directorUnknown": "Directeur (id : {id}…)",
-        "copyDirectorId": "Copier l’ID du directeur",
-        "delivery": "Livraison",
-        "deliveryShip": "Livraison à domicile",
-        "deliveryPickup": "Retrait au bureau du Champ",
-        "noPickupAddress": "Aucune adresse configurée",
-        "notes": "Notes du directeur"
-      },
-      "lines": {
-        "title": "Lignes",
-        "progress": "{resolved} sur {total} résolues",
-        "product": "Produit",
-        "qty": "Qté",
-        "qtyAt": "{qty} × ",
-        "availability": "Disponibilité",
-        "price": "Prix",
-        "amount": "Montant",
-        "variant": "Variante : {label}",
-        "untitled": "Produit sans nom",
-        "empty": "Cette commande n’a aucune ligne.",
-        "subtotal": "Sous-total",
-        "shipping": "Livraison",
-        "total": "Total"
-      },
-      "availability": {
-        "pendiente": "En attente",
-        "disponible": "Disponible",
-        "parcial": "Partiel",
-        "agotado": "Épuisé",
-        "partial": "Partiel · {available} sur {qty}",
-        "group": "Disponibilité de {product}",
-        "qtyLabel": "Quantité disponible (1–{max})",
-        "qtyInvalid": "La quantité doit être comprise entre 1 et {max}.",
-        "save": "Enregistrer",
-        "saved": "Disponibilité mise à jour.",
-        "saveError": "Impossible d’enregistrer la disponibilité."
-      },
-      "rail": {
-        "summary": "Résumé",
-        "counts": "{lines, plural, one {# ligne} other {# lignes}} · {pieces, plural, one {# pièce} other {# pièces}}",
-        "state": "État actuel",
-        "since": {
-          "en_revision": "Créée le {date}",
-          "aprobada": "Approuvée le {date}",
-          "pagada": "Payée le {date}",
-          "entregada": "Livrée le {date}",
-          "cancelada": "Annulée le {date}"
-        },
-        "cancelReason": "Motif : {reason}",
-        "refundPending": "Remboursement en attente : le Champ le traite à la main.",
-        "noApprovePermission": "Vous n’avez pas la permission d’approuver les commandes.",
-        "noDeliverPermission": "Vous n’avez pas la permission d’enregistrer les livraisons."
-      },
-      "next": {
-        "noLines": "La commande n’a aucune ligne ; elle ne peut pas être approuvée.",
-        "resolveLines": "Il reste {count, plural, one {# ligne} other {# lignes}} à résoudre avant d’approuver.",
-        "readyToApprove": "Toutes les lignes ont une disponibilité. Vous pouvez approuver la commande.",
-        "awaitingReceipt": "Le directeur doit encore envoyer le justificatif de paiement.",
-        "receiptToConfirm": "Il reste {count, plural, one {# justificatif} other {# justificatifs}} de paiement à confirmer.",
-        "readyToDeliver": "Payée. Il reste à remettre le matériel au directeur.",
-        "delivered": "Commande clôturée : elle a été livrée.",
-        "cancelled": "Commande clôturée : elle a été annulée."
-      },
-      "actions": {
-        "approve": "Approuver la commande",
-        "approved": "Commande approuvée.",
-        "approveError": "Impossible d’approuver la commande.",
-        "deliver": "Marquer comme livrée",
-        "cancel": "Annuler la commande…"
-      },
-      "deliver": {
-        "title": "Marquer {folio} comme livrée ?",
-        "description": "Vous confirmez que {director} a reçu {pieces, plural, one {# pièce} other {# pièces}}. La commande est clôturée et ne peut plus être annulée.",
-        "confirm": "Marquer comme livrée",
-        "back": "Retour",
-        "done": "Commande livrée.",
-        "error": "Impossible d’enregistrer la livraison."
-      },
-      "cancel": {
-        "title": "Annuler cette commande ?",
-        "summary": "{folio} · {estado}",
-        "consequence": {
-          "close": "La commande est clôturée et le directeur est prévenu. Aucun stock n’était encore réservé.",
-          "restoreStock": "La commande est déjà approuvée : l’annuler remet le stock réservé et prévient le directeur.",
-          "refund": "La commande est déjà payée : l’annuler crée un remboursement en attente que le Champ traite à la main. Le directeur est prévenu."
-        },
-        "reasonLabel": "Motif de l’annulation",
-        "reasonPlaceholder": "Pourquoi elle est annulée. Le directeur le verra.",
-        "confirm": "Annuler la commande",
-        "done": "Commande annulée.",
-        "error": "Impossible d’annuler la commande."
-      },
-      "bank": {
-        "title": "Coordonnées de paiement",
-        "notConfiguredTitle": "Coordonnées bancaires non configurées",
-        "notConfiguredBody": "Configurez le compte bancaire dans <link>Configuration → Champ local → Moyens de paiement</link> avant de partager cette commande avec le directeur.",
-        "folio": "Référence",
-        "total": "Total",
-        "bank": "Banque",
-        "clabe": "CLABE",
-        "holder": "Titulaire",
-        "copyAll": "Tout copier",
-        "copied": "Copié",
-        "copyFolio": "Copier la référence",
-        "copyTotal": "Copier le total",
-        "copyBank": "Copier la banque",
-        "copyClabe": "Copier la CLABE",
-        "copyHolder": "Copier le titulaire"
-      },
       "print": {
         "sheet": "Imprimer la fiche",
         "receipt": "Imprimer le justificatif",
         "blocked": "Impossible d’ouvrir l’aperçu d’impression.",
         "blockedHint": "Vérifiez que le navigateur autorise les fenêtres contextuelles."
-      },
-      "receipts": {
-        "title": "Justificatif de paiement",
-        "empty": "Le directeur n’a pas encore envoyé de justificatif.",
-        "status": {
-          "pendiente": "À confirmer",
-          "aprobado": "Approuvé",
-          "rechazado": "Rejeté"
-        },
-        "uploadedOn": "Envoyé le {date}",
-        "amount": "Montant",
-        "paidOn": "Date de paiement",
-        "reference": "Référence",
-        "rejectReason": "Motif du rejet : {reason}",
-        "view": "Voir le fichier",
-        "approve": "Approuver",
-        "reject": "Rejeter…",
-        "approveTitle": "Approuver le justificatif ?",
-        "approveDescription": "La commande passe à Payée et est prête à être livrée. Action irréversible.",
-        "approveConfirm": "Approuver le justificatif",
-        "approved": "Justificatif approuvé. La commande est payée.",
-        "approveError": "Impossible d’approuver le justificatif.",
-        "rejectTitle": "Rejeter le justificatif",
-        "rejectDescription": "Le directeur pourra en envoyer un nouveau et verra le motif.",
-        "rejectReasonLabel": "Motif du rejet",
-        "rejectConfirm": "Rejeter le justificatif",
-        "rejected": "Justificatif rejeté.",
-        "rejectError": "Impossible de rejeter le justificatif."
-      },
-      "catalog": {
-        "title": "Catalogue de matériel",
-        "tabsLabel": "Sections du catalogue",
-        "finding": "{products, plural, one {# produit} other {# produits}} dans {categories, plural, one {# catégorie} other {# catégories}}",
-        "tabs": {
-          "products": "Produits",
-          "categories": "Catégories"
-        },
-        "newProduct": "Nouveau produit",
-        "newCategory": "Nouvelle catégorie",
-        "noResultsTitle": "Aucun résultat",
-        "clearFilters": "Effacer les filtres",
-        "soldOut": "Épuisé",
-        "deactivate": "Désactiver",
-        "colName": "Nom",
-        "colOrder": "Ordre",
-        "colProducts": "Produits",
-        "colStatus": "Statut",
-        "productCount": "{count, plural, one {# produit} other {# produits}}",
-        "deactivateProduct": {
-          "title": "Désactiver « {name} » ?",
-          "description": "Il n’apparaît plus dans le catalogue des directeurs. Il n’est pas supprimé. Impossible à désactiver s’il a des commandes ouvertes.",
-          "done": "Produit désactivé.",
-          "openOrders": "Impossible à désactiver : le produit a des commandes ouvertes.",
-          "error": "Impossible de désactiver le produit."
-        },
-        "deactivateCategory": {
-          "title": "Désactiver la catégorie « {name} » ?",
-          "description": "Les directeurs ne la voient plus. Elle n’est pas supprimée. Impossible à désactiver si elle a des produits : réaffectez-les d’abord.",
-          "done": "Catégorie désactivée.",
-          "hasProducts": "Impossible à désactiver : la catégorie a des produits associés.",
-          "error": "Impossible de désactiver la catégorie."
-        }
       },
       "form": {
         "product": {
@@ -4181,7 +3928,6 @@
       "materials_receipts": "Reçus",
       "materials_inventory": "Inventaire",
       "materials_categories": "Catégories",
-      "materials_config": "Paramètres",
       "certificate_bulk_imports": "Envois par certificat",
       "honor_instructor_proposals": "Propositions d'instructeur",
       "institutional_certificate_requests": "Boîte institutionnelle GM",
@@ -4220,13 +3966,13 @@
       "notifications_categories": "Catégories",
       "catalogs_certifications": "Certifications GM",
       "catalogs_camporee_event_types": "Types d'événement",
-      "admin_local_field_delivery": "Livraison de matériel",
       "admin_campamentos_config_local": "Champ local",
       "admin_campamentos_config_union": "Union",
       "admin_system_jobs_history": "Historique des tâches",
       "investiture_requests": "Autorisations d'investiture",
       "investiture_settings": "Investitures",
-      "investiture_pastors": "Pasteurs par district"
+      "investiture_pastors": "Pasteurs par district",
+      "materials_collection": "Encaissement et livraison"
     },
     "sidebar": {
       "home": "Accueil",
@@ -4280,8 +4026,6 @@
       "catalogs_honors": "Spécialités",
       "catalogs_honor_categories": "Catégories",
       "catalogs_campamentos": "Camporées",
-      "admin_local_field": "Champ local",
-      "admin_local_field_payment_methods": "Moyens de paiement",
       "admin_campamentos_config": "Config. des camporées",
       "admin_settings": "Paramètres",
       "admin_settings_scoring_categories": "Catégories de notation",
@@ -11043,64 +10787,6 @@
     }
   },
   "inventory": {
-    "toasts": {
-      "item_deleted": "Élément supprimé",
-      "item_updated": "Élément mis à jour",
-      "item_created": "Élément créé"
-    },
-    "errors": {
-      "delete_failed": "Impossible de supprimer l'élément",
-      "save_item_failed": "Erreur lors de l'enregistrement de l'élément",
-      "load_history_failed": "Impossible de charger l'historique",
-      "load_items_failed": "Impossible de charger les articles d'inventaire",
-      "failed_load_clubs": "Impossible de charger la liste des clubs."
-    },
-    "table": {
-      "col_name": "Nom",
-      "col_description": "Description",
-      "col_category": "Catégorie",
-      "col_amount": "Quantité",
-      "col_status": "Statut",
-      "empty_title": "Aucun article d'inventaire",
-      "empty_description": "Aucun article trouvé pour les filtres sélectionnés.",
-      "category_fallback": "Catégorie {id}",
-      "col_condition": "État"
-    },
-    "status": {
-      "active": "Actif",
-      "inactive": "Inactif"
-    },
-    "actions": {
-      "view_history": "Voir l'historique",
-      "history_sr": "Historique",
-      "edit_item": "Modifier l'article",
-      "edit_sr": "Modifier",
-      "delete_item": "Supprimer l'article",
-      "delete_sr": "Supprimer",
-      "view_details": "Voir le détail",
-      "view_details_sr": "Détail"
-    },
-    "history": {
-      "dialog_title": "Historique des modifications",
-      "loading": "Chargement de l'historique ...",
-      "empty": "Cet article n'a pas encore d'historique de modifications.",
-      "action_create": "Création",
-      "action_update": "Mise à jour",
-      "action_delete": "Suppression",
-      "performed_by_system": "Système",
-      "field_name": "Nom",
-      "field_description": "Description",
-      "field_amount": "Quantité",
-      "field_category": "Catégorie",
-      "field_active": "Statut",
-      "field_condition": "État",
-      "field_serial_number": "Numéro de série",
-      "field_purchase_date": "Date d'achat",
-      "field_estimated_value": "Valeur estimée",
-      "field_location": "Emplacement",
-      "field_assigned_to": "Responsable",
-      "field_notes": "Notes"
-    },
     "condition": {
       "bueno": "Bon",
       "regular": "Moyen",
@@ -11108,8 +10794,8 @@
     },
     "form": {
       "step_indicator": "Étape {current} sur {total}",
-      "step_main": "Données de l'article",
-      "step_details": "Détails supplémentaires",
+      "step_main": "Principal",
+      "step_details": "Détails",
       "step_details_hint": "Tous les champs de cette étape sont facultatifs.",
       "next": "Plus de détails",
       "back": "Retour",
@@ -11120,37 +10806,6 @@
       "location": "Emplacement",
       "assigned_to": "Responsable",
       "notes": "Notes"
-    },
-    "detail": {
-      "title": "Détail de l'article",
-      "description": "Informations complètes de l'article d'inventaire.",
-      "close": "Fermer",
-      "section_general": "Général",
-      "section_extra": "Détails supplémentaires",
-      "no_value": "Non précisé"
-    },
-    "view": {
-      "select_local_field_placeholder": "Sélectionner un champ local",
-      "local_field_all": "Tous les champs",
-      "select_club_type_placeholder": "Type de club",
-      "club_type_all": "Tous les types",
-      "select_club_placeholder": "Sélectionner un club",
-      "all_categories": "Toutes les catégories",
-      "label_local_field": "Champ local",
-      "label_club_type": "Type de club",
-      "label_club": "Club",
-      "label_category": "Catégorie",
-      "refresh_title": "Actualiser",
-      "refresh_sr": "Actualiser",
-      "new_item": "Nouvel article",
-      "loading": "Chargement de l'inventaire ...",
-      "items_found_label": "{count, plural, =0 {article trouvé} one {article trouvé} other {articles trouvés}}"
-    },
-    "page": {
-      "title": "Inventaire",
-      "description": "Gestion de l'inventaire par club.",
-      "empty_no_clubs_title": "Aucun club enregistré",
-      "empty_no_clubs_description": "Enregistrez au moins un club pour gérer son inventaire."
     },
     "validation": {
       "name_min": "Le nom doit contenir au moins {min} caractères",
@@ -11176,6 +10831,265 @@
       "location": "Ex. Local de rangement du club",
       "assigned_to": "Ex. Jean Dupont",
       "notes": "Remarques sur l'état, l'usage ou l'entretien"
+    },
+    "landing": {
+      "metaTitle": "Inventaire des clubs",
+      "title": "Inventaire des clubs",
+      "breadcrumb": "Inventaire",
+      "loading": "Chargement de l'inventaire…",
+      "finding": {
+        "attention": "{count, plural, one {# club demande de l'attention} other {# clubs demandent de l'attention}}",
+        "none": "Aucun club ne demande d'attention.",
+        "bad": "{count, plural, one {# article en mauvais état} other {# articles en mauvais état}}",
+        "scopeField": "{count, plural, one {# club} other {# clubs}} dans {field}",
+        "scopeMany": "{count, plural, one {# club} other {# clubs}} dans {fields, plural, one {# champ local} other {# champs locaux}}",
+        "error": "Impossible de charger l'inventaire."
+      },
+      "columns": {
+        "club": "Club",
+        "sections": "Sections",
+        "field": "Champ local",
+        "bad": "En mauvais état",
+        "lastChange": "Dernière modification",
+        "open": "Ouvrir",
+        "items": "Articles",
+        "pieces": "Pièces",
+        "attention": "Moyen ou mauvais",
+        "value": "Valeur estimée"
+      },
+      "attention": {
+        "heading": "Demandent de l'attention",
+        "label": "Clubs qui demandent de l'attention",
+        "showAll": "Tout voir ({count})",
+        "showLess": "Voir moins",
+        "bad": "{count, plural, one {# mauvais} other {# mauvais}}",
+        "regular": "{count, plural, one {# moyen} other {# moyens}}",
+        "mobileValue": "{count} en mauvais état",
+        "mobileSub": "{count, plural, one {# article} other {# articles}}",
+        "rowLabel": "{club}, {bad} en mauvais état, {regular} en état moyen",
+        "emptyTitle": "Aucun club ne demande d'attention.",
+        "emptyText": "Un club apparaît ici avec 1 article en Mauvais ou 3 en Moyen.",
+        "error": "Impossible de charger les clubs qui demandent de l'attention."
+      },
+      "all": {
+        "heading": "Tous les clubs",
+        "label": "Inventaire par club",
+        "allFields": "Tous les champs locaux",
+        "search": "Club",
+        "searchLabel": "Rechercher un club",
+        "inBad": "{count} en mauvais état",
+        "noInventory": "Sans inventaire",
+        "allGood": "Tout en bon état",
+        "mobileAttention": "{count} moyen ou mauvais",
+        "mobileSub": "{items, plural, one {# article} other {# articles}} · {pieces, plural, one {# pièce} other {# pièces}}",
+        "rowLabel": "{club}, {items} articles, {attention} moyen ou mauvais",
+        "footerSort": "D'abord les clubs avec des articles en état moyen ou mauvais",
+        "footerSource": "Biens de chaque section, que le club enregistre dans l'app",
+        "empty": "Il n'y a pas de clubs dans votre territoire.",
+        "searchEmpty": "Aucun club ne correspond à la recherche.",
+        "clearSearch": "Effacer la recherche"
+      }
+    },
+    "club": {
+      "metaTitle": "Inventaire du club",
+      "register": "Enregistrer un article",
+      "registerIn": "Dans {section}",
+      "chooseSection": "Dans quelle section ?",
+      "readOnly": "<b>Lecture seule.</b> Le club corrige son inventaire dans l'app ; l'Administration peut aussi le faire depuis le panneau. Ouvrez un article pour voir ses photos et son historique.",
+      "footer": "Touchez l'état ou la quantité pour les modifier dans la ligne ; le reste de l'article, ses photos et son historique sont dans sa fiche.",
+      "summary": {
+        "label": "Résumé du club",
+        "sections": "Sections",
+        "items": "Articles",
+        "pieces": "Pièces",
+        "attention": "Moyen ou mauvais",
+        "value": "Valeur estimée",
+        "lastChange": "Dernière modification"
+      },
+      "filters": {
+        "search": "Nom, numéro de série ou emplacement",
+        "searchLabel": "Rechercher par nom, numéro de série ou emplacement",
+        "condition": "État",
+        "all": "Tous",
+        "category": "Catégorie",
+        "allCategories": "Toutes les catégories",
+        "jump": "Aller à la section",
+        "matching": "{count, plural, one {# article correspond} other {# articles correspondent}} aux filtres.",
+        "clear": "Effacer les filtres"
+      },
+      "section": {
+        "meta": "· {count, plural, one {# article} other {# articles}}",
+        "metaAttention": " · {count} moyen ou mauvais",
+        "new": "Nouvel article",
+        "newIn": "Nouvel article dans {section}",
+        "tableLabel": "Articles de {section}",
+        "emptyTitle": "{section} n'a aucun article enregistré.",
+        "emptyText": "Aucun article pour l'instant : le club enregistre son inventaire dans l'app.",
+        "emptyTextCreate": "Aucun article pour l'instant : le club enregistre son inventaire dans l'app, et vous pouvez aussi l'enregistrer ici.",
+        "filtered": "Aucun ne correspond aux filtres.",
+        "error": "Impossible de charger l'inventaire de {section}."
+      },
+      "group": {
+        "items": "{count, plural, one {# article} other {# articles}}",
+        "bad": "{count} en mauvais état",
+        "regular": "{count} en état moyen",
+        "noCategory": "Sans catégorie"
+      },
+      "columns": {
+        "photo": "Photo",
+        "item": "Article",
+        "condition": "État",
+        "amount": "Quantité",
+        "value": "Valeur estimée",
+        "assigned": "Responsable",
+        "updated": "Mis à jour",
+        "actions": "Actions"
+      },
+      "row": {
+        "serial": "Série {serial}",
+        "noSerial": "Sans numéro de série ni emplacement",
+        "noPhoto": "Sans photo",
+        "label": "{name}, {amount}, {condition}"
+      },
+      "menu": {
+        "label": "Actions pour {name}",
+        "history": "Voir l'historique",
+        "edit": "Modifier…",
+        "delete": "Supprimer…",
+        "deleteWhy": "L'assistant d'administration enregistre et corrige l'inventaire, mais ne supprime pas d'articles. Demandez à l'Administration de le supprimer."
+      },
+      "condition": {
+        "title": "Changer l'état",
+        "trigger": "État : {condition}. Changer l'état de {name}",
+        "note": "Cela reste dans l'historique de l'article, avec votre nom.",
+        "saved": "{name} : {from} → {to}."
+      },
+      "amount": {
+        "title": "Quantité",
+        "has": "{name} · il y en a <b>{count}</b>",
+        "label": "Quantité",
+        "decrease": "En retirer un",
+        "increase": "En ajouter un",
+        "note": "Cela reste dans l'historique de l'article, avec votre nom.",
+        "result": "{from} → {to}. Cela reste dans l'historique avec votre nom.",
+        "invalid": "Saisissez un nombre entier, 0 ou plus.",
+        "trigger": "Quantité {count} de {name} : modifier",
+        "saved": "{name} : quantité {from} → {to}."
+      },
+      "cancel": "Annuler",
+      "save": "Enregistrer",
+      "noChanges": "Il n'y avait aucun changement.",
+      "notFound": {
+        "title": "Ce club n'existe pas.",
+        "text": "Il a peut-être été retiré ou le lien est incomplet.",
+        "back": "Voir mes clubs"
+      },
+      "error": {
+        "title": "Impossible de charger l'inventaire du club."
+      },
+      "errors": {
+        "territoryReadOnly": "Votre rôle ne fait que lire cet inventaire : le club le corrige dans l'app et l'Administration depuis le panneau.",
+        "scopeMissing": "Votre compte n'a pas de territoire attribué.",
+        "notFound": "Cet article n'existe plus. Actualisez la page.",
+        "forbidden": "Votre compte ne peut pas faire ce changement.",
+        "invalid": "Le serveur n'a pas accepté la valeur. Vérifiez-la et réessayez.",
+        "offline": "Pas de connexion. Vérifiez votre réseau et réessayez.",
+        "generic": "Impossible d'enregistrer. Réessayez."
+      }
+    },
+    "item": {
+      "context": "Inventaire · {club} · {section}",
+      "noCategory": "Sans catégorie",
+      "photos": "Photos",
+      "photo": "Photo {index} sur {total} de {name}",
+      "noPhotos": "Pas de photos. Le club les ajoute depuis l'app ; jusqu'à 3.",
+      "close": "Fermer",
+      "quick": {
+        "heading": "Modification rapide",
+        "amount": "Quantité",
+        "condition": "État",
+        "decrease": "En retirer un",
+        "increase": "En ajouter un",
+        "diffAmount": "Quantité {from} → {to}",
+        "undo": "Annuler la modification",
+        "save": "Enregistrer",
+        "saved": "Vous avez enregistré {name} : {amount} · {condition}."
+      },
+      "data": {
+        "heading": "Données",
+        "amount": "Quantité",
+        "value": "Valeur estimée",
+        "valueDetail": "{total} · {unit} par pièce",
+        "noValue": "Sans valeur",
+        "location": "Emplacement",
+        "assigned": "Responsable",
+        "serial": "Série",
+        "purchased": "Date d'achat",
+        "description": "Description",
+        "notes": "Notes"
+      },
+      "history": {
+        "heading": "Historique",
+        "created": "A enregistré l'article",
+        "deleted": "A supprimé l'article",
+        "system": "Système",
+        "loading": "Chargement de l'historique…",
+        "error": "Impossible de charger l'historique.",
+        "empty": "Aucun changement enregistré.",
+        "byAt": "{by} · {at}",
+        "empty_value": "—",
+        "yes": "Oui",
+        "no": "Non"
+      },
+      "fields": {
+        "name": "Nom",
+        "description": "Description",
+        "inventory_category_id": "Catégorie",
+        "amount": "Quantité",
+        "condition": "État",
+        "serial_number": "Série",
+        "purchase_date": "Date d'achat",
+        "estimated_value": "Valeur estimée",
+        "location": "Emplacement",
+        "assigned_to": "Responsable",
+        "notes": "Notes",
+        "active": "Actif"
+      },
+      "edit": "Tout modifier",
+      "delete": "Supprimer…",
+      "readOnly": "Lecture seule : le club corrige son inventaire dans l'app ; l'Administration peut aussi le faire depuis le panneau.",
+      "deleteWhy": "L'assistant d'administration enregistre et corrige l'inventaire, mais ne supprime pas d'articles. Demandez à l'Administration de le supprimer.",
+      "form": {
+        "titleNew": "Enregistrer un article · {club}",
+        "titleEdit": "Modifier {name}",
+        "where": "{club} · {section}",
+        "name": "Nom",
+        "description": "Description",
+        "category": "Catégorie",
+        "amount": "Quantité",
+        "noCategories": "Aucune catégorie disponible",
+        "addTo": "Il est enregistré dans l'inventaire de <b>{section}</b>.",
+        "valueHint": "En pesos, par pièce : la valeur de l'enregistrement est cette valeur multipliée par la quantité.",
+        "cancel": "Annuler",
+        "create": "Enregistrer l'article",
+        "save": "Enregistrer les modifications",
+        "creating": "Enregistrement…",
+        "saving": "Enregistrement…",
+        "created": "Vous avez enregistré {name} dans l'inventaire.",
+        "updated": "Vous avez enregistré {name}.",
+        "titleEditFallback": "Modifier l'article"
+      }
+    },
+    "delete": {
+      "title": "Supprimer « {name} » ?",
+      "text": "Il n'apparaît plus dans l'inventaire de {club} · {section}. Il ne peut pas être récupéré depuis le panneau ; l'historique est conservé.",
+      "sheetTitle": "Supprimer « {name} » de l'inventaire ?",
+      "sheetText": "Il ne compte plus dans l'inventaire de {club} · {section} : {pieces, plural, one {# pièce} other {# pièces}}. L'historique est conservé.",
+      "sheetTextValue": "Il ne compte plus dans l'inventaire de {club} · {section} : {pieces, plural, one {# pièce} other {# pièces}} et {value} de valeur estimée. L'historique est conservé.",
+      "confirm": "Supprimer",
+      "cancel": "Annuler",
+      "deleting": "Suppression…",
+      "done": "Vous avez supprimé {name} de l'inventaire."
     }
   },
   "units_admin": {
@@ -11569,86 +11483,6 @@
     }
   },
   "materials": {
-    "pages": {
-      "categories": {
-        "title": "Catégories de matériels",
-        "description": "Taxonomie partagée entre tous les champs locaux.",
-        "loadError": "Impossible de charger les catégories.",
-        "emptyTitle": "Aucune catégorie",
-        "emptyDescription": "Aucune catégorie n'a encore été créée. Créez la première."
-      },
-      "config": {
-        "title": "Configuration des matériels",
-        "description": "Coordonnées bancaires et options de livraison par champ local.",
-        "selectLocalField": "Sélectionnez un champ local pour voir et modifier sa configuration."
-      },
-      "configForm": {
-        "clabePlaceholder": "18 chiffres",
-        "pickupAddressPlaceholder": "Adresse complète pour retrait en personne..."
-      },
-      "inbox": {
-        "title": "Commandes",
-        "description": "Liste des commandes de matériaux soumises par les directeurs de club.",
-        "loadError": "Impossible de charger les demandes.",
-        "emptyTitle": "Aucune demande",
-        "emptyDescriptionPending": "Aucune demande en attente de révision.",
-        "emptyDescriptionFiltered": "Aucune demande ne correspond au statut et aux filtres sélectionnés.",
-        "filtersTitle": "Filtres",
-        "filtersHint": "Affiner la liste par statut",
-        "filterSearch": "Rechercher",
-        "filterStatus": "Statut",
-        "searchPlaceholder": "Rechercher folio ou directeur…",
-        "statusOptions": {
-          "all": "Tous les statuts",
-          "en_revision": "En révision",
-          "aprobada": "Approuvée",
-          "pagada": "Payée",
-          "entregada": "Livrée",
-          "cancelada": "Annulée"
-        },
-        "colFolio": "Folio",
-        "colDirector": "Directeur / Club",
-        "colStatus": "Estado",
-        "colTotal": "Total",
-        "colDate": "Fecha",
-        "colActions": "Acciones",
-        "viewDetail": "Voir le détail",
-        "emptyFilteredTitle": "Aucun résultat",
-        "emptyFilteredDescription": "Aucune commande ne correspond aux filtres."
-      },
-      "receipts": {
-        "title": "Validation des justificatifs",
-        "description": "Commandes approuvées en attente de confirmation de paiement.",
-        "loadError": "Impossible de charger les commandes.",
-        "emptyTitle": "Aucune commande en attente",
-        "emptyDescriptionDefault": "Aucune commande en attente de validation de paiement.",
-        "emptyDescriptionSearch": "Aucune commande approuvée ne correspond à la recherche."
-      },
-      "inventory": {
-        "title": "Inventaire",
-        "description": "Gérez le catalogue de produits, les prix et le stock par champ local.",
-        "loadError": "Impossible de charger l'inventaire.",
-        "emptyTitle": "Aucun produit",
-        "emptyDescriptionDefault": "Il n'y a pas encore de produits en inventaire. Créez le premier.",
-        "emptyDescriptionFiltered": "Aucun produit ne correspond aux filtres sélectionnés.",
-        "filtersTitle": "Filtres",
-        "filtersHint": "Affiner le catalogue",
-        "filterSearch": "Rechercher",
-        "filterCategory": "Catégorie",
-        "filterLocalField": "Champ local",
-        "searchPlaceholder": "Rechercher nom ou SKU…",
-        "categoryAll": "Toutes les catégories",
-        "localFieldAll": "Tous les champs"
-      },
-      "receiptsDetail": {
-        "backLink": "Retour aux justificatifs",
-        "title": "Justificatifs — {folio}",
-        "description": "Examinez et validez les justificatifs de paiement joints à cette demande."
-      },
-      "inventoryForm": {
-        "descriptionPlaceholder": "Description du produit..."
-      }
-    },
     "components": {
       "categoriesTable": {
         "editAriaLabel": "Modifier",
@@ -11669,17 +11503,728 @@
         "colStock": "Stock",
         "colStatus": "Statut",
         "colActions": "Actions"
+      }
+    },
+    "orders": {
+      "metaTitle": "Commandes de matériel",
+      "title": "Commandes de matériel",
+      "loading": "Chargement des commandes…",
+      "finding": {
+        "operate": "{count, plural, one {# commande vous attend} other {# commandes vous attendent}}",
+        "late": "{count, plural, one {1 en retard} other {# en retard}}",
+        "oldestOperate": "la plus ancienne attend depuis {days, plural, one {# jour} other {# jours}} {step}",
+        "superviseMany": "{count, plural, one {# commande attend} other {# commandes attendent}} {fields} champs",
+        "superviseOne": "{count, plural, one {# commande attend} other {# commandes attendent}} {field}",
+        "oldestSupervise": "le champ le plus en retard est {field} : {days, plural, one {# jour} other {# jours}} avec {folio} {step}",
+        "steps": {
+          "review": "à examiner",
+          "receipt": "à confirmer",
+          "deliver": "à livrer"
+        },
+        "noneOperate": "Aucune commande ne vous attend.",
+        "noneSupervise": "Aucune commande n'attend les champs.",
+        "waitingClub": "{count, plural, one {# commande attend} other {# commandes attendent}} le paiement du club.",
+        "error": "Impossible de charger les commandes."
       },
-      "bankSnapshotCard": {
-        "labelPickupAddress": "Adresse de retrait",
-        "copyPickupAddress": "Copier l'adresse",
-        "liveConfigNotice": "Cette commande a été approuvée sans coordonnées bancaires enregistrées. Affichage de la configuration actuelle du champ local."
+      "account": {
+        "single": "Votre champ n'a pas de compte d'encaissement.",
+        "singleText": "Vous ne pouvez pas approuver de commandes tant qu'il n'est pas enregistré.",
+        "many": "{names} {count, plural, one {n'a pas} other {n'ont pas}} de compte d'encaissement.",
+        "manyCount": "{count} champs locaux n'ont pas de compte d'encaissement.",
+        "operateText": "Leurs commandes ne peuvent pas être approuvées tant qu'il n'est pas enregistré.",
+        "superviseText": "{count, plural, one {Leurs commandes ne peuvent pas être approuvées tant que le Champ ne l'enregistre pas.} other {Leurs commandes ne peuvent pas être approuvées tant que chaque Champ ne l'enregistre pas.}}",
+        "register": "Enregistrer le compte",
+        "view": "Voir Encaissement et livraison"
       },
-      "cancelDialog": {
-        "reasonPlaceholder": "Motif d'annulation (obligatoire, minimum 10 caractères)"
+      "tabs": {
+        "label": "Commandes",
+        "todoOperate": "À vous",
+        "todoSupervise": "Attendent le Champ",
+        "waiting": "Attendent le club",
+        "refunds": "Remboursements en attente",
+        "closed": "Clôturées"
       },
-      "orderStickyBar": {
-        "moreActionsAriaLabel": "Plus d'actions"
+      "steps": {
+        "labelOperate": "À faire",
+        "labelSupervise": "Ce qui manque",
+        "all": "Tout",
+        "operate": {
+          "review": "Examiner",
+          "receipt": "Confirmer le justificatif",
+          "deliver": "Livrer"
+        },
+        "supervise": {
+          "review": "À examiner",
+          "receipt": "Justificatif à confirmer",
+          "deliver": "À livrer"
+        }
+      },
+      "filters": {
+        "field": "Champ local",
+        "allFields": "Tous les champs locaux",
+        "club": "Club",
+        "allClubs": "Tous les clubs",
+        "entrega": "Livraison",
+        "entregaAll": "Retrait et envoi",
+        "recoger": "Retrait au bureau",
+        "envio": "Livraison à domicile",
+        "search": "Folio, club ou directeur",
+        "searchLabel": "Rechercher par folio, club ou directeur",
+        "closedLabel": "Afficher",
+        "closedAll": "Livrées et annulées",
+        "entregada": "Livrées",
+        "cancelada": "Annulées"
+      },
+      "columns": {
+        "order": "Commande",
+        "club": "Club et section",
+        "field": "Champ local",
+        "todoOperate": "À faire",
+        "todoSupervise": "Ce qui manque",
+        "pieces": "Pièces",
+        "total": "Total",
+        "inStep": "Dans cette étape",
+        "action": "Action",
+        "unpaidSince": "Impayée depuis",
+        "toRefund": "À rembourser",
+        "waiting": "En attente",
+        "reason": "Motif",
+        "state": "Statut",
+        "closedOn": "Clôturée le",
+        "paymentData": "Coordonnées de paiement"
+      },
+      "row": {
+        "created": "créée le {date}",
+        "unresolved": "{count} sur {total, plural, one {# ligne} other {# lignes}} non résolues",
+        "soldOut": "Tout épuisé",
+        "ready": "Prête à approuver",
+        "receiptNth": "{count}e justificatif",
+        "receiptNew": "Nouveau justificatif",
+        "envio": "Livraison à domicile",
+        "recoger": "Retrait au bureau",
+        "late": "En retard · {days} j",
+        "days": "{days} j",
+        "today": "Aujourd'hui",
+        "unpaidLong": "Impayée depuis {days} jours",
+        "waitingDays": "{days, plural, one {# jour} other {# jours}}",
+        "cancelledOn": "annulée le {date}",
+        "mobileUnpaid": "{days} j impayée",
+        "mobileWaiting": "{days} j d'attente",
+        "label": "{folio}, {club}, {step}, {total}",
+        "shortage": "Stock insuffisant",
+        "mismatch": " · ne correspond pas",
+        "paymentInOrder": "Dans la commande",
+        "paymentMissing": "Sans coordonnées de paiement"
+      },
+      "actions": {
+        "review": "Examiner",
+        "receipt": "Confirmer",
+        "deliver": "Livrer",
+        "view": "Voir",
+        "refund": "Marquer le remboursement effectué",
+        "refundAria": "Marquer le remboursement effectué de {folio}, {amount}"
+      },
+      "notes": {
+        "readOnly": "<b>Lecture seule.</b> Chaque commande est traitée par son Champ local ; le Super admin la couvre si besoin.",
+        "anchor": "Votre profil est rattaché à {level, select, union {votre union} division {votre division} other {votre territoire}}, vous supervisez donc ; rattaché à un Champ local, vous traiteriez ce champ.",
+        "waiting": "Le club paie par virement et téléverse le justificatif dans l'application. Il n'y a rien à faire ici d'ici là ; le système n'envoie pas de rappels.",
+        "refundsOperate": "Commandes payées puis annulées. Le remboursement se fait à la main, hors du système ; une fois fait, marquez-le ici et il reste sur la commande avec la date et votre nom.",
+        "refundsSupervise": "<b>Lecture seule.</b> Commandes payées puis annulées qui attendent leur remboursement. Chaque Champ le fait à la main et le marque ici.",
+        "panel": "Le panneau ne crée pas de commandes et ne téléverse pas de justificatifs : c'est le club qui le fait dans l'application. Il n'envoie pas non plus d'avis : le club voit les changements en ouvrant sa commande."
+      },
+      "footer": {
+        "count": "{count, plural, one {# commande} other {# commandes}} · la plus ancienne d'abord",
+        "lateRule": "L'attente compte depuis l'entrée de la commande dans son étape ; après {days} jours, « En retard »"
+      },
+      "empty": {
+        "noneOperate": "Aucune commande ne vous attend.",
+        "noneSupervise": "Aucune commande n'attend les champs.",
+        "noneText": "Quand un club envoie une commande ou téléverse un justificatif, elle apparaît ici, la plus ancienne d'abord.",
+        "filtered": "Aucune commande ne correspond aux filtres.",
+        "clearFilters": "Effacer les filtres",
+        "waiting": "Aucune commande n'attend de paiement.",
+        "refunds": "Aucun remboursement en attente.",
+        "refundsText": "Aucune commande payée et annulée à rembourser.",
+        "closed": "Il n'y a pas encore de commandes clôturées."
+      },
+      "scope": {
+        "title": "Votre profil n'est rattaché à aucun territoire",
+        "description": "Votre profil n'est rattaché à aucun territoire. Demandez qu'il pointe vers votre union, champ ou division pour voir les commandes."
+      },
+      "refund": {
+        "title": "Marquer effectué le remboursement de {folio} ?",
+        "description": "Confirmez que vous avez remboursé {amount} à {club} · {section}. Cela reste sur la commande avec la date du jour et votre nom, et sort des Remboursements en attente. Impossible à annuler depuis le panneau.",
+        "confirm": "Marquer le remboursement effectué",
+        "back": "Retour",
+        "done": "Vous avez marqué effectué le remboursement de {folio} : {amount} à {club}."
+      }
+    },
+    "order": {
+      "metaTitle": "Commande de matériel",
+      "breadcrumb": "Commandes",
+      "loadingTitle": "Chargement de la commande…",
+      "subtitle": "{club} · {section} · {field} · commandée par {director} le {date}",
+      "states": {
+        "en_revision": "En examen",
+        "aprobada": "Approuvée",
+        "pagada": "Payée",
+        "entregada": "Livrée",
+        "cancelada": "Annulée"
+      },
+      "chips": {
+        "refundPending": "Remboursement en attente",
+        "refundDone": "Remboursement effectué",
+        "late": "En retard · {days} j",
+        "matches": "Concorde",
+        "mismatch": "Ne concorde pas",
+        "soldOut": "Épuisé",
+        "low": "Peu · {count}"
+      },
+      "cancelNote": {
+        "title": "Motif de l'annulation",
+        "by": "{name} · {date}"
+      },
+      "lines": {
+        "title": "Lignes",
+        "meta": "· {count} · {pieces, plural, one {# pièce commandée} other {# pièces commandées}}",
+        "unresolved": "{count} sur {total} non résolues",
+        "markFit": "{count, plural, one {Marquer 1 disponible} other {Marquer # disponibles}}",
+        "markedToast": "{count, plural, one {Vous avez marqué 1 ligne comme Disponible.} other {Vous avez marqué # lignes comme Disponible.}}",
+        "label": "Lignes de la commande",
+        "columns": {
+          "product": "Produit",
+          "ordered": "Commandées",
+          "stockToday": "Stock du jour",
+          "availability": "Disponibilité",
+          "price": "Prix",
+          "amount": "Montant"
+        },
+        "avail": {
+          "disponible": "Disponible",
+          "parcial": "Partiel",
+          "agotado": "Épuisé",
+          "pendiente": "À résoudre"
+        },
+        "partialOf": "Partiel · {count} sur {qty}",
+        "partialThere": "Il y en a",
+        "partialOfQty": "sur {qty}",
+        "partialHint": "De 1 à {max} pièces.",
+        "partialError": "Saisissez un nombre de 1 à {max}. S'il y en a {qty}, choisissez Disponible.",
+        "short": "Demande {asked} et il y en a {have} en stock.",
+        "availabilityOf": "Disponibilité de {product}",
+        "partialLabel": "Pièces disponibles de {product}",
+        "inStock": "{count} en stock",
+        "saveHint": "Chaque ligne s'enregistre dès le choix. « Marquer disponibles » ne touche que les lignes en attente qui tiennent dans le stock du jour.",
+        "subtotal": "Sous-total · {pieces, plural, one {# pièce} other {# pièces}}",
+        "shipping": "Envoi",
+        "shippingFrozen": "Envoi · fixé à la création de la commande",
+        "notApplicable": "Sans objet",
+        "total": "Total"
+      },
+      "notes": {
+        "title": "Note du club"
+      },
+      "receipt": {
+        "pendingTitle": "Justificatif à confirmer",
+        "nth": "· {count}e envoi",
+        "meta": "{file} · {size} · téléversé par {name}, {date}",
+        "viewLarge": "Voir en grand",
+        "older": "{count, plural, one {# envoi précédent} other {# envois précédents}} · {states}",
+        "listTitle": "{count, plural, one {Justificatif} other {Justificatifs}}",
+        "status": {
+          "pendiente": "À confirmer",
+          "aprobado": "Approuvé",
+          "rechazado": "Rejeté"
+        },
+        "rejectedBy": "rejeté par {name}",
+        "approvedBy": "approuvé par {name}",
+        "reason": "Motif :",
+        "viewFile": "Voir le fichier",
+        "previewLabel": "Justificatif de {folio}",
+        "noPreview": "Impossible de charger l'aperçu du justificatif.",
+        "someone": "le club"
+      },
+      "rail": {
+        "label": "Statut et actions de la commande",
+        "state": "Statut actuel",
+        "viewStates": "Voir les statuts",
+        "since": "depuis le {date} · {days, plural, =0 {aujourd'hui} one {# jour} other {# jours}}",
+        "closedOn": "le {date}"
+      },
+      "next": {
+        "resolveLines": "{count, plural, one {# ligne reste} other {# lignes restent}} à résoudre.",
+        "soldOutOperate": "Toutes les lignes sont épuisées : rien à approuver. Annulez-la avec un motif.",
+        "soldOutSupervise": "Toutes les lignes sont épuisées : rien à approuver.",
+        "shortOperate": "Stock insuffisant pour approuver : corrigez la ligne marquée.",
+        "shortSupervise": "Stock insuffisant pour approuver.",
+        "noAccount": "Il manque le compte d'encaissement du Champ pour approuver.",
+        "readyOperate": "Vous pouvez approuver.",
+        "readySupervise": "Prête à approuver.",
+        "receiptOperate": "Confirmez le justificatif : comparez le montant déclaré au total.",
+        "receiptSupervise": "Le justificatif reste à confirmer.",
+        "awaiting": "Le club doit encore téléverser le justificatif.",
+        "deliverEnvio": "Payée. Reste la livraison à domicile.",
+        "deliverRecoger": "Payée. Reste la livraison : le club la retire au bureau.",
+        "refundDone": "Commande clôturée. Remboursement effectué le {date} par {name}.",
+        "refundPending": "Commande clôturée. Reste le remboursement, fait à la main.",
+        "closed": "Commande clôturée."
+      },
+      "compare": {
+        "label": "Total face au montant déclaré",
+        "total": "Total de la commande",
+        "declared": "Montant déclaré",
+        "diff": "Différence",
+        "note": "Référence {ref} · payée le {date}, selon le club. Le système ne compare pas les montants : {who, select, operate {c'est vous qui décidez} other {c'est le Champ qui décide}}."
+      },
+      "totals": {
+        "total": "Total",
+        "pieces": "{count, plural, one {# pièce} other {# pièces}}",
+        "shipping": "envoi {amount}",
+        "shippingFrozen": "Envoi fixé à la création de la commande.",
+        "refundPending": "Remboursement de {amount} en attente · {days, plural, one {# jour} other {# jours}} d'attente.",
+        "refundDone": "{amount} ont été remboursés."
+      },
+      "actions": {
+        "approve": "Approuver la commande",
+        "approvePayment": "Approuver le paiement",
+        "reject": "Rejeter…",
+        "deliver": "Marquer livrée",
+        "cancel": "Annuler la commande…",
+        "refund": "Marquer le remboursement effectué",
+        "refundHint": "Le remboursement se fait à la main, hors du système. Une fois marqué, il reste ici avec la date et votre nom.",
+        "waitingClub": "Attend le club {wait}. Rien à faire ici tant qu'il n'a pas téléversé le justificatif dans l'application.",
+        "waitToday": "depuis aujourd'hui",
+        "waitDays": "{days, plural, one {# jour} other {# jours}}",
+        "next": "Suivante : {folio} · {club}",
+        "nextHint": "La suivante qui attend « {step} ».",
+        "back": "Retour aux Commandes",
+        "backRefunds": "Retour aux Remboursements en attente",
+        "noneLeft": "Plus aucune commande {left}.",
+        "stepLabel": {
+          "review": "Examiner",
+          "receipt": "Confirmer le justificatif",
+          "deliver": "Livrer"
+        },
+        "stepLeft": {
+          "review": "à examiner",
+          "receipt": "à confirmer",
+          "deliver": "à livrer"
+        },
+        "toastLeft": "{message} {count, plural, =0 {Plus aucune {left}.} other {Il en reste # {left}.}}"
+      },
+      "blocked": {
+        "unresolved": "{count, plural, one {# ligne reste} other {# lignes restent}} à résoudre : marquez chacune comme Disponible, Partiel ou Épuisé.",
+        "soldOut": "Toutes les lignes sont épuisées : rien à approuver.",
+        "short": "Stock insuffisant sur {count, plural, one {# ligne} other {# lignes}}. Marquez-les Partiel ou Épuisé, ou ajustez le stock dans Catalogue.",
+        "shortOne": "Stock insuffisant : {name} demande {asked} et il y en a {stock}. Marquez la ligne Partiel ou Épuisé, ou ajustez le stock dans Catalogue.",
+        "noAccount": "{field} n'a pas de compte d'encaissement. Enregistrez-le pour approuver :",
+        "noAccountLink": "Aller à Encaissement et livraison"
+      },
+      "supervise": {
+        "operates": "Traitée par {field}.",
+        "waiting": "Attend le club {wait}. Ensuite {field} la traite.",
+        "refund": "Le remboursement est fait et marqué par {field}.",
+        "closed": "Commande clôturée. Lecture seule."
+      },
+      "pay": {
+        "title": "Paiement",
+        "frozen": "Figé à l'approbation le {date}",
+        "preview": "{source, select, materials {Autre compte pour le matériel} other {Compte du Champ}} · figé à l'approbation",
+        "bank": "Banque",
+        "holder": "Titulaire",
+        "clabe": "CLABE",
+        "copy": "Copier {what}",
+        "copyClabe": "la CLABE",
+        "copyAll": "Tout copier",
+        "copyAllWhat": "les données de paiement",
+        "copied": "Vous avez copié {what}.",
+        "keeps": "Si le Champ change de compte, cette commande garde ces données.",
+        "previewNote": "C'est ainsi que le club le verra dans l'application une fois la commande approuvée.",
+        "noAccount": "Pas de compte d'encaissement : la commande ne peut pas être approuvée tant qu'il n'est pas enregistré.",
+        "approvedWithout": "Elle a été approuvée sans données de paiement : {field} n'avait pas de compte d'encaissement. La commande ne se met pas à jour seule et le club ne voit pas sur quel compte virer.",
+        "cancelledBefore": "Pas de données de paiement : annulée avant d'être approuvée."
+      },
+      "delivery": {
+        "title": "Livraison",
+        "mode": "Livraison",
+        "envio": "Livraison à domicile",
+        "recoger": "Retrait au bureau du Champ",
+        "where": "Où",
+        "noAddress": "Sans adresse"
+      },
+      "approve": {
+        "title": "Approuver la commande {folio} ?",
+        "description": "Approuver déduit le stock et fige les données de paiement sur la commande : {source, select, materials {l'autre compte pour le matériel} other {le compte du Champ}}, {bank} {clabe}. {club} verra dans l'application le total de {total} et le compte à créditer.",
+        "shipping": "L'envoi de {amount} a été fixé à la création de la commande.",
+        "confirm": "Approuver la commande",
+        "back": "Retour",
+        "done": "Vous avez approuvé {folio} : le stock a été déduit et la commande attend le paiement du club."
+      },
+      "approvePayment": {
+        "title": "Approuver le justificatif de {folio} ?",
+        "description": "La commande passe à Payée et reste à livrer. Confirmez que le virement est arrivé sur le compte de {field}.",
+        "mismatch": "Le club déclare {declared} et le total est {total}. Si vous approuvez, la commande est payée quand même : le système ne garde pas la différence.",
+        "confirm": "Approuver le paiement",
+        "back": "Retour",
+        "done": "{folio} est payée et passe à À livrer."
+      },
+      "reject": {
+        "label": "Motif du rejet",
+        "placeholder": "Ce que le club doit corriger : montant, référence, photo complète…",
+        "hint": "Le club le voit dans l'application et peut téléverser un autre justificatif. De 5 à 500 caractères.",
+        "tooShort": "Écrivez au moins 5 caractères.",
+        "counter": "{count} / {max}",
+        "back": "Retour",
+        "confirm": "Confirmer le rejet",
+        "done": "Vous avez rejeté le justificatif de {folio}. La commande reste approuvée et attend un autre justificatif du club."
+      },
+      "deliver": {
+        "title": "Marquer {folio} comme livrée ?",
+        "envio": "Confirmez que l'envoi est parti à domicile. La commande est clôturée.",
+        "recoger": "Confirmez que {club} a retiré le matériel au bureau du Champ. La commande est clôturée.",
+        "confirm": "Marquer livrée",
+        "back": "Retour",
+        "done": "{folio} est livrée et clôturée."
+      },
+      "cancel": {
+        "title": "Annuler la commande {folio} ?",
+        "close": "La commande est clôturée. Comme elle n'a pas encore été approuvée, il n'y a pas de stock à restituer.",
+        "restoreStock": "La commande est clôturée et {count, plural, one {# ligne rend ses} other {# lignes rendent leurs}} pièces au stock du catalogue.",
+        "refund": "La commande est clôturée, les pièces reviennent au stock et il reste un <b>Remboursement en attente</b> de {total} : le Champ le traite à la main, hors du système.",
+        "seesReason": "Le club voit le motif dans l'application.",
+        "label": "Motif de l'annulation",
+        "hint": "De 10 à 500 caractères.",
+        "tooShort": "Écrivez au moins 10 caractères.",
+        "counter": "{count} / {max}",
+        "confirm": "Annuler la commande",
+        "back": "Retour",
+        "done": "Vous avez annulé {folio}.",
+        "doneRefund": "Vous avez annulé {folio}. Remboursement en attente : le Champ le traite à la main."
+      },
+      "refund": {
+        "done": "Vous avez marqué effectué le remboursement de {amount}."
+      },
+      "statesSheet": {
+        "context": "Commande de matériel · {field}",
+        "title": "Statuts de {folio}",
+        "created": "Créée",
+        "approved": "Approuvée",
+        "receiptUploaded": "Justificatif téléversé",
+        "receiptRejected": "Justificatif rejeté",
+        "receiptApproved": "Justificatif approuvé",
+        "paid": "Payée",
+        "delivered": "Livrée",
+        "cancelled": "Annulée",
+        "refundDone": "Remboursement effectué",
+        "refundPendingExtra": "remboursement en attente",
+        "note": "Seuls apparaissent les statuts par lesquels la commande est déjà passée.",
+        "label": "Statuts par lesquels la commande est passée"
+      },
+      "notFound": {
+        "title": "Cette commande n'existe pas ou n'est pas de votre territoire.",
+        "back": "Retour aux Commandes"
+      },
+      "error": {
+        "title": "Impossible de charger les données de la commande."
+      },
+      "errors": {
+        "superviseOnly": "Lecture seule : cette commande est traitée par son Champ local.",
+        "panelScope": "Votre compte n'a pas accès aux commandes du panneau.",
+        "scopeMissing": "Votre profil n'est rattaché à aucun territoire. Demandez qu'il pointe vers votre union, champ ou division pour voir les commandes.",
+        "accountMissing": "Le Champ n'a pas de compte d'encaissement : impossible d'approuver tant qu'il n'est pas enregistré dans Encaissement et livraison.",
+        "folioAmbiguous": "Ce folio apparaît dans plus d'un champ. Ouvrez la commande depuis la liste.",
+        "refundNotPending": "Cette commande n'a plus de remboursement en attente.",
+        "cancelReasonTooShort": "Écrivez au moins 10 caractères pour annuler.",
+        "notFound": "Cette commande n'existe pas ou n'est pas de votre territoire.",
+        "linesFrozen": "Les lignes ne peuvent plus changer : la commande n'est plus en examen.",
+        "unresolvedLines": "Des lignes restent non résolues.",
+        "insufficientStock": "Le stock de {product} ne suffit plus : il en reste {available}, vous en avez demandé {required}. Ajustez la ligne.",
+        "insufficientStockGeneric": "Le stock d'une ligne ne suffit plus. Ajustez la ligne.",
+        "stateChanged": "La commande a changé de statut pendant que vous la consultiez. Vous voyez maintenant la dernière version.",
+        "cancelForbidden": "Vous ne pouvez pas annuler cette commande.",
+        "forbidden": "Vous n'avez pas l'autorisation de faire cela sur cette commande.",
+        "rejectReasonInvalid": "Le motif doit contenir de 5 à 500 caractères.",
+        "offline": "Pas de connexion. Vérifiez votre réseau et réessayez.",
+        "generic": "L'action n'a pas pu aboutir. Réessayez.",
+        "stockNegative": "Le stock ne peut pas être négatif.",
+        "variantRequired": "Choisissez la taille ou la couleur que vous ajustez.",
+        "stockQtyInvalid": "Saisissez un nombre entier supérieur à 0.",
+        "productNotFound": "Ce produit n'existe plus ou n'est pas de votre territoire.",
+        "skuDuplicate": "Ce SKU existe déjà dans ce champ. Utilisez-en un autre.",
+        "hasOpenOrders": "Il a des commandes ouvertes : impossible de le désactiver avant leur clôture.",
+        "categoryShared": "D'autres champs l'utilisent. Demandez à l'Administration de la modifier.",
+        "categoryInUse": "Une catégorie qui a des produits ne se désactive pas.",
+        "categoryNotFound": "Cette catégorie n'existe plus.",
+        "slugDuplicate": "Cet identifiant existe déjà.",
+        "overrideIncomplete": "Saisissez la banque, le titulaire et la CLABE du compte pour le matériel.",
+        "localFieldRequired": "Choisissez le Champ local que vous configurez.",
+        "fieldNotFound": "Ce Champ local n'est pas de votre territoire."
+      }
+    },
+    "catalog": {
+      "metaTitle": "Catalogue",
+      "title": "Catalogue",
+      "loading": "Chargement du catalogue…",
+      "finding": {
+        "products": "{count, plural, one {# produit} other {# produits}}",
+        "productsIn": "{count, plural, one {# produit} other {# produits}} dans {field}",
+        "agotados": "{count, plural, one {# épuisé} other {# épuisés}}",
+        "pocas": "{count} avec peu de stock",
+        "none": "Pas encore de produits.",
+        "chooseField": "Chaque champ local a son propre catalogue.",
+        "error": "Le catalogue n'a pas pu être chargé."
+      },
+      "newProduct": "Nouveau produit",
+      "newCategory": "Nouvelle catégorie",
+      "tabs": {
+        "label": "Catalogue",
+        "stock": "Stock",
+        "categories": "Catégories"
+      },
+      "filters": {
+        "field": "Champ local",
+        "chooseField": "Choisissez un champ",
+        "program": "Programme",
+        "allPrograms": "Tous les programmes",
+        "stock": "Stock",
+        "all": "Tous",
+        "out": "Épuisés",
+        "low": "Peu",
+        "status": "État",
+        "active": "Actifs",
+        "inactive": "Inactifs",
+        "allStatus": "Tous",
+        "search": "Nom ou SKU",
+        "searchLabel": "Rechercher par nom ou SKU"
+      },
+      "table": {
+        "label": "Stock par catégorie",
+        "product": "Produit",
+        "price": "Prix",
+        "stock": "Stock",
+        "status": "État",
+        "actions": "Actions"
+      },
+      "group": {
+        "products": "{count, plural, one {# produit} other {# produits}}",
+        "agotados": "{count, plural, one {# épuisé} other {# épuisés}}",
+        "pocas": "{count} avec peu"
+      },
+      "row": {
+        "tallas": "{count, plural, one {# taille} other {# tailles}}",
+        "colores": "{count, plural, one {# couleur} other {# couleurs}}",
+        "option": "{type, select, talla {Taille} other {Couleur}} {label}",
+        "label": "{title}, {sku}, {count, plural, one {# pièce} other {# pièces}}",
+        "labelInactive": "{title}, {sku}, {count, plural, one {# pièce} other {# pièces}}, inactif",
+        "pieces": "pièces",
+        "inactive": "Inactif",
+        "out": "Épuisé",
+        "low": "Peu",
+        "menu": "Actions de {title}",
+        "edit": "Modifier la fiche",
+        "deactivate": "Désactiver…",
+        "activate": "Activer"
+      },
+      "stock": {
+        "trigger": "{count, plural, one {# pièce} other {# pièces}} de {title} : ajuster le stock",
+        "triggerOption": "{count, plural, one {# pièce} other {# pièces}} de {title}, {option} : ajuster le stock",
+        "title": "Stock",
+        "titleOption": "Stock · {option}",
+        "line": "{title} · il y en a <b>{count}</b>",
+        "mode": "Type d'ajustement",
+        "add": "Ajouter",
+        "subtract": "Retirer",
+        "set": "Fixer",
+        "qty": "Pièces",
+        "result": "Il restera",
+        "integer": "Saisissez un nombre entier",
+        "negative": "Le stock ne peut pas être négatif",
+        "cancel": "Annuler",
+        "save": "Enregistrer",
+        "saved": "Stock de {title} : {from} → {to}.",
+        "savedOption": "Stock de {title} ({option}) : {from} → {to}."
+      },
+      "sheet": {
+        "context": "Catalogue · {field}",
+        "figures": "Chiffres du produit",
+        "price": "Prix",
+        "stock": "Stock",
+        "byOption": "Stock par {type, select, talla {taille} other {couleur}}",
+        "total": "{count} au total",
+        "pieces": "Pièces en stock",
+        "optionsNote": "Les options se créent depuis l'API ; le panneau ajuste seulement leur stock.",
+        "data": "Données",
+        "program": "Programme",
+        "category": "Catégorie",
+        "field": "Champ local",
+        "description": "Description",
+        "noDescription": "Sans description",
+        "edit": "Modifier",
+        "deactivate": "Désactiver",
+        "activate": "Activer",
+        "readOnly": "Lecture seule : chaque Champ local tient son catalogue."
+      },
+      "toggle": {
+        "title": "Désactiver {title} ?",
+        "text": "Il n'apparaît plus dans le catalogue de l'application. Les commandes déjà passées ne changent pas ; vous pouvez le réactiver.",
+        "confirm": "Désactiver",
+        "deactivated": "{title} est désormais inactif.",
+        "activated": "{title} est de nouveau actif."
+      },
+      "footer": {
+        "count": "{count, plural, one {# produit} other {# produits}} · par catégorie, épuisés et avec peu de stock d'abord",
+        "tap": "Touchez le chiffre pour ajuster ; {max} ou moins, c'est « Peu »",
+        "low": "{max} ou moins, c'est « Peu »"
+      },
+      "notes": {
+        "readOnly": "<b>Lecture seule.</b> Chaque Champ local tient son catalogue ; le Super admin le couvre si besoin.",
+        "stock": "Le stock déduit déjà ce qui est réservé par les commandes approuvées. Un ajustement ne laisse pas d'historique de mouvements."
+      },
+      "empty": {
+        "filtered": "Aucun produit ne correspond aux filtres.",
+        "clearFilters": "Effacer les filtres",
+        "none": "Il n'y a pas encore de produits dans ce champ.",
+        "noneOperate": "Ce que vous enregistrez ici est ce que les clubs voient pour commander dans l'application.",
+        "noneSupervise": "Chaque Champ local enregistre ce que les clubs voient pour commander dans l'application.",
+        "chooseField": "Choisissez un champ ci-dessus pour voir ses produits et ses stocks."
+      },
+      "categories": {
+        "intro": "Les catégories appartiennent à tous les champs. Ce que vous changez ici, tout le monde le voit.",
+        "label": "Catégories de matériel",
+        "category": "Catégorie",
+        "usedBy": "Utilisée par",
+        "usedByLine": "Utilisée par : {fields}",
+        "nobody": "Aucun champ",
+        "products": "Produits",
+        "order": "Ordre",
+        "status": "État",
+        "action": "Action",
+        "active": "Active",
+        "inactive": "Inactive",
+        "edit": "Modifier",
+        "editLabel": "Modifier {label}",
+        "locked": "D'autres champs l'utilisent. Demandez à l'Administration de la modifier.",
+        "footer": "Vous ne modifiez ou ne désactivez que les catégories qu'aucun autre champ n'utilise. Une catégorie qui a des produits ne se désactive pas.",
+        "empty": "Il n'y a pas encore de catégories.",
+        "emptyText": "Les catégories appartiennent à tous les champs : leurs catalogues les partagent.",
+        "error": "Les catégories n'ont pas pu être chargées.",
+        "activeLocked": "Impossible de la désactiver : elle a {count, plural, one {# produit associé} other {# produits associés}}."
+      },
+      "scope": {
+        "title": "Votre profil n'est pas rattaché à un territoire",
+        "description": "Demandez qu'il pointe vers votre union, champ ou division pour voir le catalogue."
+      }
+    },
+    "collection": {
+      "metaTitle": "Encaissement et livraison",
+      "title": "Encaissement et livraison",
+      "titleField": "Encaissement et livraison · {field}",
+      "loading": "Chargement…",
+      "breadcrumb": "Fil d'Ariane",
+      "chip": {
+        "ready": "Prêt à encaisser",
+        "missing": "Compte manquant"
+      },
+      "finding": {
+        "source": "{field} encaisse par virement sur {source, select, materials {un autre compte pour le matériel} other {le compte du Champ}}.",
+        "missing": "{field} n'a pas de compte d'encaissement : ses commandes ne peuvent pas être approuvées.",
+        "many": "<b>{ready} sur {total, plural, one {# champ} other {# champs}}</b> prêts à encaisser",
+        "without": "{names} sans compte",
+        "withoutCount": "{count} sans compte",
+        "error": "La configuration n'a pas pu être chargée."
+      },
+      "readOnly": "<b>Lecture seule.</b> Chaque Champ local configure son compte et sa livraison.",
+      "account": {
+        "heading": "Compte d'encaissement",
+        "field": "Compte du Champ",
+        "notUsed": "· non utilisé par le Matériel",
+        "bank": "Banque",
+        "holder": "Titulaire",
+        "clabe": "CLABE",
+        "account": "Compte",
+        "unregistered": "Non enregistré",
+        "unusable": "La CLABE enregistrée dans Ordres de paiement n'a pas 18 chiffres",
+        "sharedRead": "Il y en a un par Champ, partagé par le Matériel et les Ordres de paiement (Assurances et Camporées). Ici, il est en lecture seule.",
+        "sharedEdit": "Il y en a un par Champ, partagé par le Matériel et les Ordres de paiement (Assurances et Camporées). Ici, il est en lecture seule : il se modifie dans <link>Ordres de paiement › Instructions de paiement</link>.",
+        "switch": "Utiliser un autre compte pour le matériel",
+        "switchHint": "Change seulement le compte que copient les commandes de matériel à leur approbation. Assurances et Camporées gardent celui du Champ.",
+        "materials": "Compte pour le matériel",
+        "edit": "Modifier le compte",
+        "uses": "À l'approbation, chaque commande copie {source, select, materials {le compte pour le matériel} other {le compte du Champ}}.",
+        "missingEdit": "Sans compte d'encaissement, les commandes ne peuvent pas être approuvées. Enregistrez-le dans <link>Ordres de paiement › Instructions de paiement</link> ou utilisez un autre compte pour le matériel.",
+        "missingRead": "Sans compte d'encaissement, les commandes ne peuvent pas être approuvées. Le Champ local l'enregistre.",
+        "usesWaiting": "{count, plural, one {# commande à examiner le recevra.} other {# commandes à examiner le recevront.}}",
+        "missingEditWaiting": "Sans compte d'encaissement, les commandes ne peuvent pas être approuvées : {count, plural, one {# attend} other {# attendent}} l'examen. Enregistrez-le dans <link>Ordres de paiement › Instructions de paiement</link> ou utilisez un autre compte pour le matériel.",
+        "missingReadWaiting": "Sans compte d'encaissement, les commandes ne peuvent pas être approuvées : {count, plural, one {# attend} other {# attendent}} l'examen. Le Champ local l'enregistre."
+      },
+      "form": {
+        "label": "Autre compte pour le matériel",
+        "bank": "Banque",
+        "holder": "Titulaire",
+        "clabe": "CLABE",
+        "clabeHint": "18 chiffres, sans espaces. Seul moyen : virement bancaire.",
+        "bankRequired": "Saisissez la banque.",
+        "holderRequired": "Saisissez le titulaire du compte.",
+        "clabeLength": "La CLABE a 18 chiffres (vous en avez saisi {count}).",
+        "clabeEmpty": "La CLABE a 18 chiffres.",
+        "cancel": "Annuler",
+        "save": "Enregistrer le compte",
+        "saved": "Vous avez enregistré le compte pour le matériel de {field}. Les commandes approuvées désormais le copient."
+      },
+      "off": {
+        "title": "Revenir au compte du Champ ?",
+        "text": "Les commandes de matériel approuvées désormais copient le compte de {field}. Celles déjà approuvées gardent le compte avec lequel elles l'ont été.",
+        "textMissing": "Les commandes de matériel approuvées désormais copient le compte de {field}, qui n'est pas enregistré : elles ne pourront pas être approuvées avant son enregistrement. Celles déjà approuvées gardent le compte avec lequel elles l'ont été.",
+        "confirm": "Utiliser le compte du Champ",
+        "done": "Le Matériel encaisse de nouveau avec le compte de {field}."
+      },
+      "delivery": {
+        "heading": "Livraison",
+        "shipping": "Livraison à domicile",
+        "pickup": "Retrait à",
+        "noPickup": "Sans adresse",
+        "note": "Chaque commande fixe ses frais de livraison à sa création. Si vous changez le tarif, les commandes déjà passées gardent le leur.",
+        "updated": "Mis à jour le {date}",
+        "edit": "Modifier la livraison",
+        "title": "Livraison · {field}",
+        "subtitle": "Le tarif vaut pour les commandes créées désormais ; celles déjà passées gardent leurs frais.",
+        "shippingCost": "Frais de livraison à domicile",
+        "pickupAddress": "Adresse de retrait",
+        "shippingInvalid": "Saisissez un montant en pesos, 0 ou plus, avec au plus deux décimales.",
+        "pickupShort": "Saisissez l'adresse complète (10 caractères ou plus).",
+        "cancel": "Annuler",
+        "save": "Enregistrer",
+        "saved": "Vous avez enregistré la livraison de {field}."
+      },
+      "table": {
+        "label": "Encaissement et livraison par Champ local",
+        "field": "Champ local",
+        "account": "Compte",
+        "source": "Encaisse avec",
+        "bank": "Banque",
+        "clabe": "CLABE",
+        "shipping": "Livraison",
+        "updated": "Mis à jour",
+        "open": "Ouvrir",
+        "sourceField": "Compte du Champ",
+        "sourceMaterials": "Autre compte pour le matériel",
+        "rowLabel": "{field}, {status, select, ready {prêt à encaisser} other {compte manquant}}",
+        "noAccount": "Sans compte",
+        "shippingShort": "Livraison {amount}"
+      },
+      "footer": {
+        "order": "D'abord les champs sans compte · seul moyen : virement",
+        "tap": "Touchez un champ pour voir son compte et sa livraison"
+      },
+      "noteEdit": "Le compte d'encaissement est unique par Champ et partagé par le Matériel et les Ordres de paiement (Assurances et Camporées). Il se modifie dans <link>Ordres de paiement › Instructions de paiement</link> ; chaque Champ peut en utiliser un autre seulement pour le matériel.",
+      "noteRead": "Le compte d'encaissement est unique par Champ et partagé par le Matériel et les Ordres de paiement (Assurances et Camporées). Chaque Champ peut en utiliser un autre seulement pour le matériel.",
+      "empty": "Aucun Champ local dans votre territoire.",
+      "outOfReach": "Ce Champ local n'est pas de votre territoire.",
+      "back": "Retour à Encaissement et livraison",
+      "error": "Le compte d'encaissement et la livraison n'ont pas pu être chargés.",
+      "scope": {
+        "title": "Votre profil n'est pas rattaché à un territoire",
+        "description": "Demandez qu'il pointe vers votre union, champ ou division pour voir Encaissement et livraison."
       }
     }
   },
@@ -12695,82 +13240,6 @@
       "empty": "Aucun résultat",
       "loadError": "Erreur lors du chargement",
       "clearSelection": "Effacer la sélection"
-    }
-  },
-  "localFieldConfig": {
-    "pages": {
-      "paymentMethods": {
-        "title": "Méthodes de paiement",
-        "description": "Gestion des méthodes de paiement par champ local.",
-        "breadcrumbRoot": "Accueil",
-        "breadcrumbGroup": "Configurations champ local",
-        "selectLocalField": "Sélectionnez un champ local pour gérer ses méthodes de paiement.",
-        "localFieldLabel": "Champ local",
-        "localFieldPlaceholder": "Sélectionner un champ local",
-        "scopedLocalFieldHint": "Vous modifiez la configuration de votre champ local assigné.",
-        "editingFor": "Modification de la configuration pour {name}.",
-        "transferTitle": "Virement bancaire",
-        "transferDescription": "Ces informations sont affichées au directeur lorsque la demande est approuvée.",
-        "bankName": "Banque",
-        "bankNamePlaceholder": "ex. BBVA Bancomer",
-        "accountHolder": "Titulaire du compte",
-        "accountHolderPlaceholder": "Nom complet du titulaire",
-        "clabe": "CLABE interbancaire",
-        "clabePlaceholder": "18 chiffres",
-        "clabeHelp": "La CLABE doit comporter exactement 18 chiffres.",
-        "save": "Enregistrer",
-        "saveSuccess": "Méthodes de paiement mises à jour.",
-        "saveError": "Erreur lors de la mise à jour des méthodes de paiement.",
-        "loadError": "Erreur lors du chargement de la configuration.",
-        "deliveryHint": "Pour les frais d'envoi et l'adresse de retrait, utilisez",
-        "deliveryLink": "Livraison de matériaux",
-        "tableDescription": "Aperçu des méthodes de paiement par champ local. Vous ne pouvez gérer que le champ qui vous est assigné.",
-        "colLocalField": "Champ local",
-        "colStatus": "Statut",
-        "colMethod": "Méthode",
-        "colBank": "Banque",
-        "colHolder": "Titulaire",
-        "colClabe": "CLABE",
-        "colUpdated": "Mis à jour",
-        "colActions": "Actions",
-        "statusConfigured": "Configuré",
-        "statusMissing": "Non configuré",
-        "methodTransfer": "Virement bancaire",
-        "actionCreate": "Créer",
-        "actionEdit": "Modifier",
-        "actionDelete": "Supprimer",
-        "actionReadonly": "Lecture seule",
-        "dialogCreateTitle": "Créer une méthode de paiement",
-        "dialogEditTitle": "Modifier la méthode de paiement",
-        "dialogDescription": "Virement bancaire pour {name}.",
-        "cancel": "Annuler",
-        "deleteTitle": "Supprimer la méthode de paiement",
-        "deleteDescription": "Les coordonnées bancaires de {name} seront supprimées. Les commandes déjà approuvées conservent leur snapshot.",
-        "deleteSuccess": "Méthode de paiement supprimée.",
-        "deleteError": "Impossible de supprimer la méthode de paiement.",
-        "emptyTitle": "Aucun champ local",
-        "emptyDescription": "Aucun champ local disponible à configurer.",
-        "fallbackLocalFieldName": "Champ local #{id}"
-      },
-      "delivery": {
-        "title": "Livraison de matériaux",
-        "description": "Frais d'envoi par défaut et adresse de retrait par champ local.",
-        "breadcrumbRoot": "Accueil",
-        "breadcrumbGroup": "Configurations champ local",
-        "selectLocalField": "Sélectionnez un champ local pour configurer la livraison.",
-        "localFieldLabel": "Champ local",
-        "localFieldPlaceholder": "Sélectionner un champ local",
-        "sectionTitle": "Options de livraison",
-        "sectionDescription": "Valeurs par défaut pour les nouvelles demandes de matériaux.",
-        "shippingCost": "Frais d'envoi par défaut",
-        "pickupAddress": "Adresse de retrait",
-        "pickupAddressPlaceholder": "Adresse complète pour retrait en personne...",
-        "optional": "facultatif",
-        "save": "Enregistrer",
-        "saveSuccess": "Configuration de livraison mise à jour.",
-        "saveError": "Erreur lors de la mise à jour de la livraison.",
-        "loadError": "Erreur lors du chargement de la configuration."
-      }
     }
   },
   "configuration": {

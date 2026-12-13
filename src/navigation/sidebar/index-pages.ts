@@ -2,7 +2,6 @@ import {
   Activity,
   AlertCircle,
   Award,
-  Banknote,
   BookOpen,
   Building2,
   Calendar,
@@ -120,14 +119,6 @@ export const CATALOGS_INDEX_SECTIONS: IndexPageSection[] = [
 ];
 
 export const CONFIGURATION_INDEX_SECTIONS: IndexPageSection[] = [
-  {
-    id: "local_field",
-    title: "Campo local",
-    links: [
-      { id: "admin-local-field-payment-methods", url: "/dashboard/configuration/local-field/payment-methods", title: "Métodos de pago", icon: Banknote },
-      { id: "admin-local-field-delivery", url: "/dashboard/configuration/local-field/delivery", title: "Entrega de materiales", icon: Package },
-    ],
-  },
   {
     id: "investiture_setup",
     title: "Investiduras y evidencias",

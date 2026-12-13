@@ -10,6 +10,11 @@ const BASE = {
 };
 
 describe("normalizeInventoryItem", () => {
+  it("reads the category the API sends as `category: { category_id, name }`", () => {
+    const item = normalizeInventoryItem({ ...BASE, category: { category_id: 2, name: "Campamento" } });
+    expect(item.inventory_category).toEqual({ inventory_category_id: 2, name: "Campamento", description: null });
+  });
+
   it("maps the extended fields from the API response", () => {
     const item = normalizeInventoryItem({
       ...BASE,

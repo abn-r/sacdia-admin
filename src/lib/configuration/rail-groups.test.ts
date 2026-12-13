@@ -14,15 +14,14 @@ const build = (allowed: (url: string) => boolean) =>
   });
 
 describe("buildConfigurationRailGroups", () => {
-  it("keeps the four groups and nine items in order when everything is visible", () => {
+  it("keeps the three groups and seven items in order when everything is visible", () => {
     const groups = build(() => true);
     expect(groups.map((g) => g.label)).toEqual([
-      "g:local_field",
       "g:investiture",
       "g:evaluation",
       "g:system",
     ]);
-    expect(groups.map((g) => g.items.length)).toEqual([2, 3, 3, 1]);
+    expect(groups.map((g) => g.items.length)).toEqual([3, 3, 1]);
   });
 
   it("never lists roles, audit, system or notifications", () => {
