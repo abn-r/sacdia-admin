@@ -1,7 +1,6 @@
 import {
   ACHIEVEMENTS_MANAGE,
   AUDIT_READ,
-  MATERIALS_CONFIGURE,
   PERMISSIONS_ASSIGN,
   PERMISSIONS_READ,
   ROLES_READ,
@@ -19,30 +18,6 @@ import { capabilityAccess, catalogEditorAccess, viewOnlyScreen } from "./_helper
 const RBAC_WRITE: CapabilityGate = capabilityAccess("rbac.manage", [PERMISSIONS_ASSIGN]);
 
 export const adminSystemScreens: ScreenDefinition[] = [
-  {
-    id: "admin-local-field-payment-methods",
-    surfaces: ["admin"],
-    viewAny: { permissions: [MATERIALS_CONFIGURE] },
-    capabilities: [
-      {
-        id: "materials_config",
-        kind: "route",
-        href: "/dashboard/materials/config",
-        gate: { permissions: [MATERIALS_CONFIGURE] },
-      },
-      // PATCH materials/config, PATCH materials/config/:localFieldId
-      { id: "configure", kind: "button", gate: { permissions: [MATERIALS_CONFIGURE] } },
-    ],
-  },
-  {
-    id: "admin-local-field-delivery",
-    surfaces: ["admin"],
-    viewAny: { permissions: [MATERIALS_CONFIGURE] },
-    capabilities: [
-      { id: "configure", kind: "button", gate: { permissions: [MATERIALS_CONFIGURE] } },
-    ],
-  },
-
   // `/divisions/scoring-categories` is `@GlobalRoles('admin', 'super-admin')` +
   // `scoring_categories:read`. Field roles hold the permission but the API
   // rejects them, so the page needs `catalogs.edit` too.

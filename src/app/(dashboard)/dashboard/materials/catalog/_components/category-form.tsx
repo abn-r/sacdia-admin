@@ -12,6 +12,7 @@ import { Form, FormControl, FormDescription, FormField, FormItem, FormLabel, For
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
+import { useMaterialsErrorMessage } from "@/components/materials/use-materials-error";
 import { ApiError } from "@/lib/api/client";
 import { createCategory, updateCategory } from "@/lib/api/materials";
 import { useToastError } from "@/lib/feedback/toast-retry";
@@ -27,8 +28,12 @@ export function CategoryForm({ categoria }: { categoria?: MaterialCategoryAdmin 
   const t = useTranslations("ops.materials.form.category");
   const tConfirm = useTranslations("shared.kit.confirm");
   const modal = useFormModal(LIST_HREF);
+  const tCatalog = useTranslations("materials.catalog.categories");
   const showError = useToastError();
+  const materialsError = useMaterialsErrorMessage();
   const isEdit = Boolean(categoria);
+  // The API refuses to deactivate a category with products (409 category_in_use): say why up front.
+  const activeLocked = Boolean(categoria?.active && categoria.product_count > 0);
 
   const schema = useMemo(
     () =>
@@ -80,6 +85,11 @@ export function CategoryForm({ categoria }: { categoria?: MaterialCategoryAdmin 
     } catch (err) {
       if (!isEdit && err instanceof ApiError && err.status === 409) {
         form.setError("slug", { message: t("slugTaken") });
+        return;
+      }
+      // 403 MATERIALS_CATEGORY_SHARED (another field uses it) and 409 category_in_use.
+      if (isEdit && err instanceof ApiError && [403, 404, 409].includes(err.status)) {
+        showError({ title: t("updateError"), description: materialsError.fromError(err, "category").message });
         return;
       }
       showError({
@@ -169,7 +179,14 @@ export function CategoryForm({ categoria }: { categoria?: MaterialCategoryAdmin 
               )}
             />
 
-            {isEdit ? (
+            {isEdit && activeLocked ? (
+              <div className="space-y-0.5 rounded-lg bg-muted/50 p-3" data-slot="category-active-locked">
+                <p className="text-sm font-medium">{t("active")}</p>
+                <p className="text-sm text-muted-foreground">
+                  {tCatalog("activeLocked", { count: categoria?.product_count ?? 0 })}
+                </p>
+              </div>
+            ) : isEdit ? (
               <FormField
                 control={form.control}
                 name="active"

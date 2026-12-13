@@ -21,6 +21,11 @@ export interface UrlTabsProps {
   defaultValue: string;
   className?: string;
   ariaLabel?: string;
+  /**
+   * Active tab decided by the server. Needed under an intercepted modal route,
+   * whose URL no longer carries the background page's `?tab=`.
+   */
+  value?: string;
 }
 
 /** Active value of a URL-driven tab group, for rendering the matching content. */
@@ -29,11 +34,12 @@ export function useUrlTab(param = "tab", defaultValue: string): string {
   return searchParams?.get(param) ?? defaultValue;
 }
 
-export function UrlTabs({ param = "tab", tabs, defaultValue, className, ariaLabel }: UrlTabsProps) {
+export function UrlTabs({ param = "tab", tabs, defaultValue, className, ariaLabel, value }: UrlTabsProps) {
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
-  const active = useUrlTab(param, defaultValue);
+  const fromUrl = useUrlTab(param, defaultValue);
+  const active = value ?? fromUrl;
 
   const select = useCallback(
     (tab: UrlTabItem) => {

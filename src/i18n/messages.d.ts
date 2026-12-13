@@ -90,14 +90,11 @@ export interface IntlMessages {
         emptyTitle: string;
         emptyDescription: string;
         groups: {
-          local_field: string;
           investiture: string;
           evaluation: string;
           system: string;
         };
         items: {
-          paymentMethods: string;
-          delivery: string;
           investitureWindow: string;
           districtPastors: string;
           evidenceTemplates: string;
@@ -2831,35 +2828,6 @@ export interface IntlMessages {
           description: string;
         };
       };
-      inventory: {
-        description: string;
-        pickSection: {
-          title: string;
-          description: string;
-        };
-        sheet: {
-          tabsLabel: string;
-          detail: string;
-          history: string;
-          historyTo: string;
-        };
-        status: {
-          active: string;
-          inactive: string;
-          all: string;
-        };
-        noResults: {
-          title: string;
-          description: string;
-          clear: string;
-        };
-        form: {
-          titleNew: string;
-          descriptionNew: string;
-          titleEdit: string;
-          descriptionEdit: string;
-        };
-      };
     };
     paymentOrders: {
       finding: {
@@ -2976,232 +2944,11 @@ export interface IntlMessages {
       };
     };
     materials: {
-      queue: {
-        title: string;
-        tabsLabel: string;
-        tabs: {
-          review: string;
-          receipts: string;
-          deliver: string;
-          closed: string;
-        };
-        findingReview: string;
-        findingReceipts: string;
-        colDirector: string;
-        colWait: string;
-        wait: string;
-        action: {
-          review: string;
-          receipts: string;
-          deliver: string;
-          closed: string;
-        };
-        empty: {
-          review: {
-            title: string;
-            description: string;
-          };
-          receipts: {
-            title: string;
-            description: string;
-          };
-          deliver: {
-            title: string;
-            description: string;
-          };
-          closed: {
-            title: string;
-            description: string;
-          };
-        };
-      };
-      closedFilter: {
-        label: string;
-        entregada: string;
-        cancelada: string;
-      };
-      detail: {
-        breadcrumbRoot: string;
-        untitled: string;
-        createdOn: string;
-        director: string;
-        directorFallback: string;
-        directorUnknown: string;
-        copyDirectorId: string;
-        delivery: string;
-        deliveryShip: string;
-        deliveryPickup: string;
-        noPickupAddress: string;
-        notes: string;
-      };
-      lines: {
-        title: string;
-        progress: string;
-        product: string;
-        qty: string;
-        qtyAt: string;
-        availability: string;
-        price: string;
-        amount: string;
-        variant: string;
-        untitled: string;
-        empty: string;
-        subtotal: string;
-        shipping: string;
-        total: string;
-      };
-      availability: {
-        pendiente: string;
-        disponible: string;
-        parcial: string;
-        agotado: string;
-        partial: string;
-        group: string;
-        qtyLabel: string;
-        qtyInvalid: string;
-        save: string;
-        saved: string;
-        saveError: string;
-      };
-      rail: {
-        summary: string;
-        counts: string;
-        state: string;
-        since: {
-          en_revision: string;
-          aprobada: string;
-          pagada: string;
-          entregada: string;
-          cancelada: string;
-        };
-        cancelReason: string;
-        refundPending: string;
-        noApprovePermission: string;
-        noDeliverPermission: string;
-      };
-      next: {
-        noLines: string;
-        resolveLines: string;
-        readyToApprove: string;
-        awaitingReceipt: string;
-        receiptToConfirm: string;
-        readyToDeliver: string;
-        delivered: string;
-        cancelled: string;
-      };
-      actions: {
-        approve: string;
-        approved: string;
-        approveError: string;
-        deliver: string;
-        cancel: string;
-      };
-      deliver: {
-        title: string;
-        description: string;
-        confirm: string;
-        back: string;
-        done: string;
-        error: string;
-      };
-      cancel: {
-        title: string;
-        summary: string;
-        consequence: {
-          close: string;
-          restoreStock: string;
-          refund: string;
-        };
-        reasonLabel: string;
-        reasonPlaceholder: string;
-        confirm: string;
-        done: string;
-        error: string;
-      };
-      bank: {
-        title: string;
-        notConfiguredTitle: string;
-        notConfiguredBody: string;
-        folio: string;
-        total: string;
-        bank: string;
-        clabe: string;
-        holder: string;
-        copyAll: string;
-        copied: string;
-        copyFolio: string;
-        copyTotal: string;
-        copyBank: string;
-        copyClabe: string;
-        copyHolder: string;
-      };
       print: {
         sheet: string;
         receipt: string;
         blocked: string;
         blockedHint: string;
-      };
-      receipts: {
-        title: string;
-        empty: string;
-        status: {
-          pendiente: string;
-          aprobado: string;
-          rechazado: string;
-        };
-        uploadedOn: string;
-        amount: string;
-        paidOn: string;
-        reference: string;
-        rejectReason: string;
-        view: string;
-        approve: string;
-        reject: string;
-        approveTitle: string;
-        approveDescription: string;
-        approveConfirm: string;
-        approved: string;
-        approveError: string;
-        rejectTitle: string;
-        rejectDescription: string;
-        rejectReasonLabel: string;
-        rejectConfirm: string;
-        rejected: string;
-        rejectError: string;
-      };
-      catalog: {
-        title: string;
-        tabsLabel: string;
-        finding: string;
-        tabs: {
-          products: string;
-          categories: string;
-        };
-        newProduct: string;
-        newCategory: string;
-        noResultsTitle: string;
-        clearFilters: string;
-        soldOut: string;
-        deactivate: string;
-        colName: string;
-        colOrder: string;
-        colProducts: string;
-        colStatus: string;
-        productCount: string;
-        deactivateProduct: {
-          title: string;
-          description: string;
-          done: string;
-          openOrders: string;
-          error: string;
-        };
-        deactivateCategory: {
-          title: string;
-          description: string;
-          done: string;
-          hasProducts: string;
-          error: string;
-        };
       };
       form: {
         product: {
@@ -4210,7 +3957,6 @@ export interface IntlMessages {
       materials_receipts: string;
       materials_inventory: string;
       materials_categories: string;
-      materials_config: string;
       certificate_bulk_imports: string;
       honor_instructor_proposals: string;
       institutional_certificate_requests: string;
@@ -4249,13 +3995,13 @@ export interface IntlMessages {
       notifications_categories: string;
       catalogs_certifications: string;
       catalogs_camporee_event_types: string;
-      admin_local_field_delivery: string;
       admin_campamentos_config_local: string;
       admin_campamentos_config_union: string;
       admin_system_jobs_history: string;
       investiture_requests: string;
       investiture_settings: string;
       investiture_pastors: string;
+      materials_collection: string;
     };
     sidebar: {
       home: string;
@@ -4309,8 +4055,6 @@ export interface IntlMessages {
       catalogs_honors: string;
       catalogs_honor_categories: string;
       catalogs_campamentos: string;
-      admin_local_field: string;
-      admin_local_field_payment_methods: string;
       admin_campamentos_config: string;
       admin_settings: string;
       admin_settings_scoring_categories: string;
@@ -11072,64 +10816,6 @@ export interface IntlMessages {
     };
   };
   inventory: {
-    toasts: {
-      item_deleted: string;
-      item_updated: string;
-      item_created: string;
-    };
-    errors: {
-      delete_failed: string;
-      save_item_failed: string;
-      load_history_failed: string;
-      load_items_failed: string;
-      failed_load_clubs: string;
-    };
-    table: {
-      col_name: string;
-      col_description: string;
-      col_category: string;
-      col_amount: string;
-      col_status: string;
-      empty_title: string;
-      empty_description: string;
-      category_fallback: string;
-      col_condition: string;
-    };
-    status: {
-      active: string;
-      inactive: string;
-    };
-    actions: {
-      view_history: string;
-      history_sr: string;
-      edit_item: string;
-      edit_sr: string;
-      delete_item: string;
-      delete_sr: string;
-      view_details: string;
-      view_details_sr: string;
-    };
-    history: {
-      dialog_title: string;
-      loading: string;
-      empty: string;
-      action_create: string;
-      action_update: string;
-      action_delete: string;
-      performed_by_system: string;
-      field_name: string;
-      field_description: string;
-      field_amount: string;
-      field_category: string;
-      field_active: string;
-      field_condition: string;
-      field_serial_number: string;
-      field_purchase_date: string;
-      field_estimated_value: string;
-      field_location: string;
-      field_assigned_to: string;
-      field_notes: string;
-    };
     condition: {
       bueno: string;
       regular: string;
@@ -11149,37 +10835,6 @@ export interface IntlMessages {
       location: string;
       assigned_to: string;
       notes: string;
-    };
-    detail: {
-      title: string;
-      description: string;
-      close: string;
-      section_general: string;
-      section_extra: string;
-      no_value: string;
-    };
-    view: {
-      select_local_field_placeholder: string;
-      local_field_all: string;
-      select_club_type_placeholder: string;
-      club_type_all: string;
-      select_club_placeholder: string;
-      all_categories: string;
-      label_local_field: string;
-      label_club_type: string;
-      label_club: string;
-      label_category: string;
-      refresh_title: string;
-      refresh_sr: string;
-      new_item: string;
-      loading: string;
-      items_found_label: string;
-    };
-    page: {
-      title: string;
-      description: string;
-      empty_no_clubs_title: string;
-      empty_no_clubs_description: string;
     };
     validation: {
       name_min: string;
@@ -11205,6 +10860,265 @@ export interface IntlMessages {
       location: string;
       assigned_to: string;
       notes: string;
+    };
+    landing: {
+      metaTitle: string;
+      title: string;
+      breadcrumb: string;
+      loading: string;
+      finding: {
+        attention: string;
+        none: string;
+        bad: string;
+        scopeField: string;
+        scopeMany: string;
+        error: string;
+      };
+      columns: {
+        club: string;
+        sections: string;
+        field: string;
+        bad: string;
+        lastChange: string;
+        open: string;
+        items: string;
+        pieces: string;
+        attention: string;
+        value: string;
+      };
+      attention: {
+        heading: string;
+        label: string;
+        showAll: string;
+        showLess: string;
+        bad: string;
+        regular: string;
+        mobileValue: string;
+        mobileSub: string;
+        rowLabel: string;
+        emptyTitle: string;
+        emptyText: string;
+        error: string;
+      };
+      all: {
+        heading: string;
+        label: string;
+        allFields: string;
+        search: string;
+        searchLabel: string;
+        inBad: string;
+        noInventory: string;
+        allGood: string;
+        mobileAttention: string;
+        mobileSub: string;
+        rowLabel: string;
+        footerSort: string;
+        footerSource: string;
+        empty: string;
+        searchEmpty: string;
+        clearSearch: string;
+      };
+    };
+    club: {
+      metaTitle: string;
+      register: string;
+      registerIn: string;
+      chooseSection: string;
+      readOnly: string;
+      footer: string;
+      summary: {
+        label: string;
+        sections: string;
+        items: string;
+        pieces: string;
+        attention: string;
+        value: string;
+        lastChange: string;
+      };
+      filters: {
+        search: string;
+        searchLabel: string;
+        condition: string;
+        all: string;
+        category: string;
+        allCategories: string;
+        jump: string;
+        matching: string;
+        clear: string;
+      };
+      section: {
+        meta: string;
+        metaAttention: string;
+        new: string;
+        newIn: string;
+        tableLabel: string;
+        emptyTitle: string;
+        emptyText: string;
+        emptyTextCreate: string;
+        filtered: string;
+        error: string;
+      };
+      group: {
+        items: string;
+        bad: string;
+        regular: string;
+        noCategory: string;
+      };
+      columns: {
+        photo: string;
+        item: string;
+        condition: string;
+        amount: string;
+        value: string;
+        assigned: string;
+        updated: string;
+        actions: string;
+      };
+      row: {
+        serial: string;
+        noSerial: string;
+        noPhoto: string;
+        label: string;
+      };
+      menu: {
+        label: string;
+        history: string;
+        edit: string;
+        delete: string;
+        deleteWhy: string;
+      };
+      condition: {
+        title: string;
+        trigger: string;
+        note: string;
+        saved: string;
+      };
+      amount: {
+        title: string;
+        has: string;
+        label: string;
+        decrease: string;
+        increase: string;
+        note: string;
+        result: string;
+        invalid: string;
+        trigger: string;
+        saved: string;
+      };
+      cancel: string;
+      save: string;
+      noChanges: string;
+      notFound: {
+        title: string;
+        text: string;
+        back: string;
+      };
+      error: {
+        title: string;
+      };
+      errors: {
+        territoryReadOnly: string;
+        scopeMissing: string;
+        notFound: string;
+        forbidden: string;
+        invalid: string;
+        offline: string;
+        generic: string;
+      };
+    };
+    item: {
+      context: string;
+      noCategory: string;
+      photos: string;
+      photo: string;
+      noPhotos: string;
+      close: string;
+      quick: {
+        heading: string;
+        amount: string;
+        condition: string;
+        decrease: string;
+        increase: string;
+        diffAmount: string;
+        undo: string;
+        save: string;
+        saved: string;
+      };
+      data: {
+        heading: string;
+        amount: string;
+        value: string;
+        valueDetail: string;
+        noValue: string;
+        location: string;
+        assigned: string;
+        serial: string;
+        purchased: string;
+        description: string;
+        notes: string;
+      };
+      history: {
+        heading: string;
+        created: string;
+        deleted: string;
+        system: string;
+        loading: string;
+        error: string;
+        empty: string;
+        byAt: string;
+        empty_value: string;
+        yes: string;
+        no: string;
+      };
+      fields: {
+        name: string;
+        description: string;
+        inventory_category_id: string;
+        amount: string;
+        condition: string;
+        serial_number: string;
+        purchase_date: string;
+        estimated_value: string;
+        location: string;
+        assigned_to: string;
+        notes: string;
+        active: string;
+      };
+      edit: string;
+      delete: string;
+      readOnly: string;
+      deleteWhy: string;
+      form: {
+        titleNew: string;
+        titleEdit: string;
+        where: string;
+        name: string;
+        description: string;
+        category: string;
+        amount: string;
+        noCategories: string;
+        addTo: string;
+        valueHint: string;
+        cancel: string;
+        create: string;
+        save: string;
+        creating: string;
+        saving: string;
+        created: string;
+        updated: string;
+        titleEditFallback: string;
+      };
+    };
+    delete: {
+      title: string;
+      text: string;
+      sheetTitle: string;
+      sheetText: string;
+      sheetTextValue: string;
+      confirm: string;
+      cancel: string;
+      deleting: string;
+      done: string;
     };
   };
   units_admin: {
@@ -11598,86 +11512,6 @@ export interface IntlMessages {
     };
   };
   materials: {
-    pages: {
-      categories: {
-        title: string;
-        description: string;
-        loadError: string;
-        emptyTitle: string;
-        emptyDescription: string;
-      };
-      config: {
-        title: string;
-        description: string;
-        selectLocalField: string;
-      };
-      configForm: {
-        clabePlaceholder: string;
-        pickupAddressPlaceholder: string;
-      };
-      inbox: {
-        title: string;
-        description: string;
-        loadError: string;
-        emptyTitle: string;
-        emptyDescriptionPending: string;
-        emptyDescriptionFiltered: string;
-        filtersTitle: string;
-        filtersHint: string;
-        filterSearch: string;
-        filterStatus: string;
-        searchPlaceholder: string;
-        statusOptions: {
-          all: string;
-          en_revision: string;
-          aprobada: string;
-          pagada: string;
-          entregada: string;
-          cancelada: string;
-        };
-        colFolio: string;
-        colDirector: string;
-        colStatus: string;
-        colTotal: string;
-        colDate: string;
-        colActions: string;
-        viewDetail: string;
-        emptyFilteredTitle: string;
-        emptyFilteredDescription: string;
-      };
-      receipts: {
-        title: string;
-        description: string;
-        loadError: string;
-        emptyTitle: string;
-        emptyDescriptionDefault: string;
-        emptyDescriptionSearch: string;
-      };
-      inventory: {
-        title: string;
-        description: string;
-        loadError: string;
-        emptyTitle: string;
-        emptyDescriptionDefault: string;
-        emptyDescriptionFiltered: string;
-        filtersTitle: string;
-        filtersHint: string;
-        filterSearch: string;
-        filterCategory: string;
-        filterLocalField: string;
-        searchPlaceholder: string;
-        categoryAll: string;
-        localFieldAll: string;
-      };
-      receiptsDetail: {
-        backLink: string;
-        title: string;
-        description: string;
-      };
-      inventoryForm: {
-        descriptionPlaceholder: string;
-      };
-    };
     components: {
       categoriesTable: {
         editAriaLabel: string;
@@ -11699,16 +11533,727 @@ export interface IntlMessages {
         colStatus: string;
         colActions: string;
       };
-      bankSnapshotCard: {
-        labelPickupAddress: string;
-        copyPickupAddress: string;
-        liveConfigNotice: string;
+    };
+    orders: {
+      metaTitle: string;
+      title: string;
+      loading: string;
+      finding: {
+        operate: string;
+        late: string;
+        oldestOperate: string;
+        superviseMany: string;
+        superviseOne: string;
+        oldestSupervise: string;
+        steps: {
+          review: string;
+          receipt: string;
+          deliver: string;
+        };
+        noneOperate: string;
+        noneSupervise: string;
+        waitingClub: string;
+        error: string;
       };
-      cancelDialog: {
-        reasonPlaceholder: string;
+      account: {
+        single: string;
+        singleText: string;
+        many: string;
+        manyCount: string;
+        operateText: string;
+        superviseText: string;
+        register: string;
+        view: string;
       };
-      orderStickyBar: {
-        moreActionsAriaLabel: string;
+      tabs: {
+        label: string;
+        todoOperate: string;
+        todoSupervise: string;
+        waiting: string;
+        refunds: string;
+        closed: string;
+      };
+      steps: {
+        labelOperate: string;
+        labelSupervise: string;
+        all: string;
+        operate: {
+          review: string;
+          receipt: string;
+          deliver: string;
+        };
+        supervise: {
+          review: string;
+          receipt: string;
+          deliver: string;
+        };
+      };
+      filters: {
+        field: string;
+        allFields: string;
+        club: string;
+        allClubs: string;
+        entrega: string;
+        entregaAll: string;
+        recoger: string;
+        envio: string;
+        search: string;
+        searchLabel: string;
+        closedLabel: string;
+        closedAll: string;
+        entregada: string;
+        cancelada: string;
+      };
+      columns: {
+        order: string;
+        club: string;
+        field: string;
+        todoOperate: string;
+        todoSupervise: string;
+        pieces: string;
+        total: string;
+        inStep: string;
+        action: string;
+        unpaidSince: string;
+        toRefund: string;
+        waiting: string;
+        reason: string;
+        state: string;
+        closedOn: string;
+        paymentData: string;
+      };
+      row: {
+        created: string;
+        unresolved: string;
+        soldOut: string;
+        ready: string;
+        receiptNth: string;
+        receiptNew: string;
+        envio: string;
+        recoger: string;
+        late: string;
+        days: string;
+        today: string;
+        unpaidLong: string;
+        waitingDays: string;
+        cancelledOn: string;
+        mobileUnpaid: string;
+        mobileWaiting: string;
+        label: string;
+        shortage: string;
+        mismatch: string;
+        paymentInOrder: string;
+        paymentMissing: string;
+      };
+      actions: {
+        review: string;
+        receipt: string;
+        deliver: string;
+        view: string;
+        refund: string;
+        refundAria: string;
+      };
+      notes: {
+        readOnly: string;
+        anchor: string;
+        waiting: string;
+        refundsOperate: string;
+        refundsSupervise: string;
+        panel: string;
+      };
+      footer: {
+        count: string;
+        lateRule: string;
+      };
+      empty: {
+        noneOperate: string;
+        noneSupervise: string;
+        noneText: string;
+        filtered: string;
+        clearFilters: string;
+        waiting: string;
+        refunds: string;
+        refundsText: string;
+        closed: string;
+      };
+      scope: {
+        title: string;
+        description: string;
+      };
+      refund: {
+        title: string;
+        description: string;
+        confirm: string;
+        back: string;
+        done: string;
+      };
+    };
+    order: {
+      metaTitle: string;
+      breadcrumb: string;
+      loadingTitle: string;
+      subtitle: string;
+      states: {
+        en_revision: string;
+        aprobada: string;
+        pagada: string;
+        entregada: string;
+        cancelada: string;
+      };
+      chips: {
+        refundPending: string;
+        refundDone: string;
+        late: string;
+        matches: string;
+        mismatch: string;
+        soldOut: string;
+        low: string;
+      };
+      cancelNote: {
+        title: string;
+        by: string;
+      };
+      lines: {
+        title: string;
+        meta: string;
+        unresolved: string;
+        markFit: string;
+        markedToast: string;
+        label: string;
+        columns: {
+          product: string;
+          ordered: string;
+          stockToday: string;
+          availability: string;
+          price: string;
+          amount: string;
+        };
+        avail: {
+          disponible: string;
+          parcial: string;
+          agotado: string;
+          pendiente: string;
+        };
+        partialOf: string;
+        partialThere: string;
+        partialOfQty: string;
+        partialHint: string;
+        partialError: string;
+        short: string;
+        availabilityOf: string;
+        partialLabel: string;
+        inStock: string;
+        saveHint: string;
+        subtotal: string;
+        shipping: string;
+        shippingFrozen: string;
+        notApplicable: string;
+        total: string;
+      };
+      notes: {
+        title: string;
+      };
+      receipt: {
+        pendingTitle: string;
+        nth: string;
+        meta: string;
+        viewLarge: string;
+        older: string;
+        listTitle: string;
+        status: {
+          pendiente: string;
+          aprobado: string;
+          rechazado: string;
+        };
+        rejectedBy: string;
+        approvedBy: string;
+        reason: string;
+        viewFile: string;
+        previewLabel: string;
+        noPreview: string;
+        someone: string;
+      };
+      rail: {
+        label: string;
+        state: string;
+        viewStates: string;
+        since: string;
+        closedOn: string;
+      };
+      next: {
+        resolveLines: string;
+        soldOutOperate: string;
+        soldOutSupervise: string;
+        shortOperate: string;
+        shortSupervise: string;
+        noAccount: string;
+        readyOperate: string;
+        readySupervise: string;
+        receiptOperate: string;
+        receiptSupervise: string;
+        awaiting: string;
+        deliverEnvio: string;
+        deliverRecoger: string;
+        refundDone: string;
+        refundPending: string;
+        closed: string;
+      };
+      compare: {
+        label: string;
+        total: string;
+        declared: string;
+        diff: string;
+        note: string;
+      };
+      totals: {
+        total: string;
+        pieces: string;
+        shipping: string;
+        shippingFrozen: string;
+        refundPending: string;
+        refundDone: string;
+      };
+      actions: {
+        approve: string;
+        approvePayment: string;
+        reject: string;
+        deliver: string;
+        cancel: string;
+        refund: string;
+        refundHint: string;
+        waitingClub: string;
+        waitToday: string;
+        waitDays: string;
+        next: string;
+        nextHint: string;
+        back: string;
+        backRefunds: string;
+        noneLeft: string;
+        stepLabel: {
+          review: string;
+          receipt: string;
+          deliver: string;
+        };
+        stepLeft: {
+          review: string;
+          receipt: string;
+          deliver: string;
+        };
+        toastLeft: string;
+      };
+      blocked: {
+        unresolved: string;
+        soldOut: string;
+        short: string;
+        shortOne: string;
+        noAccount: string;
+        noAccountLink: string;
+      };
+      supervise: {
+        operates: string;
+        waiting: string;
+        refund: string;
+        closed: string;
+      };
+      pay: {
+        title: string;
+        frozen: string;
+        preview: string;
+        bank: string;
+        holder: string;
+        clabe: string;
+        copy: string;
+        copyClabe: string;
+        copyAll: string;
+        copyAllWhat: string;
+        copied: string;
+        keeps: string;
+        previewNote: string;
+        noAccount: string;
+        approvedWithout: string;
+        cancelledBefore: string;
+      };
+      delivery: {
+        title: string;
+        mode: string;
+        envio: string;
+        recoger: string;
+        where: string;
+        noAddress: string;
+      };
+      approve: {
+        title: string;
+        description: string;
+        shipping: string;
+        confirm: string;
+        back: string;
+        done: string;
+      };
+      approvePayment: {
+        title: string;
+        description: string;
+        mismatch: string;
+        confirm: string;
+        back: string;
+        done: string;
+      };
+      reject: {
+        label: string;
+        placeholder: string;
+        hint: string;
+        tooShort: string;
+        counter: string;
+        back: string;
+        confirm: string;
+        done: string;
+      };
+      deliver: {
+        title: string;
+        envio: string;
+        recoger: string;
+        confirm: string;
+        back: string;
+        done: string;
+      };
+      cancel: {
+        title: string;
+        close: string;
+        restoreStock: string;
+        refund: string;
+        seesReason: string;
+        label: string;
+        hint: string;
+        tooShort: string;
+        counter: string;
+        confirm: string;
+        back: string;
+        done: string;
+        doneRefund: string;
+      };
+      refund: {
+        done: string;
+      };
+      statesSheet: {
+        context: string;
+        title: string;
+        created: string;
+        approved: string;
+        receiptUploaded: string;
+        receiptRejected: string;
+        receiptApproved: string;
+        paid: string;
+        delivered: string;
+        cancelled: string;
+        refundDone: string;
+        refundPendingExtra: string;
+        note: string;
+        label: string;
+      };
+      notFound: {
+        title: string;
+        back: string;
+      };
+      error: {
+        title: string;
+      };
+      errors: {
+        superviseOnly: string;
+        panelScope: string;
+        scopeMissing: string;
+        accountMissing: string;
+        folioAmbiguous: string;
+        refundNotPending: string;
+        cancelReasonTooShort: string;
+        notFound: string;
+        linesFrozen: string;
+        unresolvedLines: string;
+        insufficientStock: string;
+        insufficientStockGeneric: string;
+        stateChanged: string;
+        cancelForbidden: string;
+        forbidden: string;
+        rejectReasonInvalid: string;
+        offline: string;
+        generic: string;
+        stockNegative: string;
+        variantRequired: string;
+        stockQtyInvalid: string;
+        productNotFound: string;
+        skuDuplicate: string;
+        hasOpenOrders: string;
+        categoryShared: string;
+        categoryInUse: string;
+        categoryNotFound: string;
+        slugDuplicate: string;
+        overrideIncomplete: string;
+        localFieldRequired: string;
+        fieldNotFound: string;
+      };
+    };
+    catalog: {
+      metaTitle: string;
+      title: string;
+      loading: string;
+      finding: {
+        products: string;
+        productsIn: string;
+        agotados: string;
+        pocas: string;
+        none: string;
+        chooseField: string;
+        error: string;
+      };
+      newProduct: string;
+      newCategory: string;
+      tabs: {
+        label: string;
+        stock: string;
+        categories: string;
+      };
+      filters: {
+        field: string;
+        chooseField: string;
+        program: string;
+        allPrograms: string;
+        stock: string;
+        all: string;
+        out: string;
+        low: string;
+        status: string;
+        active: string;
+        inactive: string;
+        allStatus: string;
+        search: string;
+        searchLabel: string;
+      };
+      table: {
+        label: string;
+        product: string;
+        price: string;
+        stock: string;
+        status: string;
+        actions: string;
+      };
+      group: {
+        products: string;
+        agotados: string;
+        pocas: string;
+      };
+      row: {
+        tallas: string;
+        colores: string;
+        option: string;
+        label: string;
+        labelInactive: string;
+        pieces: string;
+        inactive: string;
+        out: string;
+        low: string;
+        menu: string;
+        edit: string;
+        deactivate: string;
+        activate: string;
+      };
+      stock: {
+        trigger: string;
+        triggerOption: string;
+        title: string;
+        titleOption: string;
+        line: string;
+        mode: string;
+        add: string;
+        subtract: string;
+        set: string;
+        qty: string;
+        result: string;
+        integer: string;
+        negative: string;
+        cancel: string;
+        save: string;
+        saved: string;
+        savedOption: string;
+      };
+      sheet: {
+        context: string;
+        figures: string;
+        price: string;
+        stock: string;
+        byOption: string;
+        total: string;
+        pieces: string;
+        optionsNote: string;
+        data: string;
+        program: string;
+        category: string;
+        field: string;
+        description: string;
+        noDescription: string;
+        edit: string;
+        deactivate: string;
+        activate: string;
+        readOnly: string;
+      };
+      toggle: {
+        title: string;
+        text: string;
+        confirm: string;
+        deactivated: string;
+        activated: string;
+      };
+      footer: {
+        count: string;
+        tap: string;
+        low: string;
+      };
+      notes: {
+        readOnly: string;
+        stock: string;
+      };
+      empty: {
+        filtered: string;
+        clearFilters: string;
+        none: string;
+        noneOperate: string;
+        noneSupervise: string;
+        chooseField: string;
+      };
+      categories: {
+        intro: string;
+        label: string;
+        category: string;
+        usedBy: string;
+        usedByLine: string;
+        nobody: string;
+        products: string;
+        order: string;
+        status: string;
+        action: string;
+        active: string;
+        inactive: string;
+        edit: string;
+        editLabel: string;
+        locked: string;
+        footer: string;
+        empty: string;
+        emptyText: string;
+        error: string;
+        activeLocked: string;
+      };
+      scope: {
+        title: string;
+        description: string;
+      };
+    };
+    collection: {
+      metaTitle: string;
+      title: string;
+      titleField: string;
+      loading: string;
+      breadcrumb: string;
+      chip: {
+        ready: string;
+        missing: string;
+      };
+      finding: {
+        source: string;
+        missing: string;
+        many: string;
+        without: string;
+        withoutCount: string;
+        error: string;
+      };
+      readOnly: string;
+      account: {
+        heading: string;
+        field: string;
+        notUsed: string;
+        bank: string;
+        holder: string;
+        clabe: string;
+        account: string;
+        unregistered: string;
+        unusable: string;
+        sharedRead: string;
+        sharedEdit: string;
+        switch: string;
+        switchHint: string;
+        materials: string;
+        edit: string;
+        uses: string;
+        missingEdit: string;
+        missingRead: string;
+        usesWaiting: string;
+        missingEditWaiting: string;
+        missingReadWaiting: string;
+      };
+      form: {
+        label: string;
+        bank: string;
+        holder: string;
+        clabe: string;
+        clabeHint: string;
+        bankRequired: string;
+        holderRequired: string;
+        clabeLength: string;
+        clabeEmpty: string;
+        cancel: string;
+        save: string;
+        saved: string;
+      };
+      off: {
+        title: string;
+        text: string;
+        textMissing: string;
+        confirm: string;
+        done: string;
+      };
+      delivery: {
+        heading: string;
+        shipping: string;
+        pickup: string;
+        noPickup: string;
+        note: string;
+        updated: string;
+        edit: string;
+        title: string;
+        subtitle: string;
+        shippingCost: string;
+        pickupAddress: string;
+        shippingInvalid: string;
+        pickupShort: string;
+        cancel: string;
+        save: string;
+        saved: string;
+      };
+      table: {
+        label: string;
+        field: string;
+        account: string;
+        source: string;
+        bank: string;
+        clabe: string;
+        shipping: string;
+        updated: string;
+        open: string;
+        sourceField: string;
+        sourceMaterials: string;
+        rowLabel: string;
+        noAccount: string;
+        shippingShort: string;
+      };
+      footer: {
+        order: string;
+        tap: string;
+      };
+      noteEdit: string;
+      noteRead: string;
+      empty: string;
+      outOfReach: string;
+      back: string;
+      error: string;
+      scope: {
+        title: string;
+        description: string;
       };
     };
   };
@@ -12798,82 +13343,6 @@ export interface IntlMessages {
       empty: string;
       loadError: string;
       clearSelection: string;
-    };
-  };
-  localFieldConfig: {
-    pages: {
-      paymentMethods: {
-        title: string;
-        description: string;
-        breadcrumbRoot: string;
-        breadcrumbGroup: string;
-        selectLocalField: string;
-        localFieldLabel: string;
-        localFieldPlaceholder: string;
-        scopedLocalFieldHint: string;
-        editingFor: string;
-        transferTitle: string;
-        transferDescription: string;
-        bankName: string;
-        bankNamePlaceholder: string;
-        accountHolder: string;
-        accountHolderPlaceholder: string;
-        clabe: string;
-        clabePlaceholder: string;
-        clabeHelp: string;
-        save: string;
-        saveSuccess: string;
-        saveError: string;
-        loadError: string;
-        deliveryHint: string;
-        deliveryLink: string;
-        tableDescription: string;
-        colLocalField: string;
-        colStatus: string;
-        colMethod: string;
-        colBank: string;
-        colHolder: string;
-        colClabe: string;
-        colUpdated: string;
-        colActions: string;
-        statusConfigured: string;
-        statusMissing: string;
-        methodTransfer: string;
-        actionCreate: string;
-        actionEdit: string;
-        actionDelete: string;
-        actionReadonly: string;
-        dialogCreateTitle: string;
-        dialogEditTitle: string;
-        dialogDescription: string;
-        cancel: string;
-        deleteTitle: string;
-        deleteDescription: string;
-        deleteSuccess: string;
-        deleteError: string;
-        emptyTitle: string;
-        emptyDescription: string;
-        fallbackLocalFieldName: string;
-      };
-      delivery: {
-        title: string;
-        description: string;
-        breadcrumbRoot: string;
-        breadcrumbGroup: string;
-        selectLocalField: string;
-        localFieldLabel: string;
-        localFieldPlaceholder: string;
-        sectionTitle: string;
-        sectionDescription: string;
-        shippingCost: string;
-        pickupAddress: string;
-        pickupAddressPlaceholder: string;
-        optional: string;
-        save: string;
-        saveSuccess: string;
-        saveError: string;
-        loadError: string;
-      };
     };
   };
   configuration: {

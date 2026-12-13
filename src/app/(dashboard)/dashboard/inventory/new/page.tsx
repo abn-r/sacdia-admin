@@ -1,15 +1,23 @@
+import { redirect } from "next/navigation";
 import { InventoryModal } from "@/components/inventory/inventory-modal";
-import InventoryPage from "../page";
+import { INVENTORY_HREF, inventoryClubHref, positiveIntParam } from "@/lib/inventory/routes";
+import InventoryClubPage from "../clubs/[clubId]/page";
 
 type Search = { club?: string | string[]; section?: string | string[] };
 
-/** Direct load of /inventory/new: the list renders underneath, the form opens as the same modal. */
+/** Direct load of /inventory/new: the club page renders underneath, the form opens as the same modal. */
 export default async function NewInventoryItemPage({ searchParams }: { searchParams: Promise<Search> }) {
   const search = await searchParams;
+  const clubId = positiveIntParam(search.club);
+  if (clubId === null) redirect(INVENTORY_HREF);
+  const sectionId = positiveIntParam(search.section);
   return (
     <>
-      <InventoryPage searchParams={Promise.resolve(search)} />
-      <InventoryModal searchParams={search} dismissHref="/dashboard/inventory" />
+      <InventoryClubPage
+        params={Promise.resolve({ clubId: String(clubId) })}
+        searchParams={Promise.resolve(sectionId !== null ? { section: String(sectionId) } : {})}
+      />
+      <InventoryModal searchParams={search} dismissHref={inventoryClubHref(clubId, { section: sectionId })} />
     </>
   );
 }

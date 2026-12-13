@@ -45,7 +45,6 @@ describe("index pages: data", () => {
       "catalogs-allergies", "catalogs-diseases", "catalogs-medicines", "catalogs-relationship-types",
       "catalogs-finance-categories", "catalogs-inventory-categories", "catalogs-honor-categories",
       "catalogs-honors", "catalogs-master-honors", "catalogs-camporee-event-types",
-      "admin-local-field-payment-methods", "admin-local-field-delivery",
       "admin-campamentos-config-local", "admin-campamentos-config-union",
       "admin-settings-scoring-categories", "admin-system-variables", "admin-system-jobs",
       "admin-system-achievements", "admin-system-audit",
@@ -75,7 +74,6 @@ describe("index pages: data", () => {
     const dup = ALL_INDEX_LINKS.filter((link) => sidebarIds.has(link.id)).map((link) => link.id);
     expect(dup.sort()).toEqual(
       [
-        "admin-local-field-payment-methods",
         "admin-system-audit",
         "admin-system-jobs",
         "admin-system-roles",

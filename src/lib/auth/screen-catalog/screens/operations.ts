@@ -15,6 +15,7 @@ import {
   INVENTORY_READ,
   INVENTORY_UPDATE,
   MATERIALS_APPROVE,
+  MATERIALS_CONFIGURE,
   MATERIALS_DELIVER,
   MATERIALS_MANAGE_INVENTORY,
   MATERIALS_READ,
@@ -150,7 +151,8 @@ export const operationsScreens: ScreenDefinition[] = [
   {
     id: "materials-inventory",
     surfaces: ["admin"],
-    viewAny: { permissions: [MATERIALS_MANAGE_INVENTORY] },
+    // Catálogo: everyone in Materiales reads it; editing stays `manage`.
+    viewAny: { permissions: [MATERIALS_READ] },
     capabilities: [
       // POST/PATCH/DELETE inventory, PATCH inventory/:id/variants/:variantId
       {
@@ -165,7 +167,7 @@ export const operationsScreens: ScreenDefinition[] = [
     surfaces: ["admin"],
     // Tab of the materials catalog; the old route redirects there.
     path: "/dashboard/materials/categories",
-    viewAny: { permissions: [MATERIALS_MANAGE_INVENTORY] },
+    viewAny: { permissions: [MATERIALS_READ] },
     capabilities: [
       // POST/PATCH/DELETE categories
       {
@@ -173,6 +175,22 @@ export const operationsScreens: ScreenDefinition[] = [
         kind: "button",
         gate: { permissions: [MATERIALS_MANAGE_INVENTORY] },
       },
+    ],
+  },
+  {
+    // «Cobro y entrega»: collection account and delivery per Local Field.
+    // Everyone in Materiales reads it; `configure` edits (PATCH materials/config).
+    id: "materials-collection",
+    surfaces: ["admin"],
+    viewAny: { permissions: [MATERIALS_READ] },
+    capabilities: [
+      {
+        id: "materials_config",
+        kind: "route",
+        href: "/dashboard/materials/config",
+        gate: { permissions: [MATERIALS_READ] },
+      },
+      { id: "configure", kind: "button", gate: { permissions: [MATERIALS_CONFIGURE] } },
     ],
   },
   {

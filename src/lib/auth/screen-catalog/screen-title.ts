@@ -47,7 +47,6 @@ export const NAV_KEY_BY_SCREEN_ID: Readonly<Record<string, string>> = {
   "catalogs-honor-categories": "honor_categories",
   "catalogs-honors": "catalog_honors",
   "catalogs-master-honors": "catalog_master_honors",
-  "admin-local-field-payment-methods": "materials_config",
   "admin-settings-scoring-categories": "settings_scoring",
   "admin-system-variables": "settings_system",
   "admin-system-jobs": "jobs_queues",

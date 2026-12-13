@@ -18,6 +18,7 @@ import { ApiError } from "@/lib/api/client";
 import { createProduct, updateProduct } from "@/lib/api/materials";
 import { useToastError } from "@/lib/feedback/toast-retry";
 import { MATERIALS_CATALOG_HREF } from "@/lib/materials/routes";
+import { useMaterialsErrorMessage } from "@/components/materials/use-materials-error";
 import type { LocalFieldOption, MaterialCategory, MaterialProduct } from "@/lib/types/materials";
 import { PriceInput } from "@/components/materials/price-input";
 
@@ -47,7 +48,8 @@ interface ProductFormProps {
   localFields: LocalFieldOption[];
   actorLocalFieldId: number | null;
   /** Edit mode when present. */
-  product?: MaterialProduct | null;
+  /** C2 row on edit (`GET /materials/inventory/:id`); only the editable fields are read. */
+  product?: Pick<MaterialProduct, "id" | "sku" | "title" | "description" | "price_centavos" | "active"> | null;
 }
 
 export function ProductForm({ categories, localFields, actorLocalFieldId, product }: ProductFormProps) {
@@ -56,6 +58,7 @@ export function ProductForm({ categories, localFields, actorLocalFieldId, produc
   const tConfirm = useTranslations("shared.kit.confirm");
   const modal = useFormModal(MATERIALS_CATALOG_HREF);
   const showError = useToastError();
+  const materialsError = useMaterialsErrorMessage();
   const isEdit = Boolean(product);
   const needsLocalField = !isEdit && localFields.length > 0;
   const [step, setStep] = useState(0);
@@ -139,6 +142,11 @@ export function ProductForm({ categories, localFields, actorLocalFieldId, produc
         setDirection("back");
         setStep(0);
         form.setError("sku", { message: t("skuTaken") });
+        return;
+      }
+      if (isEdit && err instanceof ApiError && (err.status === 409 || err.status === 404)) {
+        // has_open_orders when it was deactivated here, or the product is gone.
+        showError({ title: t("updateError"), description: materialsError.fromError(err, "product").message });
         return;
       }
       showError({
@@ -382,12 +390,13 @@ export function ProductForm({ categories, localFields, actorLocalFieldId, produc
               {tModal("back")}
             </Button>
           )}
+          {/* Distinct keys: reusing the DOM button would flip it to type=submit mid-click and submit step 1. */}
           {step < lastStep ? (
-            <Button type="button" onClick={goNext}>
+            <Button key="next" type="button" onClick={goNext}>
               {tModal("continue")}
             </Button>
           ) : (
-            <Button type="submit" loading={isSubmitting}>
+            <Button key="submit" type="submit" loading={isSubmitting}>
               {isEdit ? t("save") : t("create")}
             </Button>
           )}

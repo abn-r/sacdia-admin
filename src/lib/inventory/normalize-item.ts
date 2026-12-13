@@ -31,10 +31,10 @@ function normalizeCalendarDate(value: unknown): string | null {
 }
 
 export function normalizeInventoryItem(raw: AnyRecord): InventoryItem {
+  // The API sends `category: { category_id, name }`; `inventory_category` is the old shape.
+  const rawCategory = raw.category ?? raw.inventory_category;
   const category =
-    raw.inventory_category && typeof raw.inventory_category === "object"
-      ? (raw.inventory_category as AnyRecord)
-      : null;
+    rawCategory && typeof rawCategory === "object" ? (rawCategory as AnyRecord) : null;
 
   return {
     inventory_id: Number(raw.inventory_id ?? raw.id ?? 0),
@@ -43,13 +43,15 @@ export function normalizeInventoryItem(raw: AnyRecord): InventoryItem {
     inventory_category_id: Number(raw.inventory_category_id ?? 0),
     inventory_category: category
       ? {
-          inventory_category_id: Number(category.inventory_category_id ?? 0),
+          inventory_category_id: Number(
+            category.category_id ?? category.inventory_category_id ?? raw.inventory_category_id ?? 0,
+          ),
           name: String(category.name ?? ""),
           description:
             typeof category.description === "string" ? category.description : null,
         }
       : null,
-    club_id: Number(raw.club_id ?? 0),
+    club_id: Number(raw.club_id ?? raw.club_section_id ?? 0),
     amount: Number(raw.amount ?? 0),
     active: raw.active !== false,
     condition: normalizeCondition(raw.condition),

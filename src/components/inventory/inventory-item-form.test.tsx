@@ -110,6 +110,9 @@ const STUB_EXTENDED_ITEM: InventoryItem = {
 const inventoryMessages = messages.inventory;
 const formMessages = messages.inventory.form;
 const validationMessages = messages.inventory.validation;
+const itemForm = messages.inventory.item.form;
+const fill = (template: string, values: Record<string, string>) =>
+  Object.entries(values).reduce((text, [key, value]) => text.replace(`{${key}}`, value), template);
 
 // ---------------------------------------------------------------------------
 // Render helper
@@ -132,6 +135,7 @@ function renderDialog({
       <InventoryItemForm
         clubId={clubId}
         instanceType="pathf"
+        sectionName="Conquistadores"
         categories={categories}
         item={item}
         listHref="/dashboard/inventory"
@@ -195,7 +199,7 @@ describe("InventoryItemForm", () => {
 
     // Buttons
     expect(screen.getByRole("button", { name: "Cancelar" })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Crear ítem" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: itemForm.create })).toBeInTheDocument();
   });
 
   it("renders edit title and populate fields when item prop is provided", () => {
@@ -207,10 +211,15 @@ describe("InventoryItemForm", () => {
     expect(screen.getByRole("button", { name: "Guardar cambios" })).toBeInTheDocument();
   });
 
-  it("shows instanceType label for create mode", () => {
+  it("names the section the new item goes to in create mode", () => {
     renderDialog();
-    // Shows the label for "pathf" = "Conquistadores"
     expect(screen.getByText("Conquistadores")).toBeInTheDocument();
+  });
+
+  it("says the estimated value is per piece", async () => {
+    renderDialog();
+    await goToDetailsStep();
+    expect(screen.getByText(itemForm.valueHint)).toBeInTheDocument();
   });
 
   // ── 2. Name validation ────────────────────────────────────────────────────
@@ -324,7 +333,7 @@ describe("InventoryItemForm", () => {
 
     expect(push).toHaveBeenCalledWith("/dashboard/inventory");
     expect(refresh).toHaveBeenCalled();
-    expect(mockToastSuccess).toHaveBeenCalledWith(inventoryMessages.toasts.item_created);
+    expect(mockToastSuccess).toHaveBeenCalledWith(fill(itemForm.created, { name: "Nuevo ítem de prueba" }));
   });
 
   // ── 5. Successful edit ─────────────────────────────────────────────────────
@@ -352,7 +361,7 @@ describe("InventoryItemForm", () => {
 
     expect(push).toHaveBeenCalledWith("/dashboard/inventory");
     expect(refresh).toHaveBeenCalled();
-    expect(mockToastSuccess).toHaveBeenCalledWith(inventoryMessages.toasts.item_updated);
+    expect(mockToastSuccess).toHaveBeenCalledWith(fill(itemForm.updated, { name: STUB_ITEM.name }));
   });
 
   // ── 6. Submit during pending ───────────────────────────────────────────────
@@ -374,7 +383,7 @@ describe("InventoryItemForm", () => {
 
     await submitForm();
 
-    expect(screen.getByRole("button", { name: "Creando..." })).toBeDisabled();
+    expect(screen.getByRole("button", { name: itemForm.creating })).toBeDisabled();
 
     await act(async () => {
       resolveCreate();
@@ -383,7 +392,7 @@ describe("InventoryItemForm", () => {
 
   // ── 7. API error response ──────────────────────────────────────────────────
 
-  it("shows error toast when createInventoryItem rejects with Error instance", async () => {
+  it("shows the generic save error when createInventoryItem rejects with an Error", async () => {
     mockCreateInventoryItem.mockRejectedValue(new Error("Connection refused"));
 
     renderDialog();
@@ -396,7 +405,7 @@ describe("InventoryItemForm", () => {
     await submitForm();
 
     await waitFor(() => {
-      expect(mockToastError).toHaveBeenCalledWith("Connection refused");
+      expect(mockToastError).toHaveBeenCalledWith(messages.inventory.club.errors.generic);
     });
   });
 
@@ -413,7 +422,7 @@ describe("InventoryItemForm", () => {
     await submitForm();
 
     await waitFor(() => {
-      expect(mockToastError).toHaveBeenCalledWith(inventoryMessages.errors.save_item_failed);
+      expect(mockToastError).toHaveBeenCalledWith(messages.inventory.club.errors.generic);
     });
   });
 
