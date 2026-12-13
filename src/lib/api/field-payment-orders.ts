@@ -1,7 +1,6 @@
 /**
- * Admin API client for field payment orders (insurance + camporee) and
- * insurance reassignment requests.
- * Backend: /payment-orders/..., /insurance/reassignments/...
+ * Admin API client for field payment orders (insurance + camporee).
+ * Backend: /payment-orders/...
  * Contract: docs/api/ENDPOINTS-LIVE-REFERENCE.md (field-payment-orders) in the sacdia workspace
  */
 import { API_BASE_URL, apiRequest, getClientAuthToken } from "@/lib/api/client";
@@ -172,25 +171,6 @@ export type UpsertPaymentOrderConfigInput = {
   active?: boolean;
 };
 
-export type ReassignmentStatus = "PENDING" | "APPROVED" | "REJECTED";
-
-export type ReassignmentRequest = {
-  insurance_reassignment_request_id: number;
-  insurance_assignment_id: number;
-  from_user_id: string;
-  to_user_id: string;
-  reason: string | null;
-  status: ReassignmentStatus;
-  reject_reason: string | null;
-  requested_by_id: string;
-  reviewed_by_id: string | null;
-  from_user_name: string | null;
-  to_user_name: string | null;
-  requested_by_name: string | null;
-  reviewed_by_name: string | null;
-  created_at: string;
-};
-
 function buildFilters(filters: PaymentOrderListFilters) {
   const params: Record<string, string> = {};
   if (filters.purpose) params.purpose = filters.purpose;
@@ -323,36 +303,6 @@ export async function upsertPaymentOrderConfig(
     body: input,
   });
   return unwrapApiData<PaymentOrderConfig>(payload);
-}
-
-export async function listReassignments(
-  status?: ReassignmentStatus,
-): Promise<ReassignmentRequest[]> {
-  const payload = await apiRequest<unknown>("/insurance/reassignments", {
-    params: status ? { status } : undefined,
-  });
-  return unwrapApiData<ReassignmentRequest[]>(payload);
-}
-
-export async function approveReassignment(
-  requestId: number,
-): Promise<ReassignmentRequest> {
-  const payload = await apiRequest<unknown>(
-    `/insurance/reassignments/${requestId}/approve`,
-    { method: "POST" },
-  );
-  return unwrapApiData<ReassignmentRequest>(payload);
-}
-
-export async function rejectReassignment(
-  requestId: number,
-  reason: string,
-): Promise<ReassignmentRequest> {
-  const payload = await apiRequest<unknown>(
-    `/insurance/reassignments/${requestId}/reject`,
-    { method: "POST", body: { reason } },
-  );
-  return unwrapApiData<ReassignmentRequest>(payload);
 }
 
 // ── Panel queue: GET /payment-orders/queue ──────────────────────────────────

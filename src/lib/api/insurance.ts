@@ -1,4 +1,4 @@
-import { apiRequest, apiRequestFromClient } from "@/lib/api/client";
+import { apiRequestFromClient } from "@/lib/api/client";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -24,7 +24,7 @@ export type InsuranceRecord = {
   modified_by_name: string | null;
 };
 
-// ─── Section overview (annual model) ──────────────────────────────────────────
+// ─── People of the annual model ──────────────────────────────────────────
 
 export type InsurancePersonStatus =
   | "covered"
@@ -48,13 +48,17 @@ export type InsuranceOverviewCoverage = {
   reassigned_from_name: string | null;
   reassigned_by_name: string | null;
   reassigned_at: string | null;
+  /** Of the confirmed purchase; null for legacy coverages. Absent on older API builds. */
+  classification?: "ORDINARY" | "EXTRAORDINARY" | null;
 };
 
 export type InsuranceOverviewActiveOrder = {
-  order_id: number;
+  order_id: string;
   folio: string;
   status: string;
   expires_at: string | null;
+  /** When the proof was uploaded. Absent on older API builds. */
+  proof_submitted_at?: string | null;
 };
 
 export type InsuranceOverviewPerson = {
@@ -67,63 +71,6 @@ export type InsuranceOverviewPerson = {
   coverage: InsuranceOverviewCoverage | null;
   active_order: InsuranceOverviewActiveOrder | null;
 };
-
-export type SectionInsuranceOverview = {
-  year: {
-    ecclesiastical_year_id: number;
-    label: string;
-    start_date: string;
-    end_date: string;
-  } | null;
-  cycle: {
-    insurance_cycle_config_id: number;
-    unit_cost: string | number;
-    purchase_deadline: string;
-    currency: string;
-  } | null;
-  counts: {
-    total: number;
-    covered: number;
-    in_process: number;
-    uninsured: number;
-  };
-  free_coverages_count: number;
-  people: InsuranceOverviewPerson[];
-};
-
-function normalizeOverview(payload: unknown): SectionInsuranceOverview | null {
-  if (!payload || typeof payload !== "object") return null;
-  const root = payload as { data?: unknown };
-  const data = (
-    root.data && typeof root.data === "object" ? root.data : payload
-  ) as SectionInsuranceOverview;
-  return {
-    ...data,
-    people: Array.isArray(data.people) ? data.people : [],
-    counts: data.counts ?? { total: 0, covered: 0, in_process: 0, uninsured: 0 },
-    free_coverages_count: data.free_coverages_count ?? 0,
-  };
-}
-
-/** Server-side: GET club-sections/:sectionId/insurance/overview */
-export async function getSectionInsuranceOverview(
-  sectionId: number,
-): Promise<SectionInsuranceOverview | null> {
-  const payload = await apiRequest<unknown>(
-    `/club-sections/${sectionId}/insurance/overview`,
-  );
-  return normalizeOverview(payload);
-}
-
-/** Client-side variant of {@link getSectionInsuranceOverview}. */
-export async function getSectionInsuranceOverviewFromClient(
-  sectionId: number,
-): Promise<SectionInsuranceOverview | null> {
-  const payload = await apiRequestFromClient<unknown>(
-    `/club-sections/${sectionId}/insurance/overview`,
-  );
-  return normalizeOverview(payload);
-}
 
 // ─── Member insurance record (camporee registration auto-fill) ────────────────
 

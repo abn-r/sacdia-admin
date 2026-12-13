@@ -15,25 +15,19 @@ export const PAYMENT_ORDER_QUEUE_TABS = [
 
 export type PaymentOrderQueueTab = (typeof PAYMENT_ORDER_QUEUE_TABS)[number];
 
-export const PAYMENT_ORDER_TAB_IDS = [
-  ...PAYMENT_ORDER_QUEUE_TABS,
-  "reassignments",
-] as const;
+export const PAYMENT_ORDER_TAB_IDS = PAYMENT_ORDER_QUEUE_TABS;
 
 export type PaymentOrderTabId = (typeof PAYMENT_ORDER_TAB_IDS)[number];
 
-/** What the actor can load; `reassignments` is a history-only tab. */
+/** What the actor can load. */
 export type PaymentOrderTabFlags = {
   orders: boolean;
-  reassignments: boolean;
 };
 
 export function visiblePaymentOrderTabs(
   flags: PaymentOrderTabFlags,
 ): PaymentOrderTabId[] {
-  return PAYMENT_ORDER_TAB_IDS.filter((id) =>
-    id === "reassignments" ? flags.reassignments : flags.orders,
-  );
+  return flags.orders ? [...PAYMENT_ORDER_TAB_IDS] : [];
 }
 
 export function isPaymentOrderTab(value: string): value is PaymentOrderTabId {

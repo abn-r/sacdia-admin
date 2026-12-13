@@ -4,6 +4,11 @@ import { useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
 import { Info } from "lucide-react";
 
+import { InlineNotice } from "@/components/shared/inline-notice";
+import { Button } from "@/components/ui/button";
+import { ApiError } from "@/lib/api/client";
+import type { LocalField } from "@/lib/api/geography";
+
 import { PageHeader } from "@/components/shared/page-header";
 import { StaleDataNotice } from "@/components/shared/stale-data-notice";
 import { UrlTabs, useUrlTab } from "@/components/shared/url-tabs";
@@ -13,11 +18,14 @@ import {
   PAGE_SIZE_OPTIONS,
   PaymentOrdersQueue,
 } from "@/components/payment-orders/payment-orders-queue";
-import { ReassignmentsTray } from "@/components/payment-orders/reassignments-tray";
+import { PaymentInstructionsSheet } from "@/components/payment-orders/payment-instructions-sheet";
 import { usePaymentOrdersData } from "@/components/payment-orders/use-payment-orders-data";
 import { errorStateFromError } from "@/lib/api/error-state";
 import { ErrorState } from "@/components/shared/error-state";
-import type { PaymentOrderPurpose } from "@/lib/api/field-payment-orders";
+import {
+  getPaymentOrderConfig,
+  type PaymentOrderPurpose,
+} from "@/lib/api/field-payment-orders";
 import {
   LONG_WAIT_DAYS,
   countsByTab,
@@ -34,6 +42,11 @@ interface PaymentOrdersClientProps {
   tabs: PaymentOrderTabFlags;
   /** Order to open on load (from the `?orderId=` deep link). */
   initialOrderId?: string | null;
+  /** `configure_payment_instructions`: shows the «Instrucciones de pago» action. */
+  canConfigureInstructions?: boolean;
+  /** Actors without a field of their own must name one in the form. */
+  requiresLocalFieldId?: boolean;
+  localFieldOptions?: LocalField[];
 }
 
 /** Placeholder viewer while the first response is in flight: reads only. */
@@ -46,20 +59,42 @@ const READ_ONLY_VIEWER = {
 export function PaymentOrdersClient({
   tabs,
   initialOrderId = null,
+  canConfigureInstructions = false,
+  requiresLocalFieldId = false,
+  localFieldOptions = [],
 }: PaymentOrdersClientProps) {
   const t = useTranslations("payment_orders");
   const tt = useTranslations("ops.paymentOrders");
   const visible = visiblePaymentOrderTabs(tabs);
-  const defaultTab = tabs.orders ? "review" : "reassignments";
+  const defaultTab = "review";
   const requested = useUrlTab("tab", defaultTab);
   const active =
     isPaymentOrderTab(requested) && visible.includes(requested)
       ? requested
       : defaultTab;
-  // The counts of the tabs come with every response, so the data loads even on
-  // the reassignments tab (it asks for the first queue tab then).
-  const queueTab: PaymentOrderQueueTab =
-    active === "reassignments" ? "review" : active;
+  const queueTab: PaymentOrderQueueTab = active;
+
+  const [instructionsOpen, setInstructionsOpen] = useState(false);
+  // The actor's own field has no payment instructions (`GET /payment-orders/config` → 404).
+  const [instructionsMissing, setInstructionsMissing] = useState(false);
+  useEffect(() => {
+    // A field picked in the form has no «own» config to check up front.
+    if (!canConfigureInstructions || requiresLocalFieldId) return;
+    let cancelled = false;
+    getPaymentOrderConfig().then(
+      () => {
+        if (!cancelled) setInstructionsMissing(false);
+      },
+      (error: unknown) => {
+        if (!cancelled && error instanceof ApiError && error.status === 404) {
+          setInstructionsMissing(true);
+        }
+      },
+    );
+    return () => {
+      cancelled = true;
+    };
+  }, [canConfigureInstructions, requiresLocalFieldId]);
 
   const [purpose, setPurpose] = useState<PaymentOrderPurpose | "ALL">("ALL");
   const [clubId, setClubId] = useState(0);
@@ -160,7 +195,6 @@ export function PaymentOrdersClient({
     waiting: tt("tabs.waiting"),
     rejected: tt("tabs.rejected"),
     all: tt("tabs.all"),
-    reassignments: t("tabs.reassignments"),
   };
   const tabItems = visible.map((id) => ({
     value: id,
@@ -178,7 +212,6 @@ export function PaymentOrdersClient({
   };
 
   const renderContent = () => {
-    if (active === "reassignments") return <ReassignmentsTray />;
     // Nothing to show yet and the first request failed: the tabs cannot be
     // trusted either, so the whole screen body is the error.
     if (data.error && !result) {
@@ -230,12 +263,39 @@ export function PaymentOrdersClient({
     );
   };
 
+  const instructionsAction = canConfigureInstructions ? (
+    <Button
+      type="button"
+      variant="outline"
+      onClick={() => setInstructionsOpen(true)}
+    >
+      {t("config.action")}
+    </Button>
+  ) : null;
+
   return (
     <div className="space-y-6">
       <PageHeader
         title={t("page.title")}
         {...(description ? { description } : {})}
+        {...(instructionsAction ? { actions: instructionsAction } : {})}
       />
+      {canConfigureInstructions && instructionsMissing ? (
+        <InlineNotice
+          action={
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={() => setInstructionsOpen(true)}
+            >
+              {t("config.action")}
+            </Button>
+          }
+        >
+          <p>{t("config.missingNotice")}</p>
+        </InlineNotice>
+      ) : null}
       <div className="space-y-4">
         {readOnly ? (
           <p className="flex items-start gap-2 text-muted-foreground text-sm">
@@ -252,6 +312,15 @@ export function PaymentOrdersClient({
         ) : null}
         {renderContent()}
       </div>
+      {canConfigureInstructions ? (
+        <PaymentInstructionsSheet
+          open={instructionsOpen}
+          onOpenChange={setInstructionsOpen}
+          requiresLocalFieldId={requiresLocalFieldId}
+          localFieldOptions={localFieldOptions}
+          onSaved={() => setInstructionsMissing(false)}
+        />
+      ) : null}
       {tabs.orders ? (
         <PaymentOrderReviewSheet
           orderId={selectedOrderId}

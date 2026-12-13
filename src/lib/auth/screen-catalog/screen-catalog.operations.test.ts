@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { buildUser } from "@/lib/auth/testing/auth-user-fixture";
 
-import { canCapability, canViewScreen } from "./index";
+import { SCREEN_CATALOG, canCapability, canViewScreen } from "./index";
 
 
 describe("finances", () => {
@@ -100,68 +100,43 @@ describe("club-inventory", () => {
 });
 
 describe("insurance-by-section", () => {
-  it("lets insurance:create register without a named global role", () => {
-    expect(
-      canCapability(
-        buildUser(["pastor"], ["insurance:create"]),
-        "insurance-by-section",
-        "create",
-      ),
-    ).toBe(true);
-  });
-
-  it("hides create when the role only has insurance:read", () => {
-    expect(
-      canCapability(
-        buildUser(["director-lf"], ["insurance:read"]),
-        "insurance-by-section",
-        "create",
-      ),
-    ).toBe(false);
-  });
-
-  it("does not teach the screen from a write key", () => {
-    expect(
-      canViewScreen(
-        buildUser(["director-lf"], ["insurance:create"]),
-        "insurance-by-section",
-      ),
-    ).toBe(false);
+  it("opens with insurance:read; the write capabilities are legacy entries mirrored by the app", () => {
     expect(
       canViewScreen(buildUser(["director-lf"], ["insurance:read"]), "insurance-by-section"),
     ).toBe(true);
-  });
-
-  it("uses insurance:update for both edit and deactivate", () => {
-    const reader = buildUser(["director-lf"], ["insurance:read"]);
-    expect(canCapability(reader, "insurance-by-section", "update")).toBe(false);
-    expect(canCapability(reader, "insurance-by-section", "delete")).toBe(false);
-    const writer = buildUser(["director-lf"], ["insurance:read", "insurance:update"]);
-    expect(canCapability(writer, "insurance-by-section", "update")).toBe(true);
-    expect(canCapability(writer, "insurance-by-section", "delete")).toBe(true);
+    expect(
+      canViewScreen(buildUser(["director-lf"], ["insurance:create"]), "insurance-by-section"),
+    ).toBe(false);
+    const screen = SCREEN_CATALOG.find((item) => item.id === "insurance-by-section");
+    expect(screen?.capabilities.map((capability) => capability.id)).toEqual([
+      "create",
+      "update",
+      "delete",
+    ]);
   });
 });
 
 describe("insurance-config", () => {
-  it("splits tabs: configure vs payment instructions", () => {
-    const products = buildUser(["director-lf"], ["insurance:configure"]);
-    expect(canViewScreen(products, "insurance-config")).toBe(true);
-    expect(canCapability(products, "insurance-config", "configure")).toBe(true);
-    expect(
-      canCapability(products, "insurance-config", "configure_payment_instructions"),
-    ).toBe(false);
+  it("opens the price table with insurance:read and edits with insurance:configure", () => {
+    const reader = buildUser(["director-union"], ["insurance:read"]);
+    expect(canViewScreen(reader, "insurance-config")).toBe(true);
+    expect(canCapability(reader, "insurance-config", "configure")).toBe(false);
 
-    const payments = buildUser(["admin"], ["field-payment-orders:configure"]);
-    expect(canViewScreen(payments, "insurance-config")).toBe(true);
-    expect(canCapability(payments, "insurance-config", "configure")).toBe(false);
-    expect(
-      canCapability(payments, "insurance-config", "configure_payment_instructions"),
-    ).toBe(true);
+    const configurer = buildUser(["director-lf"], ["insurance:read", "insurance:configure"]);
+    expect(canViewScreen(configurer, "insurance-config")).toBe(true);
+    expect(canCapability(configurer, "insurance-config", "configure")).toBe(true);
   });
 
-  it("hides the hub with neither key", () => {
+  it("no longer carries the payment instructions capability", () => {
+    const admin = buildUser(["admin"], ["insurance:read", "field-payment-orders:configure"]);
     expect(
-      canViewScreen(buildUser(["director-lf"], ["insurance:read"]), "insurance-config"),
+      canCapability(admin, "insurance-config", "configure_payment_instructions"),
+    ).toBe(false);
+  });
+
+  it("hides the screen without insurance:read", () => {
+    expect(
+      canViewScreen(buildUser(["director-lf"], ["field-payment-orders:configure"]), "insurance-config"),
     ).toBe(false);
   });
 });
@@ -197,17 +172,29 @@ describe("payment-orders tabs", () => {
     ).toBe(false);
   });
 
-  it("opens reassignments with insurance:read", () => {
-    expect(
-      canCapability(
-        buildUser(["director-lf"], ["insurance:read"]),
-        "payment-orders",
-        "reassignments",
-      ),
-    ).toBe(true);
+  it("does not open for insurance:read alone and has no reassignments tab", () => {
     expect(
       canViewScreen(buildUser(["director-lf"], ["insurance:read"]), "payment-orders"),
+    ).toBe(false);
+    const screen = SCREEN_CATALOG.find((item) => item.id === "payment-orders");
+    expect(screen?.capabilities.map((capability) => capability.id)).toEqual([
+      "orders",
+      "configure_payment_instructions",
+    ]);
+  });
+
+  it("gates the payment instructions action on field-payment-orders:configure", () => {
+    const configurer = buildUser(
+      ["director-lf"],
+      ["field-payment-orders:read", "field-payment-orders:configure"],
+    );
+    expect(
+      canCapability(configurer, "payment-orders", "configure_payment_instructions"),
     ).toBe(true);
+    const reader = buildUser(["director-union"], ["field-payment-orders:read"]);
+    expect(
+      canCapability(reader, "payment-orders", "configure_payment_instructions"),
+    ).toBe(false);
   });
 });
 

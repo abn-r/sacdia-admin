@@ -37,7 +37,7 @@ if (!Element.prototype.scrollIntoView) {
   Element.prototype.scrollIntoView = () => {};
 }
 
-import { PaymentInstructionsPanel } from "@/components/insurance/payment-instructions-panel";
+import { PaymentInstructionsPanel } from "@/components/payment-orders/payment-instructions-panel";
 
 const STUB_CONFIG: PaymentOrderConfig = {
   field_payment_order_config_id: 1,

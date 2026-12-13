@@ -2830,38 +2830,6 @@
           "titleEdit": "Editar item",
           "descriptionEdit": "Altere os dados do item de inventário."
         }
-      },
-      "insurance": {
-        "description": "{uninsured, plural, =0 {Todos têm seguro} one {# pessoa sem seguro} other {# pessoas sem seguro}} de {total} · {covered} com seguro.",
-        "pickSection": {
-          "title": "Escolha uma seção de {club}",
-          "description": "Este clube tem várias seções. Escolha uma para ver os seguros."
-        },
-        "cycleLine": "{year} · {cost} por pessoa · compra até {deadline}",
-        "summaryLabel": "Resumo de seguros da seção",
-        "tabsLabel": "Pessoas por situação do seguro",
-        "colValidity": "Validade",
-        "empty": {
-          "uninsured": {
-            "title": "Ninguém sem seguro",
-            "description": "Todas as pessoas da seção têm seguro ou já estão em andamento."
-          },
-          "in_process": {
-            "title": "Nada em andamento",
-            "description": "Não há ordens de pagamento nem comprovantes para revisar nesta seção."
-          },
-          "covered": {
-            "title": "Ninguém com seguro ainda",
-            "description": "Quando uma ordem de pagamento for aprovada, a pessoa aparecerá aqui."
-          }
-        },
-        "config": {
-          "refresh": "Atualizar",
-          "products": {
-            "deactivateTitle": "Desativar “{name}”?",
-            "deactivateDescription": "O produto deixa de ser oferecido em novos ciclos e ordens. Seguros já pagos não mudam e você pode ativá-lo de novo."
-          }
-        }
       }
     },
     "paymentOrders": {
@@ -4165,7 +4133,7 @@
       "inventory": "Inventário",
       "certifications": "Certificações",
       "insurance": "Seguros",
-      "insurance_by_section": "Por seção",
+      "insurance_by_section": "Cobertura",
       "validation": "Validação",
       "sla": "SLA",
       "year_end": "Encerramento do ano",
@@ -10304,67 +10272,6 @@
       "comment_required": "O motivo da rejeição é obrigatório"
     }
   },
-  "insurance": {
-    "errors": {
-      "failed_load_clubs": "Não foi possível carregar a lista de clubes."
-    },
-    "table": {
-      "no_name": "Sem nome",
-      "empty_title": "Nenhuma pessoa nesta seção",
-      "empty_description": "Não há membros nem diretoria para mostrar nesta seção.",
-      "col_person": "Pessoa",
-      "col_status": "Status",
-      "col_origin": "Onde foi pago",
-      "col_folio": "Folio",
-      "list_label": "Pessoas e seu seguro",
-      "staff": "Diretoria",
-      "unknown": "alguém",
-      "status_covered": "Segurado",
-      "status_in_order": "Em um pedido",
-      "status_in_review": "Em revisão",
-      "status_proof_rejected": "Comprovante rejeitado",
-      "status_uninsured": "Sem seguro",
-      "valid_until": "Até {date}",
-      "origin_paid_here": "Pago nesta seção",
-      "origin_paid_elsewhere": "Pago em {place}",
-      "origin_paid_elsewhere_unknown": "Pago em outra seção",
-      "origin_reassigned": "Reatribuído de {name}"
-    },
-    "view": {
-      "load_error": "Não foi possível carregar o resumo de seguros",
-      "filter_local_field": "Campo local",
-      "filter_club": "Clube",
-      "filter_section": "Seção",
-      "select_local_field_placeholder": "Selecionar campo local",
-      "local_field_all": "Todos os campos",
-      "select_club_placeholder": "Selecionar clube",
-      "select_section_placeholder": "Selecionar seção",
-      "refresh_tooltip": "Atualizar",
-      "prompt_select": "Selecione um clube e uma seção para ver os seguros.",
-      "loading": "Carregando seguros...",
-      "no_year_title": "Nenhum ano eclesiástico ativo",
-      "no_year_description": "Sem um ano eclesiástico não há seguros para mostrar nesta seção.",
-      "no_cycle_title": "Sem ciclo de seguro para este ano",
-      "no_cycle_description": "O Campo Local ainda não configurou o ciclo de seguro de {year}."
-    },
-    "summary": {
-      "covered": "Segurados",
-      "covered_of_total": "{covered} de {total}",
-      "in_process": "Em andamento",
-      "uninsured": "Sem seguro",
-      "free_coverages": "Coberturas livres",
-      "free_coverages_hint": "Pagas e prontas para reatribuir",
-      "year": "Ano eclesiástico",
-      "unit_cost": "Custo por pessoa",
-      "purchase_deadline": "Prazo de compra"
-    },
-    "page": {
-      "title": "Seguros",
-      "description": "Situação do seguro anual de cada pessoa por seção do clube. Somente leitura: o seguro é comprado por pedidos de pagamento.",
-      "empty_no_clubs_title": "Nenhum clube registrado",
-      "empty_no_clubs_description": "Registre pelo menos um clube para ver o seguro de seus membros."
-    }
-  },
   "finances": {
     "toasts": {
       "categories_load_failed": "Não foi possível carregar as categorias",
@@ -13149,8 +13056,7 @@
       "forbiddenDescription": "Você não tem permissão para revisar ordens de pagamento."
     },
     "tabs": {
-      "orders": "Ordens",
-      "reassignments": "Reatribuições"
+      "orders": "Ordens"
     },
     "tray": {
       "filterPurpose": "Propósito",
@@ -13220,18 +13126,6 @@
       "camporee": "Campori",
       "localField": "Campo local"
     },
-    "reassignments": {
-      "historyNote": "Histórico de reatribuições. A diretoria do clube as executa diretamente no app, sem aprovação do Campo Local.",
-      "colDoneBy": "Realizada por",
-      "colDate": "Data",
-      "empty": "Nenhuma solicitação de reatribuição",
-      "colFrom": "De",
-      "colTo": "Para",
-      "colReason": "Motivo",
-      "PENDING": "Pendente",
-      "APPROVED": "Aprovada",
-      "REJECTED": "Rejeitada"
-    },
     "camporeeTab": {
       "empty": "Este campori não tem ordens de pagamento"
     },
@@ -13252,7 +13146,11 @@
       "extraNotes": "Notas adicionais",
       "atLeastOneMethod": "Configure pelo menos um meio de pagamento: dados bancários ou instruções do caixa.",
       "save": "Salvar",
-      "saved": "Instruções de pagamento salvas"
+      "saved": "Instruções de pagamento salvas",
+      "action": "Instruções de pagamento",
+      "sheetTitle": "Instruções de pagamento",
+      "sheetDescription": "Saem em toda ordem de pagamento do campo, também nas de campori.",
+      "missingNotice": "Seu campo não tem instruções de pagamento. Sem elas, as ordens não podem ser impressas."
     },
     "errors": {
       "forbidden": "Você não tem permissão para realizar esta ação",
@@ -13272,78 +13170,380 @@
     }
   },
   "insurance_config": {
-    "picker": {
-      "label": "Campo local",
-      "placeholder": "Selecione um campo local",
-      "required": "Selecione um campo local para ver e configurar seus seguros."
-    },
     "page": {
-      "title": "Configuração de seguros",
-      "description": "Produtos, ciclos de custo e instruções de pagamento do Campo Local"
+      "metaTitle": "Configuração do seguro",
+      "title": "Seguro {year}",
+      "crumbInsurance": "Seguros",
+      "crumbConfig": "Configuração",
+      "descriptionField": "{field} · o que as diretorias dos seus clubes veem ao emitir uma ordem de seguro no app",
+      "descriptionOwn": "O que as diretorias dos seus clubes veem ao emitir uma ordem de seguro no app",
+      "descriptionPick": "Preço de cada campo local. Como super admin, você escolhe o campo que vai editar.",
+      "descriptionRead": "Preço de cada campo local · somente leitura"
     },
     "gate": {
       "forbiddenTitle": "Acesso restrito",
-      "forbiddenDescription": "Você não tem permissão para configurar seguros."
-    },
-    "tabs": {
-      "products": "Produtos",
-      "cycles": "Ciclos",
-      "paymentInstructions": "Instruções de pagamento"
+      "forbiddenDescription": "Você não tem permissão para ver a configuração do seguro."
     },
     "loading": "Carregando…",
-    "save": "Salvar",
-    "cancel": "Cancelar",
-    "products": {
-      "description": "Produtos de seguro do Campo Local",
-      "create": "Novo produto",
-      "createTitle": "Criar produto",
-      "editTitle": "Editar produto",
-      "empty": "Nenhum produto configurado",
-      "colName": "Nome",
-      "colScope": "Cobertura",
-      "colValidity": "Vigência",
-      "colActive": "Status",
-      "active": "Ativo",
-      "inactive": "Inativo",
+    "error": {
+      "title": "Não foi possível carregar a configuração do seguro"
+    },
+    "noYear": {
+      "title": "Não há ano eclesiástico ativo.",
+      "text": "Sem ano ativo não há seguro para mostrar nem comprar. O ano é cadastrado no catálogo de anos eclesiásticos do sistema; quando existir, cada Campo local define seu preço aqui."
+    },
+    "noPrice": "Sem preço",
+    "clubsCount": "{count, plural, one {# clube} other {# clubes}}",
+    "deadline": {
+      "left": "{count, plural, =0 {é hoje} one {falta 1 dia} other {faltam # dias}}",
+      "passed": "já passou"
+    },
+    "mine": {
+      "priceTitle": "Preço por pessoa",
+      "setPrice": "Definir preço",
       "edit": "Editar",
-      "activate": "Ativar",
-      "deactivate": "Desativar",
-      "scopeGeneral": "Geral",
-      "scopeEvent": "Evento",
-      "validityFixedMonths": "Meses fixos",
-      "validityEventDates": "Datas do evento",
-      "durationMonths": "Duração (meses)",
-      "saved": "Produto salvo"
+      "noClubs": "Nenhum clube do campo tem esta seção",
+      "missingNotice": "Sem preço para {types}: suas diretorias não podem emitir ordens de seguro.",
+      "deadlineLabel": "Data limite de pagamento",
+      "noDeadline": "Sem data",
+      "validUntil": "Vale até",
+      "endOfYear": "fim do ano eclesiástico",
+      "deadlineLocked": "Já há pagamentos aprovados em {year}: a data limite não pode ser alterada.",
+      "afterDeadline": "Depois da data limite ainda é possível pagar; o pagamento conta como fora do prazo."
     },
-    "cycles": {
-      "description": "Ciclos de custo por ano eclesiástico e tipo de clube",
-      "create": "Novo ciclo",
-      "createTitle": "Criar ciclo",
-      "editTitle": "Editar ciclo",
-      "empty": "Nenhum ciclo configurado",
-      "colProduct": "Produto",
-      "colYear": "Ano",
-      "colClubType": "Tipo de clube",
-      "colCost": "Custo unitário",
-      "colDeadline": "Prazo",
-      "colActive": "Status",
-      "selectProduct": "Selecione um produto",
-      "timezone": "Fuso horário",
-      "saved": "Ciclo salvo"
+    "empty": {
+      "title": "Ainda não há nada configurado para {year}.",
+      "text": "Defina o preço por tipo de clube e a data limite. Até lá, as diretorias não podem emitir ordens de seguro."
     },
-    "errors": {
-      "forbidden": "Você não tem permissão para realizar esta ação",
-      "invalidTransition": "O registro mudou; recarregue a página",
-      "makerChecker": "-",
-      "eligibilityFailed": "-",
-      "proofNotFound": "-",
-      "rejectReasonRequired": "-",
-      "configInvalid": "Configure pelo menos um meio de pagamento (banco ou caixa)"
+    "instructions": {
+      "title": "Instruções de pagamento",
+      "has": "Com instruções de pagamento",
+      "missing": "Sem instruções de pagamento",
+      "missingText": "Sem elas não é possível imprimir o PDF das ordens do campo, e o clube não sabe onde depositar.",
+      "where": "São editadas em Ordens de pagamento: pertencem ao campo, não só ao seguro.",
+      "linkEdit": "Editar em Ordens de pagamento",
+      "linkAdd": "Adicionar em Ordens de pagamento"
     },
-    "toasts": {
-      "actionFailed": "Não foi possível concluir a ação",
-      "loadFailed": "Não foi possível carregar os dados",
-      "downloadFailed": "-"
+    "fields": {
+      "title": "Preço por campo",
+      "subtitle": "Por pessoa, em pesos (MXN)",
+      "colField": "Campo local",
+      "colDeadline": "Data limite",
+      "colInstructions": "Instruções de pagamento",
+      "colOpen": "Abrir",
+      "noClubs": "Sem clubes",
+      "locked": "não muda mais",
+      "back": "Todos os campos",
+      "editField": "{field}: editar o preço",
+      "openField": "{field}: ver o detalhe"
+    },
+    "sheet": {
+      "context": "Seguro {year} · somente leitura",
+      "description": "{count, plural, one {1 clube} other {# clubes}} · o que suas diretorias veem ao emitir uma ordem"
+    },
+    "who": "Quem configura é a direção de cada Campo local (ou a Administração com campo).",
+    "whoPick": "Quem configura é a direção de cada Campo local (ou a Administração com campo). O que você definir aqui é o que as diretorias desse campo veem ao emitir uma ordem de seguro no app.",
+    "yearNote": "O seguro vale todo o ano eclesiástico {year}, até {end}. É pago em pesos (MXN) com uma ordem de pagamento emitida pela diretoria de cada seção.",
+    "dialog": {
+      "title": "Preço e data limite {year}",
+      "description": "{field} · por pessoa, em pesos (MXN). Vale todo o ano eclesiástico.",
+      "clubsHint": "{count, plural, one {1 clube} other {# clubes}}",
+      "emptyMeansNoPrice": "vazio = sem preço",
+      "paidNotice": "{count, plural, one {1 pessoa pagou} other {# pessoas pagaram}} {price}. O novo preço vale para ordens novas.",
+      "priceNote": "Uma mudança de preço só vale para ordens novas: as já emitidas mantêm o preço com que foram emitidas.",
+      "deadlineLabel": "Data limite de pagamento",
+      "deadlineHint": "Entre {start} e {end}. Depois ainda é possível pagar, como pagamento fora do prazo.",
+      "deadlineWarning": "Quando o primeiro pagamento for aprovado, a data limite não poderá mais ser alterada.",
+      "deadlineLocked": "Já há pagamentos aprovados em {year}: a data limite não pode ser alterada.",
+      "saved": "Você salvou o preço {year} de {field}. As diretorias o veem ao emitir uma ordem.",
+      "cancel": "Cancelar",
+      "save": "Salvar",
+      "errors": {
+        "price_invalid": "Digite um valor como 350 ou 350.00.",
+        "price_min": "O preço deve ser maior que $0.00.",
+        "price_max": "O preço não pode passar de $99,999.99.",
+        "priceRequired": "Um preço já definido não pode ser removido; digite o preço.",
+        "deadlineRange": "Escolha uma data entre {start} e {end}.",
+        "nothingToSave": "Digite pelo menos um preço.",
+        "locked": "Já há pagamentos aprovados: a data limite não pode ser alterada. Recarregue a tela.",
+        "noYear": "Não há ano eclesiástico ativo.",
+        "forbidden": "Você não tem permissão para configurar o seguro deste campo.",
+        "generic": "Não foi possível salvar. Tente de novo."
+      }
+    }
+  },
+  "insurance_coverage": {
+    "page": {
+      "metaTitle": "Cobertura do seguro",
+      "title": "Cobertura do seguro",
+      "crumbCoverage": "Cobertura",
+      "reviewPayments": "Revisar pagamentos",
+      "loading": "Carregando a cobertura…",
+      "loadingClub": "Carregando o seguro do clube…"
+    },
+    "gate": {
+      "forbiddenTitle": "Acesso restrito",
+      "forbiddenDescription": "Você não tem acesso à cobertura do seguro.",
+      "scopeDescription": "Sua função não tem um território com cobertura de seguro para revisar."
+    },
+    "where": {
+      "all": "todos os campos locais",
+      "division": "sua divisão",
+      "union": "sua união",
+      "territory": "seu território"
+    },
+    "finding": {
+      "clubs": "<b>{count, plural, one {1 clube} other {# clubes}}</b> em {where}",
+      "nobody": "{count, plural, one {1 clube sem ninguém segurado} other {# clubes sem ninguém segurado}}",
+      "rejected": "{count, plural, one {1 clube com comprovante rejeitado} other {# clubes com comprovante rejeitado}}",
+      "error": "Não foi possível carregar a cobertura."
+    },
+    "year": {
+      "label": "Ano eclesiástico <b>{year}</b>",
+      "noPrice": "sem preço definido",
+      "price": "<b>{price}</b> por pessoa",
+      "priceRangeField": "preço conforme o campo <muted>({min} a {max})</muted>",
+      "priceRangeType": "preço conforme o tipo de clube <muted>({min} a {max})</muted>",
+      "until": "paga-se até <b>{date}</b> <muted>({left})</muted>",
+      "passed": "prazo vencido, foi em {date} <muted>(ainda é possível pagar)</muted>",
+      "firstDeadline": "prazo conforme o campo: o primeiro, em <b>{date}</b> <muted>({left})</muted>",
+      "left": "{count, plural, =0 {é hoje} one {falta 1 dia} other {faltam # dias}}",
+      "gone": "já passou",
+      "validUntil": "vale até {date}"
+    },
+    "noYear": {
+      "title": "Não há ano eclesiástico ativo.",
+      "text": "Sem ano ativo não há seguro para mostrar nem comprar. O ano é cadastrado no catálogo de anos eclesiásticos do sistema; quando existir, cada Campo local define seu preço em Configuração."
+    },
+    "priceNotice": {
+      "noneMany": "<b>Nenhum campo local definiu o preço {year}.</b> Sem preço, as diretorias não podem emitir ordens de seguro.",
+      "noneOne": "<b>{field} não definiu o preço {year}.</b> Sem preço, as diretorias não podem emitir ordens de seguro.",
+      "some": "<b>Sem preço {year}: {list}.</b> Sem preço, essas seções não podem emitir ordens de seguro.",
+      "fieldTypes": "{field} ({types})",
+      "action": "Definir o preço em Configuração",
+      "who": "A direção de cada Campo local o define em Seguros › Configuração."
+    },
+    "figures": {
+      "label": "Resumo do seguro em {where}",
+      "labelClub": "Resumo do seguro de {club}",
+      "covered": "Com seguro",
+      "coveredOf": "de {total}",
+      "coveredSub": "{pct} % das pessoas de {count, plural, one {1 clube} other {# clubes}}",
+      "coveredSubClub": "{pct} % do clube",
+      "nobody": "Ninguém cadastrado",
+      "nobodyClub": "Ninguém no clube",
+      "uninsured": "Sem seguro",
+      "uninsuredSub": "Nem pago nem em uma ordem",
+      "none": "Ninguém",
+      "process": "Em andamento",
+      "processNone": "Nenhuma ordem aberta",
+      "free": "Seguros livres",
+      "freeSub": "Pagos e sem titular",
+      "freeNone": "Nenhum",
+      "inOrder": "{count, plural, one {1 aguarda pagamento} other {# aguardam pagamento}}",
+      "inReview": "{count} em revisão",
+      "rejected": "{count, plural, one {1 rejeitado} other {# rejeitados}}",
+      "rejectedLong": "{count} com comprovante rejeitado"
+    },
+    "situation": {
+      "allCovered": "Todas as pessoas de {where} têm seguro {year}. Se alguém entrar em um clube, a diretoria o inclui em uma ordem pelo app.",
+      "nobodyTitle": "Ninguém tem seguro {year} ainda.",
+      "nobodyText": "Nenhuma seção tem uma ordem de seguro aberta este ano. As diretorias as emitem pelo app.",
+      "nobodyTextDeadline": "Nenhuma seção tem uma ordem de seguro aberta este ano. As diretorias as emitem pelo app; o prazo é {date} ({left})."
+    },
+    "controls": {
+      "field": "Campo local",
+      "allFields": "Todos os campos locais",
+      "search": "Buscar clube ou pessoa",
+      "searchLabel": "Buscar clube ou pessoa em {where}",
+      "pending": "Só com pendências",
+      "group": "Agrupar",
+      "byClub": "Por clube",
+      "byField": "Por campo"
+    },
+    "table": {
+      "labelClubs": "Cobertura por clube",
+      "labelFields": "Cobertura por campo local",
+      "club": "Clube",
+      "field": "Campo local",
+      "sections": "Seções",
+      "covered": "Com seguro",
+      "uninsured": "Sem seguro",
+      "process": "Em andamento",
+      "free": "Livres",
+      "mark": "O que falta",
+      "open": "Abrir",
+      "coveredOf": "{covered} de {total}",
+      "pct": "{pct} %",
+      "clubsCount": "{count, plural, one {1 clube} other {# clubes}}",
+      "openClub": "{club}: {covered} de {total} com seguro, {uninsured} sem seguro{mark}. Abrir o clube",
+      "openField": "{field}: {covered} de {total} com seguro, {uninsured} sem seguro. Ver seus clubes",
+      "mobileUninsured": "{count} sem seguro",
+      "mobileProcess": "{count} em andamento",
+      "mobileNone": "Ninguém sem seguro",
+      "footCount": "{count, plural, one {1 clube} other {# clubes}}",
+      "footCountOf": "{shown} de {count, plural, one {1 clube} other {# clubes}}",
+      "footFields": "{count, plural, one {1 campo local} other {# campos locais}} · toque em um para ver seus clubes",
+      "footSort": "mais pessoas sem seguro primeiro",
+      "totals": "Com seguro {covered} de {total} · Sem seguro {uninsured} · Em andamento {process} · Livres {free}"
+    },
+    "mark": {
+      "noPrice": "Sem preço",
+      "noPriceTypes": "Sem preço para {types}",
+      "noInstructions": "Sem instruções de pagamento",
+      "proofRejected": "Comprovante rejeitado",
+      "proofRejectedCount": "{count, plural, one {1 comprovante rejeitado} other {# comprovantes rejeitados}}",
+      "nobodyCovered": "Ninguém segurado",
+      "freeUnused": "{count, plural, one {Seguro livre sem uso} other {Seguros livres sem uso}}"
+    },
+    "people": {
+      "title": "Pessoas encontradas",
+      "seeAll": "Ver as {count}",
+      "open": "{name}, {status}. {club} · {section}",
+      "searching": "Buscando pessoas…",
+      "error": "Não foi possível buscar pessoas.",
+      "retry": "Tentar de novo"
+    },
+    "empty": {
+      "noClubsTitle": "Não há clubes ativos em {where}.",
+      "noClubsText": "A Administração cadastra os clubes em Clubes; quando houver um com seções ativas, ele aparece aqui com seu seguro.",
+      "noPendingTitle": "Nenhum clube tem pendências.",
+      "noPendingText": "Todas as pessoas têm seguro e não falta nenhum preço.",
+      "noPendingFieldsTitle": "Nenhum campo tem pendências.",
+      "noPendingFieldsText": "Todas as pessoas têm seguro ou estão em uma ordem paga.",
+      "showAll": "Ver todos",
+      "noMatchTitle": "Nada corresponde a “{query}”.",
+      "noMatchText": "A busca encontra clubes por nome ou igreja, e pessoas por nome.",
+      "noClubMatch": "Nenhum clube se chama “{query}”.",
+      "clearSearch": "Limpar busca"
+    },
+    "error": {
+      "title": "Não foi possível carregar a cobertura dos clubes",
+      "clubTitle": "Não foi possível carregar o seguro de {club}"
+    },
+    "foot": "Somente leitura. As ordens e as reatribuições são feitas pela diretoria da seção pelo app. O Campo local aprova o pagamento em Ordens de pagamento.",
+    "footClub": "Somente leitura. As ordens e as reatribuições são feitas pela diretoria da seção pelo app.",
+    "club": {
+      "crumbFallback": "Clube",
+      "notFoundTitle": "Esse clube não existe.",
+      "forbiddenTitle": "Esse clube não está no seu território.",
+      "outsideText": "Você vê só os clubes do seu território.",
+      "backToClubs": "Ver meus clubes",
+      "loadErrorTitle": "Não foi possível carregar o seguro do clube",
+      "subtitle": "{field} · {church}",
+      "filters": "Filtrar por situação",
+      "filter": {
+        "all": "Todas",
+        "uninsured": "Sem seguro",
+        "process": "Em andamento",
+        "covered": "Com seguro"
+      },
+      "search": "Buscar pessoa no clube",
+      "searchLabel": "Buscar pessoa em {club}",
+      "noPeopleTitle": "{club} não tem pessoas ativas em {year}.",
+      "noPeopleText": "Quando a diretoria cadastrar membros ou diretoria das suas seções no app, eles aparecem aqui com a situação do seguro.",
+      "nothingNameTitle": "Ninguém com esse nome em {club}.",
+      "nothingNameText": "Para buscar em todo o seu território, use a busca da página de cobertura.",
+      "nothingStatusTitle": "Ninguém no clube com essa situação.",
+      "clearFilters": "Limpar filtros"
+    },
+    "group": {
+      "coveredOf": "<b>{covered}</b> de {total} com seguro",
+      "uninsured": "{count} sem seguro",
+      "process": "{count} em andamento",
+      "allCovered": "toda a seção tem seguro",
+      "matches": "{count, plural, =0 {ninguém corresponde} one {1 corresponde} other {# correspondem}}",
+      "price": "<b>{price}</b> por pessoa",
+      "noPriceNotice": "<b>{field} não definiu o preço de {section} para {year}.</b> Sem preço, a diretoria não pode emitir ordens de seguro para esta seção.",
+      "noPriceWho": "A direção do campo o define em Seguros › Configuração.",
+      "emptyTitle": "{section} não tem pessoas ativas.",
+      "emptyText": "Quando a diretoria as cadastrar no app, elas aparecem aqui."
+    },
+    "person": {
+      "colPerson": "Pessoa",
+      "colStatus": "Situação",
+      "colDetail": "Detalhe",
+      "colFolio": "Folio",
+      "tableLabel": "Pessoas de {section}",
+      "staff": "Diretoria",
+      "noName": "Sem nome",
+      "open": "{name}, {status}",
+      "status": {
+        "covered": "Com seguro",
+        "in_order": "Aguarda pagamento",
+        "in_review": "Em revisão",
+        "proof_rejected": "Comprovante rejeitado",
+        "uninsured": "Sem seguro"
+      },
+      "origin": {
+        "paidHere": "Pago nesta seção",
+        "paidSameClub": "Pago em {section}, do mesmo clube",
+        "paidElsewhere": "Pago em {club} · {section}",
+        "paidOther": "Pago em outra seção",
+        "reassigned": "Reatribuído de {from} por {by} em {date}",
+        "reassignedShort": "Reatribuído de {from}"
+      },
+      "expires": "{count, plural, =0 {Vence hoje} one {Vence em 1 dia} other {Vence em # dias}}",
+      "expiresSubOrder": "em {date} · aguarda o pagamento",
+      "expiresSubRejected": "em {date} · para enviar outro comprovante",
+      "reviewDays": "{count, plural, =0 {Em revisão desde hoje} one {1 dia em revisão} other {# dias em revisão}}",
+      "reviewSince": "desde {date}",
+      "reviewing": "O campo revisa o comprovante",
+      "reviewingSub": "Não vence enquanto é revisado",
+      "noPrice": "Sem preço para sua seção",
+      "noOrder": "Não está em nenhuma ordem"
+    },
+    "sheet": {
+      "context": "{club} · {section} · Seguro {year}",
+      "say": {
+        "covered": "Tem seguro durante todo o ano eclesiástico {year}, até {date}.",
+        "inOrder": "Está na ordem {folio}, que aguarda pagamento. Se o clube não enviar o comprovante antes de {date}, a ordem vence e a pessoa fica livre para outra ordem.",
+        "inOrderNoDate": "Está na ordem {folio}, que aguarda pagamento. Se o clube não enviar o comprovante a tempo, a ordem vence e a pessoa fica livre para outra ordem.",
+        "inReview": "O clube enviou o comprovante da ordem {folio}. {field} o revisa em Ordens de pagamento; enquanto é revisada, a ordem não vence.",
+        "rejected": "O campo rejeitou o comprovante da ordem {folio}. O clube tem até {date} para enviar outro; se não, a ordem vence e a pessoa fica sem seguro.",
+        "rejectedNoDate": "O campo rejeitou o comprovante da ordem {folio}. O clube pode enviar outro; se não, a ordem vence e a pessoa fica sem seguro.",
+        "noPrice": "Não tem seguro. {field} não definiu o preço de {section} para {year}: sem preço, a diretoria não pode emitir a ordem.",
+        "uninsured": "Não tem seguro nem está em nenhuma ordem. A diretoria da seção a inclui em uma ordem de seguro pelo app.",
+        "uninsuredFree": "Na seção há {count, plural, one {1 seguro livre} other {# seguros livres}}: a diretoria pode passar um para ela pelo app, sem pagar de novo."
+      },
+      "insurance": "Seguro",
+      "origin": "Origem",
+      "originPaidHere": "Pago nesta seção",
+      "originPaidOther": "Pago em outra seção",
+      "originReassigned": "Reatribuído",
+      "where": "Onde foi pago",
+      "order": "Ordem",
+      "approved": "Pagamento aprovado",
+      "validUntil": "Vale até",
+      "term": "Prazo",
+      "late": "Pago fora do prazo",
+      "reassignment": "Reatribuição",
+      "wasOf": "Era o seguro de",
+      "passedBy": "Passado por",
+      "directiva": "diretoria",
+      "date": "Data",
+      "reason": "Motivo",
+      "orderGroup": "Ordem de pagamento",
+      "folio": "Folio",
+      "expires": "Vence",
+      "rejectedTerm": "Prazo para outro comprovante",
+      "inReview": "Em revisão",
+      "inDays": "{count, plural, =0 {hoje} one {amanhã} other {em # dias}}",
+      "openOrder": "Abrir em Ordens de pagamento",
+      "reviewWho": "O Campo local que cobra cada ordem a revisa."
+    },
+    "rail": {
+      "free": "Seguros livres",
+      "freeEmpty": "Nenhum. Quando alguém com seguro sai do clube, o seguro fica livre aqui para passar a outra pessoa da mesma seção.",
+      "freeLeft": "saiu do clube em {date}",
+      "freeCan": "em {section}, {count, plural, one {1 pessoa sem seguro pode} other {# pessoas sem seguro podem}} recebê-lo",
+      "freeNobody": "em {section} ninguém está sem seguro para recebê-lo",
+      "freeFoot": "{list}. A diretoria o passa pelo app, sem aprovação do campo. Vale até {date}.",
+      "reassign": "Reatribuições",
+      "reassignEmpty": "Sem reatribuições em {year}.",
+      "passedTo": "passou para",
+      "reassignBy": "{section} · {by}, {date}",
+      "reassignAt": "{section} · {date}"
     }
   },
   "audit": {

@@ -2830,38 +2830,6 @@
           "titleEdit": "Edit item",
           "descriptionEdit": "Change the inventory item's details."
         }
-      },
-      "insurance": {
-        "description": "{uninsured, plural, =0 {Everyone is insured} one {# person without insurance} other {# people without insurance}} of {total} · {covered} insured.",
-        "pickSection": {
-          "title": "Pick a section of {club}",
-          "description": "This club has several sections. Pick one to see its insurance."
-        },
-        "cycleLine": "{year} · {cost} per person · purchase by {deadline}",
-        "summaryLabel": "Section insurance summary",
-        "tabsLabel": "People by insurance status",
-        "colValidity": "Validity",
-        "empty": {
-          "uninsured": {
-            "title": "Nobody without insurance",
-            "description": "Everyone in the section is insured or already in process."
-          },
-          "in_process": {
-            "title": "Nothing in process",
-            "description": "There are no payment orders or receipts to review for this section."
-          },
-          "covered": {
-            "title": "Nobody insured yet",
-            "description": "When a payment order is approved, the person will show up here."
-          }
-        },
-        "config": {
-          "refresh": "Refresh",
-          "products": {
-            "deactivateTitle": "Deactivate “{name}”?",
-            "deactivateDescription": "The product stops being offered in new cycles and orders. Insurance already paid does not change, and you can activate it again."
-          }
-        }
       }
     },
     "paymentOrders": {
@@ -4165,7 +4133,7 @@
       "inventory": "Inventory",
       "certifications": "Certifications",
       "insurance": "Insurance",
-      "insurance_by_section": "By section",
+      "insurance_by_section": "Coverage",
       "validation": "Validation",
       "sla": "SLA",
       "year_end": "Year-end close",
@@ -10304,67 +10272,6 @@
       "comment_required": "Rejection reason is required"
     }
   },
-  "insurance": {
-    "errors": {
-      "failed_load_clubs": "Could not load the club list."
-    },
-    "table": {
-      "no_name": "No name",
-      "empty_title": "No people in this section",
-      "empty_description": "There are no members or leadership to show in this section.",
-      "col_person": "Person",
-      "col_status": "Status",
-      "col_origin": "Where it was paid",
-      "col_folio": "Folio",
-      "list_label": "People and their insurance",
-      "staff": "Leadership",
-      "unknown": "someone",
-      "status_covered": "Insured",
-      "status_in_order": "In an order",
-      "status_in_review": "In review",
-      "status_proof_rejected": "Proof rejected",
-      "status_uninsured": "Uninsured",
-      "valid_until": "Until {date}",
-      "origin_paid_here": "Paid in this section",
-      "origin_paid_elsewhere": "Paid in {place}",
-      "origin_paid_elsewhere_unknown": "Paid in another section",
-      "origin_reassigned": "Reassigned from {name}"
-    },
-    "view": {
-      "load_error": "Could not load the insurance overview",
-      "filter_local_field": "Local field",
-      "filter_club": "Club",
-      "filter_section": "Section",
-      "select_local_field_placeholder": "Select local field",
-      "local_field_all": "All fields",
-      "select_club_placeholder": "Select club",
-      "select_section_placeholder": "Select section",
-      "refresh_tooltip": "Refresh",
-      "prompt_select": "Select a club and a section to see the insurance.",
-      "loading": "Loading insurance...",
-      "no_year_title": "No active ecclesiastical year",
-      "no_year_description": "Without an ecclesiastical year there is no insurance to show for this section.",
-      "no_cycle_title": "No insurance cycle for this year",
-      "no_cycle_description": "The Local Field has not configured the insurance cycle for {year} yet."
-    },
-    "summary": {
-      "covered": "Insured",
-      "covered_of_total": "{covered} of {total}",
-      "in_process": "In process",
-      "uninsured": "Uninsured",
-      "free_coverages": "Free coverages",
-      "free_coverages_hint": "Paid and ready to reassign",
-      "year": "Ecclesiastical year",
-      "unit_cost": "Cost per person",
-      "purchase_deadline": "Purchase deadline"
-    },
-    "page": {
-      "title": "Insurance",
-      "description": "Annual insurance status of each person by club section. Read-only: insurance is bought through payment orders.",
-      "empty_no_clubs_title": "No clubs registered",
-      "empty_no_clubs_description": "Register at least one club to see its members' insurance."
-    }
-  },
   "finances": {
     "toasts": {
       "categories_load_failed": "Could not load the categories",
@@ -13149,8 +13056,7 @@
       "forbiddenDescription": "You do not have permission to review payment orders."
     },
     "tabs": {
-      "orders": "Orders",
-      "reassignments": "Reassignments"
+      "orders": "Orders"
     },
     "tray": {
       "filterPurpose": "Purpose",
@@ -13220,18 +13126,6 @@
       "camporee": "Camporee",
       "localField": "Local field"
     },
-    "reassignments": {
-      "historyNote": "Reassignment history. Club leadership runs them directly from the app, without Local Field approval.",
-      "colDoneBy": "Done by",
-      "colDate": "Date",
-      "empty": "No reassignment requests",
-      "colFrom": "From",
-      "colTo": "To",
-      "colReason": "Reason",
-      "PENDING": "Pending",
-      "APPROVED": "Approved",
-      "REJECTED": "Rejected"
-    },
     "camporeeTab": {
       "empty": "This camporee has no payment orders"
     },
@@ -13252,7 +13146,11 @@
       "extraNotes": "Additional notes",
       "atLeastOneMethod": "Configure at least one payment method: bank details or cashier instructions.",
       "save": "Save",
-      "saved": "Payment instructions saved"
+      "saved": "Payment instructions saved",
+      "action": "Payment instructions",
+      "sheetTitle": "Payment instructions",
+      "sheetDescription": "They are printed on every payment order of the field, camporee ones included.",
+      "missingNotice": "Your field has no payment instructions. Without them, orders cannot be printed."
     },
     "errors": {
       "forbidden": "You do not have permission to perform this action",
@@ -13272,78 +13170,380 @@
     }
   },
   "insurance_config": {
-    "picker": {
-      "label": "Local field",
-      "placeholder": "Select a local field",
-      "required": "Pick a local field to view and configure its insurance."
-    },
     "page": {
-      "title": "Insurance configuration",
-      "description": "Products, cost cycles, and payment instructions for the Local Field"
+      "metaTitle": "Insurance settings",
+      "title": "Insurance {year}",
+      "crumbInsurance": "Insurance",
+      "crumbConfig": "Settings",
+      "descriptionField": "{field} · what club boards see when they issue an insurance order in the app",
+      "descriptionOwn": "What the boards of your clubs see when they issue an insurance order in the app",
+      "descriptionPick": "Price of each local field. As super admin, you choose the field to edit.",
+      "descriptionRead": "Price of each local field · read only"
     },
     "gate": {
       "forbiddenTitle": "Restricted access",
-      "forbiddenDescription": "You do not have permission to configure insurance."
-    },
-    "tabs": {
-      "products": "Products",
-      "cycles": "Cycles",
-      "paymentInstructions": "Payment instructions"
+      "forbiddenDescription": "You do not have permission to view the insurance settings."
     },
     "loading": "Loading…",
-    "save": "Save",
-    "cancel": "Cancel",
-    "products": {
-      "description": "Insurance products of the Local Field",
-      "create": "New product",
-      "createTitle": "Create product",
-      "editTitle": "Edit product",
-      "empty": "No products configured",
-      "colName": "Name",
-      "colScope": "Coverage",
-      "colValidity": "Validity",
-      "colActive": "Status",
-      "active": "Active",
-      "inactive": "Inactive",
+    "error": {
+      "title": "The insurance settings could not be loaded"
+    },
+    "noYear": {
+      "title": "There is no active ecclesiastical year.",
+      "text": "Without an active year there is no insurance to show or buy. The year is created in the system's ecclesiastical years catalog; once it exists, each Local Field sets its price here."
+    },
+    "noPrice": "No price",
+    "clubsCount": "{count, plural, one {# club} other {# clubs}}",
+    "deadline": {
+      "left": "{count, plural, =0 {today} one {1 day left} other {# days left}}",
+      "passed": "passed"
+    },
+    "mine": {
+      "priceTitle": "Price per person",
+      "setPrice": "Set price",
       "edit": "Edit",
-      "activate": "Activate",
-      "deactivate": "Deactivate",
-      "scopeGeneral": "General",
-      "scopeEvent": "Event",
-      "validityFixedMonths": "Fixed months",
-      "validityEventDates": "Event dates",
-      "durationMonths": "Duration (months)",
-      "saved": "Product saved"
+      "noClubs": "No club in the field has this section",
+      "missingNotice": "No price for {types}: their boards cannot issue insurance orders.",
+      "deadlineLabel": "Payment deadline",
+      "noDeadline": "No date",
+      "validUntil": "Valid until",
+      "endOfYear": "end of the ecclesiastical year",
+      "deadlineLocked": "There are approved payments in {year}: the deadline cannot be changed.",
+      "afterDeadline": "After the deadline people can still pay; the payment counts as late."
     },
-    "cycles": {
-      "description": "Cost cycles per ecclesiastical year and club type",
-      "create": "New cycle",
-      "createTitle": "Create cycle",
-      "editTitle": "Edit cycle",
-      "empty": "No cycles configured",
-      "colProduct": "Product",
-      "colYear": "Year",
-      "colClubType": "Club type",
-      "colCost": "Unit cost",
+    "empty": {
+      "title": "Nothing is set up for {year} yet.",
+      "text": "Set the price per club type and the deadline. Until then, boards cannot issue insurance orders."
+    },
+    "instructions": {
+      "title": "Payment instructions",
+      "has": "With payment instructions",
+      "missing": "No payment instructions",
+      "missingText": "Without them the PDF of the field's orders cannot be printed, and the club does not know where to deposit.",
+      "where": "They are edited in Payment orders: they belong to the field, not only to insurance.",
+      "linkEdit": "Edit in Payment orders",
+      "linkAdd": "Add in Payment orders"
+    },
+    "fields": {
+      "title": "Price per field",
+      "subtitle": "Per person, in pesos (MXN)",
+      "colField": "Local field",
       "colDeadline": "Deadline",
-      "colActive": "Status",
-      "selectProduct": "Select a product",
-      "timezone": "Timezone",
-      "saved": "Cycle saved"
+      "colInstructions": "Payment instructions",
+      "colOpen": "Open",
+      "noClubs": "No clubs",
+      "locked": "can no longer be moved",
+      "back": "All fields",
+      "editField": "{field}: edit the price",
+      "openField": "{field}: see the detail"
     },
-    "errors": {
-      "forbidden": "You do not have permission to perform this action",
-      "invalidTransition": "The record changed; reload the page",
-      "makerChecker": "-",
-      "eligibilityFailed": "-",
-      "proofNotFound": "-",
-      "rejectReasonRequired": "-",
-      "configInvalid": "Configure at least one payment method (bank or cashier)"
+    "sheet": {
+      "context": "Insurance {year} · read only",
+      "description": "{count, plural, one {1 club} other {# clubs}} · what their boards see when they issue an order"
     },
-    "toasts": {
-      "actionFailed": "The action could not be completed",
-      "loadFailed": "The data could not be loaded",
-      "downloadFailed": "-"
+    "who": "It is set by the leadership of each Local Field (or Administration with a field).",
+    "whoPick": "It is set by the leadership of each Local Field (or Administration with a field). What you set here is what that field's boards see when they issue an insurance order in the app.",
+    "yearNote": "Insurance is valid for the whole ecclesiastical year {year}, until {end}. It is paid in pesos (MXN) with a payment order issued by each section's board.",
+    "dialog": {
+      "title": "Price and deadline {year}",
+      "description": "{field} · per person, in pesos (MXN). Valid for the whole ecclesiastical year.",
+      "clubsHint": "{count, plural, one {1 club} other {# clubs}}",
+      "emptyMeansNoPrice": "empty = no price",
+      "paidNotice": "{count, plural, one {1 person paid} other {# people paid}} {price}. The new price applies to new orders.",
+      "priceNote": "A price change only applies to new orders: those already issued keep the price they were issued with.",
+      "deadlineLabel": "Payment deadline",
+      "deadlineHint": "Between {start} and {end}. After that people can still pay, as a late payment.",
+      "deadlineWarning": "Once the first payment is approved, the deadline can no longer be moved.",
+      "deadlineLocked": "There are approved payments in {year}: the deadline cannot be changed.",
+      "saved": "You saved the {year} price of {field}. Boards see it when they issue an order.",
+      "cancel": "Cancel",
+      "save": "Save",
+      "errors": {
+        "price_invalid": "Enter an amount like 350 or 350.00.",
+        "price_min": "The price must be greater than $0.00.",
+        "price_max": "The price cannot exceed $99,999.99.",
+        "priceRequired": "A price that is already set cannot be removed; enter the price.",
+        "deadlineRange": "Pick a date between {start} and {end}.",
+        "nothingToSave": "Enter at least one price.",
+        "locked": "There are approved payments: the deadline cannot be changed. Reload the screen.",
+        "noYear": "There is no active ecclesiastical year.",
+        "forbidden": "You do not have permission to configure the insurance of this field.",
+        "generic": "It could not be saved. Try again."
+      }
+    }
+  },
+  "insurance_coverage": {
+    "page": {
+      "metaTitle": "Insurance coverage",
+      "title": "Insurance coverage",
+      "crumbCoverage": "Coverage",
+      "reviewPayments": "Review payments",
+      "loading": "Loading coverage…",
+      "loadingClub": "Loading the club's insurance…"
+    },
+    "gate": {
+      "forbiddenTitle": "Restricted access",
+      "forbiddenDescription": "You don't have access to insurance coverage.",
+      "scopeDescription": "Your role has no territory with insurance coverage to review."
+    },
+    "where": {
+      "all": "all local fields",
+      "division": "your division",
+      "union": "your union",
+      "territory": "your territory"
+    },
+    "finding": {
+      "clubs": "<b>{count, plural, one {1 club} other {# clubs}}</b> in {where}",
+      "nobody": "{count, plural, one {1 club with nobody insured} other {# clubs with nobody insured}}",
+      "rejected": "{count, plural, one {1 club with a rejected proof} other {# clubs with a rejected proof}}",
+      "error": "Coverage could not be loaded."
+    },
+    "year": {
+      "label": "Ecclesiastical year <b>{year}</b>",
+      "noPrice": "no price set",
+      "price": "<b>{price}</b> per person",
+      "priceRangeField": "price by field <muted>({min} to {max})</muted>",
+      "priceRangeType": "price by club type <muted>({min} to {max})</muted>",
+      "until": "pay by <b>{date}</b> <muted>({left})</muted>",
+      "passed": "deadline passed, it was {date} <muted>(payments are still accepted)</muted>",
+      "firstDeadline": "deadline by field: the first one is <b>{date}</b> <muted>({left})</muted>",
+      "left": "{count, plural, =0 {today} one {1 day left} other {# days left}}",
+      "gone": "already passed",
+      "validUntil": "valid until {date}"
+    },
+    "noYear": {
+      "title": "There is no active ecclesiastical year.",
+      "text": "Without an active year there is no insurance to show or buy. The year is added in the system's ecclesiastical years catalog; once it exists, each Local Field sets its price in Settings."
+    },
+    "priceNotice": {
+      "noneMany": "<b>No local field has set the {year} price.</b> Without a price, club leaders cannot issue insurance orders.",
+      "noneOne": "<b>{field} has not set the {year} price.</b> Without a price, club leaders cannot issue insurance orders.",
+      "some": "<b>No {year} price: {list}.</b> Without a price, those sections cannot issue insurance orders.",
+      "fieldTypes": "{field} ({types})",
+      "action": "Set the price in Settings",
+      "who": "Each Local Field's leadership sets it in Insurance › Settings."
+    },
+    "figures": {
+      "label": "Insurance summary for {where}",
+      "labelClub": "Insurance summary for {club}",
+      "covered": "Insured",
+      "coveredOf": "of {total}",
+      "coveredSub": "{pct}% of the people in {count, plural, one {1 club} other {# clubs}}",
+      "coveredSubClub": "{pct}% of the club",
+      "nobody": "Nobody registered",
+      "nobodyClub": "Nobody in the club",
+      "uninsured": "Uninsured",
+      "uninsuredSub": "Not paid and not in an order",
+      "none": "Nobody",
+      "process": "In progress",
+      "processNone": "No open orders",
+      "free": "Free policies",
+      "freeSub": "Paid and without an owner",
+      "freeNone": "None",
+      "inOrder": "{count, plural, one {1 awaiting payment} other {# awaiting payment}}",
+      "inReview": "{count} in review",
+      "rejected": "{count} rejected",
+      "rejectedLong": "{count} with a rejected proof"
+    },
+    "situation": {
+      "allCovered": "Everyone in {where} has {year} insurance. If someone joins a club, its leaders add them to an order from the app.",
+      "nobodyTitle": "Nobody has {year} insurance yet.",
+      "nobodyText": "No section has an open insurance order this year. Club leaders issue them from the app.",
+      "nobodyTextDeadline": "No section has an open insurance order this year. Club leaders issue them from the app; the deadline is {date} ({left})."
+    },
+    "controls": {
+      "field": "Local field",
+      "allFields": "All local fields",
+      "search": "Search club or person",
+      "searchLabel": "Search club or person in {where}",
+      "pending": "Only with pending items",
+      "group": "Group",
+      "byClub": "By club",
+      "byField": "By field"
+    },
+    "table": {
+      "labelClubs": "Coverage by club",
+      "labelFields": "Coverage by local field",
+      "club": "Club",
+      "field": "Local field",
+      "sections": "Sections",
+      "covered": "Insured",
+      "uninsured": "Uninsured",
+      "process": "In progress",
+      "free": "Free",
+      "mark": "Needs",
+      "open": "Open",
+      "coveredOf": "{covered} of {total}",
+      "pct": "{pct}%",
+      "clubsCount": "{count, plural, one {1 club} other {# clubs}}",
+      "openClub": "{club}: {covered} of {total} insured, {uninsured} uninsured{mark}. Open the club",
+      "openField": "{field}: {covered} of {total} insured, {uninsured} uninsured. See its clubs",
+      "mobileUninsured": "{count} uninsured",
+      "mobileProcess": "{count} in progress",
+      "mobileNone": "Nobody uninsured",
+      "footCount": "{count, plural, one {1 club} other {# clubs}}",
+      "footCountOf": "{shown} of {count, plural, one {1 club} other {# clubs}}",
+      "footFields": "{count, plural, one {1 local field} other {# local fields}} · tap one to see its clubs",
+      "footSort": "most uninsured people first",
+      "totals": "Insured {covered} of {total} · Uninsured {uninsured} · In progress {process} · Free {free}"
+    },
+    "mark": {
+      "noPrice": "No price",
+      "noPriceTypes": "No price for {types}",
+      "noInstructions": "No payment instructions",
+      "proofRejected": "Proof rejected",
+      "proofRejectedCount": "{count, plural, one {1 proof rejected} other {# proofs rejected}}",
+      "nobodyCovered": "Nobody insured",
+      "freeUnused": "{count, plural, one {Unused free policy} other {Unused free policies}}"
+    },
+    "people": {
+      "title": "Matching people",
+      "seeAll": "See all {count}",
+      "open": "{name}, {status}. {club} · {section}",
+      "searching": "Searching people…",
+      "error": "People could not be searched.",
+      "retry": "Retry"
+    },
+    "empty": {
+      "noClubsTitle": "There are no active clubs in {where}.",
+      "noClubsText": "Administration adds clubs in Clubs; once one has active sections, it shows up here with its insurance.",
+      "noPendingTitle": "No club has pending items.",
+      "noPendingText": "Everyone is insured and no price is missing.",
+      "noPendingFieldsTitle": "No field has pending items.",
+      "noPendingFieldsText": "Everyone is insured or in a paid order.",
+      "showAll": "Show all",
+      "noMatchTitle": "Nothing matches “{query}”.",
+      "noMatchText": "Search finds clubs by name or church, and people by name.",
+      "noClubMatch": "No club is called “{query}”.",
+      "clearSearch": "Clear search"
+    },
+    "error": {
+      "title": "Club coverage could not be loaded",
+      "clubTitle": "The insurance of {club} could not be loaded"
+    },
+    "foot": "Read only. Orders and reassignments are made by the section's leaders from the app. The Local Field approves the payment in Payment orders.",
+    "footClub": "Read only. Orders and reassignments are made by the section's leaders from the app.",
+    "club": {
+      "crumbFallback": "Club",
+      "notFoundTitle": "That club does not exist.",
+      "forbiddenTitle": "That club is not in your territory.",
+      "outsideText": "You only see the clubs of your territory.",
+      "backToClubs": "See my clubs",
+      "loadErrorTitle": "The club's insurance could not be loaded",
+      "subtitle": "{field} · {church}",
+      "filters": "Filter by status",
+      "filter": {
+        "all": "All",
+        "uninsured": "Uninsured",
+        "process": "In progress",
+        "covered": "Insured"
+      },
+      "search": "Search person in the club",
+      "searchLabel": "Search person in {club}",
+      "noPeopleTitle": "{club} has no active people in {year}.",
+      "noPeopleText": "When the leaders register members or staff of their sections in the app, they show up here with their insurance status.",
+      "nothingNameTitle": "Nobody by that name in {club}.",
+      "nothingNameText": "To search your whole territory, use the search on the coverage page.",
+      "nothingStatusTitle": "Nobody in the club with this status.",
+      "clearFilters": "Clear filters"
+    },
+    "group": {
+      "coveredOf": "<b>{covered}</b> of {total} insured",
+      "uninsured": "{count} uninsured",
+      "process": "{count} in progress",
+      "allCovered": "the whole section is insured",
+      "matches": "{count, plural, =0 {no matches} one {1 match} other {# matches}}",
+      "price": "<b>{price}</b> per person",
+      "noPriceNotice": "<b>{field} has not set the price of {section} for {year}.</b> Without a price, the leaders cannot issue insurance orders for this section.",
+      "noPriceWho": "The field's leadership sets it in Insurance › Settings.",
+      "emptyTitle": "{section} has no active people.",
+      "emptyText": "When the leaders register them in the app, they show up here."
+    },
+    "person": {
+      "colPerson": "Person",
+      "colStatus": "Status",
+      "colDetail": "Detail",
+      "colFolio": "Folio",
+      "tableLabel": "People in {section}",
+      "staff": "Staff",
+      "noName": "No name",
+      "open": "{name}, {status}",
+      "status": {
+        "covered": "Insured",
+        "in_order": "Awaiting payment",
+        "in_review": "In review",
+        "proof_rejected": "Proof rejected",
+        "uninsured": "Uninsured"
+      },
+      "origin": {
+        "paidHere": "Paid in this section",
+        "paidSameClub": "Paid in {section}, same club",
+        "paidElsewhere": "Paid in {club} · {section}",
+        "paidOther": "Paid in another section",
+        "reassigned": "Reassigned from {from} by {by} on {date}",
+        "reassignedShort": "Reassigned from {from}"
+      },
+      "expires": "{count, plural, =0 {Expires today} one {Expires in 1 day} other {Expires in # days}}",
+      "expiresSubOrder": "on {date} · awaiting payment",
+      "expiresSubRejected": "on {date} · to upload another proof",
+      "reviewDays": "{count, plural, =0 {In review since today} one {1 day in review} other {# days in review}}",
+      "reviewSince": "since {date}",
+      "reviewing": "The field is reviewing the proof",
+      "reviewingSub": "Does not expire while in review",
+      "noPrice": "No price for their section",
+      "noOrder": "Not in any order"
+    },
+    "sheet": {
+      "context": "{club} · {section} · {year} insurance",
+      "say": {
+        "covered": "Insured for the whole ecclesiastical year {year}, until {date}.",
+        "inOrder": "In order {folio}, awaiting payment. If the club does not upload the proof before {date}, the order expires and the person is free for another order.",
+        "inOrderNoDate": "In order {folio}, awaiting payment. If the club does not upload the proof in time, the order expires and the person is free for another order.",
+        "inReview": "The club uploaded the proof for order {folio}. {field} reviews it in Payment orders; while in review, the order does not expire.",
+        "rejected": "The field rejected the proof for order {folio}. The club has until {date} to upload another one; otherwise the order expires and the person stays uninsured.",
+        "rejectedNoDate": "The field rejected the proof for order {folio}. The club can upload another one; otherwise the order expires and the person stays uninsured.",
+        "noPrice": "Uninsured. {field} has not set the price of {section} for {year}: without a price, the leaders cannot issue the order.",
+        "uninsured": "Uninsured and not in any order. The section's leaders add them to an insurance order from the app.",
+        "uninsuredFree": "The section has {count, plural, one {1 free policy} other {# free policies}}: the leaders can pass one on from the app without paying again."
+      },
+      "insurance": "Insurance",
+      "origin": "Origin",
+      "originPaidHere": "Paid in this section",
+      "originPaidOther": "Paid in another section",
+      "originReassigned": "Reassigned",
+      "where": "Where it was paid",
+      "order": "Order",
+      "approved": "Payment approved",
+      "validUntil": "Valid until",
+      "term": "Deadline",
+      "late": "Paid after the deadline",
+      "reassignment": "Reassignment",
+      "wasOf": "Belonged to",
+      "passedBy": "Passed on by",
+      "directiva": "staff",
+      "date": "Date",
+      "reason": "Reason",
+      "orderGroup": "Payment order",
+      "folio": "Folio",
+      "expires": "Expires",
+      "rejectedTerm": "Deadline for another proof",
+      "inReview": "In review",
+      "inDays": "{count, plural, =0 {today} one {tomorrow} other {in # days}}",
+      "openOrder": "Open in Payment orders",
+      "reviewWho": "The Local Field that collects each order reviews it."
+    },
+    "rail": {
+      "free": "Free policies",
+      "freeEmpty": "None. When someone insured leaves the club, their policy is freed here to pass on to another person of the same section.",
+      "freeLeft": "left the club on {date}",
+      "freeCan": "in {section}, {count, plural, one {1 uninsured person can} other {# uninsured people can}} receive it",
+      "freeNobody": "in {section} nobody is uninsured to receive it",
+      "freeFoot": "{list}. The leaders pass it on from the app, without the field's approval. Valid until {date}.",
+      "reassign": "Reassignments",
+      "reassignEmpty": "No reassignments in {year}.",
+      "passedTo": "passed to",
+      "reassignBy": "{section} · {by}, {date}",
+      "reassignAt": "{section} · {date}"
     }
   },
   "audit": {

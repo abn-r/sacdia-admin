@@ -6,6 +6,8 @@ import { PageHeader } from "@/components/shared/page-header";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { canCapability, canViewScreen } from "@/lib/auth/screen-catalog";
 import { requireAdminUser } from "@/lib/auth/session";
+import { listLocalFieldsForTerritory } from "@/lib/auth/territory-scope";
+import { resolvePaymentInstructionsAccess } from "@/lib/payment-orders/instructions-access";
 
 type SearchParams = Promise<Record<string, string | string[] | undefined>>;
 
@@ -30,8 +32,10 @@ export default async function PaymentOrdersPage({
 
   const tabs = {
     orders: canCapability(user, "payment-orders", "orders"),
-    reassignments: canCapability(user, "payment-orders", "reassignments"),
   };
+  // Capability plus territory: only who the API lets save sees the action.
+  const instructionsAccess = resolvePaymentInstructionsAccess(user);
+  const canConfigureInstructions = instructionsAccess.canConfigure;
 
   if (!canViewScreen(user, "payment-orders")) {
     return (
@@ -48,7 +52,19 @@ export default async function PaymentOrdersPage({
     );
   }
 
+  // Actors without a field of their own pick the field of the instructions.
+  const requiresLocalFieldId = instructionsAccess.requiresLocalFieldId;
+  const localFieldOptions = requiresLocalFieldId
+    ? await listLocalFieldsForTerritory(user).catch(() => [])
+    : [];
+
   return (
-    <PaymentOrdersClient tabs={tabs} initialOrderId={orderId} />
+    <PaymentOrdersClient
+      tabs={tabs}
+      initialOrderId={orderId}
+      canConfigureInstructions={canConfigureInstructions}
+      requiresLocalFieldId={requiresLocalFieldId}
+      localFieldOptions={localFieldOptions}
+    />
   );
 }
