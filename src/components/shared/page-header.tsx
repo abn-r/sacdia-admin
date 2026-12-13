@@ -13,6 +13,8 @@ export interface PageHeaderProps {
   title?: string;
   /** Optional mark before the title in the same row (e.g. a club type logo). */
   titleLeading?: React.ReactNode;
+  /** Optional marks after the title in the same row (e.g. the club's section logos). */
+  titleTrailing?: React.ReactNode;
   description?: React.ReactNode;
   breadcrumbs?: PageHeaderBreadcrumb[];
   children?: React.ReactNode;
@@ -23,6 +25,7 @@ export interface PageHeaderProps {
 export function PageHeader({
   title,
   titleLeading,
+  titleTrailing,
   description,
   breadcrumbs,
   children,
@@ -61,10 +64,15 @@ export function PageHeader({
         <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
           {title ? (
             <div className="min-w-0 space-y-1">
-              {titleLeading ? (
-                <div className="flex items-center gap-3">
-                  <span className="flex shrink-0 items-center">{titleLeading}</span>
+              {titleLeading || titleTrailing ? (
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                  {titleLeading ? (
+                    <span className="flex shrink-0 items-center">{titleLeading}</span>
+                  ) : null}
                   <h1 className="font-semibold text-2xl text-foreground tracking-tight">{title}</h1>
+                  {titleTrailing ? (
+                    <span className="flex shrink-0 items-center">{titleTrailing}</span>
+                  ) : null}
                 </div>
               ) : (
                 <h1 className="font-semibold text-2xl text-foreground tracking-tight">{title}</h1>

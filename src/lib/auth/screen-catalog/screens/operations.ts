@@ -38,7 +38,6 @@ import type { ScreenDefinition } from "../types";
 export const PAYMENT_ORDERS_PAGE_PERMISSIONS = [
   FIELD_PAYMENT_ORDERS_REVIEW,
   FIELD_PAYMENT_ORDERS_READ,
-  INSURANCE_READ,
 ] as const;
 
 export const operationsScreens: ScreenDefinition[] = [
@@ -74,36 +73,27 @@ export const operationsScreens: ScreenDefinition[] = [
   },
 
   {
+    // «Cobertura»: GET insurance/coverage, clubs/:clubId/insurance/overview,
+    // insurance/coverage/people — read only, `insurance:read`.
     id: "insurance-by-section",
     surfaces: ["admin", "app"],
-    // GET clubs/:clubId/sections/:sectionId/members/insurance — insurance.controller.ts:221
     viewAny: { permissions: [INSURANCE_READ] },
     capabilities: [
-      // POST users/:memberId/insurance — insurance.controller.ts:319
+      // Legacy entries mirrored by the app catalog; unused in the panel.
       { id: "create", kind: "button", gate: { permissions: [INSURANCE_CREATE] } },
-      // PATCH insurance/:insuranceId — insurance.controller.ts:368
       { id: "update", kind: "button", gate: { permissions: [INSURANCE_UPDATE] } },
-      // Soft-delete: same PATCH with active=false (no insurance:delete in seed)
       { id: "delete", kind: "button", gate: { permissions: [INSURANCE_UPDATE] } },
     ],
   },
   {
+    // «Seguro {año}»: everyone with `insurance:read` sees the price per field;
+    // who edits it comes from `viewer.can_configure` of GET insurance/coverage.
     id: "insurance-config",
     surfaces: ["admin"],
-    // Hub: GET insurance/products (L76) OR GET payment-orders/config
-    // (field-payment-orders.controller.ts:178).
-    viewAny: {
-      permissions: [INSURANCE_CONFIGURE, FIELD_PAYMENT_ORDERS_CONFIGURE],
-    },
+    viewAny: { permissions: [INSURANCE_READ] },
     capabilities: [
-      // GET/POST/PATCH insurance/products and /cycles — insurance.controller.ts:76-195
+      // GET/PUT insurance/annual-config
       { id: "configure", kind: "tab", gate: { permissions: [INSURANCE_CONFIGURE] } },
-      // GET/POST payment-orders/config — field-payment-orders.controller.ts:178,197
-      {
-        id: "configure_payment_instructions",
-        kind: "tab",
-        gate: { permissions: [FIELD_PAYMENT_ORDERS_CONFIGURE] },
-      },
     ],
   },
 
@@ -122,10 +112,11 @@ export const operationsScreens: ScreenDefinition[] = [
         },
       },
       {
-        // GET reassignments — insurance-reassignments.controller.ts:54
-        id: "reassignments",
-        kind: "tab",
-        gate: { permissions: [INSURANCE_READ] },
+        // GET/POST payment-orders/config — field-payment-orders.controller.ts:178,197.
+        // Edited from a sheet of this screen's header.
+        id: "configure_payment_instructions",
+        kind: "button",
+        gate: { permissions: [FIELD_PAYMENT_ORDERS_CONFIGURE] },
       },
     ],
   },

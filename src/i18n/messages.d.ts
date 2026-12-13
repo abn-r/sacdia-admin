@@ -2860,38 +2860,6 @@ export interface IntlMessages {
           descriptionEdit: string;
         };
       };
-      insurance: {
-        description: string;
-        pickSection: {
-          title: string;
-          description: string;
-        };
-        cycleLine: string;
-        summaryLabel: string;
-        tabsLabel: string;
-        colValidity: string;
-        empty: {
-          uninsured: {
-            title: string;
-            description: string;
-          };
-          in_process: {
-            title: string;
-            description: string;
-          };
-          covered: {
-            title: string;
-            description: string;
-          };
-        };
-        config: {
-          refresh: string;
-          products: {
-            deactivateTitle: string;
-            deactivateDescription: string;
-          };
-        };
-      };
     };
     paymentOrders: {
       finding: {
@@ -10333,67 +10301,6 @@ export interface IntlMessages {
       comment_required: string;
     };
   };
-  insurance: {
-    errors: {
-      failed_load_clubs: string;
-    };
-    table: {
-      no_name: string;
-      empty_title: string;
-      empty_description: string;
-      col_person: string;
-      col_status: string;
-      col_origin: string;
-      col_folio: string;
-      list_label: string;
-      staff: string;
-      unknown: string;
-      status_covered: string;
-      status_in_order: string;
-      status_in_review: string;
-      status_proof_rejected: string;
-      status_uninsured: string;
-      valid_until: string;
-      origin_paid_here: string;
-      origin_paid_elsewhere: string;
-      origin_paid_elsewhere_unknown: string;
-      origin_reassigned: string;
-    };
-    view: {
-      load_error: string;
-      filter_local_field: string;
-      filter_club: string;
-      filter_section: string;
-      select_local_field_placeholder: string;
-      local_field_all: string;
-      select_club_placeholder: string;
-      select_section_placeholder: string;
-      refresh_tooltip: string;
-      prompt_select: string;
-      loading: string;
-      no_year_title: string;
-      no_year_description: string;
-      no_cycle_title: string;
-      no_cycle_description: string;
-    };
-    summary: {
-      covered: string;
-      covered_of_total: string;
-      in_process: string;
-      uninsured: string;
-      free_coverages: string;
-      free_coverages_hint: string;
-      year: string;
-      unit_cost: string;
-      purchase_deadline: string;
-    };
-    page: {
-      title: string;
-      description: string;
-      empty_no_clubs_title: string;
-      empty_no_clubs_description: string;
-    };
-  };
   finances: {
     toasts: {
       categories_load_failed: string;
@@ -13179,7 +13086,6 @@ export interface IntlMessages {
     };
     tabs: {
       orders: string;
-      reassignments: string;
     };
     tray: {
       filterPurpose: string;
@@ -13249,18 +13155,6 @@ export interface IntlMessages {
       camporee: string;
       localField: string;
     };
-    reassignments: {
-      historyNote: string;
-      colDoneBy: string;
-      colDate: string;
-      empty: string;
-      colFrom: string;
-      colTo: string;
-      colReason: string;
-      PENDING: string;
-      APPROVED: string;
-      REJECTED: string;
-    };
     camporeeTab: {
       empty: string;
     };
@@ -13282,6 +13176,10 @@ export interface IntlMessages {
       atLeastOneMethod: string;
       save: string;
       saved: string;
+      action: string;
+      sheetTitle: string;
+      sheetDescription: string;
+      missingNotice: string;
     };
     errors: {
       forbidden: string;
@@ -13301,78 +13199,380 @@ export interface IntlMessages {
     };
   };
   insurance_config: {
-    picker: {
-      label: string;
-      placeholder: string;
-      required: string;
-    };
     page: {
+      metaTitle: string;
       title: string;
-      description: string;
+      crumbInsurance: string;
+      crumbConfig: string;
+      descriptionField: string;
+      descriptionOwn: string;
+      descriptionPick: string;
+      descriptionRead: string;
     };
     gate: {
       forbiddenTitle: string;
       forbiddenDescription: string;
     };
-    tabs: {
-      products: string;
-      cycles: string;
-      paymentInstructions: string;
-    };
     loading: string;
-    save: string;
-    cancel: string;
-    products: {
-      description: string;
-      create: string;
-      createTitle: string;
-      editTitle: string;
-      empty: string;
-      colName: string;
-      colScope: string;
-      colValidity: string;
-      colActive: string;
-      active: string;
-      inactive: string;
+    error: {
+      title: string;
+    };
+    noYear: {
+      title: string;
+      text: string;
+    };
+    noPrice: string;
+    clubsCount: string;
+    deadline: {
+      left: string;
+      passed: string;
+    };
+    mine: {
+      priceTitle: string;
+      setPrice: string;
       edit: string;
-      activate: string;
-      deactivate: string;
-      scopeGeneral: string;
-      scopeEvent: string;
-      validityFixedMonths: string;
-      validityEventDates: string;
-      durationMonths: string;
-      saved: string;
+      noClubs: string;
+      missingNotice: string;
+      deadlineLabel: string;
+      noDeadline: string;
+      validUntil: string;
+      endOfYear: string;
+      deadlineLocked: string;
+      afterDeadline: string;
     };
-    cycles: {
-      description: string;
-      create: string;
-      createTitle: string;
-      editTitle: string;
-      empty: string;
-      colProduct: string;
-      colYear: string;
-      colClubType: string;
-      colCost: string;
+    empty: {
+      title: string;
+      text: string;
+    };
+    instructions: {
+      title: string;
+      has: string;
+      missing: string;
+      missingText: string;
+      where: string;
+      linkEdit: string;
+      linkAdd: string;
+    };
+    fields: {
+      title: string;
+      subtitle: string;
+      colField: string;
       colDeadline: string;
-      colActive: string;
-      selectProduct: string;
-      timezone: string;
+      colInstructions: string;
+      colOpen: string;
+      noClubs: string;
+      locked: string;
+      back: string;
+      editField: string;
+      openField: string;
+    };
+    sheet: {
+      context: string;
+      description: string;
+    };
+    who: string;
+    whoPick: string;
+    yearNote: string;
+    dialog: {
+      title: string;
+      description: string;
+      clubsHint: string;
+      emptyMeansNoPrice: string;
+      paidNotice: string;
+      priceNote: string;
+      deadlineLabel: string;
+      deadlineHint: string;
+      deadlineWarning: string;
+      deadlineLocked: string;
       saved: string;
+      cancel: string;
+      save: string;
+      errors: {
+        price_invalid: string;
+        price_min: string;
+        price_max: string;
+        priceRequired: string;
+        deadlineRange: string;
+        nothingToSave: string;
+        locked: string;
+        noYear: string;
+        forbidden: string;
+        generic: string;
+      };
     };
-    errors: {
-      forbidden: string;
-      invalidTransition: string;
-      makerChecker: string;
-      eligibilityFailed: string;
-      proofNotFound: string;
-      rejectReasonRequired: string;
-      configInvalid: string;
+  };
+  insurance_coverage: {
+    page: {
+      metaTitle: string;
+      title: string;
+      crumbCoverage: string;
+      reviewPayments: string;
+      loading: string;
+      loadingClub: string;
     };
-    toasts: {
-      actionFailed: string;
-      loadFailed: string;
-      downloadFailed: string;
+    gate: {
+      forbiddenTitle: string;
+      forbiddenDescription: string;
+      scopeDescription: string;
+    };
+    where: {
+      all: string;
+      division: string;
+      union: string;
+      territory: string;
+    };
+    finding: {
+      clubs: string;
+      nobody: string;
+      rejected: string;
+      error: string;
+    };
+    year: {
+      label: string;
+      noPrice: string;
+      price: string;
+      priceRangeField: string;
+      priceRangeType: string;
+      until: string;
+      passed: string;
+      firstDeadline: string;
+      left: string;
+      gone: string;
+      validUntil: string;
+    };
+    noYear: {
+      title: string;
+      text: string;
+    };
+    priceNotice: {
+      noneMany: string;
+      noneOne: string;
+      some: string;
+      fieldTypes: string;
+      action: string;
+      who: string;
+    };
+    figures: {
+      label: string;
+      labelClub: string;
+      covered: string;
+      coveredOf: string;
+      coveredSub: string;
+      coveredSubClub: string;
+      nobody: string;
+      nobodyClub: string;
+      uninsured: string;
+      uninsuredSub: string;
+      none: string;
+      process: string;
+      processNone: string;
+      free: string;
+      freeSub: string;
+      freeNone: string;
+      inOrder: string;
+      inReview: string;
+      rejected: string;
+      rejectedLong: string;
+    };
+    situation: {
+      allCovered: string;
+      nobodyTitle: string;
+      nobodyText: string;
+      nobodyTextDeadline: string;
+    };
+    controls: {
+      field: string;
+      allFields: string;
+      search: string;
+      searchLabel: string;
+      pending: string;
+      group: string;
+      byClub: string;
+      byField: string;
+    };
+    table: {
+      labelClubs: string;
+      labelFields: string;
+      club: string;
+      field: string;
+      sections: string;
+      covered: string;
+      uninsured: string;
+      process: string;
+      free: string;
+      mark: string;
+      open: string;
+      coveredOf: string;
+      pct: string;
+      clubsCount: string;
+      openClub: string;
+      openField: string;
+      mobileUninsured: string;
+      mobileProcess: string;
+      mobileNone: string;
+      footCount: string;
+      footCountOf: string;
+      footFields: string;
+      footSort: string;
+      totals: string;
+    };
+    mark: {
+      noPrice: string;
+      noPriceTypes: string;
+      noInstructions: string;
+      proofRejected: string;
+      proofRejectedCount: string;
+      nobodyCovered: string;
+      freeUnused: string;
+    };
+    people: {
+      title: string;
+      seeAll: string;
+      open: string;
+      searching: string;
+      error: string;
+      retry: string;
+    };
+    empty: {
+      noClubsTitle: string;
+      noClubsText: string;
+      noPendingTitle: string;
+      noPendingText: string;
+      noPendingFieldsTitle: string;
+      noPendingFieldsText: string;
+      showAll: string;
+      noMatchTitle: string;
+      noMatchText: string;
+      noClubMatch: string;
+      clearSearch: string;
+    };
+    error: {
+      title: string;
+      clubTitle: string;
+    };
+    foot: string;
+    footClub: string;
+    club: {
+      crumbFallback: string;
+      notFoundTitle: string;
+      forbiddenTitle: string;
+      outsideText: string;
+      backToClubs: string;
+      loadErrorTitle: string;
+      subtitle: string;
+      filters: string;
+      filter: {
+        all: string;
+        uninsured: string;
+        process: string;
+        covered: string;
+      };
+      search: string;
+      searchLabel: string;
+      noPeopleTitle: string;
+      noPeopleText: string;
+      nothingNameTitle: string;
+      nothingNameText: string;
+      nothingStatusTitle: string;
+      clearFilters: string;
+    };
+    group: {
+      coveredOf: string;
+      uninsured: string;
+      process: string;
+      allCovered: string;
+      matches: string;
+      price: string;
+      noPriceNotice: string;
+      noPriceWho: string;
+      emptyTitle: string;
+      emptyText: string;
+    };
+    person: {
+      colPerson: string;
+      colStatus: string;
+      colDetail: string;
+      colFolio: string;
+      tableLabel: string;
+      staff: string;
+      noName: string;
+      open: string;
+      status: {
+        covered: string;
+        in_order: string;
+        in_review: string;
+        proof_rejected: string;
+        uninsured: string;
+      };
+      origin: {
+        paidHere: string;
+        paidSameClub: string;
+        paidElsewhere: string;
+        paidOther: string;
+        reassigned: string;
+        reassignedShort: string;
+      };
+      expires: string;
+      expiresSubOrder: string;
+      expiresSubRejected: string;
+      reviewDays: string;
+      reviewSince: string;
+      reviewing: string;
+      reviewingSub: string;
+      noPrice: string;
+      noOrder: string;
+    };
+    sheet: {
+      context: string;
+      say: {
+        covered: string;
+        inOrder: string;
+        inOrderNoDate: string;
+        inReview: string;
+        rejected: string;
+        rejectedNoDate: string;
+        noPrice: string;
+        uninsured: string;
+        uninsuredFree: string;
+      };
+      insurance: string;
+      origin: string;
+      originPaidHere: string;
+      originPaidOther: string;
+      originReassigned: string;
+      where: string;
+      order: string;
+      approved: string;
+      validUntil: string;
+      term: string;
+      late: string;
+      reassignment: string;
+      wasOf: string;
+      passedBy: string;
+      directiva: string;
+      date: string;
+      reason: string;
+      orderGroup: string;
+      folio: string;
+      expires: string;
+      rejectedTerm: string;
+      inReview: string;
+      inDays: string;
+      openOrder: string;
+      reviewWho: string;
+    };
+    rail: {
+      free: string;
+      freeEmpty: string;
+      freeLeft: string;
+      freeCan: string;
+      freeNobody: string;
+      freeFoot: string;
+      reassign: string;
+      reassignEmpty: string;
+      passedTo: string;
+      reassignBy: string;
+      reassignAt: string;
     };
   };
   audit: {

@@ -34,15 +34,13 @@ function item(
 
 describe("payment order queue helpers", () => {
   it("shows the tabs by what the actor can load", () => {
-    expect(
-      visiblePaymentOrderTabs({ orders: true, reassignments: true }),
-    ).toEqual(["review", "waiting", "rejected", "all", "reassignments"]);
-    expect(
-      visiblePaymentOrderTabs({ orders: false, reassignments: true }),
-    ).toEqual(["reassignments"]);
-    expect(
-      visiblePaymentOrderTabs({ orders: true, reassignments: false }),
-    ).toEqual(["review", "waiting", "rejected", "all"]);
+    expect(visiblePaymentOrderTabs({ orders: true })).toEqual([
+      "review",
+      "waiting",
+      "rejected",
+      "all",
+    ]);
+    expect(visiblePaymentOrderTabs({ orders: false })).toEqual([]);
   });
 
   it("maps UI tabs to server tabs and server counts to UI tabs", () => {
@@ -127,7 +125,7 @@ describe("payment order queue helpers", () => {
     expect(waitedDays(undefined, NOW)).toBeNull();
   });
 
-  it("paginates a plain list (used by the reassignments history)", () => {
+  it("paginates a plain list", () => {
     const view = paginate([1, 2, 3, 4, 5], 2, 2);
     expect(view).toMatchObject({ page: 2, totalPages: 3, total: 5, items: [3, 4] });
     expect(paginate([1], 9, 2).page).toBe(1);

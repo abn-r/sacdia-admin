@@ -193,7 +193,7 @@ export const sidebarItems: NavGroup[] = [
         title: "Seguros",
         icon: Shield,
         subItems: [
-          { id: "insurance-by-section", title: "Por sección", url: "/dashboard/insurance", icon: Shield, activeMatch: "exact" },
+          { id: "insurance-by-section", title: "Cobertura", url: "/dashboard/insurance", icon: Shield, activeMatch: "prefix" },
           { id: "insurance-config", title: "Configuración", url: "/dashboard/insurance/config", icon: Shield, activeMatch: "prefix" },
         ],
       },

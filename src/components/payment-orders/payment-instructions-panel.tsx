@@ -33,6 +33,8 @@ interface PaymentInstructionsPanelProps {
    * while none is chosen. Leave undefined to render the panel's own picker.
    */
   controlledFieldId?: number | null;
+  /** Called with the saved config, so the page can drop its «no instructions» notice. */
+  onSaved?: (config: PaymentOrderConfig) => void;
 }
 
 type FormState = {
@@ -75,6 +77,7 @@ export function PaymentInstructionsPanel({
   requiresLocalFieldId = false,
   localFieldOptions = [],
   controlledFieldId,
+  onSaved,
 }: PaymentInstructionsPanelProps) {
   const controlled = controlledFieldId !== undefined;
   const t = useTranslations("payment_orders");
@@ -167,6 +170,7 @@ export function PaymentInstructionsPanel({
       });
       setForm(toForm(config));
       toast.success(t("config.saved"));
+      onSaved?.(config);
     } catch (error) {
       toast.error(getPaymentOrderErrorMessage(error, t));
     } finally {

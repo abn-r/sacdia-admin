@@ -30,7 +30,7 @@ const mockGet = vi.fn();
 const mockApprove = vi.fn();
 const mockReject = vi.fn();
 const mockProof = vi.fn();
-const mockReassignments = vi.fn();
+const mockConfig = vi.fn();
 let mockUserId = "reviewer-1";
 
 vi.mock("@/lib/api/field-payment-orders", async (importOriginal) => {
@@ -43,7 +43,7 @@ vi.mock("@/lib/api/field-payment-orders", async (importOriginal) => {
     approvePaymentOrder: (...a: unknown[]) => mockApprove(...a),
     rejectPaymentOrder: (...a: unknown[]) => mockReject(...a),
     getPaymentOrderProofDownload: (...a: unknown[]) => mockProof(...a),
-    listReassignments: (...a: unknown[]) => mockReassignments(...a),
+    getPaymentOrderConfig: (...a: unknown[]) => mockConfig(...a),
   };
 });
 vi.mock("@/lib/auth/auth-context", () => ({
@@ -198,12 +198,13 @@ function makeDetail(
 }
 
 function renderClient(
-  tabs = { orders: true, reassignments: true },
+  tabs = { orders: true },
   initialOrderId: string | null = null,
+  extra: Partial<React.ComponentProps<typeof PaymentOrdersClient>> = {},
 ) {
   return render(
     <NextIntlClientProvider locale="es" messages={messages} timeZone="America/Mexico_City">
-      <PaymentOrdersClient tabs={tabs} initialOrderId={initialOrderId} />
+      <PaymentOrdersClient tabs={tabs} initialOrderId={initialOrderId} {...extra} />
     </NextIntlClientProvider>,
   );
 }
@@ -253,7 +254,7 @@ describe("PaymentOrdersClient", () => {
       uploaded_by_id: "club-director",
       created_at: daysFromNow(-3),
     });
-    mockReassignments.mockReset().mockResolvedValue([]);
+    mockConfig.mockReset().mockResolvedValue({ local_field_id: 1 });
   });
   afterEach(() => cleanup());
 
@@ -265,7 +266,7 @@ describe("PaymentOrdersClient", () => {
       expect(screen.getByRole("tab", { name: /Esperan pago/ })).toHaveTextContent("3");
       expect(screen.getByRole("tab", { name: /Rechazadas/ })).toHaveTextContent("2");
       expect(screen.getByRole("tab", { name: "Todas" })).toBeInTheDocument();
-      expect(screen.getByRole("tab", { name: "Reasignaciones" })).toBeInTheDocument();
+      expect(screen.queryByRole("tab", { name: "Reasignaciones" })).not.toBeInTheDocument();
       expect(mainCalls()[0]).toMatchObject({ tab: "to_review", page: 1, limit: 20 });
     });
 
@@ -486,39 +487,69 @@ describe("PaymentOrdersClient", () => {
       ).toBeInTheDocument();
     });
 
-    it("shows reassignments as history only, without approve or reject buttons", async () => {
+    it("opens on Por revisar even when the URL still asks for the old reassignments tab", async () => {
       mockTab = "reassignments";
-      mockReassignments.mockResolvedValue([
-        {
-          insurance_reassignment_request_id: 1,
-          insurance_assignment_id: 1,
-          from_user_id: "a",
-          to_user_id: "b",
-          reason: "Cambio de sección",
-          status: "PENDING",
-          reject_reason: null,
-          requested_by_id: "c",
-          reviewed_by_id: null,
-          from_user_name: "Iker Lozano",
-          to_user_name: "Mía Herrera",
-          requested_by_name: "Paola Núñez",
-          reviewed_by_name: null,
-          created_at: "2026-11-12T00:00:00.000Z",
-        },
-      ]);
       renderClient();
-      expect(await screen.findByText("Mía Herrera")).toBeInTheDocument();
-      expect(screen.queryByRole("button", { name: "Aprobar" })).not.toBeInTheDocument();
-      expect(screen.queryByRole("button", { name: "Rechazar" })).not.toBeInTheDocument();
-      expect(screen.getByText(/sin aprobación del Campo/)).toBeInTheDocument();
+      expect(await screen.findByText("Club Orión rev")).toBeInTheDocument();
+      expect(mainCalls()[0]).toMatchObject({ tab: "to_review" });
+    });
+  });
+
+  describe("payment instructions action (D8)", () => {
+    it("is hidden without the capability and does not even ask for the config", async () => {
+      renderClient();
+      expect(await screen.findByText("Club Orión rev")).toBeInTheDocument();
+      expect(
+        screen.queryByRole("button", { name: "Instrucciones de pago" }),
+      ).not.toBeInTheDocument();
+      expect(mockConfig).not.toHaveBeenCalled();
     });
 
-    it("shows an error when the reassignment history fails to load", async () => {
-      mockTab = "reassignments";
-      mockReassignments.mockRejectedValue(new ApiError("boom", 500, null));
-      renderClient();
-      expect(await screen.findByRole("alert")).toBeInTheDocument();
-      expect(screen.queryByText("No hay solicitudes de reasignación")).not.toBeInTheDocument();
+    it("shows the button in the header with the capability and opens the form in a sheet", async () => {
+      mockConfig.mockResolvedValue({
+        field_payment_order_config_id: 1,
+        local_field_id: 1,
+        bank_name: "Banco Azteca",
+        bank_account: "123",
+        bank_clabe: null,
+        bank_holder: null,
+        cash_instructions: null,
+        extra_notes: null,
+        active: true,
+      });
+      const user = userEvent.setup();
+      renderClient({ orders: true }, null, { canConfigureInstructions: true });
+      await user.click(
+        await screen.findByRole("button", { name: "Instrucciones de pago" }),
+      );
+      const sheet = await screen.findByRole("dialog");
+      expect(await within(sheet).findByDisplayValue("Banco Azteca")).toBeInTheDocument();
+      expect(
+        screen.queryByText(/Tu campo no tiene instrucciones de pago/),
+      ).not.toBeInTheDocument();
+    });
+
+    it("warns configurers whose field has no instructions (404) with the same action", async () => {
+      mockConfig.mockRejectedValue(new ApiError("not found", 404, null));
+      renderClient({ orders: true }, null, { canConfigureInstructions: true });
+      expect(
+        await screen.findByText(
+          "Tu campo no tiene instrucciones de pago. Sin ellas, las órdenes no se pueden imprimir.",
+        ),
+      ).toBeInTheDocument();
+      expect(
+        screen.getAllByRole("button", { name: "Instrucciones de pago" }),
+      ).toHaveLength(2);
+    });
+
+    it("does not warn actors without a field of their own (they pick it in the form)", async () => {
+      renderClient({ orders: true }, null, {
+        canConfigureInstructions: true,
+        requiresLocalFieldId: true,
+        localFieldOptions: [{ local_field_id: 1, name: "Sierra Norte", union_id: 1 }],
+      });
+      expect(await screen.findByText("Club Orión rev")).toBeInTheDocument();
+      expect(mockConfig).not.toHaveBeenCalled();
     });
   });
 
