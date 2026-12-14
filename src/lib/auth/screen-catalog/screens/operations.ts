@@ -7,9 +7,7 @@ import {
   FINANCES_READ,
   FINANCES_UPDATE,
   INSURANCE_CONFIGURE,
-  INSURANCE_CREATE,
   INSURANCE_READ,
-  INSURANCE_UPDATE,
   INVENTORY_CREATE,
   INVENTORY_DELETE,
   INVENTORY_READ,
@@ -79,12 +77,7 @@ export const operationsScreens: ScreenDefinition[] = [
     id: "insurance-by-section",
     surfaces: ["admin", "app"],
     viewAny: { permissions: [INSURANCE_READ] },
-    capabilities: [
-      // Legacy entries mirrored by the app catalog; unused in the panel.
-      { id: "create", kind: "button", gate: { permissions: [INSURANCE_CREATE] } },
-      { id: "update", kind: "button", gate: { permissions: [INSURANCE_UPDATE] } },
-      { id: "delete", kind: "button", gate: { permissions: [INSURANCE_UPDATE] } },
-    ],
+    capabilities: [],
   },
   {
     // «Seguro {año}»: everyone with `insurance:read` sees the price per field;

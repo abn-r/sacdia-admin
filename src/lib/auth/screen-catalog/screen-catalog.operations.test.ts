@@ -100,7 +100,7 @@ describe("club-inventory", () => {
 });
 
 describe("insurance-by-section", () => {
-  it("opens with insurance:read; the write capabilities are legacy entries mirrored by the app", () => {
+  it("opens with insurance:read and declares no capabilities (the panel only reads)", () => {
     expect(
       canViewScreen(buildUser(["director-lf"], ["insurance:read"]), "insurance-by-section"),
     ).toBe(true);
@@ -108,11 +108,7 @@ describe("insurance-by-section", () => {
       canViewScreen(buildUser(["director-lf"], ["insurance:create"]), "insurance-by-section"),
     ).toBe(false);
     const screen = SCREEN_CATALOG.find((item) => item.id === "insurance-by-section");
-    expect(screen?.capabilities.map((capability) => capability.id)).toEqual([
-      "create",
-      "update",
-      "delete",
-    ]);
+    expect(screen?.capabilities).toEqual([]);
   });
 });
 
