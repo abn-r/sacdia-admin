@@ -1,41 +1,56 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const { redirectMock } = vi.hoisted(() => ({
+const { redirectMock, notFoundMock, getMonthlyReportMock, getQuarterlyMock, getAnnualMock } = vi.hoisted(() => ({
   redirectMock: vi.fn(),
+  notFoundMock: vi.fn(),
+  getMonthlyReportMock: vi.fn(),
+  getQuarterlyMock: vi.fn(),
+  getAnnualMock: vi.fn(),
 }));
 
-vi.mock("next/navigation", () => ({ redirect: redirectMock }));
+vi.mock("next/navigation", () => ({ redirect: redirectMock, notFound: notFoundMock }));
+vi.mock("@/lib/auth/session", () => ({ requireAdminUser: vi.fn().mockResolvedValue({}) }));
+vi.mock("@/lib/api/monthly-reports", () => ({ getMonthlyReport: getMonthlyReportMock }));
+vi.mock("@/lib/api/reports", () => ({ getAdminQuarterlyReport: getQuarterlyMock, getAdminAnnualReport: getAnnualMock }));
 
 import SupervisionRedirect from "./supervision/page";
-import QuarterlyRedirect from "./quarterly/page";
-import AnnualRedirect from "./annual/page";
+import MonthlyReportRedirect from "./[reportId]/page";
+import QuarterlyReportRedirect from "./quarterly/[id]/page";
+import AnnualReportRedirect from "./annual/[id]/page";
 
-async function landing(page: typeof SupervisionRedirect, query: Record<string, string | string[] | undefined>) {
-  await expect(page({ searchParams: Promise.resolve(query) })).rejects.toThrow("NEXT_REDIRECT");
-  return redirectMock.mock.calls.at(-1)?.[0];
-}
-
-describe("legacy report URLs", () => {
+describe("old report URLs", () => {
   beforeEach(() => {
     redirectMock.mockReset();
     redirectMock.mockImplementation((url: string) => {
       throw new Error(`NEXT_REDIRECT ${url}`);
     });
+    notFoundMock.mockImplementation(() => {
+      throw new Error("NEXT_NOT_FOUND");
+    });
   });
 
-  it("/reports/supervision lands on the monthly tab with its filters", async () => {
-    expect(await landing(SupervisionRedirect, { year: "2025", local_field_id: "4" })).toBe(
-      "/dashboard/reports?year=2025&local_field_id=4",
+  it("/reports/supervision lands on the monthly board", () => {
+    expect(() => SupervisionRedirect()).toThrow("NEXT_REDIRECT /dashboard/reports");
+  });
+
+  it("a monthly report id lands on its section and month", async () => {
+    getMonthlyReportMock.mockResolvedValue({ year: 2026, month: 3, club_enrollment: { club_section_id: 41 } });
+    await expect(MonthlyReportRedirect({ params: Promise.resolve({ reportId: "abc" }) })).rejects.toThrow(
+      "NEXT_REDIRECT /dashboard/reports/sections/41/monthly/2026-03",
     );
   });
 
-  it("/reports/quarterly lands on the quarterly tab with its filters", async () => {
-    expect(await landing(QuarterlyRedirect, { club_id: "4", status: "draft" })).toBe(
-      "/dashboard/reports?tab=quarterly&club_id=4&status=draft",
+  it("a quarterly report id lands on its ecclesiastical quarter", async () => {
+    getQuarterlyMock.mockResolvedValue({ club_section_id: 41, ecclesiastical_year_id: 4, quarter: 2 });
+    await expect(QuarterlyReportRedirect({ params: Promise.resolve({ id: "9" }) })).rejects.toThrow(
+      "NEXT_REDIRECT /dashboard/reports/sections/41/quarterly/4-t2",
     );
   });
 
-  it("/reports/annual lands on the annual tab", async () => {
-    expect(await landing(AnnualRedirect, {})).toBe("/dashboard/reports?tab=annual");
+  it("an annual report id lands on its year", async () => {
+    getAnnualMock.mockResolvedValue({ club_section_id: 41, ecclesiastical_year_id: 4 });
+    await expect(AnnualReportRedirect({ params: Promise.resolve({ id: "9" }) })).rejects.toThrow(
+      "NEXT_REDIRECT /dashboard/reports/sections/41/annual/4",
+    );
   });
 });

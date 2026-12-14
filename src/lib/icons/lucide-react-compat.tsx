@@ -42,6 +42,7 @@ import {
   CloudUploadIcon as __Huge_CloudUploadIcon,
   ComputerIcon as __Huge_ComputerIcon,
   Copy01Icon as __Huge_Copy01Icon,
+  CrownIcon as __Huge_CrownIcon,
   DashboardSquare01Icon as __Huge_DashboardSquare01Icon,
   Database01Icon as __Huge_Database01Icon,
   Delete02Icon as __Huge_Delete02Icon,
@@ -51,9 +52,12 @@ import {
   DownloadIcon as __Huge_DownloadIcon,
   ExternalLinkIcon as __Huge_ExternalLinkIcon,
   File01Icon as __Huge_File01Icon,
+  FileEditIcon as __Huge_FileEditIcon,
   FileImageIcon as __Huge_FileImageIcon,
+  FileNotFoundIcon as __Huge_FileNotFoundIcon,
   FileSearchIcon as __Huge_FileSearchIcon,
   FileSpreadsheetIcon as __Huge_FileSpreadsheetIcon,
+  FilesIcon as __Huge_FilesIcon,
   FilterIcon as __Huge_FilterIcon,
   FlagIcon as __Huge_FlagIcon,
   FloppyDiskIcon as __Huge_FloppyDiskIcon,
@@ -85,6 +89,7 @@ import {
   Mosque01Icon as __Huge_Mosque01Icon,
   MultiplicationSignIcon as __Huge_MultiplicationSignIcon,
   Notification01Icon as __Huge_Notification01Icon,
+  NotificationOff01Icon as __Huge_NotificationOff01Icon,
   PackageIcon as __Huge_PackageIcon,
   PaintBoardIcon as __Huge_PaintBoardIcon,
   PanelLeftCloseIcon as __Huge_PanelLeftCloseIcon,
@@ -231,6 +236,7 @@ const ICONS = {
   CloudUploadIcon: __Huge_CloudUploadIcon,
   ComputerIcon: __Huge_ComputerIcon,
   Copy01Icon: __Huge_Copy01Icon,
+  CrownIcon: __Huge_CrownIcon,
   DashboardSquare01Icon: __Huge_DashboardSquare01Icon,
   Database01Icon: __Huge_Database01Icon,
   Delete02Icon: __Huge_Delete02Icon,
@@ -240,9 +246,12 @@ const ICONS = {
   DownloadIcon: __Huge_DownloadIcon,
   ExternalLinkIcon: __Huge_ExternalLinkIcon,
   File01Icon: __Huge_File01Icon,
+  FileEditIcon: __Huge_FileEditIcon,
   FileImageIcon: __Huge_FileImageIcon,
+  FileNotFoundIcon: __Huge_FileNotFoundIcon,
   FileSearchIcon: __Huge_FileSearchIcon,
   FileSpreadsheetIcon: __Huge_FileSpreadsheetIcon,
+  FilesIcon: __Huge_FilesIcon,
   FilterIcon: __Huge_FilterIcon,
   FlagIcon: __Huge_FlagIcon,
   FloppyDiskIcon: __Huge_FloppyDiskIcon,
@@ -274,6 +283,7 @@ const ICONS = {
   Mosque01Icon: __Huge_Mosque01Icon,
   MultiplicationSignIcon: __Huge_MultiplicationSignIcon,
   Notification01Icon: __Huge_Notification01Icon,
+  NotificationOff01Icon: __Huge_NotificationOff01Icon,
   PackageIcon: __Huge_PackageIcon,
   PaintBoardIcon: __Huge_PaintBoardIcon,
   PanelLeftCloseIcon: __Huge_PanelLeftCloseIcon,
@@ -336,6 +346,7 @@ export const Award = createLucideIcon(ICONS.Award01Icon, "Award");
 export const Banknote = createLucideIcon(ICONS.Money01Icon, "Banknote");
 export const BarChart3 = createLucideIcon(ICONS.BarChartIcon, "BarChart3");
 export const Bell = createLucideIcon(ICONS.Notification01Icon, "Bell");
+export const BellOff = createLucideIcon(ICONS.NotificationOff01Icon, "BellOff");
 export const BookOpen = createLucideIcon(ICONS.BookOpen01Icon, "BookOpen");
 export const Building2 = createLucideIcon(ICONS.Building02Icon, "Building2");
 export const Calculator = createLucideIcon(ICONS.CalculatorIcon, "Calculator");
@@ -347,7 +358,6 @@ export const CalendarPlus = createLucideIcon(ICONS.CalendarPlusIcon, "CalendarPl
 export const CalendarRange = createLucideIcon(ICONS.CalendarRangeIcon, "CalendarRange");
 export const CalendarX2 = createLucideIcon(ICONS.CalendarRemove01Icon, "CalendarX2");
 export const Check = createLucideIcon(ICONS.Tick02Icon, "Check");
-export const CheckCircle = createLucideIcon(ICONS.CheckmarkCircle02Icon, "CheckCircle");
 export const CheckCircle2 = createLucideIcon(ICONS.CheckmarkCircle02Icon, "CheckCircle2");
 export const ChevronDown = createLucideIcon(ICONS.ArrowDown01Icon, "ChevronDown");
 export const ChevronLeft = createLucideIcon(ICONS.ArrowLeft01Icon, "ChevronLeft");
@@ -360,16 +370,20 @@ export const ClipboardCheck = createLucideIcon(ICONS.ClipboardCheckIcon, "Clipbo
 export const ClipboardList = createLucideIcon(ICONS.Task01Icon, "ClipboardList");
 export const Clock = createLucideIcon(ICONS.Clock01Icon, "Clock");
 export const Copy = createLucideIcon(ICONS.Copy01Icon, "Copy");
+export const Crown = createLucideIcon(ICONS.CrownIcon, "Crown");
 export const DollarSign = createLucideIcon(ICONS.DollarSignIcon, "DollarSign");
 export const Download = createLucideIcon(ICONS.DownloadIcon, "Download");
 export const ExternalLink = createLucideIcon(ICONS.ExternalLinkIcon, "ExternalLink");
 export const Eye = createLucideIcon(ICONS.ViewIcon, "Eye");
 export const EyeOff = createLucideIcon(ICONS.ViewOffIcon, "EyeOff");
 export const FileImage = createLucideIcon(ICONS.FileImageIcon, "FileImage");
+export const FilePen = createLucideIcon(ICONS.FileEditIcon, "FilePen");
 export const FileSearch = createLucideIcon(ICONS.FileSearchIcon, "FileSearch");
 export const FileSpreadsheet = createLucideIcon(ICONS.FileSpreadsheetIcon, "FileSpreadsheet");
 export const FileStack = createLucideIcon(ICONS.StackStarIcon, "FileStack");
 export const FileText = createLucideIcon(ICONS.File01Icon, "FileText");
+export const FileX = createLucideIcon(ICONS.FileNotFoundIcon, "FileX");
+export const Files = createLucideIcon(ICONS.FilesIcon, "Files");
 export const Filter = createLucideIcon(ICONS.FilterIcon, "Filter");
 export const Flag = createLucideIcon(ICONS.FlagIcon, "Flag");
 export const FolderOpen = createLucideIcon(ICONS.FolderOpenIcon, "FolderOpen");

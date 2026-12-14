@@ -116,6 +116,7 @@ export type MonthlyReport = {
   updated_at?: string | null;
   /** Only present on GET :id; names the club and club type of the enrollment. */
   club_enrollment?: {
+    club_section_id?: number | null;
     club_section?: {
       clubs?: { name?: string | null } | null;
       club_types?: { name?: string | null } | null;

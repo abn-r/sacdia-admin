@@ -868,123 +868,6 @@
           "noMembers": "Sem membros ativos",
           "notCalculated": "Não calculado"
         }
-      },
-      "memberOfMonth": {
-        "title": "Membro do mês",
-        "description": "Quem ganhou em cada seção e se já foi avisado.",
-        "filters": {
-          "allFields": "Todos os campos",
-          "clubType": "Tipo de clube",
-          "allClubTypes": "Todos os tipos de clube",
-          "month": "Mês",
-          "allMonths": "Todos os meses",
-          "year": "Ano",
-          "notice": "Aviso",
-          "noticeAny": "Aviso: qualquer",
-          "noticePending": "Sem avisar",
-          "noticeSent": "Avisados"
-        },
-        "emptyTitle": "Sem ganhadores",
-        "emptyDescription": "Ainda não há membro do mês avaliado para este período.",
-        "emptyFilteredDescription": "Nenhum ganhador corresponde aos filtros.",
-        "clearFilters": "Limpar filtros",
-        "cols": {
-          "section": "Seção",
-          "winner": "Ganhador",
-          "points": "Pontos",
-          "notice": "Aviso"
-        },
-        "tie": "empate",
-        "tieMany": "{names} e mais {count, plural, one {#} other {#}}",
-        "noticeSent": "Avisado",
-        "noticePending": "Sem avisar",
-        "redo": "Avaliar de novo…",
-        "redoDialog": {
-          "title": "Avaliar {month} de novo em {section}?",
-          "description": "É recalculado com os pontos atuais e substitui {names} se o resultado mudar. Quem ganhar é avisado no app.",
-          "confirm": "Avaliar de novo",
-          "failed": "Não foi possível concluir a avaliação.",
-          "done": "Avaliação concluída"
-        }
-      }
-    },
-    "reports": {
-      "page": {
-        "title": "Relatórios",
-        "description": {
-          "monthly": "Relatórios mensais do seu clube.",
-          "territory": "Relatórios mensais dos clubes do seu alcance.",
-          "quarterly": "Relatórios trimestrais, calculados a partir dos mensais enviados.",
-          "annual": "Relatórios anuais por ano eclesiástico."
-        },
-        "printPreview": "Versão para impressão",
-        "noEnrollmentTitle": "Sem inscrição ativa",
-        "noEnrollmentDescription": "Seu clube não tem inscrição ativa neste ano, por isso ainda não há relatórios para mostrar.",
-        "noScopeTitle": "Sem relatórios para mostrar",
-        "noScopeDescription": "Sua conta não está ligada a um clube nem a um território com relatórios."
-      },
-      "tabs": {
-        "label": "Tipo de relatório",
-        "monthly": "Mensais",
-        "quarterly": "Trimestrais",
-        "annual": "Anuais"
-      },
-      "finding": {
-        "clear": "Todos os relatórios foram enviados.",
-        "toSend": "{count, plural, one {# relatório para enviar} other {# relatórios para enviar}}",
-        "drafts": "{count, plural, one {# rascunho sem gerar} other {# rascunhos sem gerar}}",
-        "both": "{toSend, plural, one {# relatório para enviar} other {# relatórios para enviar}} · {drafts, plural, one {# rascunho sem gerar} other {# rascunhos sem gerar}}"
-      },
-      "status": {
-        "draft": "Rascunho",
-        "generated": "Gerado",
-        "submitted": "Entregue"
-      },
-      "territory": {
-        "groupDivision": "Divisão",
-        "groupUnion": "União",
-        "groupLocalField": "Campo local",
-        "scopeAll": "Todo o meu alcance",
-        "searchLabel": "Buscar clube",
-        "searchPlaceholder": "Nome do clube",
-        "searchPageOnly": "Filtrando somente esta página.",
-        "clearFilters": "Limpar filtros",
-        "emptyTitle": "Sem relatórios em {year}",
-        "emptyDescription": "Os clubes do seu alcance ainda não têm relatórios mensais neste ano.",
-        "listLabel": "Relatórios mensais"
-      },
-      "club": {
-        "columnPeriod": "Período"
-      },
-      "list": {
-        "actionSend": "Enviar ao campo…"
-      },
-      "create": {
-        "title": "Novo relatório mensal",
-        "description": "Escolha o mês. Um rascunho é criado e aberto para você preencher.",
-        "month": "Mês",
-        "year": "Ano",
-        "confirm": "Criar rascunho"
-      },
-      "errors": {
-        "download": "Não foi possível baixar o PDF."
-      },
-      "periodic": {
-        "listLabel": "Relatórios"
-      },
-      "detail": {
-        "metaTitle": "Relatório mensal",
-        "statusLabel": "Status",
-        "subtitleDraft": "Rascunho · os dados se atualizam até você gerar o relatório",
-        "subtitleFrozen": "Gerado em {date} · os dados foram congelados",
-        "subtitleSent": "Gerado em {generated} · enviado em {sent} · os dados foram congelados",
-        "subtitleFrozenNoDate": "Os dados foram congelados ao gerar o relatório",
-        "sectionClub": "Clube",
-        "sectionFinances": "Finanças",
-        "tabsLabel": "Dados do relatório",
-        "tabSystem": "Dados do sistema",
-        "tabClub": "Dados do clube",
-        "actionSend": "Enviar ao campo…"
       }
     },
     "camporees": {
@@ -1377,38 +1260,6 @@
           "saved": "Progresso salvo",
           "saveFailed": "{count, plural, one {Não foi possível salvar # item} other {Não foi possível salvar # itens}}"
         }
-      },
-      "yearEnd": {
-        "title": "Encerramento do ano {year}",
-        "description": "O que acontece ao encerrar o ano. Tudo pode ser consultado depois, mas não editado.",
-        "closeButton": "Encerrar {year}…",
-        "loadFailedTitle": "Não foi possível calcular o impacto do encerramento",
-        "kpiLabel": "Impacto do encerramento",
-        "kpiEnrollments": "Inscrições",
-        "kpiEnrollmentsSub": "são encerradas",
-        "kpiFolders": "Pastas",
-        "kpiFoldersSub": "são arquivadas",
-        "kpiReports": "Relatórios mensais",
-        "kpiReportsSub": "são gerados e congelados",
-        "kpiInvestiture": "Solicitações de investidura",
-        "kpiInvestitureSub": "as abertas são encerradas; o número é informado ao encerrar",
-        "noClubsTitle": "Sem inscrições abertas",
-        "noClubsDescription": "Não há inscrições de clubes para encerrar neste ano.",
-        "colClub": "Clube",
-        "colType": "Tipo",
-        "colEnrollments": "Inscrições",
-        "confirmTitle": "Encerrar o ano {year}",
-        "confirmDescription": "Isso não pode ser desfeito. {enrollments, plural, one {# inscrição é encerrada} other {# inscrições são encerradas}}, {folders, plural, one {# pasta é arquivada} other {# pastas são arquivadas}}, {reports, plural, one {# relatório é gerado} other {# relatórios são gerados}} e as solicitações de investidura abertas são encerradas.",
-        "confirmTyped": "Digite {year} para confirmar",
-        "confirmButton": "Encerrar {year}",
-        "closeFailed": "Não foi possível encerrar o ano. Tente novamente.",
-        "doneTitle": "Ano {year} encerrado",
-        "doneClosedAt": "Encerrado em {date}.",
-        "doneLookingUp": "Buscando o ano ativo…",
-        "doneNewActive": "O ano ativo agora é {year}",
-        "doneNoActive": "Não há mais um ano ativo. Ative o próximo no catálogo de anos eclesiásticos.",
-        "doneSummary": "{enrollments, plural, one {# inscrição encerrada} other {# inscrições encerradas}} · {folders, plural, one {# pasta arquivada} other {# pastas arquivadas}} · {reports, plural, one {# relatório gerado} other {# relatórios gerados}} · {investiture, plural, one {# solicitação encerrada} other {# solicitações encerradas}}",
-        "goHome": "Ir para o início"
       }
     }
   },
@@ -1567,21 +1418,16 @@
       },
       "reports": {
         "annualName": "Anual {year}",
-        "quarterlyName": "Trimestral · T{quarter} {year}",
         "emptyTitle": "Sem relatórios",
         "emptyDescription": "Este clube ainda não tem relatórios anuais nem trimestrais.",
         "report": "Relatório",
         "status": "Status",
         "created": "Criado",
         "open": "Abrir",
-        "openReport": "Abrir {name}",
-        "downloadReport": "Baixar {name}",
         "downloadError": "Não foi possível baixar o PDF. Tente novamente.",
         "loadError": "Não conseguimos carregar os relatórios do clube.",
         "quarterShort": "T{quarter}",
-        "quarterShortName": "T{quarter} {year}",
         "annualShort": "Anual",
-        "ecclesiasticalYear": "Ano eclesiástico",
         "closedOn": "Fechado em {date}",
         "closedNoDate": "Fechado",
         "updatesDaily": "Atualizado todos os dias",
@@ -1602,31 +1448,20 @@
           "downloadChip": "Baixar {label}",
           "unknownSection": "Seção",
           "deliveredCount": "<b>{delivered}</b> de {expected} entregues",
-          "noneClosed": "Nenhum mês fechado",
-          "missingDetail": "{count, plural, one {Falta {months}} other {Faltam {months}}}",
-          "blankDetail": "{count, plural, one {# sem dados do clube} other {# sem dados do clube}}",
           "capturingDetail": "{count, plural, one {{months} em preenchimento} other {{months} em preenchimento}}",
-          "missingItem": "{month} {year} de {section}",
-          "missingLead": "{count, plural, one {Falta fechar o relatório mensal de {items}.} other {Falta fechar os relatórios mensais de {items}.}}",
-          "missingLeadMany": "Falta fechar {count} relatórios mensais.",
           "loadError": "Não foi possível carregar os relatórios mensais.",
           "state": {
-            "delivered": "entregue com dados do clube",
-            "deliveredBlank": "entregue sem dados do clube",
-            "capturing": "em preenchimento",
-            "current": "mês em andamento",
-            "missing": "sem relatório",
-            "future": "por vir",
-            "none": "a seção ainda não existia"
+            "future": "Por vir",
+            "none": "A seção não deve este mês",
+            "closedUndelivered": "Encerrado sem entregar"
           },
-          "legend": {
-            "delivered": "Com dados do clube",
-            "deliveredBlank": "Sem dados do clube",
-            "capturing": "Em preenchimento",
-            "current": "Mês em andamento",
-            "missing": "Sem relatório",
-            "future": "Por vir"
-          }
+          "lateDetail": "{count, plural, one {Atrasado: {months}} other {Atrasados: {months}}}",
+          "emptyDetail": "{count, plural, one {# sem dados do clube} other {# sem dados do clube}}",
+          "closedUndeliveredDetail": "{count, plural, one {# encerrado sem entregar: inscrição sem validar} other {# encerrados sem entregar: inscrição sem validar}}",
+          "lateItem": "{month} {year} de {section}",
+          "lateLead": "{count, plural, one {O relatório mensal de {items} está atrasado.} other {Os relatórios mensais de {items} estão atrasados.}}",
+          "lateLeadMany": "{count} relatórios mensais atrasados.",
+          "noneDelivered": "Nenhum entregue ainda"
         },
         "perSectionNote": "Cada seção tem seus próprios relatórios trimestrais e anual.",
         "sectionRowsLabel": "Seções de {name}",
@@ -1637,7 +1472,8 @@
         },
         "openSectionReport": "Abrir {name}",
         "downloadSectionReport": "Baixar {name}",
-        "unknownSection": "Seção"
+        "unknownSection": "Seção",
+        "noYears": "Ainda não há anos eclesiásticos para mostrar."
       },
       "history": {
         "filteringLoaded": "Filtrando apenas os eventos já carregados. Carregue mais para ver os anteriores.",
@@ -9644,268 +9480,6 @@
       "description": "Categorias de pontuação desta união. As herdadas da Divisão são exibidas em modo somente leitura. Você pode adicionar categorias específicas desta união."
     }
   },
-  "member_of_month": {
-    "toasts": {
-      "evaluation_completed": "Avaliação concluída"
-    },
-    "errors": {
-      "evaluation_failed": "Não foi possível concluir a avaliação",
-      "load_history_failed": "Não foi possível carregar o histórico"
-    },
-    "history": {
-      "title": "Membro do Mês — Histórico",
-      "description": "Histórico de vencedores em {sectionName}",
-      "tie": "Empate",
-      "empty_title": "Sem histórico",
-      "empty_description": "Nenhum dado de membro do mês ainda.",
-      "pagination_label": "Página {page} de {total}",
-      "points": "{count} pts"
-    },
-    "page": {
-      "title": "Membro do Mês",
-      "description": "Visão consolidada de vencedores por seção em todos os clubes.",
-      "breadcrumbParent": "Relatórios",
-      "breadcrumbParentHref": "/dashboard/reports",
-      "breadcrumbLabel": "Membro do Mês",
-      "errorFallback": "Não foi possível carregar os vencedores. Verifique a conexão com o servidor.",
-      "emptyNoTypesTitle": "Sem catálogos disponíveis",
-      "emptyNoTypesDescription": "Não foi possível carregar os tipos de clube para os filtros."
-    },
-    "supervision": {
-      "filterClubTypePlaceholder": "Tipo de clube",
-      "filterClubTypeAll": "Todos os tipos",
-      "filterLocalFieldPlaceholder": "Campo local",
-      "filterLocalFieldAll": "Todos os campos",
-      "filterYearPlaceholder": "Ano",
-      "filterMonthPlaceholder": "Mês",
-      "filterMonthAll": "Todos os meses",
-      "filterNotifiedPlaceholder": "Notificado",
-      "filterNotifiedAll": "Qualquer",
-      "filterNotifiedTrue": "Notificado",
-      "filterNotifiedFalse": "Pendente",
-      "tableColMember": "Membro",
-      "tableColSection": "Seção",
-      "tableColClubType": "Tipo de clube",
-      "tableColClub": "Clube",
-      "tableColLocalField": "Campo local",
-      "tableColPeriod": "Período",
-      "tableColPoints": "Pontos",
-      "tableColNotified": "Notificado",
-      "tableColActions": "Ações",
-      "badgeNotified": "Notificado",
-      "badgePending": "Pendente",
-      "emptyTitle": "Sem ganhadores para os filtros selecionados.",
-      "emptyHint": "Ajuste os filtros para ver resultados.",
-      "paginationTotal": "{total, plural, =0 {Sem resultados} one {# ganhador no total} other {# ganhadores no total}}",
-      "paginationPage": "Página {page} de {totalPages}",
-      "paginationPrev": "Anterior",
-      "paginationNext": "Próximo",
-      "reevaluateButton": "Reavaliar"
-    }
-  },
-  "reports": {
-    "toasts": {
-      "manual_data_saved": "Dados manuais salvos.",
-      "report_generated": "Relatório gerado. Os dados foram congelados.",
-      "report_generating": "Gerando relatório…",
-      "report_regenerating": "Regenerando relatório…",
-      "report_regenerated": "Relatório regenerado. O PDF foi atualizado.",
-      "data_updated": "Dados atualizados."
-    },
-    "errors": {
-      "save_manual_data": "Erro ao salvar os dados manuais.",
-      "generate_report": "Erro ao gerar o relatório.",
-      "job_timeout": "O relatório ainda está sendo processado. Recarregue a página em instantes para ver o resultado.",
-      "send_report": "Erro ao enviar o relatório.",
-      "load_reports": "Erro ao carregar os relatórios.",
-      "create_report": "Erro ao criar o relatório.",
-      "no_active_enrollment": "Nenhuma matrícula ativa foi encontrada para o seu usuário.",
-      "no_role_access": "Seu perfil não tem acesso ao módulo de relatórios mensais.",
-      "unknown": "Não foi possível determinar sua matrícula ativa. Tente novamente."
-    },
-    "months": {
-      "1": "Janeiro",
-      "2": "Fevereiro",
-      "3": "Março",
-      "4": "Abril",
-      "5": "Maio",
-      "6": "Junho",
-      "7": "Julho",
-      "8": "Agosto",
-      "9": "Setembro",
-      "10": "Outubro",
-      "11": "Novembro",
-      "12": "Dezembro"
-    },
-    "status": {
-      "draft": "Rascunho",
-      "generated": "Gerado",
-      "submitted": "Enviado"
-    },
-    "list": {
-      "filters": "Filtros:",
-      "yearPlaceholder": "Ano",
-      "allYears": "Todos os anos",
-      "statusPlaceholder": "Status",
-      "allStatuses": "Todos os status",
-      "refresh": "Atualizar",
-      "newReport": "Novo relatório",
-      "tableHeaderMonth": "Mês",
-      "tableHeaderYear": "Ano",
-      "tableHeaderStatus": "Status",
-      "tableHeaderGenerated": "Gerado",
-      "tableHeaderSubmitted": "Enviado",
-      "tableHeaderActions": "Ações",
-      "emptyTitle": "Sem relatórios",
-      "emptyDescription": "Nenhum relatório mensal encontrado para os filtros selecionados.",
-      "actionView": "Ver",
-      "actionEdit": "Editar",
-      "actionGenerate": "Gerar",
-      "actionSend": "Enviar",
-      "actionPdf": "PDF",
-      "ariaListLabel": "Lista de relatórios",
-      "ariaViewReport": "Ver relatório",
-      "ariaEditReport": "Editar relatório",
-      "toastCreated": "Relatório para {month} {year} criado/aberto.",
-      "toastGenerated": "Relatório de {month} {year} gerado."
-    },
-    "detail": {
-      "labelStatus": "Status:",
-      "labelPeriod": "Período:",
-      "labelGenerated": "Gerado:",
-      "labelSubmitted": "Enviado:",
-      "actionRegenerate": "Re-gerar",
-      "actionGenerate": "Gerar relatório",
-      "actionDownloadPdf": "Baixar PDF",
-      "actionViewPdf": "Ver PDF",
-      "tabAutoData": "Dados automáticos",
-      "tabManualData": "Dados manuais",
-      "tabSnapshot": "Instantâneo",
-      "noAutoData": "Não há dados disponíveis para este período.",
-      "autoDataDescription": "Dados calculados automaticamente pelo sistema.",
-      "autoDataLiveTitle": "Dados do período (ao vivo)",
-      "autoDataSnapshotTitle": "Dados congelados (instantâneo ao gerar)",
-      "fieldTotalMembers": "Total de membros",
-      "fieldActiveMembers": "Membros ativos",
-      "fieldActivities": "Atividades",
-      "fieldHonorsEarned": "Especialidades obtidas",
-      "fieldClassesCompleted": "Classes concluídas",
-      "fieldAttendanceRate": "Presença média",
-      "fieldHonorsStarted": "Especialidades iniciadas",
-      "fieldHonorsCompleted": "Especialidades concluídas",
-      "fieldIncome": "Receitas do mês",
-      "fieldExpenses": "Despesas do mês",
-      "fieldBalance": "Saldo do mês",
-      "fieldTotalBalance": "Saldo total",
-      "fieldTransactions": "Transações",
-      "fieldMeetingDays": "Dias de reunião",
-      "sectionDirectiva": "Diretoria",
-      "sectionActivities": "Atividades do mês",
-      "sectionHonors": "Especialidades do mês",
-      "honorValidated": "Validada",
-      "honorPending": "Pendente"
-    },
-    "manualData": {
-      "sectionAdmin": "Administração",
-      "sectionAdminDescription": "Reuniões e eventos administrativos do mês.",
-      "fieldWeeklyMeetings": "Reuniões semanais",
-      "fieldLeadershipMeetings": "Reuniões de liderança",
-      "fieldParentMeetings": "Reuniões de pais",
-      "fieldSpecialEvents": "Eventos especiais",
-      "fieldAdminNotes": "Notas administrativas",
-      "sectionMissionary": "Atividade Missionária",
-      "sectionMissionaryDescription": "Estudos bíblicos, almas e atividades de missão.",
-      "fieldBibleStudies": "Estudos bíblicos",
-      "fieldSoulsWon": "Almas ganhas",
-      "fieldCommunityEvents": "Eventos comunitários",
-      "fieldMissionaryTrips": "Viagens missionárias",
-      "fieldMissionaryNotes": "Notas missionárias",
-      "sectionService": "Serviço",
-      "sectionServiceDescription": "Horas de serviço, projetos e voluntários.",
-      "fieldServiceHours": "Horas de serviço",
-      "fieldServiceProjects": "Projetos de serviço",
-      "fieldVolunteers": "Voluntários",
-      "fieldServiceNotes": "Notas de serviço",
-      "sectionGeneral": "Observações Gerais",
-      "sectionGeneralDescription": "Desafios, conquistas e pedidos de oração do mês.",
-      "fieldChallenges": "Desafios",
-      "fieldHighlights": "Destaques do mês",
-      "fieldPrayerRequests": "Pedidos de oração",
-      "saveButton": "Salvar dados manuais"
-    },
-    "page": {
-      "title": "Relatórios Mensais",
-      "description": "Gestão dos relatórios mensais de atividades do clube.",
-      "print_preview": "Pré-visualização para impressão",
-      "empty_no_active_enrollment_title": "Sem matrícula ativa",
-      "go_to_supervision": "Ver supervisão territorial",
-      "empty_no_active_enrollment_description": "Nenhuma matrícula ativa foi encontrada para o seu usuário."
-    },
-    "pageDetail": {
-      "description": "Visualize e edite os dados do relatório mensal.",
-      "back_link": "Voltar aos relatórios"
-    },
-    "supervision": {
-      "page_title": "Supervisão de Relatórios",
-      "page_description": "Visão consolidada dos relatórios mensais de todos os clubes.",
-      "breadcrumb_reports": "Relatórios",
-      "breadcrumb_supervision": "Supervisão",
-      "empty_no_catalogs_title": "Sem catálogos disponíveis",
-      "empty_no_catalogs_description": "Não foi possível carregar os tipos de clube para os filtros.",
-      "error_load_reports": "Não foi possível carregar os relatórios. Verifique a conexão com o servidor."
-    },
-    "supervisionClient": {
-      "filterDivisionPlaceholder": "Divisão",
-      "filterDivisionAll": "Todas as divisões",
-      "filterUnionPlaceholder": "União",
-      "filterUnionAll": "Todas as uniões",
-      "filterClubTypePlaceholder": "Tipo de clube",
-      "filterClubTypeAll": "Todos os tipos",
-      "filterLocalFieldPlaceholder": "Campo local",
-      "filterLocalFieldAll": "Todos os campos",
-      "filterYearPlaceholder": "Ano",
-      "filterMonthPlaceholder": "Mês",
-      "filterMonthAll": "Todos os meses",
-      "filterStatusPlaceholder": "Estado",
-      "filterStatusAll": "Todos os estados",
-      "months": {
-        "1": "Janeiro",
-        "2": "Fevereiro",
-        "3": "Março",
-        "4": "Abril",
-        "5": "Maio",
-        "6": "Junho",
-        "7": "Julho",
-        "8": "Agosto",
-        "9": "Setembro",
-        "10": "Outubro",
-        "11": "Novembro",
-        "12": "Dezembro"
-      },
-      "statusOptions": {
-        "draft": "Rascunho",
-        "generated": "Gerado",
-        "submitted": "Enviado"
-      },
-      "tableColClub": "Clube",
-      "tableColType": "Tipo",
-      "tableColLocalField": "Campo local",
-      "tableColPeriod": "Período",
-      "tableColStatus": "Estado",
-      "tableColGenerated": "Gerado",
-      "tableColSubmitted": "Enviado",
-      "tableColActions": "Ações",
-      "memberCount": "({count} membros)",
-      "emptyTitle": "Nenhum relatório encontrado",
-      "emptyHint": "Ajuste os filtros para ver resultados.",
-      "paginationTotal": "{total, plural, =0 {Sem resultados} one {# relatório no total} other {# relatórios no total}}",
-      "paginationPage": "Página {page} de {totalPages}",
-      "paginationPrev": "Anterior",
-      "paginationNext": "Próximo",
-      "actionView": "Ver",
-      "actionPdf": "PDF"
-    }
-  },
   "requests": {
     "errors": {
       "unexpected": "Ocorreu um erro inesperado",
@@ -10736,54 +10310,222 @@
     }
   },
   "year_end": {
-    "toasts": {
-      "year_closed": "Ano eclesiástico encerrado"
-    },
-    "errors": {
-      "preview_failed": "Não foi possível obter a pré-visualização.",
-      "close_year_failed": "Não foi possível encerrar o ano eclesiástico."
-    },
     "page": {
-      "title": "Encerramento do ano",
-      "description": "Encerre o ano eclesiástico ativo para arquivar inscrições, pastas e relatórios.",
-      "empty_no_years_title": "Sem anos eclesiásticos",
-      "empty_no_years_description": "Não há anos eclesiásticos cadastrados no sistema.",
-      "error_load_years": "Não foi possível carregar os anos eclesiásticos.",
-      "noActiveYearTitle": "Não há ano ativo",
-      "noActiveYearDescription": "Só é possível encerrar o ano eclesiástico ativo, e agora não há nenhum."
+      "title": "Encerramento do ano"
     },
-    "client": {
-      "cardTitle": "Ano ativo: {year}",
-      "cardDescription": "Revise o impacto antes de confirmar. Só é possível encerrar o ano ativo.",
-      "previewButton": "Pré-visualizar",
-      "previewLoading": "Carregando…",
-      "confirmCloseButton": "Confirmar encerramento",
-      "confirmCloseLoading": "Encerrando…"
+    "header": {
+      "context": "Ano eclesiástico {year} · {start} – {end}",
+      "today": "Hoje {date}",
+      "backToCurrent": "Voltar ao ano em curso"
     },
-    "preview": {
-      "title": "Impacto do encerramento",
-      "description": "Isto acontecerá ao encerrar {year}.",
-      "impactEnrollmentsLabel": "Inscrições",
-      "impactEnrollmentsDescription": "Serão marcadas como encerradas",
-      "impactFoldersLabel": "Pastas",
-      "impactFoldersDescription": "Serão arquivadas",
-      "impactReportsLabel": "Relatórios mensais",
-      "impactReportsDescription": "Os rascunhos serão gerados e congelados",
-      "clubsTitle": "Inscrições que serão encerradas",
-      "irreversible": "Esta ação é irreversível. Os registros do ano ficarão encerrados e não poderão ser editados.",
-      "closeButton": "Encerrar ano"
+    "empty": {
+      "noYearTitle": "Não há anos eclesiásticos",
+      "noYearText": "Crie o ano em Catálogos › Anos eclesiásticos: o encerramento é calculado com as datas de início e fim.",
+      "noAccessTitle": "Você não tem acesso ao encerramento do ano",
+      "noAccessText": "Só a administração o consulta. Se precisar, peça a permissão a um administrador.",
+      "yearNotFoundTitle": "Esse ano eclesiástico não existe",
+      "yearNotFoundText": "Pode ter sido excluído dos Catálogos. Volte ao ano em curso.",
+      "loadError": "Não foi possível carregar o encerramento do ano."
     },
-    "confirm": {
-      "title": "Encerrar o ano {year}?",
-      "description": "{enrollments, plural, one {# inscrição será encerrada} other {# inscrições serão encerradas}}, {folders, plural, one {# pasta arquivada} other {# pastas arquivadas}} e {reports, plural, one {# relatório gerado} other {# relatórios gerados}}. Esta ação é irreversível.",
-      "cancel": "Cancelar"
+    "field": {
+      "title": "Ano eclesiástico",
+      "scope": "Alcance: {clubs, plural, one {# clube} other {# clubes}} em {fields, plural, one {# campo local} other {# campos locais}} de {unions, plural, one {# união} other {# uniões}}",
+      "openLead": "{year} ativo",
+      "openText": "encerra sozinho em {date} às {time} · {left}",
+      "daysLeft": "{count, plural, one {falta # dia} other {faltam # dias}}",
+      "lastDay": "hoje é o último dia",
+      "openLine": "Ao terminar esse dia, o sistema encerra o ano de todo o sistema sem que ninguém aperte nada: abaixo, o que fará e em que ordem. Não há reabertura.",
+      "openStart": "O processo começa em {date} às {time}, horário do centro do México.",
+      "nextLine": "<b>{year}</b> será ativado sozinho em {date}.",
+      "computedAt": "Números calculados em {date}, {time}",
+      "closingLead": "{year} encerrando",
+      "closingTextRunning": "o sistema começou em {date}, {time}",
+      "closingTextWaiting": "terminou em {date}; o sistema o encerra na próxima execução",
+      "closingLine": "O encerramento continua em andamento: abaixo, o registro de cada etapa. O que falhar é repetido sozinho.",
+      "closingLineWaiting": "O processo diário ainda não rodou para este ano. Não é preciso fazer nada: o encerramento começa sozinho.",
+      "closedLead": "{year} encerrado",
+      "closedTextSystem": "em {date}, {time}, pelo sistema",
+      "closedText": "em {date}, {time}",
+      "closedNext": "<b>{year}</b> ativo desde {date}: o sistema o ativou sozinho.",
+      "closedNextPending": "<b>{year}</b> ainda não está ativo: é ativado assim que o encerramento terminar.",
+      "closedNoNext": "Nenhum ano ativo: o ano que começa em {date} ainda não existe. Crie-o em Catálogos › Anos eclesiásticos e ele é ativado sozinho.",
+      "closedClean": "As {count} etapas terminaram sem falhas nem novas tentativas. Nada do ano pode ser modificado.",
+      "closedIssues": "As etapas terminaram com {failures, plural, =0 {nenhuma falha pendente} one {# falha pendente} other {# falhas pendentes}} e {retries, plural, =0 {sem novas tentativas} one {# nova tentativa} other {# novas tentativas}}. Nada do ano pode ser modificado.",
+      "noReopen": "O encerramento não tem reabertura"
     },
-    "result": {
-      "title": "Ano eclesiástico encerrado",
-      "enrollments": "Inscrições encerradas",
-      "folders": "Pastas arquivadas",
-      "reports": "Relatórios gerados",
-      "investiture": "Solicitações de investidura encerradas"
+    "noNext": {
+      "title": "Ainda não existe o ano que começa em {date}",
+      "text": "Crie-o em Catálogos › Anos eclesiásticos. O encerramento acontece mesmo assim; só a ativação espera até que exista.",
+      "action": "Ir para Anos eclesiásticos"
+    },
+    "plan": {
+      "title": "O que o sistema fará ao encerrar",
+      "noSections": "Não há seções inscritas neste ano: o encerramento não tem relatórios nem inscrições para fechar.",
+      "mom": {
+        "title": "Membro do mês de {month}",
+        "text": "seções: o sistema o avalia primeiro, com os pontos que as unidades registrarem até {date}."
+      },
+      "reports": {
+        "title": "Relatórios",
+        "text": "relatórios de {month} são gerados e entregues, de todas as inscrições ativas: também os que ninguém abriu. Depois o anual e o trimestral são congelados.",
+        "withData": "Com dados do clube",
+        "withoutData": "Sem dados do clube",
+        "notOpened": "O sistema os cria: ninguém os abriu",
+        "annual": "Anual {year} congelado",
+        "quarter": "Trimestral T{quarter} congelado",
+        "late": "Meses anteriores que continuam atrasados"
+      },
+      "finance": {
+        "title": "Finanças",
+        "text": "clubes: o período financeiro de {month} é fechado."
+      },
+      "enrollments": {
+        "title": "Inscrições",
+        "text": "são todas fechadas, também as pendentes de revisão. Para {next} cada seção se inscreve de novo.",
+        "textNoNext": "são todas fechadas, também as pendentes de revisão. No ano seguinte cada seção se inscreve de novo.",
+        "active": "Ativas",
+        "pending": "Pendentes de revisão"
+      },
+      "folders": {
+        "title": "Pastas",
+        "text": "são arquivadas como estiverem. As que não foram avaliadas não poderão mais ser avaliadas.",
+        "evaluated": "Avaliadas ou não enviadas",
+        "unevaluated": "Sem avaliar"
+      },
+      "investitures": {
+        "title": "Solicitações de investidura",
+        "text": "são fechadas como «ano encerrado» e precisam ser pedidas de novo em {next}.",
+        "textNoNext": "são fechadas como «ano encerrado» e precisam ser pedidas de novo no ano seguinte."
+      },
+      "others": {
+        "title": "Outros pendentes do ano",
+        "text": "Fecham com o ano: nada fica aberto para o seguinte.",
+        "membership": "Solicitações de membresia sem resposta",
+        "classValidations": "Validações de classe em revisão: voltam a «Em andamento»",
+        "insurance": "Comprovantes de seguro sem revisar: a ordem é cancelada",
+        "successions": "Sucessões de diretor não cumpridas: são canceladas"
+      },
+      "next": {
+        "title": "Ano {year}",
+        "text": "No final, o sistema ativa <b>{year}</b>: fica ativo a partir de {date}.",
+        "missingTitle": "Ano que começa em {date}",
+        "missingText": "Ainda não existe: o encerramento acontece mesmo assim e a ativação espera até que alguém o crie."
+      }
+    },
+    "breakdown": {
+      "toggle": "Por território",
+      "unions": "{count, plural, one {# união} other {# uniões}}",
+      "anchor": "Sua âncora",
+      "created": "{count, plural, one {# é criado} other {# são criados}}"
+    },
+    "blockers": {
+      "title": "Convém resolver antes",
+      "meta": "{left} · não impede o encerramento",
+      "empty": "Nada pendente: todas as seções têm {month} aberto e não há pastas nem solicitações para resolver.",
+      "not_opened": {
+        "title": "{count, plural, one {# seção não abriu} other {# seções não abriram}} o relatório de {month}",
+        "text": "Ao encerrar o ano, o sistema o cria e o entrega sem dados do clube. Se a diretoria registrar antes, é entregue com seus dados."
+      },
+      "late": {
+        "title": "{count, plural, one {# relatório atrasado} other {# relatórios atrasados}} de meses anteriores",
+        "text": "O encerramento entrega os rascunhos que existirem; os meses que ninguém abriu continuam como «Atrasado»."
+      },
+      "no_data": {
+        "title": "{count, plural, one {# rascunho de {month}} other {# rascunhos de {month}}} sem dados do clube",
+        "text": "Se ninguém registrar nada, são entregues sem dados do clube ao encerrar."
+      },
+      "folders": {
+        "title": "{count, plural, one {# pasta anual sem avaliar} other {# pastas anuais sem avaliar}}",
+        "text": "São arquivadas como estão em {date}; depois não podem mais ser avaliadas."
+      },
+      "investitures": {
+        "title": "{count, plural, one {# solicitação de investidura aberta} other {# solicitações de investidura abertas}}",
+        "text": "São fechadas como «ano encerrado» e precisam ser pedidas de novo no ano seguinte."
+      },
+      "enrollments": {
+        "title": "{count, plural, one {# inscrição pendente de revisão} other {# inscrições pendentes de revisão}}",
+        "text": "Fecham com o ano e seus relatórios ficam «Encerrado sem entregar»: não contam no cumprimento."
+      },
+      "links": {
+        "reports": "Ver em Relatórios",
+        "folders": "Ver pastas",
+        "investitures": "Ver solicitações",
+        "enrollments": "Ver registros anuais"
+      }
+    },
+    "receipt": {
+      "title": "Registro do encerramento",
+      "clean": "Sem falhas nem novas tentativas",
+      "issues": "{failures, plural, =0 {Sem falhas} one {# falha} other {# falhas}} · {retries, plural, =0 {sem novas tentativas} one {# nova tentativa} other {# novas tentativas}}",
+      "status": {
+        "done": "Feito",
+        "pending": "Pendente",
+        "failed": "Com falhas"
+      },
+      "waiting": "Aguardando",
+      "attempts": "{count, plural, one {# tentativa} other {# tentativas}}",
+      "finishedAt": "terminou em {date}, {time}",
+      "failuresToggle": "{count, plural, one {Ver # falha} other {Ver # falhas}}",
+      "moreFailures": "e mais {count}",
+      "steps": {
+        "member_of_month": {
+          "title": "Membro do mês de {month}",
+          "sub": "Avaliado em {evaluated, plural, one {# seção} other {# seções}}; {winners, plural, one {# com vencedor} other {# com vencedor}}"
+        },
+        "monthly_reports": {
+          "title": "{delivered, plural, one {# relatório mensal entregue} other {# relatórios mensais entregues}}",
+          "sub": "{created, plural, one {# criado pelo sistema} other {# criados pelo sistema}}; {undelivered, plural, one {# encerrado sem entregar} other {# encerrados sem entregar}}"
+        },
+        "periodic_reports": {
+          "title": "Anual {year} e trimestrais congelados",
+          "sub": "{annual, plural, one {# relatório anual} other {# relatórios anuais}} e {quarterly, plural, one {# trimestral} other {# trimestrais}}"
+        },
+        "finance_period": {
+          "title": "Período financeiro de {month} fechado",
+          "sub": "Em {closed, plural, one {# clube} other {# clubes}}{already, plural, =0 {} one {; # já estava fechado} other {; # já estavam fechados}}"
+        },
+        "commit": {
+          "title": "{enrollments, plural, one {# inscrição fechada} other {# inscrições fechadas}}",
+          "sub": "{folders, plural, one {# pasta arquivada} other {# pastas arquivadas}}; {investitures, plural, one {# solicitação de investidura fechada} other {# solicitações de investidura fechadas}} como «ano encerrado»"
+        },
+        "notices": {
+          "title": "Avisos às diretorias e à administração",
+          "sub": "{sent, plural, one {# aviso enviado} other {# avisos enviados}}"
+        }
+      },
+      "nextActive": {
+        "title": "{year} ativo",
+        "sub": "Desde {date}"
+      },
+      "nextPending": {
+        "title": "{year} sem ativar",
+        "sub": "É ativado assim que o encerramento terminar."
+      },
+      "nextWaiting": {
+        "title": "Ano seguinte sem ativar",
+        "sub": "Não existe o ano que começa em {date}: é ativado sozinho assim que for criado em Catálogos › Anos eclesiásticos."
+      }
+    },
+    "leftover": {
+      "title": "Ficou sem entregar",
+      "item": "{count, plural, one {# relatório atrasado} other {# relatórios atrasados}}",
+      "text": "O encerramento não os entrega e continuam como «Atrasado» em Relatórios."
+    },
+    "history": {
+      "title": "Encerramentos anteriores",
+      "count": "{count, plural, one {# ano} other {# anos}}",
+      "empty": "Ainda não há encerramentos anteriores.",
+      "loadError": "Não foi possível carregar os encerramentos anteriores.",
+      "bySystem": "encerrado em {date} pelo sistema",
+      "byUser": "encerrado em {date}",
+      "notFinished": "não terminado",
+      "totals": "{enrollments, plural, one {# inscrição} other {# inscrições}}, {folders, plural, one {# pasta} other {# pastas}}, {delivered, plural, one {# relatório entregue} other {# relatórios entregues}}{undelivered, plural, =0 {} other {, # sem entregar}}",
+      "status": {
+        "running": "Em andamento",
+        "failed": "Com falhas"
+      },
+      "open": "Ver registro de {year}",
+      "current": "Na tela"
     }
   },
   "inventory": {
@@ -15075,282 +14817,6 @@
       "generic": "Não foi possível concluir a ação. Tente novamente."
     }
   },
-  "periodicReports": {
-    "common": {
-      "breadcrumbReports": "Relatórios",
-      "unknownClub": "Clube sem nome",
-      "notCalculated": "Sem cálculo",
-      "finalizedBy": "por {name}",
-      "yes": "Sim",
-      "no": "Não",
-      "status": {
-        "draft": "Em andamento",
-        "finalized": "Encerrado"
-      },
-      "labels": {
-        "club": "Clube",
-        "period": "Período",
-        "status": "Status",
-        "calculated": "Calculado",
-        "finalized": "Encerrado em"
-      },
-      "sections": {
-        "computed": "Dados calculados",
-        "monthly": "Dados dos relatórios mensais"
-      },
-      "computed": {
-        "summaryTitle": "Resumo do período",
-        "summaryDescription": "Números calculados pelo sistema a partir dos relatórios mensais enviados pelo clube.",
-        "members": "Membros",
-        "activities": "Atividades",
-        "honorsStarted": "Especialidades iniciadas",
-        "honorsCompleted": "Especialidades concluídas",
-        "financesTitle": "Finanças",
-        "income": "Receitas",
-        "expenses": "Despesas",
-        "balance": "Resultado do período",
-        "transactions": "Lançamentos",
-        "directiva": "Diretoria",
-        "directivaEmpty": "O clube não tem diretoria registrada neste período.",
-        "empty": "Este relatório ainda não tem dados calculados.",
-        "totalBalance": "Saldo acumulado"
-      },
-      "actions": {
-        "regenerate": "Recalcular",
-        "downloadPdf": "Baixar PDF",
-        "view": "Ver",
-        "more": "Mais ações do relatório",
-        "regenerateNow": "Recalcular agora…"
-      },
-      "toasts": {
-        "regenerated": "Dados recalculados."
-      },
-      "errors": {
-        "regenerate": "Não foi possível recalcular o relatório.",
-        "download": "Não foi possível baixar o PDF.",
-        "load": "Não foi possível carregar os relatórios. Tente novamente."
-      },
-      "generate": {
-        "trigger": "Gerar relatório",
-        "club": "Clube",
-        "clubPlaceholder": "Selecione um clube",
-        "clubRequired": "Selecione um clube.",
-        "cancel": "Cancelar",
-        "submit": "Gerar",
-        "section": "Seção",
-        "sectionPlaceholder": "Selecione uma seção",
-        "sectionRequired": "Selecione uma seção."
-      },
-      "filters": {
-        "title": "Filtros",
-        "club": "Clube",
-        "clubAll": "Todos os clubes",
-        "section": "Seção",
-        "sectionAll": "Todas as seções",
-        "status": "Status",
-        "statusAll": "Todos os status"
-      },
-      "columns": {
-        "club": "Clube",
-        "status": "Status",
-        "calculated": "Calculado",
-        "finalized": "Encerrado",
-        "section": "Seção"
-      },
-      "empty": {
-        "filteredTitle": "Sem resultados",
-        "filteredDescription": "Nenhum relatório corresponde aos filtros. Ajuste-os para ver mais."
-      },
-      "closedNotice": "Relatório encerrado: os dados ficaram congelados e não mudam mais.",
-      "draftNotice": "Relatório em andamento: os dados são atualizados com os relatórios mensais enviados até 15 dias depois do fim do período.",
-      "regenerateConfirm": {
-        "title": "Recalcular este relatório encerrado?",
-        "description": "Você vai recalcular o relatório de {report}. Os dados serão reescritos com os relatórios mensais enviados hoje, mesmo com o relatório encerrado. O status não muda.",
-        "cancel": "Cancelar",
-        "confirm": "Recalcular relatório"
-      },
-      "monthly": {
-        "basedOn": "Com base em {count, plural, one {# mês com relatório mensal enviado} other {# meses com relatório mensal enviado}}",
-        "noneSubmitted": "O clube não enviou nenhum relatório mensal neste período, por isso estes dados aparecem vazios.",
-        "noText": "Sem resposta"
-      }
-    },
-    "quarterly": {
-      "page": {
-        "title": "Relatórios trimestrais",
-        "description": "Consulte os relatórios trimestrais dos clubes, calculados a partir dos relatórios mensais enviados."
-      },
-      "detail": {
-        "title": "Relatório trimestral · {period}",
-        "metaTitle": "Relatório trimestral"
-      },
-      "period": "Trimestre {quarter} de {year}",
-      "quarterOption": "Trimestre {quarter}",
-      "filters": {
-        "year": "Ano",
-        "yearAll": "Todos os anos",
-        "quarter": "Trimestre",
-        "quarterAll": "Todos os trimestres"
-      },
-      "columns": {
-        "period": "Período"
-      },
-      "empty": {
-        "title": "Ainda não há relatórios trimestrais",
-        "description": "Gere o primeiro com o botão Gerar relatório."
-      },
-      "generate": {
-        "title": "Gerar relatório trimestral",
-        "description": "Escolha o clube, a seção e o trimestre. Se o relatório já existir, ele abre sem alterações.",
-        "year": "Ano",
-        "quarter": "Trimestre",
-        "success": "Relatório trimestral pronto.",
-        "error": "Não foi possível gerar o relatório trimestral."
-      },
-      "monthly": {
-        "sectionMeetings": "Reuniões e presença",
-        "sectionMissionary": "Missão e eventos",
-        "sectionNarrative": "Descrições",
-        "planningMeetings": "Reuniões de planejamento",
-        "parentMeetings": "Reuniões de pais",
-        "youthCouncilAttendance": "Presença no conselho de jovens",
-        "churchBoardAttendance": "Presença na comissão da igreja",
-        "soulTarget": "Meta de almas",
-        "baptizedThisQuarter": "Batizados no trimestre",
-        "camporeesAttended": "Camporis frequentados",
-        "clubParticipation": "Participação do clube",
-        "communityService": "Serviço à comunidade",
-        "certificatesDelivered": "Certificados foram entregues"
-      }
-    },
-    "annual": {
-      "page": {
-        "title": "Relatórios anuais",
-        "description": "Consulte os relatórios anuais dos clubes por ano eclesiástico, calculados a partir dos relatórios mensais enviados."
-      },
-      "detail": {
-        "title": "Relatório anual · {period}",
-        "metaTitle": "Relatório anual"
-      },
-      "labels": {
-        "ecclesiasticalYear": "Ano eclesiástico"
-      },
-      "filters": {
-        "year": "Ano eclesiástico",
-        "yearAll": "Todos os anos"
-      },
-      "columns": {
-        "period": "Ano eclesiástico"
-      },
-      "empty": {
-        "title": "Ainda não há relatórios anuais",
-        "description": "Gere o primeiro com o botão Gerar relatório."
-      },
-      "generate": {
-        "title": "Gerar relatório anual",
-        "description": "Escolha o clube, a seção e o ano eclesiástico. Se o relatório já existir, ele abre sem alterações.",
-        "year": "Ano eclesiástico",
-        "yearRequired": "Selecione um ano eclesiástico.",
-        "success": "Relatório anual pronto.",
-        "error": "Não foi possível gerar o relatório anual."
-      },
-      "computed": {
-        "monthsReported": "Meses informados",
-        "topAchievers": "Maiores conquistas",
-        "topAchieversEmpty": "Nenhum membro de destaque neste ano.",
-        "honorsCount": "{count, plural, one {# especialidade} other {# especialidades}}"
-      },
-      "monthly": {
-        "sectionMeetings": "Reuniões e eventos",
-        "sectionMissionary": "Missão e investiduras",
-        "sectionNarrative": "Descrições",
-        "planningMeetings": "Reuniões de planejamento",
-        "parentMeetings": "Reuniões de pais",
-        "camporeesAttended": "Camporis frequentados",
-        "baptizedThisYear": "Batizados no ano",
-        "totalBaptized": "Total de batizados acumulado",
-        "allInvestituresCompleted": "Todas as investiduras foram realizadas",
-        "achievements": "Conquistas anuais do clube",
-        "communityService": "Serviço à comunidade"
-      }
-    },
-    "document": {
-      "periodRange": "{start} a {end} de {year}",
-      "periodRangeYears": "{start} de {startYear} a {end} de {endYear}",
-      "quarterlyTitle": "Trimestral T{quarter} {year}",
-      "annualTitle": "Anual {period}",
-      "quarterlyCrumb": "T{quarter} {year}",
-      "clubReports": "Relatórios",
-      "month": {
-        "label": "Relatórios mensais do período",
-        "sent": "Enviado",
-        "missing": "Não enviado",
-        "running": "Mês em curso",
-        "future": "Por vir",
-        "notApplicable": "Não se aplica"
-      },
-      "finding": {
-        "label": "Estado do relatório",
-        "closedTitle": "Fechado em {date}",
-        "closedText": "Calculado com {sent} de {total} relatórios mensais. Seus números não mudam mais.",
-        "missingTitle": "{count, plural, one {Falta o relatório mensal de {months}} other {Faltam os relatórios mensais de {months}}}",
-        "missingManyTitle": "Faltam {count} relatórios mensais do período",
-        "missingText": "Está com {sent} de {due} meses transcorridos. É recalculado todos os dias e fecha sozinho ao fim do prazo de entrega.",
-        "openTitle": "Está com {sent} de {total} relatórios mensais",
-        "openText": "É recalculado todos os dias e fecha sozinho ao fim do prazo de entrega.",
-        "calculatedAt": "Calculado em {date}"
-      },
-      "kpi": {
-        "label": "Números do período",
-        "members": "Membros",
-        "activities": "Atividades",
-        "baptized": "Batizados · alvo",
-        "baptizedYear": "Batizados do ano",
-        "ofTarget": "de {target}",
-        "honors": "Especialidades concluídas",
-        "ofStarted": "de {count} iniciadas",
-        "result": "Resultado do período"
-      },
-      "finances": {
-        "title": "Finanças",
-        "income": "Receitas",
-        "expenses": "Despesas",
-        "result": "Resultado do período",
-        "totalBalance": "Saldo acumulado no fechamento",
-        "transactions": "Movimentos registrados",
-        "openingBalance": "Saldo no início do período",
-        "sectionOnly": "Só movimentos de {name}"
-      },
-      "meetings": {
-        "title": "Reuniões e participação",
-        "planning": "Reuniões de planejamento",
-        "parents": "Reuniões com pais",
-        "youthCouncil": "Presenças no conselho jovem",
-        "churchBoard": "Presenças na junta da igreja",
-        "camporees": "Camporis",
-        "certificates": "Certificados entregues",
-        "totalBaptized": "Batizados na história do clube"
-      },
-      "directiva": {
-        "title": "Diretoria",
-        "hint": "No fechamento"
-      },
-      "top": {
-        "title": "Mais especialidades concluídas",
-        "hint": "No ano"
-      },
-      "narrative": {
-        "title": "O que a seção contou",
-        "hint": "Tirado de cada relatório mensal",
-        "hintShort": "De cada relatório mensal",
-        "empty": "Nenhum relatório mensal do período traz texto.",
-        "churchParticipation": "Participação na igreja",
-        "communityService": "Serviço à comunidade",
-        "achievements": "Conquistas do ano"
-      },
-      "sectionSwitchLabel": "Seção do relatório"
-    }
-  },
   "service_credentials": {
     "page": {
       "title": "Comprovantes de aconselhamento",
@@ -15682,6 +15148,495 @@
       "dateInvalid": "A data de vigência não é válida.",
       "forbidden": "Seu papel não pode alterar requisitos.",
       "generic": "Não foi possível salvar o requisito. Tente novamente."
+    }
+  },
+  "reportsBoard": {
+    "title": "Relatórios",
+    "metaTitle": {
+      "monthly": "Relatórios mensais",
+      "quarterly": "Relatórios trimestrais",
+      "annual": "Relatórios anuais"
+    },
+    "crumbs": {
+      "nav": "Território",
+      "all": "Todo o sistema"
+    },
+    "kinds": {
+      "label": "Tipo de relatório",
+      "monthly": "Mês",
+      "quarterly": "Trimestre",
+      "annual": "Ano"
+    },
+    "kindName": {
+      "monthly": "Relatório mensal",
+      "quarterly": "Relatório trimestral",
+      "annual": "Relatório anual"
+    },
+    "period": {
+      "label": "Período",
+      "prev": {
+        "monthly": "Mês anterior",
+        "quarterly": "Trimestre anterior",
+        "annual": "Ano anterior"
+      },
+      "next": {
+        "monthly": "Próximo mês",
+        "quarterly": "Próximo trimestre",
+        "annual": "Próximo ano"
+      },
+      "annualLabel": "Ano {span}",
+      "monthlyCapture": "Em preenchimento · corte em {date}",
+      "monthlyCaptureYearEnd": "Em preenchimento · entregue no fechamento do ano, em {date}",
+      "monthlyDelivered": "Entregue no corte de {date}",
+      "monthlyDeliveredYearEnd": "Entregue no fechamento do ano",
+      "periodicClosed": "Fechado",
+      "periodicRunning": "Em andamento · {done} de {total} meses"
+    },
+    "context": {
+      "coordinator": "{sections, plural, one {# seção atribuída} other {# seções atribuídas}}",
+      "club": "{sections, plural, one {# seção} other {# seções}}",
+      "territory": "{clubs, plural, one {# clube} other {# clubes}} · {sections, plural, one {# seção} other {# seções}}"
+    },
+    "levels": {
+      "plural": {
+        "division": "Divisões",
+        "union": "Uniões",
+        "local_field": "Campos locais",
+        "club": "Clubes",
+        "section": "Seções"
+      },
+      "singular": {
+        "division": "Divisão",
+        "union": "União",
+        "local_field": "Campo local",
+        "club": "Clube",
+        "section": "Seção"
+      }
+    },
+    "parts": {
+      "captured": "Com dados do clube",
+      "draftEmpty": "Rascunho vazio",
+      "notOpened": "Não aberto",
+      "late": "Atrasado",
+      "deliveredWithData": "Entregue",
+      "deliveredEmpty": "Entregue sem dados do clube",
+      "capture": "Em preenchimento",
+      "complete": "Com todos os meses",
+      "incomplete": "Com meses atrasados"
+    },
+    "field": {
+      "monthlyTitle": "Relatório de {month}",
+      "monthlyTitleYear": "Relatório de {month} de {year}",
+      "quarterlyTitle": "Trimestral {period}",
+      "annualTitle": "Anual {span}",
+      "leadCapture": "seções com dados do clube",
+      "leadDelivered": "relatórios entregues com dados do clube",
+      "leadPeriodic": "seções com todos os meses entregues",
+      "leadNone": "seções com relatório neste período",
+      "lineCapture": "Em preenchimento. Em <b>{date}</b> o sistema gera e entrega cada relatório com o que houver. {days, plural, =0 {É hoje.} one {Falta # dia.} other {Faltam # dias.}}",
+      "lineCaptureYearEnd": "Em preenchimento. É entregue no fechamento do ano, em <b>{date}</b>, com o que houver.",
+      "lineDelivered": "Foi entregue no corte de <b>{date}</b>. O que não foi entregue continua atrasado.",
+      "lineDeliveredYearEnd": "Foi entregue no <b>fechamento do ano</b>. O que não foi entregue continua atrasado.",
+      "lineClosed": "Fechou em <b>{date}</b> com os meses entregues até então.",
+      "lineClosedYearEnd": "Foi congelado no fechamento do ano, em <b>{date}</b>.",
+      "lineRunning": "Em andamento: <b>{done} de {total} meses</b>. É recalculado toda noite e fecha em <b>{date}</b>.",
+      "lineRunningYearEnd": "Em andamento: <b>{done} de {total} meses</b>. É recalculado toda noite e congela no fechamento do ano, em <b>{date}</b>.",
+      "asideTitle": "Onde está o pendente",
+      "asideEmpty": "Nada a atender em {name}.",
+      "asideCoordinatorEmpty": "Suas seções não têm nada a atender.",
+      "computedAt": "Calculado em {date}",
+      "seeAttention": "Ver {count, plural, one {a seção} other {as # seções}} a atender"
+    },
+    "work": {
+      "allName": "todo o sistema",
+      "coordinatorName": "suas seções",
+      "viewLabel": "Visão",
+      "viewTerritory": "Por território",
+      "viewAttention": "A atender",
+      "viewAll": "Todas",
+      "sectionsTitle": "Seções de {name}",
+      "sectionsMeta": "Agrupadas por clube · pendentes primeiro",
+      "sectionsCount": "{count, plural, one {# seção} other {# seções}}",
+      "attentionTitle": "A atender em {name}",
+      "attentionMeta": "O mais atrasado primeiro · toque numa linha para vê-la aqui",
+      "coordinatorTitle": "Suas seções",
+      "childrenTitle": "{level} de {name}",
+      "childrenMeta": "Pendentes primeiro · toque numa linha para descer um nível"
+    },
+    "table": {
+      "share": "Avanço",
+      "pending": "A atender",
+      "drill": "Abrir",
+      "ofTotal": "{good} de {total}",
+      "childSub": "{clubs, plural, one {# clube} other {# clubes}} · {sections, plural, one {# seção} other {# seções}}",
+      "clubNotOperating": "Sem seções ativas",
+      "noSections": "Sem seções",
+      "goodCapture": "Com dados do clube",
+      "goodMonthly": "Entregues com dados",
+      "goodPeriodic": "Com todos os meses",
+      "section": "Seção",
+      "state": "Estado",
+      "delivery": "Entrega",
+      "members": "Membros",
+      "activities": "Atividades",
+      "actions": "Ações",
+      "monthsDelivered": "Meses entregues",
+      "closingBalance": "Saldo final",
+      "calculation": "Cálculo",
+      "viewReport": "Ver relatório",
+      "moreActions": "Mais ações de {what}",
+      "generateNow": "Gerar agora",
+      "recalculate": "Recalcular…",
+      "groupSections": "{count, plural, one {# seção} other {# seções}}",
+      "pdf": "PDF",
+      "pdfOf": "Baixar o PDF de {what}"
+    },
+    "pager": {
+      "label": "Páginas",
+      "position": "Página {page} de {pages}",
+      "prev": "Anterior",
+      "next": "Próxima"
+    },
+    "sheet": {
+      "nav": "Percorrer os pendentes",
+      "prev": "Anterior",
+      "next": "Próximo",
+      "position": "{index} de {total}",
+      "monthlyWhat": "o relatório de {month} de {section}",
+      "monthlySub": "Relatório de {month} · {field}",
+      "periodicWhat": "o relatório {period} de {section}",
+      "periodicSub": "{kind} {period} · {field}",
+      "openFull": "Abrir relatório completo"
+    },
+    "chips": {
+      "delivered": "Entregue",
+      "empty": "Entregue sem dados do clube",
+      "capture": "Em preenchimento",
+      "late": "Atrasado",
+      "running": "Em andamento",
+      "closed": "Fechado",
+      "notGenerated": "Não gerado",
+      "winner": "Um vencedor",
+      "tie": "Empate",
+      "none": "Sem pontos",
+      "notEvaluated": "Não avaliado",
+      "notified": "Avisado",
+      "unnotified": "Não avisado",
+      "notStarted": "Não iniciado",
+      "noneGenerated": "Nenhum gerado"
+    },
+    "exceptions": {
+      "late": "{count, plural, one {# atrasado} other {# atrasados}}",
+      "empty": "{count} sem dados do clube",
+      "notOpened": "{count, plural, one {# não aberto} other {# não abertos}}",
+      "draftEmpty": "{count, plural, one {# rascunho vazio} other {# rascunhos vazios}}",
+      "incomplete": "{count} com meses atrasados",
+      "notGenerated": "{count, plural, one {# não gerado} other {# não gerados}}",
+      "none": "{count} sem pontos",
+      "unnotified": "{count, plural, one {# não avisado} other {# não avisados}}",
+      "notEvaluated": "{count, plural, one {# não avaliado} other {# não avaliados}}"
+    },
+    "nothingPending": "Nada a atender",
+    "dialogs": {
+      "deliver": {
+        "action": "Gerar e entregar agora",
+        "title": "Gerar e entregar o relatório de {month}?",
+        "text": "É entregue com o que o sistema registra e os dados do clube que houver. Depois não pode mais ser editado.",
+        "confirm": "Gerar e entregar",
+        "done": "Foi entregue {what}",
+        "errors": {
+          "delivered": "Este relatório já estava entregue.",
+          "yearClosed": "O ano deste relatório já fechou: não pode ser entregue.",
+          "periodOpen": "O mês ainda está em preenchimento: é entregue no corte.",
+          "generic": "Não foi possível entregar o relatório."
+        }
+      },
+      "generateOne": {
+        "action": "Gerar agora",
+        "done": "Foi gerado {what}",
+        "generic": "Não foi possível gerar o relatório."
+      },
+      "recalculate": {
+        "action": "Recalcular…",
+        "title": "Recalcular {what}?",
+        "text": "É calculado de novo com os meses entregues até hoje. Fica registrada a data do recálculo.",
+        "confirm": "Recalcular",
+        "done": "Foi recalculado {what}",
+        "generic": "Não foi possível recalcular o relatório."
+      },
+      "generate": {
+        "action": "Gerar {count, plural, one {o que falta} other {os # que faltam}}…",
+        "title": "Gerar {count, plural, one {o relatório que falta} other {os # relatórios que faltam}} de {period}?",
+        "text": "São gerados para as seções de {name} que ainda não o têm, com os meses entregues até hoje. Continuam em andamento até {date}.",
+        "confirm": "Gerar",
+        "done": "{created, plural, one {Foi gerado # relatório.} other {Foram gerados # relatórios.}}",
+        "partial": "{failed, plural, one {# não pôde ser gerado.} other {# não puderam ser gerados.}}",
+        "generic": "Não foi possível gerar os relatórios."
+      },
+      "pdfError": "Não foi possível baixar o PDF."
+    },
+    "status": {
+      "how": {
+        "cut": "O sistema o entregou no corte",
+        "year_end": "O sistema o entregou no fechamento do ano",
+        "manual": "Um administrador o gerou e entregou",
+        "user": "A diretoria o entregou"
+      },
+      "delivered": {
+        "title": "Entregue em {date}",
+        "text": "{how}."
+      },
+      "empty": {
+        "title": "Entregue sem dados do clube em {date}",
+        "text": "{how}, só com o que o sistema registra. A diretoria não registrou reuniões, serviço nem conquistas."
+      },
+      "lateYearClosed": {
+        "title": "Atrasado: o ano já fechou",
+        "text": "O ano fechou sem este relatório. Ele não pode mais ser gerado nem entregue."
+      },
+      "late": {
+        "title": "Atrasado: {count, plural, one {# dia} other {# dias}} desde o corte de {date}",
+        "enrollmentPending": "A inscrição da seção ainda está pendente de revisão: o corte não o entrega.",
+        "default": "O corte não conseguiu entregá-lo. Você pode gerá-lo e entregá-lo agora."
+      },
+      "lateNote": "Entregue agora, sai com o que o sistema registra e os dados do clube que houver.",
+      "capture": {
+        "title": "Em preenchimento: entregue em {date}",
+        "titleYearEnd": "Em preenchimento: entregue no fechamento do ano, em {date}",
+        "not_opened": "A diretoria ainda não abriu o relatório. Se ninguém abrir, o sistema o cria no corte e o entrega sem dados do clube.",
+        "generated": "O relatório já está gerado e ainda pode ser preenchido até o corte.",
+        "with_data": "A diretoria já registrou dados do clube. É entregue com eles no corte.",
+        "empty": "O rascunho está aberto, mas sem dados do clube. Se ninguém preencher nada, é entregue vazio no corte."
+      },
+      "notGenerated": {
+        "title": "Não gerado",
+        "text": "O relatório {period} ainda não existe. Pode ser gerado agora com os meses entregues; continua em andamento até {date}."
+      },
+      "running": {
+        "title": "Em andamento: {done} de {total} meses entregues",
+        "text": "É recalculado toda noite e fecha em {date}.",
+        "textYearEnd": "É recalculado toda noite e congela no fechamento do ano, em {date}."
+      },
+      "closed": {
+        "title": "Fechado em {date}",
+        "titleYearEnd": "Congelado no fechamento do ano, em {date}",
+        "text": "Ficou com os meses entregues até o fechamento.",
+        "textYearEnd": "Ficou com os meses entregues até o fechamento do ano.",
+        "recalculated": "Recalculado em {date}.",
+        "assistantNote": "Recalcular um relatório fechado é só da administração."
+      }
+    },
+    "facts": {
+      "members": "Membros",
+      "activities": "Atividades",
+      "honorsCompleted": "Especialidades concluídas",
+      "monthResult": "Resultado do mês",
+      "monthsDelivered": "Meses entregues",
+      "ofTotal": "{good} de {total}",
+      "closingBalance": "Saldo final"
+    },
+    "groups": {
+      "clubData": "Dados do clube",
+      "clubDataMeta": "O que a diretoria registrou",
+      "noClubDataCapture": "A diretoria ainda não registrou dados do clube.",
+      "noClubDataLate": "Sem dados do clube: o relatório não foi entregue.",
+      "noClubData": "A diretoria não registrou dados do clube.",
+      "yes": "Sim",
+      "no": "Não",
+      "fields": {
+        "planningMeetings": "Reuniões de planejamento",
+        "parentMeetings": "Reuniões com os pais",
+        "youthCouncil": "Presença no conselho de jovens",
+        "churchBoard": "Presença na comissão da igreja",
+        "soulTarget": "Alvo de almas",
+        "unbaptized": "Membros não batizados",
+        "bibleStudiesReceiving": "Recebem estudos bíblicos",
+        "weeklyBible": "Instrução bíblica semanal",
+        "bibleStudiesGiven": "Deram estudos bíblicos",
+        "literature": "Distribuíram literatura",
+        "baptizedMonth": "Batizados neste mês",
+        "baptizedTotal": "Batizados no total",
+        "certificates": "Certificados entregues",
+        "booklet": "Os membros têm seu caderno",
+        "bookletSigned": "Requisitos assinados no caderno",
+        "participation": "Participação do clube",
+        "service": "Serviço à comunidade"
+      },
+      "finances": "Finanças",
+      "income": "Receitas",
+      "expenses": "Despesas",
+      "monthResult": "Resultado do mês",
+      "transactions": "Movimentos",
+      "noFinances": "Sem movimentos no período.",
+      "activities": "Atividades",
+      "activitiesCount": "{count, plural, one {# atividade} other {# atividades}}",
+      "noActivities": "Sem atividades registradas.",
+      "honors": "Especialidades",
+      "started": "Iniciadas",
+      "completed": "Concluídas",
+      "validated": "Validada",
+      "inReview": "Em revisão",
+      "club": "Clube",
+      "clubName": "Clube",
+      "section": "Seção",
+      "field": "Campo local",
+      "members": "Membros",
+      "meetingDays": "Dias de reunião",
+      "directiva": "Diretoria",
+      "people": "{count, plural, one {# pessoa} other {# pessoas}}",
+      "noDirectiva": "Sem diretoria registrada.",
+      "sectionGroup": "Seção",
+      "openingBalance": "Saldo inicial",
+      "periodResult": "Resultado do período",
+      "closingBalance": "Saldo final",
+      "meetings": "Reuniões e missão",
+      "meetingsMeta": "Soma de {count, plural, one {# mês entregue} other {# meses entregues}}",
+      "baptized": "Batizados",
+      "camporees": "Camporis",
+      "topAchievers": "Mais especialidades concluídas",
+      "topAchieversMeta": "Quem concluiu mais neste ano",
+      "noAchievers": "Ninguém concluiu especialidades neste ano.",
+      "told": "O que a diretoria contou",
+      "noTold": "A diretoria não contou nada neste período."
+    },
+    "monthsLine": {
+      "closed": "Fechou com {done} de {total} meses entregues",
+      "running": "{done} de {total} meses entregues até agora",
+      "empty": "{count} sem dados do clube",
+      "late": "{count, plural, one {# atrasado} other {# atrasados}}: {months}",
+      "capture": "{months} em preenchimento até {date}",
+      "nothing": "nada pendente",
+      "more": "Ver mês a mês",
+      "deliveredOn": "Entregue em {date}",
+      "lateDays": "{count, plural, one {# dia} other {# dias}} de atraso",
+      "notDelivered": "Não foi entregue",
+      "cut": "Corte em {date}",
+      "notStarted": "Ainda não começou"
+    },
+    "delivery": {
+      "by": {
+        "cut": "No corte",
+        "year_end": "No fechamento do ano",
+        "manual": "Por um administrador",
+        "user": "Pela diretoria"
+      },
+      "notDelivered": "Não foi entregue",
+      "yearClosedBefore": "O ano fechou antes",
+      "lateDays": "{count, plural, one {# dia} other {# dias}} de atraso",
+      "cut": "Corte {date}",
+      "yearEnd": "No fechamento do ano, {date}",
+      "capture": {
+        "not_opened": "Não aberto",
+        "generated": "Gerado, em preenchimento",
+        "with_data": "Com dados do clube",
+        "empty": "Rascunho vazio"
+      }
+    },
+    "months": {
+      "missingLate": "{count, plural, one {# atrasado} other {# atrasados}}: {months}",
+      "inCapture": "{month} em preenchimento",
+      "toCome": "{count, plural, one {Falta # mês} other {Faltam # meses}}",
+      "allDelivered": "Todos entregues",
+      "ofTotal": "{done} de {total}"
+    },
+    "calc": {
+      "recalculated": "Recalculado",
+      "closed": "Fechado",
+      "last": "Último cálculo"
+    },
+    "empty": {
+      "clubTitle": "Este clube não tem seções no período",
+      "clubText": "Quando tiver seções ativas, os relatórios delas aparecem aqui.",
+      "attentionTitle": "Nada a atender",
+      "attentionText": "Tudo deste período está em dia.",
+      "sectionsTitle": "Sem seções neste período",
+      "sectionsText": "Não há seções ativas neste território no período.",
+      "noScopeTitle": "Sua conta não tem território atribuído",
+      "noScopeText": "Peça a um administrador que lhe atribua um território ou seções para ver os relatórios.",
+      "outOfScopeTitle": "Este território está fora do seu",
+      "outOfScopeText": "Você só pode ver os relatórios do seu território.",
+      "backToMine": "Ir para o meu território"
+    },
+    "page": {
+      "metaTitle": "Relatório da seção",
+      "sectionSwitch": "Seção do clube",
+      "noAccessTitle": "Você não pode ver este relatório",
+      "noAccessText": "A seção não existe ou está fora do seu território.",
+      "back": "Voltar para Relatórios"
+    }
+  },
+  "memberOfMonthBoard": {
+    "title": "Membro do mês",
+    "period": {
+      "evaluated": "Avaliado em {date}",
+      "notEvaluated": "Sem avaliação registrada",
+      "evaluatesAt": "É avaliado em {date}",
+      "evaluatesAtYearEnd": "É avaliado no fechamento do ano, em {date}"
+    },
+    "parts": {
+      "winner": "Com vencedor",
+      "tie": "Com empate",
+      "none": "Sem pontos",
+      "notEvaluated": "Não avaliado"
+    },
+    "field": {
+      "title": "Membro do mês de {month}",
+      "titleYear": "Membro do mês de {month} de {year}",
+      "titlePending": "Membro do mês de {month}",
+      "lead": "seções com membro do mês",
+      "leadNone": "seções avaliadas",
+      "leadPending": "é avaliado com os pontos que as unidades registrarem",
+      "leadPendingYearEnd": "é avaliado no fechamento do ano com os pontos que as unidades registrarem",
+      "linePending": "Até lá não há membro do mês de {month}.",
+      "lineEvaluated": "O sistema o escolheu em <b>{date}</b> com os pontos que as unidades registraram. Um empate dá vários membros do mês; sem pontos, não há.",
+      "lineNotEvaluated": "O sistema não tem avaliação registrada de {month}. As seções aparecem como <b>Não avaliado</b>.",
+      "lineUnnotified": "Em <b>{count, plural, one {# seção} other {# seções}}</b> o aviso não chegou a alguém: não tem o app ou é menor com o telefone vinculado ao responsável.",
+      "foot": "Avaliação automática, no dia 1 de cada mês"
+    },
+    "aside": {
+      "none": "Sem pontos",
+      "unnotified": "Não avisado",
+      "notEvaluated": "Não avaliado"
+    },
+    "work": {
+      "attentionMeta": "Sem pontos e sem aviso primeiro · toque numa linha para vê-la aqui"
+    },
+    "empty": {
+      "attentionTitle": "Nada a atender",
+      "attentionText": "Todas as seções têm membro do mês e aviso."
+    },
+    "table": {
+      "good": "Com membro do mês",
+      "section": "Seção",
+      "member": "Membro do mês",
+      "points": "Pontos",
+      "result": "Resultado",
+      "notice": "Aviso",
+      "history": "Histórico",
+      "historyOf": "Histórico de {name}",
+      "nobody": "Ninguém somou pontos",
+      "oneWinner": "Um vencedor",
+      "andMore": "e mais {count}",
+      "groupSections": "{count, plural, one {# seção} other {# seções}}"
+    },
+    "sheet": {
+      "sub": "Membro do mês de {month} · {field}",
+      "historySub": "Histórico · {field}",
+      "evaluation": "Avaliação",
+      "when": "Quando",
+      "auto": "Automática",
+      "manual": "Manual, por {name}",
+      "manualNoName": "Manual",
+      "noneNote": "Ninguém somou pontos neste mês: não há membro do mês.",
+      "notEvaluatedNote": "Este mês não foi avaliado a tempo.",
+      "pendingNote": "Este mês ainda não foi avaliado.",
+      "points": "{count, plural, one {# ponto} other {# pontos}}",
+      "tie": "Empate: somaram o mesmo e {count, plural, =2 {ambos são} other {todos são}} membro do mês.",
+      "unnotifiedNote": "O aviso não chegou a alguém: não tem o app ou é menor com o telefone vinculado ao responsável.",
+      "previous": "Meses anteriores",
+      "noPrevious": "Não há meses anteriores avaliados.",
+      "nobody": "Ninguém somou pontos",
+      "notEvaluated": "Não avaliado"
     }
   }
 }

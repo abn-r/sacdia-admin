@@ -1,34 +1,31 @@
-import type { ClubMonthlyReport, ClubMonthlyReports } from "@/lib/api/reports";
+import type { ClubDelivery, ClubDeliveryMonth } from "@/lib/api/reports-delivery";
+import { yearMonthsOf, type CalendarYear, type YearMonth } from "@/lib/clubs/report-calendar";
 
 /**
- * Monthly reports of a club laid out under its report calendar: per year, one
- * row per section with a chip per month.
+ * Monthly reports of a club laid out under its report calendar: per
+ * ecclesiastical year, one row per section with a chip per month, in the
+ * year's own order (T1 starts at `start_date`).
  *
- * Clubs never send a monthly report by hand. They fill the data during the
- * month; when the month closes the system generates it and delivers it, with
- * blank fields where the club entered nothing. So a closed month is always
- * delivered, and what matters is whether the club captured its data.
+ * The states come resolved from the backend (`GET /reports/delivery/club/:id`),
+ * computed like the Reportes board, and only for the months a section owes:
+ * an enrollment of the year that is active or closed, or a monthly report of
+ * the month. The states are the board's:
  *
- * - delivered: closed with data the club entered.
- * - deliveredBlank: closed with blank fields, the club entered nothing.
- * - capturing: the month ended and its capture is still open (the system
- *   closes it on the configured day of the next month).
- * - current: the month in course.
- * - missing: a past month the system never closed.
+ * - delivered: delivered with data the club entered.
+ * - empty: delivered without club data.
+ * - capture: the month in course, or the one that just ended while its
+ *   capture is still open.
+ * - late: a past month that was not delivered.
+ * - closedUndelivered: final state of an enrollment never validated; it does
+ *   not count toward compliance.
  * - future: a month that has not started.
- * - none: the section did not exist yet.
+ * - none: the section does not owe the month.
  */
-export type MonthlyChipState =
-  | "delivered"
-  | "deliveredBlank"
-  | "capturing"
-  | "current"
-  | "missing"
-  | "future"
-  | "none";
+export type MonthlyChipState = "delivered" | "empty" | "capture" | "late" | "closedUndelivered" | "future" | "none";
 
 export type MonthlyBandChip = {
   key: string;
+  year: number;
   month: number;
   state: MonthlyChipState;
   reportId: string | null;
@@ -38,56 +35,36 @@ export type MonthlyBandChip = {
 
 export type MonthlyBandRow = {
   sectionId: number;
-  /** Twelve chips, January to December. */
+  /** Twelve chips, in the ecclesiastical year's order. */
   months: MonthlyBandChip[];
-  /** Closed months so far: delivered + deliveredBlank + missing. */
+  /** Months that count: delivered + empty + late. */
   expected: number;
   delivered: number;
-  blank: number;
-  /** Months (1–12) never closed. */
-  missingMonths: number[];
-  /** Months (1–12) whose capture is still open, the current one excluded. */
-  capturingMonths: number[];
+  empty: number;
+  late: YearMonth[];
+  /** Months whose capture is still open, the current one excluded. */
+  capturing: YearMonth[];
+  closedUndelivered: number;
 };
 
-export type MonthlyBandYear = { year: number; rows: MonthlyBandRow[] };
+export type MonthlyBandYear = { yearId: number; rows: MonthlyBandRow[] };
 
 const pad = (n: number) => String(n).padStart(2, "0");
-const monthKey = (year: number, month: number) => `${year}-${pad(month)}`;
+const monthKey = (value: YearMonth) => `${value.year}-${pad(value.month)}`;
 
-function previousMonthKey(today: string): string {
-  const year = Number(today.slice(0, 4));
-  const month = Number(today.slice(5, 7));
-  return month === 1 ? monthKey(year - 1, 12) : monthKey(year, month - 1);
-}
-
-function isClosed(report: ClubMonthlyReport): boolean {
-  return report.status === "generated" || report.status === "submitted";
-}
-
-function chipState(
-  key: string,
-  report: ClubMonthlyReport | undefined,
-  sectionStart: string | null,
-  now: string,
-  previous: string,
-): MonthlyChipState {
-  if (report && isClosed(report)) {
-    return report.has_club_data ? "delivered" : "deliveredBlank";
-  }
-  if (key > now) return "future";
-  if (key === now) return "current";
-  if (!report && sectionStart !== null && key < sectionStart) return "none";
-  // A draft, or the month just ended without one: its capture is still open
-  // until the system closes it.
-  if (report || key === previous) return "capturing";
-  return "missing";
-}
+const CHIP_STATE: Record<ClubDeliveryMonth["state"], MonthlyChipState> = {
+  delivered: "delivered",
+  empty: "empty",
+  capture: "capture",
+  late: "late",
+  closed_undelivered: "closedUndelivered",
+  not_started: "future",
+};
 
 /**
- * Builds the band for each requested year. `sectionOrder` lists the club's
- * sections in display order; a section gets a row in a year when it is active
- * or has reports that year, and it existed by the end of it.
+ * Builds the band for each year. A section gets a row in a year when it owes
+ * at least one month of it; `sectionOrder` lists the club's sections in
+ * display order, any other section the API sends goes last.
  */
 export function buildMonthlyBand({
   data,
@@ -95,67 +72,64 @@ export function buildMonthlyBand({
   years,
   today,
 }: {
-  data: ClubMonthlyReports;
+  data: ClubDelivery;
   sectionOrder: number[];
-  years: number[];
+  years: readonly CalendarYear[];
   /** "YYYY-MM-DD" in the display zone. */
   today: string;
 }): MonthlyBandYear[] {
   const now = today.slice(0, 7);
-  const previous = previousMonthKey(today);
-  const sections = new Map(data.sections.map((section) => [section.club_section_id, section]));
-  const reports = new Map<string, ClubMonthlyReport>();
-  for (const report of data.reports) {
-    reports.set(`${report.club_section_id}:${monthKey(report.year, report.month)}`, report);
-  }
+  const byYear = new Map(data.years.map((year) => [year.ecclesiastical_year.year_id, year.sections]));
 
   return years.map((year) => {
-    const rows: MonthlyBandRow[] = [];
-    for (const sectionId of sectionOrder) {
-      const section = sections.get(sectionId);
-      if (!section) continue;
-      const sectionStart = section.created_at ? section.created_at.slice(0, 7) : null;
-      const hasReportsThisYear = data.reports.some(
-        (report) => report.club_section_id === sectionId && report.year === year,
-      );
-      if (!hasReportsThisYear) {
-        if (!section.active) continue;
-        if (sectionStart !== null && sectionStart > monthKey(year, 12)) continue;
-      }
-
-      const row: MonthlyBandRow = {
-        sectionId,
-        months: [],
-        expected: 0,
-        delivered: 0,
-        blank: 0,
-        missingMonths: [],
-        capturingMonths: [],
-      };
-      for (let month = 1; month <= 12; month += 1) {
-        const key = monthKey(year, month);
-        const report = reports.get(`${sectionId}:${key}`);
-        const state = chipState(key, report, sectionStart, now, previous);
-        row.months.push({
-          key: `${sectionId}:${key}`,
-          month,
-          state,
-          reportId: report?.monthly_report_id ?? null,
-          hasPdf: report !== undefined && isClosed(report),
-        });
-        if (state === "delivered" || state === "deliveredBlank") {
-          row.expected += 1;
-          row.delivered += 1;
-          if (state === "deliveredBlank") row.blank += 1;
-        } else if (state === "missing") {
-          row.expected += 1;
-          row.missingMonths.push(month);
-        } else if (state === "capturing") {
-          row.capturingMonths.push(month);
+    const months = yearMonthsOf(year);
+    const sections = byYear.get(year.id) ?? [];
+    const order = (id: number) => {
+      const index = sectionOrder.indexOf(id);
+      return index === -1 ? sectionOrder.length : index;
+    };
+    const rows: MonthlyBandRow[] = [...sections]
+      .filter((section) => section.months.length > 0)
+      .sort((a, b) => order(a.club_section_id) - order(b.club_section_id) || a.club_section_id - b.club_section_id)
+      .map((section) => {
+        const owed = new Map(section.months.map((month) => [monthKey(month), month]));
+        const row: MonthlyBandRow = {
+          sectionId: section.club_section_id,
+          months: [],
+          expected: 0,
+          delivered: 0,
+          empty: 0,
+          late: [],
+          capturing: [],
+          closedUndelivered: 0,
+        };
+        for (const value of months) {
+          const key = monthKey(value);
+          const month = owed.get(key);
+          const state: MonthlyChipState = month ? CHIP_STATE[month.state] : "none";
+          row.months.push({
+            key: `${section.club_section_id}:${key}`,
+            year: value.year,
+            month: value.month,
+            state,
+            reportId: month?.monthly_report_id ?? null,
+            hasPdf: month?.status === "submitted" || month?.status === "generated",
+          });
+          if (state === "delivered" || state === "empty") {
+            row.expected += 1;
+            row.delivered += 1;
+            if (state === "empty") row.empty += 1;
+          } else if (state === "late") {
+            row.expected += 1;
+            row.late.push(value);
+          } else if (state === "capture" && key !== now) {
+            row.capturing.push(value);
+          } else if (state === "closedUndelivered") {
+            row.closedUndelivered += 1;
+          }
         }
-      }
-      rows.push(row);
-    }
-    return { year, rows };
+        return row;
+      });
+    return { yearId: year.id, rows };
   });
 }

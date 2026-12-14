@@ -41,7 +41,6 @@ src/app/
 │   ├── reports/, section-rankings/, ranking-weights/, member-of-month/, achievements/
 │   ├── requests/, enrollments/, coordination/, notifications/, rbac/, settings/, system/, year-end/
 │   └── coming-soon/, v2/ (redirect), [...not-found]/
-├── (printable)/reports/monthly-preview/  - Vista imprimible del informe mensual
 ├── api/auth/{token,refresh,logout,me}    - Cookies JWT httpOnly
 ├── api/annual-folders/evidence/pdf, api/evidence-review/pdf - Rutas de PDF de evidencias
 ├── layout.tsx                 - Root: preferencias + next-intl

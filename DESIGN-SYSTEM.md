@@ -882,7 +882,6 @@ src/
 │   │   ├── error.tsx           límite de ruta (§13.3)
 │   │   ├── @modal/             rutas interceptadas de formularios
 │   │   └── dashboard/<módulo>/ páginas, loading.tsx, _components
-│   ├── (printable)/            vistas imprimibles
 │   ├── global-error.tsx        error global (§13.4)
 │   ├── layout.tsx              raíz: ThemeBootScript, preferencias, TooltipProvider, Toaster
 │   └── globals.css             tokens, @theme, motion, reglas globales

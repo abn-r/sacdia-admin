@@ -1,5 +1,5 @@
-import { ListPageSkeleton } from "@/components/shared/list-page-skeleton";
+import { BoardSkeleton } from "@/components/reports/board/board-skeleton";
 
 export default function ReportsLoading() {
-  return <ListPageSkeleton rows={8} filters={4} />;
+  return <BoardSkeleton />;
 }
