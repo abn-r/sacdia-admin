@@ -1,30 +1,32 @@
 "use client";
 
 import { useState } from "react";
-import { Lock, RefreshCw } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { toast } from "sonner";
 import {
   MONTHLY_LEGEND,
   MonthlyBand,
   MonthlyChipFace,
+  useMonthlyStateLabel,
   type MonthlyBandSection,
 } from "@/components/clubs/detail/monthly-band";
 import { ReportSectionRows } from "@/components/clubs/detail/report-section-rows";
+import { StateChip } from "@/components/reports/board/chips";
 import { ErrorState } from "@/components/shared/error-state";
-import { StatusBadge } from "@/components/ui/status-badge";
 import {
   triggerClubMonthlyReportPdfDownload,
   triggerClubReportPdfDownload,
   type AnnualReport,
-  type ClubMonthlyReports,
   type QuarterlyReport,
 } from "@/lib/api/reports";
+import type { ClubDelivery } from "@/lib/api/reports-delivery";
 import { buildMonthlyBand, type MonthlyBandChip } from "@/lib/clubs/monthly-band";
 import {
   buildReportCalendar,
+  type CalendarYear,
   type ReportCalendarCell,
   type ReportCalendarSection,
+  type ReportCalendarYear,
 } from "@/lib/clubs/report-calendar";
 import {
   calendarMonthName,
@@ -33,15 +35,18 @@ import {
   todayInDisplayZone,
   useFormatDate,
 } from "@/lib/format-locale";
+import { quarterLabel } from "@/lib/reports/period";
 import { cn } from "@/lib/utils";
 
 interface ReportsTabProps {
+  /** Ecclesiastical years of the catalog: quarters count from each one's start date. */
+  years: CalendarYear[];
   annualReports: AnnualReport[];
   quarterlyReports: QuarterlyReport[];
   /** The list request failed: show an error instead of empty periods. */
   annualReportsError?: boolean;
   quarterlyReportsError?: boolean;
-  /** The report screens: a period opens the report detail. */
+  /** The report screens: a period opens the section's report page. */
   canOpenReports?: boolean;
   /**
    * reports:download without the report screens (the district pastor): a
@@ -51,22 +56,24 @@ interface ReportsTabProps {
   clubId?: number;
   /** Club `created_at`: periods before it say so instead of "no report". */
   registeredAt?: string | null;
-  /** Monthly reports of the club's sections; null when not loaded. */
-  monthlyReports?: ClubMonthlyReports | null;
+  /** Monthly delivery of the club's sections, as the Reportes board computes it; null when not loaded. */
+  monthlyDelivery?: ClubDelivery | null;
   monthlyReportsError?: boolean;
   /** The club's sections in display order, for the monthly rows. */
   sections?: Array<{ sectionId: number } & MonthlyBandSection>;
-  /** reports-list: a month opens the monthly report detail. */
+  /** reports-list: a month opens the section's monthly report page. */
   canOpenMonthly?: boolean;
   /** Override for tests; defaults to today in the display zone. */
   today?: string;
 }
 
 /**
- * The club's reports as a calendar: one row per year with T1–T4 and the
- * annual report, so open periods and gaps show at a glance.
+ * The club's reports as a calendar: one row per ecclesiastical year with
+ * T1–T4 (counted from the year's start) and the annual report, so open periods
+ * and gaps show at a glance.
  */
 export function ReportsTab({
+  years: catalog,
   annualReports,
   quarterlyReports,
   annualReportsError = false,
@@ -75,7 +82,7 @@ export function ReportsTab({
   canDownloadReports = false,
   clubId,
   registeredAt = null,
-  monthlyReports = null,
+  monthlyDelivery = null,
   monthlyReportsError = false,
   sections = [],
   canOpenMonthly = false,
@@ -84,9 +91,9 @@ export function ReportsTab({
   const tMonthly = useTranslations("people.clubDetail.reports.monthly");
   const t = useTranslations("people.clubDetail.reports");
   const tOld = useTranslations("clubs.detail.reports");
-  const tStatus = useTranslations("periodicReports.common.status");
   const locale = useLocale();
   const formatDate = useFormatDate();
+  const stateLabel = useMonthlyStateLabel();
   const [downloadingKey, setDownloadingKey] = useState<string | null>(null);
   const canDownload = !canOpenReports && canDownloadReports && clubId !== undefined;
 
@@ -95,47 +102,47 @@ export function ReportsTab({
   }
 
   const years = buildReportCalendar({
+    years: catalog,
     annual: annualReports,
     quarterly: quarterlyReports,
     registeredAt,
     sections: sections.map((section) => section.sectionId),
-    monthly: monthlyReports,
+    delivery: monthlyDelivery,
     today,
   });
-  const currentYear = Number(today.slice(0, 4));
-  const registeredYear = registeredAt ? Number(registeredAt.slice(0, 4)) : null;
+  const bounds = (year: ReportCalendarYear) => ({ start_date: year.start, end_date: year.end });
 
-  function nameOf(cell: ReportCalendarCell, year: number) {
+  function nameOf(cell: ReportCalendarCell, year: ReportCalendarYear) {
     return cell.kind === "annual"
-      ? t("annualName", { year })
-      : t("quarterShortName", { quarter: cell.quarter ?? 0, year });
+      ? t("annualName", { year: year.label })
+      : quarterLabel(bounds(year), cell.quarter ?? 1, locale);
   }
 
   const openNames = years.flatMap((year) =>
-    year.cells.filter((cell) => cell.state === "open").map((cell) => nameOf(cell, year.year)),
+    year.cells.filter((cell) => cell.state === "open").map((cell) => nameOf(cell, year)),
   );
   const hasSectionRows = years.some((year) => year.cells.some((cell) => cell.sections.length > 0));
   const list = new Intl.ListFormat(localeToBcp47(locale), { style: "long", type: "conjunction" });
 
   const sectionInfo = new Map(sections.map((section) => [section.sectionId, section]));
   const bands = new Map(
-    (monthlyReports
+    (monthlyDelivery
       ? buildMonthlyBand({
-          data: monthlyReports,
+          data: monthlyDelivery,
           sectionOrder: sections.map((section) => section.sectionId),
-          years: years.map((year) => year.year),
+          years: years.map((year) => ({ id: year.yearId, start_date: year.start, end_date: year.end })),
           today,
         })
       : []
-    ).map((band) => [band.year, band.rows]),
+    ).map((band) => [band.yearId, band.rows]),
   );
   const hasMonthlyRows = [...bands.values()].some((rows) => rows.length > 0);
-  const missingMonthly = [...bands.entries()].flatMap(([year, rows]) =>
+  const lateMonthly = [...bands.values()].flatMap((rows) =>
     rows.flatMap((row) =>
-      row.missingMonths.map((month) =>
-        tMonthly("missingItem", {
-          month: calendarMonthName(month, locale, "long"),
-          year,
+      row.late.map((value) =>
+        tMonthly("lateItem", {
+          month: calendarMonthName(value.month, locale, "long"),
+          year: value.year,
           section: sectionInfo.get(row.sectionId)?.name ?? tMonthly("unknownSection"),
         }),
       ),
@@ -168,13 +175,8 @@ export function ReportsTab({
   }
 
   function periodOf(cell: ReportCalendarCell) {
-    if (cell.kind === "quarterly") {
-      return `${formatCalendarMonth(cell.start, locale, false)} – ${formatCalendarMonth(cell.end, locale, false)}`;
-    }
-    if (cell.start && cell.end) {
-      return `${formatCalendarMonth(cell.start, locale)} – ${formatCalendarMonth(cell.end, locale)}`;
-    }
-    return t("ecclesiasticalYear");
+    const withYear = cell.kind === "annual";
+    return `${formatCalendarMonth(cell.start, locale, withYear)} – ${formatCalendarMonth(cell.end, locale, withYear)}`;
   }
 
   function metaOf(cell: ReportCalendarCell) {
@@ -194,7 +196,7 @@ export function ReportsTab({
     }
   }
 
-  function renderCell(cell: ReportCalendarCell, year: number) {
+  function renderCell(cell: ReportCalendarCell, year: ReportCalendarYear) {
     return (
       <div
         key={cell.key}
@@ -203,17 +205,15 @@ export function ReportsTab({
           cell.kind === "annual" && "col-span-2 bg-[color-mix(in_oklab,var(--muted)_45%,var(--card))] xl:col-span-1",
         )}
       >
-        <span className="flex w-full items-center justify-between gap-2">
-          <span className="font-semibold text-[15px] leading-5">
-            {cell.kind === "annual" ? t("annualShort") : t("quarterShort", { quarter: cell.quarter ?? 0 })}
-          </span>
+        <span className="font-semibold text-[15px] leading-5">
+          {cell.kind === "annual" ? t("annualShort") : t("quarterShort", { quarter: cell.quarter ?? 0 })}
         </span>
         <span className="mb-3 text-muted-foreground text-xs leading-4">{periodOf(cell)}</span>
         <span className="flex h-[22px] items-center">
           {cell.state === "closed" ? (
-            <StatusBadge intent="neutral" icon={Lock} label={tStatus("finalized")} />
+            <StateChip chip={{ key: "closed", tone: "outline" }} />
           ) : cell.state === "open" ? (
-            <StatusBadge intent="info" icon={RefreshCw} label={tStatus("draft")} />
+            <StateChip chip={{ key: "running", tone: "info" }} />
           ) : (
             <span className="text-muted-foreground">—</span>
           )}
@@ -245,7 +245,7 @@ export function ReportsTab({
 
       {monthlyReportsError ? <ErrorState variant="inline" retry title={tMonthly("loadError")} /> : null}
 
-      {openNames.length > 0 || missingMonthly.length > 0 || hasSectionRows ? (
+      {openNames.length > 0 || lateMonthly.length > 0 || hasSectionRows ? (
         <p className="text-muted-foreground text-sm">
           {openNames.length > 0 ? (
             <>
@@ -255,19 +255,19 @@ export function ReportsTab({
               {t("openLeadHint")}
             </>
           ) : null}
-          {missingMonthly.length > 0 ? (
+          {lateMonthly.length > 0 ? (
             <>
               {openNames.length > 0 ? " " : null}
               <span className="font-semibold text-destructive">
-                {missingMonthly.length <= 3
-                  ? tMonthly("missingLead", { count: missingMonthly.length, items: list.format(missingMonthly) })
-                  : tMonthly("missingLeadMany", { count: missingMonthly.length })}
+                {lateMonthly.length <= 3
+                  ? tMonthly("lateLead", { count: lateMonthly.length, items: list.format(lateMonthly) })
+                  : tMonthly("lateLeadMany", { count: lateMonthly.length })}
               </span>
             </>
           ) : null}
           {hasSectionRows ? (
             <>
-              {openNames.length > 0 || missingMonthly.length > 0 ? " " : null}
+              {openNames.length > 0 || lateMonthly.length > 0 ? " " : null}
               {t("perSectionNote")}
             </>
           ) : null}
@@ -279,7 +279,7 @@ export function ReportsTab({
           {MONTHLY_LEGEND.map((state) => (
             <li key={state} className="flex items-center gap-1.5 text-muted-foreground text-xs">
               <MonthlyChipFace state={state} className="h-[22px] w-7" />
-              {tMonthly(`legend.${state}`)}
+              {stateLabel(state)}
             </li>
           ))}
         </ul>
@@ -287,15 +287,22 @@ export function ReportsTab({
 
       {canDownload ? <p className="text-muted-foreground text-xs">{t("pastorNote")}</p> : null}
 
+      {years.length === 0 ? (
+        <p className="text-muted-foreground text-sm">{t("noYears")}</p>
+      ) : null}
+
       {years.map((year) => (
-        <section key={year.year} aria-labelledby={`reports-year-${year.year}`}>
+        <section key={year.yearId} aria-labelledby={`reports-year-${year.yearId}`}>
           <div className="mb-2 flex items-baseline justify-between gap-2 px-0.5">
-            <h2 id={`reports-year-${year.year}`} className="font-semibold text-[13px] text-muted-foreground leading-[18px]">
-              {year.year}
+            <h2
+              id={`reports-year-${year.yearId}`}
+              className="font-semibold text-[13px] text-muted-foreground leading-[18px]"
+            >
+              {year.label}
             </h2>
-            {year.year === currentYear ? (
+            {year.current ? (
               <span className="text-muted-foreground text-xs">{t("currentYear")}</span>
-            ) : year.year === registeredYear && registeredAt ? (
+            ) : year.registeredIn && registeredAt ? (
               <span className="text-muted-foreground text-xs">
                 {t("registeredOn", { date: formatDate(registeredAt, { day: "numeric", month: "short", year: "numeric" }) })}
               </span>
@@ -303,12 +310,12 @@ export function ReportsTab({
           </div>
           <div className="flex flex-col gap-px overflow-hidden rounded-xl bg-border shadow-card">
             <div className="grid grid-cols-2 gap-px xl:grid-cols-[repeat(4,minmax(0,1fr))_minmax(0,1.3fr)]">
-              {year.cells.map((cell) => renderCell(cell, year.year))}
+              {year.cells.map((cell) => renderCell(cell, year))}
             </div>
-            {(bands.get(year.year)?.length ?? 0) > 0 ? (
+            {(bands.get(year.yearId)?.length ?? 0) > 0 ? (
               <MonthlyBand
-                year={year.year}
-                rows={bands.get(year.year) ?? []}
+                label={year.label}
+                rows={bands.get(year.yearId) ?? []}
                 sections={sectionInfo}
                 canOpen={canOpenMonthly}
                 canDownload={!canOpenMonthly && canDownloadReports && clubId !== undefined}

@@ -16,7 +16,7 @@ import {
   CLUBS_UPDATE,
   CONSENT_VERIFY,
   COORDINATION_MANAGE,
-  ECCLESIASTICAL_YEARS_UPDATE,
+  ECCLESIASTICAL_YEARS_READ,
   MEMBER_RANKING_WEIGHTS_READ,
   MOM_SUPERVISE,
   RANKING_WEIGHTS_READ,
@@ -375,7 +375,16 @@ export const clubsScreens: ScreenDefinition[] = [
   ),
   viewOnlyScreen("member-of-month", { permissions: [MOM_SUPERVISE] }),
 
-  viewOnlyScreen("reports-list", { permissions: [REPORTS_READ] }, { surfaces: ["admin", "app"] }),
+  {
+    id: "reports-list",
+    surfaces: ["admin", "app"],
+    viewAny: { permissions: [REPORTS_READ] },
+    capabilities: [
+      // POST /monthly-reports/sections/:id/:year/:month/deliver — reports:update;
+      // the server refuses coordinators and club roles (the board hides it for them).
+      { id: "deliver_late", kind: "button", surfaces: ["admin"], gate: { permissions: [REPORTS_UPDATE] } },
+    ],
+  },
   // Tabs and views of /reports; the old routes redirect there.
   viewOnlyScreen("reports-supervision", { permissions: [REPORTS_READ] }, { path: "/dashboard/reports/supervision" }),
   // Quarterly and annual club reports. quarterly-reports.controller.ts /
@@ -385,8 +394,10 @@ export const clubsScreens: ScreenDefinition[] = [
   reportsPeriodicScreen("reports-quarterly", "/dashboard/reports/quarterly"),
   reportsPeriodicScreen("reports-annual", "/dashboard/reports/annual"),
 
+  // Read-only: the year closes by itself (year-end.controller.ts has only the
+  // GET overview and closures, admin roles + ecclesiastical_years:read).
   viewOnlyScreen(
     "year-end",
-    catalogEditorAccess([ECCLESIASTICAL_YEARS_UPDATE]),
+    catalogEditorAccess([ECCLESIASTICAL_YEARS_READ]),
   ),
 ];

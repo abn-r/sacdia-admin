@@ -42,3 +42,12 @@ describe.each(SCREENS)("%s (quarterly / annual reports)", (screenId) => {
     expect(canCapability(buildUser(["director-lf"], ["reports:read"]), screenId, "generate")).toBe(false);
   });
 });
+
+describe("reports-list (monthly delivery)", () => {
+  it("offers «Generar y entregar ahora» to reports:update holders, only in the panel", () => {
+    expect(canCapability(buildUser(["director-lf"], READ), "reports-list", "deliver_late")).toBe(true);
+    expect(canCapability(buildUser(["director-lf"], ["reports:read"]), "reports-list", "deliver_late")).toBe(false);
+    const verb = getScreen("reports-list")?.capabilities.find((capability) => capability.id === "deliver_late");
+    expect(verb?.surfaces).toEqual(["admin"]);
+  });
+});

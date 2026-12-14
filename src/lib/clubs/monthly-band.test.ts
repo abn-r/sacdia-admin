@@ -1,113 +1,142 @@
 import { describe, expect, it } from "vitest";
-import type { ClubMonthlyReport, ClubMonthlyReports } from "@/lib/api/reports";
+import type { ClubDelivery, ClubDeliveryMonth } from "@/lib/api/reports-delivery";
 import { buildMonthlyBand } from "@/lib/clubs/monthly-band";
+import type { CalendarYear } from "@/lib/clubs/report-calendar";
 
-function report(
-  sectionId: number,
+function month(
   year: number,
-  month: number,
-  status: string,
-  hasClubData = true,
-): ClubMonthlyReport {
+  value: number,
+  state: ClubDeliveryMonth["state"],
+  overrides: Partial<ClubDeliveryMonth> = {},
+): ClubDeliveryMonth {
   return {
-    monthly_report_id: `r-${sectionId}-${year}-${month}`,
-    club_section_id: sectionId,
-    month,
     year,
-    status,
-    generated_at: status === "draft" ? null : `${year}-${String(month).padStart(2, "0")}-28T00:00:00.000Z`,
-    submitted_at: status === "submitted" ? `${year}-${String(month).padStart(2, "0")}-28T00:00:00.000Z` : null,
-    has_club_data: hasClubData,
+    month: value,
+    state,
+    capture_kind: null,
+    late_reason: null,
+    delivered_at: null,
+    days_late: 0,
+    cut_at: `${year}-${String(value).padStart(2, "0")}-28T23:00:00.000Z`,
+    monthly_report_id: null,
+    status: null,
+    has_club_data: false,
+    ...overrides,
   };
 }
 
-const base: ClubMonthlyReports = {
-  sections: [
-    { club_section_id: 1, active: true, created_at: "2025-08-10T00:00:00.000Z" },
-    { club_section_id: 2, active: true, created_at: "2026-09-03T00:00:00.000Z" },
-  ],
-  reports: [],
-};
+const yearRef = (id: number, start: string, end: string) => ({
+  year_id: id,
+  label: start.slice(0, 4),
+  start_date: start,
+  end_date: end,
+  active: true,
+});
+
+const Y2026: CalendarYear = { id: 11, start_date: "2026-01-01", end_date: "2026-12-31" };
+
+function delivery(sections: { id: number; months: ClubDeliveryMonth[] }[], year = Y2026): ClubDelivery {
+  return {
+    club_id: 12,
+    as_of: "2026-12-14T18:00:00.000Z",
+    years: [
+      {
+        ecclesiastical_year: yearRef(year.id, year.start_date, year.end_date),
+        sections: sections.map((section) => ({ club_section_id: section.id, club_type: null, months: section.months })),
+      },
+    ],
+  };
+}
 
 describe("buildMonthlyBand", () => {
-  it("marks closed months delivered, split by whether the club captured data", () => {
+  it("shows the backend states and only the months each section owes", () => {
+    // Estella: Conquistadores owe Jul–Dec, Aventureros only November (pending
+    // enrollment with a report), Guías Mayores nothing.
     const [year] = buildMonthlyBand({
-      data: {
-        ...base,
-        reports: [
-          report(1, 2026, 1, "submitted"),
-          report(1, 2026, 2, "submitted", false),
-          // generated is closed too: the system delivers it on the same run.
-          report(1, 2026, 3, "generated"),
-        ],
-      },
-      sectionOrder: [1],
-      years: [2026],
-      today: "2026-04-20",
+      data: delivery([
+        {
+          id: 1,
+          months: [
+            ...[7, 8, 9, 10].map((m) =>
+              month(2026, m, "empty", { monthly_report_id: `r-1-${m}`, status: "submitted" }),
+            ),
+            month(2026, 11, "empty", { monthly_report_id: "r-1-11", status: "submitted" }),
+            month(2026, 12, "capture", { capture_kind: "not_opened" }),
+          ],
+        },
+        {
+          id: 2,
+          months: [
+            month(2026, 11, "late", { monthly_report_id: "r-2-11", status: "draft", late_reason: "enrollment_pending" }),
+          ],
+        },
+        { id: 3, months: [] },
+      ]),
+      sectionOrder: [3, 2, 1],
+      years: [Y2026],
+      today: "2026-12-14",
     });
-    const states = year.rows[0].months.slice(0, 4).map((chip) => chip.state);
-    expect(states).toEqual(["delivered", "deliveredBlank", "delivered", "current"]);
-    expect(year.rows[0]).toMatchObject({ expected: 3, delivered: 3, blank: 1, missingMonths: [] });
-    expect(year.rows[0].months[0]).toMatchObject({ reportId: "r-1-2026-1", hasPdf: true });
+
+    expect(year.rows.map((row) => row.sectionId)).toEqual([2, 1]);
+    const [aventureros, conquistadores] = year.rows;
+    expect(aventureros.months.map((chip) => chip.state)).toEqual([
+      ...Array(10).fill("none"),
+      "late",
+      "none",
+    ]);
+    expect(aventureros).toMatchObject({ expected: 1, delivered: 0, late: [{ year: 2026, month: 11 }] });
+    expect(aventureros.months[10]).toMatchObject({ reportId: "r-2-11", hasPdf: false });
+
+    expect(conquistadores.months.slice(0, 6).every((chip) => chip.state === "none")).toBe(true);
+    expect(conquistadores.months[6]).toMatchObject({ state: "empty", reportId: "r-1-7", hasPdf: true });
+    expect(conquistadores.months[11].state).toBe("capture");
+    expect(conquistadores).toMatchObject({ expected: 5, delivered: 5, empty: 5, late: [], capturing: [] });
+
+    const late = year.rows.flatMap((row) => row.late);
+    expect(late).toEqual([{ year: 2026, month: 11 }]);
   });
 
-  it("keeps the month that just ended in capture and flags older gaps as missing", () => {
+  it("maps closed undelivered and upcoming months without counting them", () => {
     const [year] = buildMonthlyBand({
-      data: { ...base, reports: [report(1, 2026, 5, "submitted"), report(1, 2026, 10, "draft")] },
+      data: delivery([
+        {
+          id: 1,
+          months: [
+            month(2026, 1, "closed_undelivered", { monthly_report_id: "r-1", status: "closed_undelivered" }),
+            month(2026, 2, "delivered", { monthly_report_id: "r-2", status: "submitted", has_club_data: true }),
+            month(2026, 3, "capture", { capture_kind: "with_data" }),
+            month(2026, 4, "capture"),
+            month(2026, 5, "not_started"),
+          ],
+        },
+      ]),
       sectionOrder: [1],
-      years: [2026],
-      today: "2026-12-03",
+      years: [Y2026],
+      today: "2026-04-03",
     });
     const row = year.rows[0];
-    expect(row.months[3].state).toBe("missing");
-    expect(row.months[9]).toMatchObject({ state: "capturing", reportId: "r-1-2026-10", hasPdf: false });
-    expect(row.months[10].state).toBe("capturing");
-    expect(row.months[11].state).toBe("current");
-    expect(row.capturingMonths).toEqual([10, 11]);
-    expect(row.missingMonths).toEqual([1, 2, 3, 4, 6, 7, 8, 9]);
-    expect(row.expected).toBe(9);
+    expect(row.months.slice(0, 6).map((chip) => chip.state)).toEqual([
+      "closedUndelivered",
+      "delivered",
+      "capture",
+      "capture",
+      "future",
+      "none",
+    ]);
+    expect(row).toMatchObject({ expected: 1, delivered: 1, closedUndelivered: 1 });
+    expect(row.capturing).toEqual([{ year: 2026, month: 3 }]);
   });
 
-  it("says a section did not exist yet before it was created, and leaves future months open", () => {
-    const [year2026] = buildMonthlyBand({
-      data: base,
-      sectionOrder: [1, 2],
-      years: [2026],
-      today: "2026-10-15",
-    });
-    const second = year2026.rows.find((row) => row.sectionId === 2);
-    expect(second?.months.slice(0, 8).every((chip) => chip.state === "none")).toBe(true);
-    expect(second?.months[8].state).toBe("capturing");
-    expect(second?.months[9].state).toBe("current");
-    expect(second?.months[10].state).toBe("future");
-    expect(second?.expected).toBe(0);
-  });
-
-  it("skips a year before a section existed and inactive sections without reports", () => {
-    const years = buildMonthlyBand({
-      data: {
-        sections: [
-          ...base.sections,
-          { club_section_id: 3, active: false, created_at: "2024-01-01T00:00:00.000Z" },
-        ],
-        reports: [report(3, 2025, 4, "submitted")],
-      },
-      sectionOrder: [1, 2, 3],
-      years: [2025, 2026],
-      today: "2026-10-15",
-    });
-    expect(years[0].rows.map((row) => row.sectionId)).toEqual([1, 3]);
-    expect(years[1].rows.map((row) => row.sectionId)).toEqual([1, 2]);
-  });
-
-  it("rolls the previous month over the new year", () => {
-    const [year] = buildMonthlyBand({
-      data: base,
+  it("follows the ecclesiastical year's own months and skips years without delivery", () => {
+    const octSep: CalendarYear = { id: 20, start_date: "2025-10-01", end_date: "2026-09-30" };
+    const [year, other] = buildMonthlyBand({
+      data: delivery([{ id: 1, months: [month(2025, 10, "delivered", { status: "submitted" })] }], octSep),
       sectionOrder: [1],
-      years: [2025],
-      today: "2026-01-04",
+      years: [octSep, Y2026],
+      today: "2026-02-10",
     });
-    expect(year.rows[0].months[11].state).toBe("capturing");
-    expect(year.rows[0].months[10].state).toBe("missing");
+    expect(year.rows[0].months.map((chip) => chip.month)).toEqual([10, 11, 12, 1, 2, 3, 4, 5, 6, 7, 8, 9]);
+    expect(year.rows[0].months[0]).toMatchObject({ year: 2025, state: "delivered" });
+    expect(other).toEqual({ yearId: 11, rows: [] });
   });
 });

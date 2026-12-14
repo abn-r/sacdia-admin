@@ -1,11 +1,17 @@
-import { redirect } from "next/navigation";
-import { legacyReportsRedirect } from "@/lib/reports/redirects";
+import type { Metadata } from "next";
+import { getTranslations } from "next-intl/server";
 
-/** Merged into /dashboard/reports: this URL keeps working and lands on the annual view. */
-export default async function LegacyAnnualRedirect({
+import { ReportsBoardPage } from "../_components/reports-board-page";
+
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("reportsBoard");
+  return { title: t("metaTitle.annual") };
+}
+
+export default async function AnnualReportsPage({
   searchParams,
 }: {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
-  redirect(legacyReportsRedirect("annual", await searchParams));
+  return <ReportsBoardPage kind="annual" searchParams={searchParams} />;
 }

@@ -2,11 +2,8 @@ import { notFound, redirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 
 import { ClubDetailView } from "@/components/clubs/detail/club-detail-view";
-import {
-  listClubAnnualReports,
-  listClubMonthlyReports,
-  listClubQuarterlyReports,
-} from "@/lib/api/reports";
+import { listClubAnnualReports, listClubQuarterlyReports } from "@/lib/api/reports";
+import { getClubDelivery } from "@/lib/api/reports-delivery";
 import { canCapability, canViewScreen } from "@/lib/auth/screen-catalog";
 import { requireAdminUser } from "@/lib/auth/session";
 import { listEcclesiasticalYears } from "@/lib/api/catalogs";
@@ -77,7 +74,7 @@ export default async function ClubDetailPage({
     ? await Promise.allSettled([
         listClubAnnualReports(detail.clubId),
         listClubQuarterlyReports(detail.clubId),
-        listClubMonthlyReports(detail.clubId),
+        getClubDelivery(detail.clubId),
       ])
     : [
         { status: "fulfilled" as const, value: [] },
@@ -91,7 +88,7 @@ export default async function ClubDetailPage({
     console.error("[ClubDetailPage] Failed to load quarterly reports:", quarterlyResult.reason);
   }
   if (monthlyResult.status === "rejected") {
-    console.error("[ClubDetailPage] Failed to load monthly reports:", monthlyResult.reason);
+    console.error("[ClubDetailPage] Failed to load the monthly delivery:", monthlyResult.reason);
   }
 
   // People read years ("2027"), never ids: the director designation and the
@@ -112,7 +109,7 @@ export default async function ClubDetailPage({
       quarterlyReports={quarterlyResult.status === "fulfilled" ? quarterlyResult.value : []}
       annualReportsError={annualResult.status === "rejected"}
       quarterlyReportsError={quarterlyResult.status === "rejected"}
-      monthlyReports={monthlyResult.status === "fulfilled" ? monthlyResult.value : null}
+      monthlyDelivery={monthlyResult.status === "fulfilled" ? monthlyResult.value : null}
       monthlyReportsError={monthlyResult.status === "rejected"}
       canOpenMonthly={canOpenMonthly}
       canViewPeriodicReports={canViewPeriodicReports}
@@ -122,6 +119,12 @@ export default async function ClubDetailPage({
       canChangeActive={canChangeActive}
       canRevokeRoles={canRevokeRoles}
       yearLabels={yearLabels}
+      reportYears={years.map((year) => ({
+        id: year.ecclesiastical_year_id,
+        name: year.name,
+        start_date: year.start_date,
+        end_date: year.end_date,
+      }))}
       defaultTab={resolveClubDetailTab(tab)}
     />
   );

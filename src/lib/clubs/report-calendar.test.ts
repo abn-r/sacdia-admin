@@ -1,15 +1,22 @@
 import { describe, expect, it } from "vitest";
-import type { AnnualReport, ClubMonthlyReports, QuarterlyReport } from "@/lib/api/reports";
-import { buildReportCalendar } from "./report-calendar";
+import type { AnnualReport, QuarterlyReport } from "@/lib/api/reports";
+import type { ClubDelivery, ClubDeliveryMonth } from "@/lib/api/reports-delivery";
+import { buildReportCalendar, type CalendarYear } from "./report-calendar";
+
+const Y2024: CalendarYear = { id: 9, start_date: "2024-01-01", end_date: "2024-12-31" };
+const Y2025: CalendarYear = { id: 10, start_date: "2025-01-01T00:00:00.000Z", end_date: "2025-12-31T00:00:00.000Z" };
+const Y2026: CalendarYear = { id: 11, start_date: "2026-01-01", end_date: "2026-12-31" };
+const Y2027: CalendarYear = { id: 12, start_date: "2027-01-01", end_date: "2027-12-31" };
+const CALENDAR = [Y2024, Y2025, Y2026, Y2027];
 
 const annual = (overrides: Partial<AnnualReport> = {}): AnnualReport => ({
   annual_report_id: 31,
   club_id: 4,
   club_section_id: 7,
-  ecclesiastical_year_id: 11,
-  ecclesiastical_year: { year_id: 11, start_date: "2025-08-01", end_date: "2026-07-31" },
+  ecclesiastical_year_id: 10,
+  ecclesiastical_year: { year_id: 10, start_date: "2025-01-01", end_date: "2025-12-31" },
   status: "finalized",
-  created_at: "2026-07-02T15:00:00.000Z",
+  created_at: "2026-01-02T15:00:00.000Z",
   ...overrides,
 });
 
@@ -18,16 +25,16 @@ const quarterly = (overrides: Partial<QuarterlyReport> = {}): QuarterlyReport =>
   club_id: 4,
   club_section_id: 7,
   year: 2026,
+  ecclesiastical_year_id: 11,
   quarter: 2,
   status: "draft",
   created_at: "2026-07-02T15:00:00.000Z",
   ...overrides,
 });
 
-const build = (
-  input: Partial<Parameters<typeof buildReportCalendar>[0]> = {},
-) =>
+const build = (input: Partial<Parameters<typeof buildReportCalendar>[0]> = {}) =>
   buildReportCalendar({
+    years: CALENDAR,
     annual: [],
     quarterly: [],
     registeredAt: null,
@@ -36,34 +43,29 @@ const build = (
   });
 
 describe("buildReportCalendar", () => {
-  it("lists years from the current one down to the registration year", () => {
-    const years = build({ registeredAt: "2024-03-10T12:00:00.000Z" });
+  it("lists the started ecclesiastical years, newest first, down to the registration year", () => {
+    const years = build({ registeredAt: "2025-03-10T12:00:00.000Z" });
 
-    expect(years.map((year) => year.year)).toEqual([2026, 2025, 2024]);
+    expect(years.map((year) => year.label)).toEqual(["2026", "2025"]);
+    expect(years[0]).toMatchObject({ yearId: 11, current: true, registeredIn: false });
+    expect(years[1]).toMatchObject({ yearId: 10, current: false, registeredIn: true });
   });
 
-  it("shows only the current year when nothing is known", () => {
-    expect(build().map((year) => year.year)).toEqual([2026]);
+  it("leaves out years that have not started", () => {
+    expect(build().map((year) => year.yearId)).not.toContain(12);
   });
 
-  it("extends the rows to years that have reports", () => {
-    const years = build({ quarterly: [quarterly({ year: 2023, quarter: 4 })] });
-
-    expect(years.map((year) => year.year)).toEqual([2026, 2025, 2024, 2023]);
-  });
-
-  it("gives every year T1-T4 plus the annual cell with each quarter's bounds", () => {
+  it("keys every cell by ecclesiastical year and quarter, with the report page period", () => {
     const [year] = build();
 
-    expect(year?.cells.map((cell) => cell.key)).toEqual([
-      "q-2026-1",
-      "q-2026-2",
-      "q-2026-3",
-      "q-2026-4",
-      "a-2026",
+    expect(year?.cells.map((cell) => [cell.key, cell.period])).toEqual([
+      ["q-11-1", "11-t1"],
+      ["q-11-2", "11-t2"],
+      ["q-11-3", "11-t3"],
+      ["q-11-4", "11-t4"],
+      ["a-11", "11"],
     ]);
-    const bounds = year?.cells.slice(0, 4).map((cell) => [cell.start, cell.end]);
-    expect(bounds).toEqual([
+    expect(year?.cells.slice(0, 4).map((cell) => [cell.start, cell.end])).toEqual([
       ["2026-01-01", "2026-03-31"],
       ["2026-04-01", "2026-06-30"],
       ["2026-07-01", "2026-09-30"],
@@ -71,10 +73,38 @@ describe("buildReportCalendar", () => {
     ]);
   });
 
-  it("handles the end of February in leap years", () => {
-    const years = build({ today: "2024-06-01" });
+  it("counts quarters from start_date in a year that runs October to September", () => {
+    const octSep: CalendarYear = { id: 20, start_date: "2025-10-01", end_date: "2026-09-30" };
+    const years = build({
+      years: [octSep],
+      today: "2026-02-10",
+      quarterly: [quarterly({ ecclesiastical_year_id: 20, quarter: 1, year: 2025, status: "finalized" })],
+    });
 
-    expect(years[0]?.cells[0]).toMatchObject({ start: "2024-01-01", end: "2024-03-31" });
+    expect(years).toHaveLength(1);
+    expect(years[0]).toMatchObject({ label: "2025–2026", current: true });
+    expect(years[0]?.months[0]).toEqual({ year: 2025, month: 10 });
+    expect(years[0]?.cells.slice(0, 4).map((cell) => [cell.start, cell.end, cell.state])).toEqual([
+      ["2025-10-01", "2025-12-31", "closed"],
+      ["2026-01-01", "2026-03-31", "missing"],
+      ["2026-04-01", "2026-06-30", "notStarted"],
+      ["2026-07-01", "2026-09-30", "notStarted"],
+    ]);
+    expect(years[0]?.cells[4]).toMatchObject({ start: "2025-10-01", end: "2026-09-30" });
+  });
+
+  it("matches a quarterly report by its ecclesiastical year, not by its calendar year", () => {
+    const years = build({ quarterly: [quarterly({ ecclesiastical_year_id: 10, year: 2026, quarter: 2 })] });
+
+    expect(years.find((year) => year.yearId === 10)?.cells[1]).toMatchObject({ state: "open" });
+    expect(years.find((year) => year.yearId === 11)?.cells[1]).toMatchObject({ state: "missing" });
+  });
+
+  it("takes a year from a report when the catalog did not load", () => {
+    const years = build({ years: [], annual: [annual()] });
+
+    expect(years.map((year) => year.yearId)).toEqual([10]);
+    expect(years[0]?.cells.at(-1)).toMatchObject({ state: "closed" });
   });
 
   it("marks a finalized quarter as closed with its closing date, a draft as open", () => {
@@ -91,36 +121,23 @@ describe("buildReportCalendar", () => {
     expect(year?.cells[1]?.sections[0]).toMatchObject({ state: "report", id: 11, reportState: "open" });
   });
 
-  it("keys the annual report by the year its ecclesiastical year starts", () => {
-    const years = build({ annual: [annual()], registeredAt: "2025-01-10T00:00:00.000Z" });
+  it("puts the annual report in its own ecclesiastical year", () => {
+    const years = build({ annual: [annual({ finalized_at: "2026-01-05T09:00:00.000Z" })], registeredAt: "2025-01-10T00:00:00.000Z" });
 
-    const y2026 = years.find((year) => year.year === 2026);
-    const y2025 = years.find((year) => year.year === 2025);
-    expect(y2025?.cells.at(-1)).toMatchObject({
+    expect(years.find((year) => year.yearId === 10)?.cells.at(-1)).toMatchObject({
       kind: "annual",
       state: "closed",
-      start: "2025-08-01",
-      end: "2026-07-31",
+      closedAt: "2026-01-05T09:00:00.000Z",
     });
-    expect(y2025?.cells.at(-1)?.sections[0]).toMatchObject({ id: 31 });
-    expect(y2026?.cells.at(-1)).toMatchObject({ state: "missing" });
-    expect(y2026?.cells.at(-1)?.sections[0]).toMatchObject({ sectionId: 7, state: "missing", id: null });
-  });
-
-  it("takes the annual closing date from finalized_at", () => {
-    const years = build({
-      annual: [annual({ finalized_at: "2026-08-05T09:00:00.000Z" })],
-      registeredAt: "2025-01-10T00:00:00.000Z",
-    });
-
-    expect(years.find((year) => year.year === 2025)?.cells.at(-1)?.closedAt).toBe("2026-08-05T09:00:00.000Z");
+    const current = years.find((year) => year.yearId === 11);
+    expect(current?.cells.at(-1)).toMatchObject({ state: "missing" });
+    expect(current?.cells.at(-1)?.sections[0]).toMatchObject({ sectionId: 7, state: "missing", id: null });
   });
 
   it("marks quarters that ended before the club was registered", () => {
     const years = build({ registeredAt: "2025-06-15T00:00:00.000Z" });
-    const y2025 = years.find((year) => year.year === 2025);
 
-    expect(y2025?.cells.map((cell) => cell.state)).toEqual([
+    expect(years.find((year) => year.yearId === 10)?.cells.map((cell) => cell.state)).toEqual([
       "beforeClub",
       "missing", // the registration quarter still counts
       "missing",
@@ -129,67 +146,67 @@ describe("buildReportCalendar", () => {
     ]);
   });
 
-  it("marks quarters that have not started and the rest as missing", () => {
+  it("marks quarters that have not started", () => {
     const [year] = build({ today: "2026-05-10" });
 
-    expect(year?.cells.map((cell) => cell.state)).toEqual([
-      "missing",
-      "missing", // the quarter in progress
-      "notStarted",
-      "notStarted",
-      "missing",
-    ]);
+    expect(year?.cells.map((cell) => cell.state)).toEqual(["missing", "missing", "notStarted", "notStarted", "missing"]);
   });
 
-  it("marks the annual of a future year as not started when a report pushes the calendar forward", () => {
-    const years = build({ quarterly: [quarterly({ year: 2027, quarter: 1 })] });
-
-    expect(years[0]?.year).toBe(2027);
-    expect(years[0]?.cells.at(-1)).toMatchObject({ state: "notStarted" });
-  });
-
-  it("marks the annual of a year before registration as beforeClub", () => {
+  it("keeps an old year that holds a report even before the registration", () => {
     const years = build({
       registeredAt: "2026-02-01T00:00:00.000Z",
-      quarterly: [quarterly({ year: 2024, quarter: 4, status: "finalized" })],
+      quarterly: [quarterly({ ecclesiastical_year_id: 9, year: 2024, quarter: 4, status: "finalized" })],
     });
 
-    const y2024 = years.find((year) => year.year === 2024);
-    expect(y2024?.cells.at(-1)).toMatchObject({ state: "beforeClub" });
-    expect(y2024?.cells[0]).toMatchObject({ state: "beforeClub" });
-    expect(y2024?.cells[3]).toMatchObject({ state: "closed" });
+    const old = years.find((year) => year.yearId === 9);
+    expect(old?.cells[0]).toMatchObject({ state: "beforeClub" });
+    expect(old?.cells[3]).toMatchObject({ state: "closed" });
+    expect(years.map((year) => year.yearId)).not.toContain(10);
   });
 
   describe("per section", () => {
-    const monthlyOf = (
-      sections: { id: number; created: string; active?: boolean }[],
-      reports: { section: number; year: number; month: number }[] = [],
-    ): ClubMonthlyReports => ({
-      sections: sections.map((section) => ({
-        club_section_id: section.id,
-        active: section.active ?? true,
-        created_at: section.created,
-      })),
-      reports: reports.map((report) => ({
-        monthly_report_id: `m-${report.section}-${report.year}-${report.month}`,
-        club_section_id: report.section,
-        month: report.month,
-        year: report.year,
-        status: "submitted",
-        generated_at: null,
-        submitted_at: null,
-        has_club_data: true,
-      })),
+    /** Owed months of year 11 (2026) per section, as the backend sends them. */
+    const deliveryOf = (
+      sections: { id: number; months: { month: number; state?: ClubDeliveryMonth["state"] }[] }[],
+    ): ClubDelivery => ({
+      club_id: 4,
+      as_of: "2026-12-05T18:00:00.000Z",
+      years: [
+        {
+          ecclesiastical_year: {
+            year_id: 11,
+            label: "2026",
+            start_date: "2026-01-01",
+            end_date: "2026-12-31",
+            active: true,
+          },
+          sections: sections.map((section) => ({
+            club_section_id: section.id,
+            club_type: null,
+            months: section.months.map(({ month, state }) => ({
+              year: 2026,
+              month,
+              state: state ?? "delivered",
+              capture_kind: null,
+              late_reason: null,
+              delivered_at: null,
+              days_late: 0,
+              cut_at: "2026-12-05T23:00:00.000Z",
+              monthly_report_id: null,
+              status: null,
+              has_club_data: true,
+            })),
+          })),
+        },
+      ],
     });
+    const allYear = Array.from({ length: 12 }, (_, index) => ({ month: index + 1 }));
     const quarter = (id: number, section: number, overrides: Partial<QuarterlyReport> = {}) =>
       quarterly({ quarterly_report_id: id, club_section_id: section, quarter: 3, status: "finalized", ...overrides });
     const q3 = (years: ReturnType<typeof build>) => years[0]?.cells[2];
 
     it("gives each section its own row in the order of the sections, one report each", () => {
-      const years = build({
-        sections: [8, 7],
-        quarterly: [quarter(30, 7), quarter(31, 8, { status: "draft" })],
-      });
+      const years = build({ sections: [8, 7], quarterly: [quarter(30, 7), quarter(31, 8, { status: "draft" })] });
 
       expect(q3(years)?.sections.map((row) => [row.sectionId, row.state, row.id])).toEqual([
         [8, "report", 31],
@@ -215,81 +232,84 @@ describe("buildReportCalendar", () => {
       const years = build({
         sections: [7, 8],
         quarterly: [quarter(30, 7)],
-        monthly: monthlyOf([
-          { id: 7, created: "2025-01-02T00:00:00.000Z" },
-          { id: 8, created: "2025-01-02T00:00:00.000Z" },
+        delivery: deliveryOf([
+          { id: 7, months: allYear },
+          { id: 8, months: allYear },
         ]),
       });
 
       expect(q3(years)?.sections.map((row) => row.state)).toEqual(["report", "missing"]);
     });
 
-    it("says a section did not exist yet in a period that ended before it was created", () => {
+    it("a section that owes no month of the period has nothing missing", () => {
       const years = build({
         sections: [7, 8],
         quarterly: [quarter(30, 7)],
-        monthly: monthlyOf([
-          { id: 7, created: "2025-01-02T00:00:00.000Z" },
-          { id: 8, created: "2026-11-02T00:00:00.000Z" },
+        delivery: deliveryOf([
+          { id: 7, months: allYear },
+          { id: 8, months: [{ month: 11, state: "late" }] },
         ]),
       });
 
       expect(q3(years)?.sections.map((row) => row.state)).toEqual(["report", "none"]);
+      expect(years[0]?.cells[3]?.sections.map((row) => row.state)).toEqual(["missing", "missing"]);
     });
 
-    it("keeps a section out of periods that have not started", () => {
+    it("never lists a section that owes nothing and has no report (Estella's Guías Mayores)", () => {
       const years = build({
-        sections: [7],
-        today: "2026-05-10",
-        monthly: monthlyOf([{ id: 7, created: "2025-01-02T00:00:00.000Z" }]),
+        sections: [7, 8, 9],
+        quarterly: [quarter(30, 7)],
+        delivery: deliveryOf([
+          { id: 7, months: allYear },
+          { id: 8, months: [{ month: 11, state: "late" }] },
+          { id: 9, months: [] },
+        ]),
       });
 
-      expect(q3(years)?.sections[0]).toMatchObject({ state: "none" });
+      for (const cell of years[0]?.cells ?? []) {
+        expect(cell.sections.map((row) => row.sectionId)).not.toContain(9);
+      }
     });
 
-    it("notes where a section started inside the period and which monthly reports are missing", () => {
-      const created = monthlyOf(
-        [{ id: 7, created: "2026-09-10T00:00:00.000Z" }],
-        [{ section: 7, year: 2026, month: 9 }],
-      );
-      expect(q3(build({ sections: [7], quarterly: [quarter(30, 7)], monthly: created }))?.sections[0]?.note).toEqual({
+    it("notes where a section started and which months are late", () => {
+      const only = deliveryOf([{ id: 7, months: [{ month: 9 }] }]);
+      expect(q3(build({ sections: [7], quarterly: [quarter(30, 7)], delivery: only }))?.sections[0]?.note).toEqual({
         kind: "only",
         months: [9],
       });
 
-      const since = monthlyOf(
-        [{ id: 7, created: "2026-08-10T00:00:00.000Z" }],
-        [{ section: 7, year: 2026, month: 8 }, { section: 7, year: 2026, month: 9 }],
-      );
-      expect(q3(build({ sections: [7], quarterly: [quarter(30, 7)], monthly: since }))?.sections[0]?.note).toEqual({
-        kind: "since",
-        months: [8],
-      });
-
-      const gap = monthlyOf(
-        [{ id: 7, created: "2025-01-02T00:00:00.000Z" }],
-        [{ section: 7, year: 2026, month: 7 }, { section: 7, year: 2026, month: 9 }],
-      );
-      expect(q3(build({ sections: [7], quarterly: [quarter(30, 7)], monthly: gap }))?.sections[0]?.note).toEqual({
+      const gap = deliveryOf([
+        {
+          id: 7,
+          months: [
+            { month: 7 },
+            { month: 8, state: "late" },
+            { month: 9, state: "closed_undelivered" },
+          ],
+        },
+      ]);
+      // Only the months the backend resolved as late; closed undelivered is final.
+      expect(q3(build({ sections: [7], quarterly: [quarter(30, 7)], delivery: gap }))?.sections[0]?.note).toEqual({
         kind: "missing",
         months: [8],
       });
     });
 
     it("does not invent rows for sections the viewer cannot see", () => {
-      // The club has sections 7 and 8; a club role holding 7 gets only 7 in the
-      // reports and in the monthly list.
       const years = build({
         sections: [7, 8],
         quarterly: [quarter(30, 7)],
-        monthly: monthlyOf([{ id: 7, created: "2025-01-02T00:00:00.000Z" }]),
+        delivery: deliveryOf([{ id: 7, months: allYear }]),
       });
 
       expect(q3(years)?.sections.map((row) => row.sectionId)).toEqual([7]);
     });
 
     it("keeps a report row of a section the club payload does not list", () => {
-      const years = build({ sections: [7], quarterly: [quarter(30, 9, { club_section: { club_section_id: 9, club_type: { name: "Guías Mayores" } } })] });
+      const years = build({
+        sections: [7],
+        quarterly: [quarter(30, 9, { club_section: { club_section_id: 9, club_type: { name: "Guías Mayores" } } })],
+      });
 
       expect(q3(years)?.sections).toEqual([
         expect.objectContaining({ sectionId: 9, fallbackName: "Guías Mayores", state: "report" }),

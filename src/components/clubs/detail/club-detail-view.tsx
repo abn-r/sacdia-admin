@@ -20,7 +20,9 @@ import { GeneralTab } from "@/components/clubs/detail/general-tab";
 import { HistoryTab } from "@/components/clubs/detail/history-tab";
 import { ReportsTab } from "@/components/clubs/detail/reports-tab";
 import { SectionsTab } from "@/components/clubs/detail/sections-tab";
-import type { AnnualReport, ClubMonthlyReports, QuarterlyReport } from "@/lib/api/reports";
+import type { AnnualReport, QuarterlyReport } from "@/lib/api/reports";
+import type { ClubDelivery } from "@/lib/api/reports-delivery";
+import type { CalendarYear } from "@/lib/clubs/report-calendar";
 import { sectionLogoSrc, summarizeClubFacts } from "@/lib/clubs/detail-members";
 import {
   resolveClubDetailTab,
@@ -43,10 +45,10 @@ interface ClubDetailViewProps {
   /** The report list request failed: show an error, not "no reports". */
   annualReportsError?: boolean;
   quarterlyReportsError?: boolean;
-  /** Monthly reports of the club's sections; null when not loaded. */
-  monthlyReports?: ClubMonthlyReports | null;
+  /** Monthly delivery of the club's sections; null when not loaded. */
+  monthlyDelivery?: ClubDelivery | null;
   monthlyReportsError?: boolean;
-  /** reports-list: a month of the band opens the monthly report detail. */
+  /** reports-list: a month of the band opens the section's monthly report page. */
   canOpenMonthly?: boolean;
   /**
    * Capability reports.view_club_periodic: coordinators cannot see quarterly /
@@ -64,6 +66,8 @@ interface ClubDetailViewProps {
   /** clubs:revoke_roles: shows "Quitar cargo" in the sections tab. */
   canRevokeRoles?: boolean;
   yearLabels?: ClubDetailYearLabels;
+  /** Ecclesiastical years: the reports tab counts quarters from each one's start. */
+  reportYears?: CalendarYear[];
   defaultTab?: ClubDetailTabKey;
 }
 
@@ -82,7 +86,7 @@ export function ClubDetailView({
   quarterlyReports,
   annualReportsError = false,
   quarterlyReportsError = false,
-  monthlyReports = null,
+  monthlyDelivery = null,
   monthlyReportsError = false,
   canOpenMonthly = false,
   canViewPeriodicReports = true,
@@ -92,6 +96,7 @@ export function ClubDetailView({
   canChangeActive = false,
   canRevokeRoles,
   yearLabels = { current: null, next: null },
+  reportYears = [],
   defaultTab = "sections",
 }: ClubDetailViewProps) {
   const t = useTranslations("people.clubDetail");
@@ -215,6 +220,7 @@ export function ClubDetailView({
         {activeTab === "sections" ? <SectionsTab data={data} yearLabels={yearLabels} canRevokeRoles={canRevokeRoles} /> : null}
         {activeTab === "reports" && canViewPeriodicReports ? (
           <ReportsTab
+            years={reportYears}
             annualReports={annualReports}
             quarterlyReports={quarterlyReports}
             annualReportsError={annualReportsError}
@@ -223,7 +229,7 @@ export function ClubDetailView({
             canDownloadReports={canDownloadReports}
             clubId={data.clubId}
             registeredAt={data.club.created_at ?? null}
-            monthlyReports={monthlyReports}
+            monthlyDelivery={monthlyDelivery}
             monthlyReportsError={monthlyReportsError}
             canOpenMonthly={canOpenMonthly}
             sections={data.sectionMemberGroups.map((group) => ({

@@ -129,19 +129,19 @@ describe("canAccessDashboardPath", () => {
     ).toBe(false);
   });
 
-  it("requires ecclesiastical_years:update plus admin role for year-end", () => {
+  it("requires ecclesiastical_years:read plus admin role for year-end (read-only screen)", () => {
     expect(
-      canAccessDashboardPath(
-        buildUser(["admin"], ["ecclesiastical_years:read", "permissions:read"]),
-        "/dashboard/year-end",
-      ),
+      canAccessDashboardPath(buildUser(["admin"], ["permissions:read"]), "/dashboard/year-end"),
     ).toBe(false);
     expect(
-      canAccessDashboardPath(
-        buildUser(["admin"], ["ecclesiastical_years:update"]),
-        "/dashboard/year-end",
-      ),
+      canAccessDashboardPath(buildUser(["admin"], ["ecclesiastical_years:read"]), "/dashboard/year-end"),
     ).toBe(true);
+    expect(
+      canAccessDashboardPath(buildUser(["assistant-admin"], ["ecclesiastical_years:read"]), "/dashboard/year-end"),
+    ).toBe(true);
+    expect(
+      canAccessDashboardPath(buildUser(["coordinator"], ["ecclesiastical_years:read"]), "/dashboard/year-end"),
+    ).toBe(false);
   });
 
   it("lets admin open jobs without permissions:read", () => {

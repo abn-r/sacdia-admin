@@ -39,8 +39,15 @@ export type QuarterlyReport = {
   club_id: number;
   club_section_id: number;
   club_section?: PeriodicReportSection | null;
-  /** Calendar year of the quarter. Quarterly reports have no ecclesiastical year. */
+  /** Calendar year the quarter starts in; the key is `ecclesiastical_year_id + quarter`. */
   year?: number | null;
+  /** T1 is the first three months of this ecclesiastical year (from its `start_date`). */
+  ecclesiastical_year_id?: number | null;
+  ecclesiastical_year?: {
+    year_id: number;
+    start_date?: string;
+    end_date?: string;
+  } | null;
   quarter?: number | null;
   status?: string | null;
   created_at?: string | null;
@@ -57,46 +64,19 @@ export async function listClubAnnualReports(clubId: number, sectionId?: number) 
   return unwrapApiData<AnnualReport[]>(payload);
 }
 
-export async function listClubQuarterlyReports(clubId: number, year?: number, sectionId?: number) {
+export async function listClubQuarterlyReports(
+  clubId: number,
+  ecclesiasticalYearId?: number,
+  sectionId?: number,
+) {
+  const params = {
+    ...(ecclesiasticalYearId ? { ecclesiasticalYearId } : {}),
+    ...(sectionId ? { sectionId } : {}),
+  };
   const payload = await apiRequest<unknown>(`/clubs/${clubId}/quarterly-reports`, {
-    params: year || sectionId ? { ...(year ? { year } : {}), ...(sectionId ? { sectionId } : {}) } : undefined,
+    params: Object.keys(params).length > 0 ? params : undefined,
   });
   return unwrapApiData<QuarterlyReport[]>(payload);
-}
-
-/** A club section as the club monthly list sends it. */
-export type ClubMonthlySection = {
-  club_section_id: number;
-  active: boolean;
-  /** ISO timestamp: months before it say the section did not exist yet. */
-  created_at: string;
-};
-
-/**
- * One monthly report of a club section. `submitted` is delivered: closing the
- * month delivers it on the club's behalf, nobody sends it by hand.
- */
-export type ClubMonthlyReport = {
-  monthly_report_id: string;
-  club_section_id: number;
-  month: number;
-  year: number;
-  status: "draft" | "generated" | "submitted" | string;
-  generated_at: string | null;
-  submitted_at: string | null;
-  /** The club saved data in the app; false = closed with blank fields. */
-  has_club_data: boolean;
-};
-
-export type ClubMonthlyReports = {
-  sections: ClubMonthlySection[];
-  reports: ClubMonthlyReport[];
-};
-
-/** GET /clubs/:clubId/monthly-reports */
-export async function listClubMonthlyReports(clubId: number) {
-  const payload = await apiRequest<unknown>(`/clubs/${clubId}/monthly-reports`);
-  return unwrapApiData<ClubMonthlyReports>(payload);
 }
 
 // ─── Admin quarterly / annual reports ─────────────────────────────────────────
@@ -231,6 +211,8 @@ type PeriodicReportBase = {
 export type AdminQuarterlyReport = PeriodicReportBase & {
   quarterly_report_id: number;
   year: number;
+  /** The quarter counts from this year's start (T1 = its first three months). */
+  ecclesiastical_year_id?: number | null;
   quarter: number;
   computed_data?: QuarterlyComputedData | null;
 };
@@ -256,7 +238,7 @@ export type PeriodicReportsPage<T> = {
 export type AdminQuarterlyReportFilters = {
   clubId?: number;
   clubSectionId?: number;
-  year?: number;
+  ecclesiasticalYearId?: number;
   quarter?: number;
   status?: string;
   page?: number;
@@ -330,7 +312,7 @@ export async function listAdminQuarterlyReports(
     params: compactParams({
       clubId: filters.clubId,
       clubSectionId: filters.clubSectionId,
-      year: filters.year,
+      ecclesiasticalYearId: filters.ecclesiasticalYearId,
       quarter: filters.quarter,
       status: filters.status,
       page: filters.page,
@@ -354,12 +336,16 @@ export async function getAdminQuarterlyReport(id: number | string): Promise<Admi
  */
 export async function generateQuarterlyReport(input: {
   clubSectionId: number;
-  year: number;
+  ecclesiasticalYearId: number;
   quarter: number;
 }): Promise<AdminQuarterlyReport> {
   const payload = await apiRequestFromClient<unknown>("/admin/quarterly-reports/generate", {
     method: "POST",
-    body: { club_section_id: input.clubSectionId, year: input.year, quarter: input.quarter },
+    body: {
+      club_section_id: input.clubSectionId,
+      ecclesiastical_year_id: input.ecclesiasticalYearId,
+      quarter: input.quarter,
+    },
   });
   return unwrapApiData<AdminQuarterlyReport>(payload);
 }

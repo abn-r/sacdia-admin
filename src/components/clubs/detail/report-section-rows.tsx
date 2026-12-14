@@ -7,15 +7,16 @@ import { LogoMark } from "@/components/clubs/detail/logo-mark";
 import type { MonthlyBandSection } from "@/components/clubs/detail/monthly-band";
 import type { ReportCalendarCell, ReportCalendarSection } from "@/lib/clubs/report-calendar";
 import { calendarMonthName, localeToBcp47 } from "@/lib/format-locale";
+import { sectionReportHref } from "@/lib/reports/board-url";
 import { cn } from "@/lib/utils";
 
 interface ReportSectionRowsProps {
   cell: ReportCalendarCell;
-  /** "T2 2026" / "Anual 2025": names the open and download actions. */
+  /** "T2 2026 · abr – jun" / "Anual 2025": names the open and download actions. */
   periodName: string;
   sections: Map<number, MonthlyBandSection>;
   clubId?: number;
-  /** The report screens: a row opens its report. */
+  /** The report screens: a row opens the section's report page (also when the report is missing). */
   canOpen: boolean;
   /** The district pastor: a row downloads its PDF. */
   canDownload: boolean;
@@ -95,7 +96,8 @@ export function ReportSectionRows({
                 note
               )}
             </span>
-            {section.state === "report" && (canOpen || (canDownload && clubId !== undefined)) ? (
+            {(canOpen && section.state !== "none") ||
+            (section.state === "report" && canDownload && clubId !== undefined) ? (
               <span className="inline-flex size-4 justify-center text-muted-foreground">
                 {canOpen ? (
                   <ChevronRight className="size-4" aria-hidden="true" />
@@ -107,11 +109,11 @@ export function ReportSectionRows({
           </>
         );
         const label = `${name}, ${periodName}`;
-        if (section.state === "report" && canOpen) {
+        if (section.state !== "none" && canOpen) {
           return (
             <li key={section.sectionId}>
               <Link
-                href={`/dashboard/reports/${cell.kind}/${section.id}${clubId !== undefined ? `?club=${clubId}` : ""}`}
+                href={sectionReportHref(section.sectionId, cell.kind, cell.period)}
                 prefetch={false}
                 className={cn(ROW, WITH_ICON, INTERACTIVE)}
                 aria-label={t("openSectionReport", { name: label })}
