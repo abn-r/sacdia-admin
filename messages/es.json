@@ -2384,103 +2384,6 @@
       }
     },
     "community": {
-      "coordination": {
-        "page": {
-          "description": "Zonas y coordinadores del campo local."
-        },
-        "scope": {
-          "fallback": "Campo local"
-        },
-        "tabs": {
-          "label": "Secciones de coordinación",
-          "zones": "Zonas",
-          "assignments": "Asignaciones"
-        },
-        "loadError": {
-          "title": "No pudimos cargar la coordinación",
-          "fieldsTitle": "No pudimos cargar los campos locales"
-        },
-        "actions": {
-          "newZone": "Nueva zona",
-          "newAssignment": "Nueva asignación",
-          "migrate": "Migrar coordinadores…",
-          "viewDetail": "Ver detalle",
-          "activateZone": "Activar zona…",
-          "deactivateZone": "Desactivar zona…",
-          "activateAssignment": "Activar asignación…",
-          "deactivateAssignment": "Desactivar asignación…",
-          "activateConfirm": "Activar",
-          "deactivateConfirm": "Desactivar",
-          "remove": "Quitar",
-          "add": "Agregar",
-          "close": "Cerrar",
-          "cancel": "Cancelar"
-        },
-        "zones": {
-          "colZone": "Zona",
-          "colCoordinators": "Coordinadores",
-          "more": "+{count}",
-          "districtCount": "{count, plural, one {# distrito} other {# distritos}}",
-          "coordinatorCount": "{count, plural, one {# coordinador} other {# coordinadores}}",
-          "emptyTitle": "Todavía no hay zonas",
-          "emptyDescription": "Crea una zona para agrupar distritos y asignarle coordinadores."
-        },
-        "zoneSheet": {
-          "summary": "{districts, plural, one {# distrito} other {# distritos}} · {coordinators, plural, one {# coordinador} other {# coordinadores}}",
-          "addDistrict": "Agregar distrito",
-          "addHint": "Un distrito solo puede estar en una zona activa.",
-          "noAvailableDistricts": "No quedan distritos libres en este campo local.",
-          "coordinators": "Coordinadores",
-          "noCoordinators": "Nadie coordina esta zona todavía.",
-          "removeAria": "Quitar {district} de {zone}"
-        },
-        "removeDistrict": {
-          "title": "¿Quitar el distrito {district} de {zone}?",
-          "withCoordinators": "{count, plural, one {Quien coordina esta zona deja de ver} other {Quienes coordinan esta zona dejan de ver}} las secciones del distrito {district}: {names}.",
-          "withoutCoordinators": "Nadie coordina esta zona, así que nadie pierde acceso. El distrito queda libre para otra zona.",
-          "confirm": "Quitar distrito"
-        },
-        "zoneToggle": {
-          "deactivateTitle": "¿Desactivar {zone}?",
-          "activateTitle": "¿Activar {zone}?",
-          "deactivateDescription": "Sus distritos quedan libres para otra zona. {count, plural, =0 {No hay asignaciones activas que la usen.} one {La asignación activa que la usa deja de dar acceso a sus secciones.} other {Las # asignaciones activas que la usan dejan de dar acceso a sus secciones.}} No se borra nada: puedes volver a activarla.",
-          "activateDescription": "La zona vuelve a contar para las asignaciones y reserva sus distritos."
-        },
-        "zoneDialog": {
-          "title": "Nueva zona",
-          "submit": "Crear zona"
-        },
-        "assignments": {
-          "types": {
-            "general": "Todo el campo",
-            "zone": "Zona",
-            "section": "Club y sección"
-          },
-          "emptyDescription": "Asigna a una persona con rol de coordinador a todo el campo, a una zona o a una sección.",
-          "deactivate": {
-            "title": "¿Desactivar la asignación de {name}?",
-            "description": "{name} deja de coordinar {scope}. La asignación se conserva y puedes activarla de nuevo."
-          },
-          "activate": {
-            "title": "¿Activar la asignación de {name}?",
-            "description": "{name} vuelve a coordinar {scope}."
-          }
-        },
-        "assignmentDialog": {
-          "title": "Nueva asignación",
-          "scopeGeneral": "Todo el campo",
-          "scopeZone": "Zona",
-          "scopeSection": "Club y sección",
-          "candidatesError": "No pudimos cargar a los coordinadores",
-          "sectionsError": "No pudimos cargar las secciones de este club."
-        },
-        "backfill": {
-          "title": "Migrar coordinadores",
-          "willCreate": "{count, plural, one {Se creará # asignación general} other {Se crearán # asignaciones generales}}",
-          "skippedHeading": "No se migran ({count})",
-          "loadError": "No pudimos calcular la migración"
-        }
-      },
       "notifications": {
         "page": {
           "description": "Push enviados a la app."
@@ -3975,126 +3878,392 @@
       "system": "Sistema"
     }
   },
-  "coordinationAdmin": {
+  "coordination": {
     "page": {
-      "title": "Coordinación",
-      "description": "Zonas, coordinadores generales y asignaciones directas por sección."
+      "title": "Coordinación"
     },
-    "emptyNoLocalField": {
-      "title": "No hay campo local disponible",
-      "description": "Selecciona o configura un campo local antes de administrar coordinadores."
+    "header": {
+      "fieldContext": "{districts, plural, one {# distrito} other {# distritos}} · {clubs, plural, one {# club} other {# clubes}} · {sections, plural, one {# sección} other {# secciones}}",
+      "fieldsCount": "{count, plural, one {# campo local} other {# campos locales}}",
+      "newZone": "Nueva zona",
+      "assign": "Asignar",
+      "readOnly": "Solo lectura. Lo configura el campo local.",
+      "crumbsLabel": "Territorio",
+      "allSystem": "Todo el sistema",
+      "divisionFallback": "División",
+      "unionFallback": "Unión"
     },
-    "assignmentTypes": {
-      "general": "General",
-      "zone": "Zona + sección",
-      "section": "Club/sección directa"
-    },
-    "targets": {
-      "allLocalField": "Todo el campo local",
-      "zoneFallback": "Zona {id}",
-      "clubTypeFallback": "Tipo {id}",
-      "clubFallback": "Club",
-      "sectionFallback": "Sección {id}"
-    },
-    "errors": {
-      "generic": "No se pudo completar la operación.",
-      "zoneNameRequired": "El nombre de la zona es obligatorio.",
-      "zoneAndDistrictRequired": "Selecciona una zona y un distrito.",
-      "coordinatorRequired": "Selecciona un coordinador.",
-      "assignmentScopeRequired": "Completa el alcance de la asignación.",
-      "directorConflict": "Ese usuario ya es director de una sección incluida en este alcance.",
-      "missingRole": "El usuario necesita un rol de coordinador antes de asignarlo.",
-      "districtInZone": "Ese distrito ya pertenece a otra zona activa."
-    },
-    "success": {
-      "zoneCreated": "Zona creada.",
-      "districtAssigned": "Distrito asignado a la zona.",
-      "districtRemoved": "Distrito removido de la zona.",
-      "zoneActivated": "Zona activada.",
-      "zoneDeactivated": "Zona desactivada.",
-      "assignmentCreated": "Asignación creada.",
-      "assignmentActivated": "Asignación activada.",
-      "assignmentDeactivated": "Asignación desactivada."
-    },
-    "localField": {
-      "title": "Campo local",
-      "description": "Las zonas y asignaciones se administran dentro del campo local seleccionado.",
-      "placeholder": "Seleccionar campo local"
-    },
-    "zones": {
-      "title": "Zonas",
-      "description": "Agrupa distritos para que un coordinador de zona vea las secciones correspondientes.",
-      "namePlaceholder": "Zona 1",
-      "descriptionPlaceholder": "Norte / Metropolitana",
-      "empty": "Todavía no hay zonas para este campo local.",
-      "noDistricts": "Sin distritos"
-    },
-    "assignments": {
-      "newTitle": "Nueva asignación",
-      "newDescription": "La autoridad final siempre se resuelve a secciones de club.",
-      "directorConflictRule": "Regla: si el usuario ya es director de una sección, no se le puede asignar como coordinador de esa misma sección.",
-      "title": "Asignaciones activas",
-      "description": "Un coordinador puede acumular varios alcances; la app recibirá el scope combinado.",
-      "empty": "No hay asignaciones registradas.",
-      "usersEmpty": "No hay usuarios con rol de coordinador.",
-      "usersEmptyLink": "Crear usuario"
-    },
-    "fields": {
-      "name": "Nombre",
-      "description": "Descripción",
-      "zone": "Zona",
-      "selectZone": "Seleccionar zona",
-      "district": "Distrito",
-      "districts": "Distritos",
-      "selectDistrict": "Seleccionar distrito",
-      "status": "Estado",
-      "actions": "Acciones",
-      "coordinator": "Coordinador",
-      "selectUser": "Seleccionar usuario",
-      "type": "Tipo",
-      "section": "Sección",
-      "clubSection": "Club / sección",
-      "selectSection": "Seleccionar sección",
-      "club": "Club",
-      "selectClub": "Seleccionar club",
-      "clubType": "Tipo de club",
-      "selectClubType": "Seleccionar tipo",
-      "scope": "Alcance"
+    "tabs": {
+      "label": "Vista",
+      "zones": "Por zona",
+      "people": "Personas"
     },
     "actions": {
-      "createZone": "Crear zona",
-      "assignDistrict": "Asignar distrito",
-      "createAssignment": "Crear asignación",
-      "activate": "Activar",
-      "deactivate": "Desactivar"
+      "cancel": "Cancelar"
+    },
+    "coverage": {
+      "with": "Con coordinador",
+      "onlyAll": "Solo todo el campo",
+      "none": "Sin coordinador"
     },
     "status": {
+      "current": "Vigente",
+      "ending": "Termina el {date}",
+      "endingToday": "Termina hoy",
+      "scheduled": "Programada",
+      "ended": "Terminada"
+    },
+    "zoneStatus": {
       "active": "Activa",
       "inactive": "Inactiva"
     },
-    "gate": {
-      "forbiddenTitle": "Sin permiso para administrar coordinación",
-      "forbiddenDescription": "Se requiere el permiso coordination:manage. Los coordinadores no administran este panel."
+    "scope": {
+      "general": "Todo el campo",
+      "zone": "Zona · tipo de club",
+      "section": "Una sección"
     },
-    "backfill": {
-      "action": "Migrar coordinadores actuales",
-      "title": "Migrar coordinadores del campo",
-      "description": "Toma usuarios con rol de coordinador y este campo local, y crea como máximo una asignación GENERAL. No escribe zonas ni secciones.",
-      "loading": "Calculando candidatos…",
-      "existingGeneral": "Este campo ya tiene un coordinador general activo.",
-      "willCreate": "Se creará {count} asignación GENERAL.",
-      "noneEligible": "Nadie queda elegible para GENERAL en este campo.",
-      "skipped": "{count} omitidos",
-      "cancel": "Cancelar",
-      "confirm": "Crear asignación",
-      "applied": "Se creó {count} asignación GENERAL.",
-      "nothingToApply": "No había nada que migrar.",
-      "reasons": {
-        "alreadyHasGeneral": "ya es el coordinador general",
-        "alreadyAssigned": "ya tiene una asignación en este campo",
-        "directorConflict": "es director de una sección del campo",
-        "generalSlotTaken": "el cupo GENERAL ya está ocupado"
+    "dates": {
+      "since": "Desde {start}",
+      "sinceUntil": "Desde {start} · hasta {end}"
+    },
+    "summary": {
+      "title": "Cobertura de {name}",
+      "today": "Hoy, {date}",
+      "unconfigured": "Sin configurar",
+      "ofTotal": "{with} de {total}",
+      "leadText": "secciones tienen coordinador cercano (de su zona o de su sección)",
+      "leadShort": "secciones tienen coordinador cercano",
+      "barLabel": "{with} con coordinador, {onlyAll} solo todo el campo, {none} sin coordinador",
+      "barEmpty": "Ninguna de {total} secciones tiene coordinador",
+      "generalHolder": "Todo el campo: <person></person>, desde {start}.",
+      "generalHolderUntil": "Todo el campo: <person></person>, desde {start}, hasta {end}.",
+      "generalOnlyAll": "{count, plural, one {La # sección sin coordinador cercano solo la ve esa persona.} other {Las # secciones sin coordinador cercano solo las ve esa persona.}}",
+      "generalScheduled": "Todo el campo: nadie hoy. {name} empieza el {date}.",
+      "generalNobody": "Todo el campo: <b>nadie</b>.",
+      "generalNobodySections": "{count, plural, one {# sección no la ve ningún coordinador.} other {# secciones no las ve ningún coordinador.}}",
+      "assignGeneral": "Asignar todo el campo",
+      "suggestGeneral": "Asignar todo el campo a…",
+      "gapsTitle": "Dónde falta coordinador cercano",
+      "allCovered": "Cada sección tiene coordinador cercano.",
+      "gapSections": "<b>{count}</b> {count, plural, one {sección} other {secciones}}",
+      "gapScheduled": "Desde {date}",
+      "gapDistrict": "{name} (sin zona)",
+      "footPeople": "{count, plural, one {# persona coordina} other {# personas coordinan}} en {name}. Calculado con las asignaciones de hoy.",
+      "footToday": "Calculado con las asignaciones de hoy, {date}.",
+      "footSuggest": "{count, plural, one {# persona con rol sin asignación} other {# personas con rol sin asignación}}: asignar todo el campo a…",
+      "seePeople": "Ver personas",
+      "setupUnassigned": "{count, plural, one {# persona tiene} other {# personas tienen}} rol de coordinador y ninguna asignación en {name}.",
+      "nextZonesTitle": "Lo siguiente: agrupa los distritos en zonas",
+      "nextZonesText": "Una zona junta distritos para que una persona coordine un tipo de club en todos ellos. {name} tiene {count, plural, one {# distrito} other {# distritos}} y ninguno está en una zona. Después eliges quién coordina cada tipo de club en cada zona.",
+      "nextZonesAction": "Crear la primera zona",
+      "nextAssignTitle": "Lo siguiente: elige quién coordina cada tipo de club",
+      "nextAssignText": "Las zonas ya tienen distritos, pero nadie las coordina. Asigna una persona por tipo de club en cada zona; lo que no cubras lo puede ver quien coordine todo el campo.",
+      "nextAssignAction": "Asignar {scope}"
+    },
+    "zone": {
+      "noDistricts": "Sin distritos",
+      "counts": "{clubs, plural, one {# club} other {# clubes}} · {sections, plural, one {# sección} other {# secciones}}",
+      "changeDistricts": "Cambiar distritos…",
+      "rename": "Cambiar nombre…",
+      "deactivate": "Desactivar zona…",
+      "emptyDistricts": "{name} todavía no tiene distritos: quien la coordine no ve ninguna sección.",
+      "addDistricts": "Agregar distritos",
+      "tableCaption": "Coordinadores de {name} por tipo de club",
+      "colType": "Tipo de club",
+      "colCoordinates": "Coordina",
+      "colSections": "Secciones",
+      "colStatus": "Estado",
+      "slotAssign": "Sin coordinador · asignar",
+      "nobody": "Sin coordinador",
+      "showClubs": "Ver {clubs, plural, one {# club} other {# clubes}} y {sections, plural, one {# sección} other {# secciones}}",
+      "showClubsOnly": "Ver {clubs, plural, one {# club} other {# clubes}}",
+      "clubsCaption": "Clubes y secciones de {name}",
+      "colClub": "Club",
+      "colDistrict": "Distrito",
+      "noSection": "No hay sección",
+      "ownSuffix": "{name} · propia"
+    },
+    "groups": {
+      "free": "Sin zona",
+      "freeCount": "{count, plural, one {# distrito} other {# distritos}}",
+      "freeEmpty": "Todos los distritos están en una zona activa.",
+      "addToZone": "Agregar a una zona",
+      "showEmptyDistricts": "Ver {count, plural, one {# distrito sin clubes} other {# distritos sin clubes}}",
+      "chipWith": "{count} con coordinador",
+      "chipOnlyAll": "{count} solo todo el campo",
+      "chipNone": "{count} sin coordinador",
+      "own": "Secciones con coordinador propio",
+      "ownCount": "{count, plural, one {# asignación} other {# asignaciones}}",
+      "ownEmpty": "Ninguna sección tiene coordinador propio.",
+      "assignSection": "Asignar una sección",
+      "inactive": "Zonas inactivas",
+      "inactiveCount": "{count, plural, one {# zona} other {# zonas}}",
+      "inactiveHeld": "{count, plural, one {# asignación sin efecto} other {# asignaciones sin efecto}} mientras esté inactiva",
+      "inactiveNone": "No da acceso a nadie",
+      "activate": "Activar"
+    },
+    "assignmentActions": {
+      "replace": "Reemplazar…",
+      "editDates": "Editar fechas…",
+      "terminate": "Terminar…",
+      "withdraw": "Quitar asignación…",
+      "addScope": "Agregar alcance…",
+      "scoped": "{action}: {scope}"
+    },
+    "territory": {
+      "title": "Cobertura de {name}",
+      "leadText": "secciones tienen coordinador cercano en {count, plural, one {# campo} other {# campos}}",
+      "withoutGeneral": "<b>{count} de {total}</b> campos no tienen a nadie para todo el campo",
+      "allGeneral": "Todos los campos tienen a alguien para todo el campo",
+      "withoutZones": " · {count, plural, one {# campo sin zonas} other {# campos sin zonas}}",
+      "attentionTitle": "Campos que piden atención",
+      "attentionNone": "<b>{count}</b> sin coordinador",
+      "attentionGeneral": "Sin todo el campo",
+      "attentionZones": "Sin zonas",
+      "allOk": "Todos los campos tienen coordinación completa.",
+      "tableTitle": "Campos locales",
+      "tableMeta": "Toca un campo para ver sus zonas y quién coordina",
+      "caption": "Coordinación por campo local en {name}",
+      "colField": "Campo local",
+      "colZones": "Zonas",
+      "colFree": "Distritos sin zona",
+      "colWith": "Con coordinador",
+      "colNone": "Sin coordinador",
+      "colGeneral": "Todo el campo",
+      "colOpen": "Abrir",
+      "noZones": "Sin zonas",
+      "nobody": "Nadie",
+      "since": "desde {date}",
+      "unionGroup": "· {count, plural, one {# campo} other {# campos}} · {with} de {total} con coordinador",
+      "emptyTitle": "Sin campos locales",
+      "emptyDescription": "Tu cuenta no alcanza ningún campo local. Pide que te asignen un territorio."
+    },
+    "people": {
+      "looseTitle": "Con rol y sin asignación",
+      "looseCount": "{count, plural, one {# persona} other {# personas}}",
+      "assignLoose": "Asignar…",
+      "looseFoot": "{name} no tiene a nadie para todo el campo.",
+      "suggest": "Asignar todo el campo a…",
+      "segLabel": "Asignaciones",
+      "current": "Vigentes",
+      "previous": "Anteriores",
+      "search": "Buscar persona",
+      "searchPlaceholder": "Nombre o correo",
+      "kind": "Alcance",
+      "allKinds": "Todos los alcances",
+      "colPerson": "Persona",
+      "colCoordinates": "Coordina",
+      "colSections": "Secciones que ve",
+      "colSince": "Desde",
+      "colScope": "Alcance",
+      "colUntil": "Hasta",
+      "colStatus": "Estado",
+      "colBy": "Asignó",
+      "currentCaption": "Personas que coordinan hoy",
+      "previousCaption": "Asignaciones anteriores",
+      "noMatchTitle": "Nadie coincide",
+      "noMatchText": "Prueba con otro nombre o con todos los alcances.",
+      "noPreviousTitle": "Sin asignaciones anteriores",
+      "noPreviousText": "Cuando termines una asignación aparece aquí, separada de las vigentes.",
+      "noCurrentTitle": "Nadie coordina todavía",
+      "noCurrentText": "Asigna a alguien para todo el campo, para un tipo de club en una zona o para una sección."
+    },
+    "roleHelp": {
+      "text": "El rol de coordinador solo abre la puerta; lo que cada persona ve lo decide su asignación.",
+      "link": "Dar el rol en Usuarios"
+    },
+    "person": {
+      "general": "Todo el campo",
+      "coordinates": "Coordina",
+      "noneCurrent": "Sin asignaciones vigentes en {name}.",
+      "sees": "{dates} · ve {count, plural, one {# sección} other {# secciones}}",
+      "willSee": "{dates} · verá {count, plural, one {# sección} other {# secciones}}",
+      "createdBy": "Asignó {name} el {date}",
+      "createdByNoDate": "Asignó {name}",
+      "replace": "Reemplazar",
+      "editDates": "Editar fechas",
+      "terminate": "Terminar",
+      "withdraw": "Quitar asignación",
+      "seesToday": "Secciones que ve hoy",
+      "notYet": "Todavía ninguna: su asignación empieza más adelante.",
+      "none": "Ninguna.",
+      "previous": "Anteriores",
+      "previousRange": "{start} – {end}",
+      "noEnd": "sin fecha",
+      "addScope": "Agregar alcance",
+      "close": "Cerrar"
+    },
+    "assign": {
+      "title": "Asignar coordinador",
+      "titleReplace": "Reemplazar a {name}",
+      "person": "Persona",
+      "personPlaceholder": "Buscar por nombre o correo",
+      "personSearch": "Nombre o correo…",
+      "personLoading": "Buscando…",
+      "personError": "No se pudo cargar la lista de personas.",
+      "retry": "Reintentar",
+      "personEmpty": "Nadie con rol de coordinador coincide.",
+      "personDirects": "Dirige {sections}",
+      "personScopes": "{count, plural, one {# alcance} other {# alcances}}",
+      "personFree": "Sin asignación",
+      "personFooter": "Solo aparecen personas con rol de coordinador.",
+      "personTruncated": "Hay más personas: escribe para acotar la búsqueda.",
+      "scope": "Alcance",
+      "generalHint": "Ve todas las secciones activas de {name}, en cualquier distrito.",
+      "zone": "Zona",
+      "zonePlaceholder": "Elegir zona",
+      "noZones": "No hay zonas activas",
+      "zoneNoDistricts": "sin distritos",
+      "clubType": "Tipo de club",
+      "clubTypePlaceholder": "Elegir tipo",
+      "taken": "{name} · lo tiene {holder}",
+      "club": "Club",
+      "clubPlaceholder": "Buscar club",
+      "clubSearch": "Nombre del club o distrito…",
+      "clubEmpty": "Ningún club coincide.",
+      "clubSections": "{count, plural, one {# sección} other {# secciones}}",
+      "section": "Sección",
+      "sectionPlaceholder": "Elegir sección",
+      "sectionFirst": "Primero elige el club",
+      "samePerson": "{name} ya coordina {scope}. Para cambiar fechas usa «Editar fechas».",
+      "held": "Lo coordina <b>{name}</b> desde {start}. Cada alcance tiene una sola persona.",
+      "heldUntil": "Lo coordina <b>{name}</b> desde {start}, hasta {end}. Cada alcance tiene una sola persona.",
+      "heldScheduled": "Lo tiene programado <b>{name}</b> desde el {date}. Cada alcance tiene una sola persona.",
+      "replaceLabel": "Reemplazar a {name}",
+      "replaceHint": "Su asignación termina hoy y esta empieza en la fecha que elijas, en una sola acción.",
+      "replaceHintScheduled": "Su asignación programada se quita y esta empieza en la fecha que elijas, en una sola acción.",
+      "directorConflict": "{name} dirige {sections}, que entra en este alcance. Quien dirige una sección no puede coordinarla.",
+      "previewField": "Verá <b>{count, plural, one {# sección} other {# secciones}}</b> del campo.",
+      "previewClubs": "Verá <b>{count, plural, one {# sección} other {# secciones}}</b>: {clubs}.",
+      "previewMore": "{clubs} y {count, plural, one {# club más} other {# clubes más}}",
+      "previewNoDistricts": "{zone} todavía no tiene distritos: no verá ninguna sección hasta que se los agregues.",
+      "previewNone": "No hay secciones de ese tipo en esta zona: no verá ninguna sección.",
+      "start": "Desde",
+      "startHint": "Queda programada hasta esa fecha.",
+      "end": "Hasta (opcional)",
+      "endHint": "Vacío: sin fecha de fin.",
+      "submit": "Asignar",
+      "submitReplace": "Reemplazar",
+      "errors": {
+        "person": "Elige a una persona.",
+        "zone": "Elige la zona.",
+        "clubType": "Elige el tipo de club.",
+        "club": "Elige el club.",
+        "section": "Elige la sección.",
+        "start": "Elige la fecha de inicio.",
+        "dates": "La fecha de fin no puede ser anterior a la de inicio.",
+        "occupied": "Marca «Reemplazar» o elige otro alcance."
       }
+    },
+    "terminate": {
+      "title": "¿Terminar la asignación de {name}?",
+      "text": "Deja de coordinar {scope}. {impact} La asignación queda en «Anteriores».",
+      "impactNone": "Ninguna sección se queda sin coordinador: la cubre otra asignación.",
+      "impactGeneral": "{count, plural, one {La # sección que hoy solo ve quien coordina todo el campo queda sin coordinador.} other {Las # secciones que hoy solo ve quien coordina todo el campo quedan sin coordinador.}}",
+      "impactOnlyAll": "Al terminar, {count, plural, one {# sección queda} other {# secciones quedan}} solo con la coordinación de todo el campo.",
+      "impactNobody": "Al terminar, {count, plural, one {# sección queda} other {# secciones quedan}} sin coordinador.",
+      "whenLabel": "Cuándo termina",
+      "today": "Hoy, {date}",
+      "todayHint": "Deja de ver sus secciones ahora.",
+      "other": "Otra fecha",
+      "otherHint": "Sigue vigente hasta ese día.",
+      "dateLabel": "Fecha de fin",
+      "errorDate": "Elige una fecha de hoy en adelante.",
+      "confirm": "Terminar",
+      "withdrawTitle": "¿Quitar la asignación programada de {name}?",
+      "withdrawText": "Iba a coordinar {scope} desde el {date}. No llega a empezar y el cupo queda libre.",
+      "withdrawConfirm": "Quitar asignación"
+    },
+    "editDates": {
+      "title": "Editar fechas",
+      "submit": "Guardar fechas"
+    },
+    "zoneForm": {
+      "createTitle": "Nueva zona",
+      "name": "Nombre",
+      "namePlaceholder": "Zona Poniente",
+      "nameRequired": "Escribe el nombre de la zona.",
+      "districts": "Distritos",
+      "districtsHint": "Un distrito solo puede estar en una zona activa.",
+      "inZone": "En {zone}",
+      "createHint": "Después asigna quién coordina cada tipo de club de la zona.",
+      "createSubmit": "Crear zona",
+      "renameTitle": "Cambiar nombre",
+      "save": "Guardar",
+      "districtsTitle": "Distritos de {zone}",
+      "impactHolders": "Quitas {districts}: {people} dejan de ver {count, plural, one {# sección} other {# secciones}} de ahí.",
+      "impactFree": "Quitas {districts}: nadie coordina esta zona todavía; {count, plural, one {# sección queda libre} other {# secciones quedan libres}}.",
+      "districtsSubmit": "Guardar distritos",
+      "addTitle": "Agregar {district} a una zona",
+      "zone": "Zona",
+      "newZone": "Nueva zona…",
+      "newZoneHint": "Crea una zona con {district}.",
+      "continue": "Continuar"
+    },
+    "zoneToggle": {
+      "deactivateTitle": "¿Desactivar {zone}?",
+      "activateTitle": "¿Activar {zone}?",
+      "freed": "{count, plural, =0 {No tiene distritos.} one {Su # distrito queda libre para otra zona.} other {Sus # distritos quedan libres para otra zona.}}",
+      "nobody": "Nadie la coordina hoy.",
+      "liveOnlyAll": "{live, plural, one {La asignación que la usa deja} other {Las # asignaciones que la usan dejan}} de dar acceso: {count, plural, one {# sección queda} other {# secciones quedan}} solo con la coordinación de todo el campo.",
+      "liveNobody": "{live, plural, one {La asignación que la usa deja} other {Las # asignaciones que la usan dejan}} de dar acceso: {count, plural, one {# sección queda} other {# secciones quedan}} sin coordinador.",
+      "reversible": "No se borra nada: puedes volver a activarla.",
+      "activateText": "Vuelve a contar para las asignaciones. No recupera distritos: agrégale distritos después.",
+      "deactivate": "Desactivar",
+      "activate": "Activar"
+    },
+    "suggest": {
+      "title": "Asignar todo el campo",
+      "loading": "Cargando la vista previa",
+      "loadError": "No pudimos preparar la vista previa",
+      "nobody": "No hay a quién sugerir: nadie del campo con rol de coordinador está libre.",
+      "intro": "{count, plural, one {# persona de este campo tiene} other {# personas de este campo tienen}} rol de coordinador y ninguna asignación. Elige quién coordina todo el campo.",
+      "personLabel": "Persona",
+      "proposed": "Sugerida",
+      "preview": "Verá las <b>{total, plural, one {# sección} other {# secciones}}</b> del campo.",
+      "previewGap": "Verá las <b>{total, plural, one {# sección} other {# secciones}}</b> del campo; {count, plural, one {# deja} other {# dejan}} de estar sin coordinador.",
+      "submit": "Asignar"
+    },
+    "toast": {
+      "assigned": "{name} coordina {scope}",
+      "replaced": "{name} reemplaza a {previous} en {scope}",
+      "withdrawn": "Se quitó la asignación programada de {name}",
+      "ended": "{name} dejó de coordinar {scope}",
+      "endsOn": "{name} coordina {scope} hasta el {date}",
+      "datesSaved": "Fechas de {name} actualizadas: {dates}",
+      "zoneCreated": "Creaste {name} con {count, plural, one {# distrito} other {# distritos}}",
+      "zoneRenamed": "La zona ahora se llama {name}",
+      "zoneDistricts": "{zone}: {changes}",
+      "added": "agregaste {names}",
+      "removed": "quitaste {names}",
+      "and": " y ",
+      "districtAdded": "{district} ahora está en {zone}",
+      "zoneDeactivated": "{zone} está inactiva; {districts} quedaron libres",
+      "zoneDeactivatedEmpty": "{zone} está inactiva; no tenía distritos",
+      "zoneActivated": "{zone} está activa",
+      "generalAssigned": "{name} coordina todo el campo"
+    },
+    "errors": {
+      "zone_name_taken": "Ya hay una zona con ese nombre en este campo.",
+      "zone_inactive": "La zona está inactiva: actívala antes de cambiar sus distritos.",
+      "general_slot_taken": "Alguien ya coordina todo el campo. Marca «Reemplazar» para cambiarlo.",
+      "zone_type_slot_taken": "Alguien ya coordina ese tipo de club en esa zona. Marca «Reemplazar» para cambiarlo.",
+      "section_slot_taken": "Alguien ya coordina esa sección. Marca «Reemplazar» para cambiarlo.",
+      "user_local_field_mismatch": "Esa persona es de otro campo local. Solo puedes asignar personas de este campo.",
+      "assignment_already_ended": "Esa asignación ya había terminado.",
+      "district_local_field_mismatch": "Ese distrito no es de este campo local.",
+      "zone_local_field_mismatch": "Esa zona no es de este campo local.",
+      "section_local_field_mismatch": "Esa sección no es de este campo local.",
+      "invalid_date_range": "La fecha de fin no puede ser anterior a la de inicio.",
+      "district_already_in_active_zone": "Uno de los distritos ya está en otra zona activa.",
+      "director_coordinator_same_section_conflict": "Esa persona dirige una sección de este alcance. Quien dirige una sección no puede coordinarla.",
+      "user_missing_coordinator_role": "Esa persona no tiene rol de coordinador. Dale el rol en Usuarios.",
+      "invalid_coordinator_assignment_shape": "Completa el alcance: elige la zona y el tipo de club, o la sección.",
+      "generic": "No se pudo completar la operación."
+    },
+    "load": {
+      "title": "No pudimos cargar la coordinación",
+      "fieldsTitle": "No pudimos cargar los campos locales"
     }
   },
   "catalogs": {

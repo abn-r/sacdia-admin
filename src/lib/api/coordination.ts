@@ -3,40 +3,22 @@ import { unwrapApiData } from "@/lib/api/unwrap";
 
 export type CoordinatorAssignmentType = "GENERAL" | "ZONE" | "SECTION";
 
-export type CoordinationZoneDistrict = {
-  zone_district_id: number;
-  zone_id: number;
-  districlub_type_id: number;
-  active: boolean;
-  districts?: {
-    districlub_type_id: number;
-    name: string | null;
-    active: boolean;
-    local_field_id: number;
-  } | null;
-};
+/** Derived by the backend: `ended` (inactive or past its end), `scheduled` (starts after today), `current`. */
+export type CoordinationAssignmentStatus = "current" | "scheduled" | "ended";
 
-export type CoordinationZone = {
-  zone_id: number;
-  local_field_id: number;
-  name: string;
-  description: string | null;
-  active: boolean;
-  districts?: CoordinationZoneDistrict[];
-};
+/** Coverage of a section today: a ZONE/SECTION assignment, only the GENERAL one, or nobody. */
+export type CoordinationSectionCoverage = "covered" | "general_only" | "none";
 
-export type CoordinatorAssignmentUser = {
+export type CoordinationPerson = {
   user_id: string;
-  email: string | null;
   name: string | null;
   paternal_last_name: string | null;
-  maternal_last_name: string | null;
+  maternal_last_name?: string | null;
+  email?: string | null;
 };
 
-export type CoordinatorAssignment = {
+export type CoordinationAssignment = {
   assignment_id: string;
-  user_id: string;
-  local_field_id: number;
   assignment_type: CoordinatorAssignmentType;
   zone_id: number | null;
   club_type_id: number | null;
@@ -44,29 +26,126 @@ export type CoordinatorAssignment = {
   active: boolean;
   start_date: string;
   end_date: string | null;
-  users?: CoordinatorAssignmentUser | null;
-  coordination_zones?: {
-    zone_id: number;
-    name: string;
-    active: boolean;
-  } | null;
-  club_types?: {
-    club_type_id: number;
-    name: string;
-    active: boolean;
-  } | null;
-  club_sections?: {
+  status: CoordinationAssignmentStatus;
+  /** Sections it covers today (0 unless `current`). */
+  sections_count: number;
+  user: CoordinationPerson;
+  zone: { zone_id: number; name: string; active: boolean } | null;
+  club_type: { club_type_id: number; name: string } | null;
+  club_section: {
     club_section_id: number;
-    name: string | null;
-    active: boolean;
+    club_id: number;
+    club_name: string;
     club_type_id: number;
-    clubs?: { club_id: number; name: string | null } | null;
-    club_types?: { club_type_id: number; name: string | null } | null;
+    club_type_name: string;
   } | null;
+  created_at: string | null;
+  created_by: CoordinationPerson | null;
+};
+
+export type CoordinationCandidate = {
+  user_id: string;
+  name: string | null;
+  paternal_last_name: string | null;
+  maternal_last_name: string | null;
+  email: string | null;
+  /** Highest coordinator role the person holds. */
+  role_name: string;
+  local_field_id: number | null;
+  local_field_name: string | null;
+  /** current + scheduled assignments in this field. */
+  assignment_ids: string[];
+  /** Sections of this field the person directs (cannot coordinate them). */
+  director_section_ids: number[];
+};
+
+export type CoordinationDistrict = {
+  district_id: number;
+  name: string;
+  /** Active zone with an active membership, or null (free district). */
+  zone_id: number | null;
+  clubs: number;
+  sections: number;
+};
+
+export type CoordinationZone = {
+  zone_id: number;
+  name: string;
+  description: string | null;
+  active: boolean;
+  district_ids: number[];
+  clubs: number;
+  sections: number;
+};
+
+export type CoordinationSection = {
+  club_section_id: number;
+  club_id: number;
+  club_name: string;
+  club_type_id: number;
+  district_id: number;
+  zone_id: number | null;
+  coverage: CoordinationSectionCoverage;
+  /** assignment_id of the ZONE/SECTION assignments that cover it today. */
+  covered_by: string[];
+};
+
+export type CoordinationFieldSummary = {
+  clubs: number;
+  sections: number;
+  with_coordinator: number;
+  general_only: number;
+  without: number;
+  districts: number;
+  free_districts: number;
+  zones_active: number;
+  assignments_current: number;
+  unassigned_people: number;
+};
+
+/** GET /admin/coordination/local-fields/:lf/coverage: everything the screen of one field draws. */
+export type CoordinationFieldCoverage = {
+  local_field: { local_field_id: number; name: string; union_id: number | null; union_name: string | null };
+  today: string;
+  can_manage: boolean;
+  /** Super-admin only: may assign people from other local fields. */
+  can_search_all_fields?: boolean;
+  club_types: Array<{ club_type_id: number; name: string }>;
+  summary: CoordinationFieldSummary;
+  general: CoordinationAssignment | null;
+  districts: CoordinationDistrict[];
+  zones: CoordinationZone[];
+  sections: CoordinationSection[];
+  assignments: CoordinationAssignment[];
+  unassigned: CoordinationCandidate[];
+};
+
+export type CoordinationFieldRollup = {
+  local_field_id: number;
+  name: string;
+  union_id: number | null;
+  union_name: string | null;
+  sections: number;
+  with_coordinator: number;
+  general_only: number;
+  without: number;
+  zones_active: number;
+  districts: number;
+  free_districts: number;
+  assignments_current: number;
+  unassigned_people: number;
+  general: (CoordinationPerson & { start_date?: string | null }) | null;
+  can_manage: boolean;
 };
 
 export type CreateCoordinationZonePayload = {
   name: string;
+  description?: string;
+  district_ids?: number[];
+};
+
+export type UpdateCoordinationZonePayload = {
+  name?: string;
   description?: string;
   active?: boolean;
 };
@@ -82,14 +161,23 @@ export type CreateCoordinatorAssignmentPayload = {
   end_date?: string;
 };
 
-export function extractCoordinationConflictReason(
-  error: unknown,
-): string | null {
+export type UpdateCoordinatorAssignmentPayload = {
+  start_date?: string;
+  end_date?: string | null;
+};
+
+function errorPayloadField(error: unknown, field: string): unknown {
   if (!(error instanceof ApiError)) return null;
   const payload = error.payload;
   if (!payload || typeof payload !== "object") return null;
 
+  // The API sends the reason in the error body's `data`; `namedArgs` and
+  // `details` (only outside production) are kept as fallbacks.
   const root = payload as Record<string, unknown>;
+  const data =
+    root.data && typeof root.data === "object"
+      ? (root.data as Record<string, unknown>)
+      : null;
   const namedArgs =
     root.namedArgs && typeof root.namedArgs === "object"
       ? (root.namedArgs as Record<string, unknown>)
@@ -99,8 +187,20 @@ export function extractCoordinationConflictReason(
       ? (root.details as Record<string, unknown>)
       : null;
 
-  const reason = namedArgs?.reason ?? details?.reason;
+  return data?.[field] ?? namedArgs?.[field] ?? details?.[field] ?? null;
+}
+
+export function extractCoordinationConflictReason(
+  error: unknown,
+): string | null {
+  const reason = errorPayloadField(error, "reason");
   return typeof reason === "string" && reason.length > 0 ? reason : null;
+}
+
+/** `holder_assignment_id` of a slot-taken 409, when the error carries it. */
+export function extractCoordinationHolderId(error: unknown): string | null {
+  const id = errorPayloadField(error, "holder_assignment_id");
+  return typeof id === "string" && id.length > 0 ? id : null;
 }
 
 export function buildCoordinatorAssignmentPayload(input: {
@@ -109,11 +209,19 @@ export function buildCoordinatorAssignmentPayload(input: {
   zoneId?: number;
   clubTypeId?: number;
   clubSectionId?: number;
+  startDate?: string;
+  endDate?: string;
 }): CreateCoordinatorAssignmentPayload {
+  const dates = {
+    ...(input.startDate ? { start_date: input.startDate } : {}),
+    ...(input.endDate ? { end_date: input.endDate } : {}),
+  };
+
   if (input.assignmentType === "GENERAL") {
     return {
       user_id: input.userId,
       assignment_type: "GENERAL",
+      ...dates,
     };
   }
 
@@ -123,6 +231,7 @@ export function buildCoordinatorAssignmentPayload(input: {
       assignment_type: "ZONE",
       zone_id: input.zoneId,
       club_type_id: input.clubTypeId,
+      ...dates,
     };
   }
 
@@ -130,14 +239,32 @@ export function buildCoordinatorAssignmentPayload(input: {
     user_id: input.userId,
     assignment_type: "SECTION",
     club_section_id: input.clubSectionId,
+    ...dates,
   };
 }
 
-export async function listCoordinationZones(localFieldId: number) {
-  const payload = await apiRequest<unknown>(
-    `/admin/coordination/local-fields/${localFieldId}/zones`,
-  );
-  return unwrapApiData<CoordinationZone[]>(payload);
+const BASE = "/admin/coordination";
+
+export async function getCoordinationFieldCoverage(localFieldId: number) {
+  const payload = await apiRequest<unknown>(`${BASE}/local-fields/${localFieldId}/coverage`);
+  return unwrapApiData<CoordinationFieldCoverage>(payload);
+}
+
+export async function listCoordinationCoverage(filters: { union_id?: number; division_id?: number } = {}) {
+  const payload = await apiRequest<unknown>(`${BASE}/coverage`, { params: filters });
+  const data = unwrapApiData<{ fields?: CoordinationFieldRollup[] }>(payload);
+  return Array.isArray(data?.fields) ? data.fields : [];
+}
+
+/** `allFields` only takes effect for super-admin (`coverage.can_search_all_fields`). */
+export async function searchCoordinationCandidates(localFieldId: number, q: string, allFields = false) {
+  const query = q.trim();
+  const params = { ...(query ? { q: query } : {}), ...(allFields ? { all_fields: "true" } : {}) };
+  const payload = await apiRequest<unknown>(`${BASE}/local-fields/${localFieldId}/candidates`, {
+    params: Object.keys(params).length > 0 ? params : undefined,
+  });
+  const data = unwrapApiData<{ items?: CoordinationCandidate[]; truncated?: boolean }>(payload);
+  return { items: Array.isArray(data?.items) ? data.items : [], truncated: Boolean(data?.truncated) };
 }
 
 export async function createCoordinationZone(
@@ -145,57 +272,27 @@ export async function createCoordinationZone(
   body: CreateCoordinationZonePayload,
 ) {
   const payload = await apiRequest<unknown>(
-    `/admin/coordination/local-fields/${localFieldId}/zones`,
+    `${BASE}/local-fields/${localFieldId}/zones`,
     { method: "POST", body },
   );
-  return unwrapApiData<CoordinationZone>(payload);
+  return unwrapApiData<{ zone_id: number; name: string }>(payload);
 }
 
 export async function updateCoordinationZone(
   zoneId: number,
-  body: Partial<CreateCoordinationZonePayload>,
+  body: UpdateCoordinationZonePayload,
 ) {
-  const payload = await apiRequest<unknown>(
-    `/admin/coordination/zones/${zoneId}`,
-    { method: "PATCH", body },
-  );
-  return unwrapApiData<CoordinationZone>(payload);
+  const payload = await apiRequest<unknown>(`${BASE}/zones/${zoneId}`, { method: "PATCH", body });
+  return unwrapApiData<{ zone_id: number; name: string; active: boolean }>(payload);
 }
 
-export async function assignDistrictToCoordinationZone(
-  zoneId: number,
-  districtId: number,
-) {
-  const payload = await apiRequest<unknown>(
-    `/admin/coordination/zones/${zoneId}/districts/${districtId}`,
-    { method: "POST" },
-  );
-  return unwrapApiData<CoordinationZoneDistrict>(payload);
-}
-
-export async function removeDistrictFromCoordinationZone(
-  zoneId: number,
-  districtId: number,
-) {
-  const payload = await apiRequest<unknown>(
-    `/admin/coordination/zones/${zoneId}/districts/${districtId}`,
-    { method: "DELETE" },
-  );
-  return unwrapApiData<CoordinationZoneDistrict>(payload);
-}
-
-export async function listCoordinatorAssignments(
-  localFieldId: number,
-  active?: boolean,
-) {
-  const payload = await apiRequest<unknown>(
-    `/admin/coordination/local-fields/${localFieldId}/assignments`,
-    {
-      params:
-        active === undefined ? undefined : { active: active ? "true" : "false" },
-    },
-  );
-  return unwrapApiData<CoordinatorAssignment[]>(payload);
+/** Leaves exactly these districts in the zone (one transaction). */
+export async function setCoordinationZoneDistricts(zoneId: number, districtIds: number[]) {
+  const payload = await apiRequest<unknown>(`${BASE}/zones/${zoneId}/districts`, {
+    method: "PUT",
+    body: { district_ids: districtIds },
+  });
+  return unwrapApiData<{ zone_id: number; district_ids: number[] }>(payload);
 }
 
 export async function createCoordinatorAssignment(
@@ -203,21 +300,42 @@ export async function createCoordinatorAssignment(
   body: CreateCoordinatorAssignmentPayload,
 ) {
   const payload = await apiRequest<unknown>(
-    `/admin/coordination/local-fields/${localFieldId}/assignments`,
+    `${BASE}/local-fields/${localFieldId}/assignments`,
     { method: "POST", body },
   );
-  return unwrapApiData<CoordinatorAssignment>(payload);
+  return unwrapApiData<CoordinationAssignment>(payload);
 }
 
 export async function updateCoordinatorAssignment(
   assignmentId: string,
-  body: Partial<CreateCoordinatorAssignmentPayload>,
+  body: UpdateCoordinatorAssignmentPayload,
 ) {
-  const payload = await apiRequest<unknown>(
-    `/admin/coordination/assignments/${assignmentId}`,
-    { method: "PATCH", body },
-  );
-  return unwrapApiData<CoordinatorAssignment>(payload);
+  const payload = await apiRequest<unknown>(`${BASE}/assignments/${assignmentId}`, {
+    method: "PATCH",
+    body,
+  });
+  return unwrapApiData<CoordinationAssignment>(payload);
+}
+
+/** «Terminar»: fixes the end date (today by default); a scheduled one is withdrawn. */
+export async function endCoordinatorAssignment(assignmentId: string, endDate?: string) {
+  const payload = await apiRequest<unknown>(`${BASE}/assignments/${assignmentId}/end`, {
+    method: "POST",
+    body: endDate ? { end_date: endDate } : {},
+  });
+  return unwrapApiData<CoordinationAssignment>(payload);
+}
+
+/** «Reemplazar»: ends the assignment and creates the new one with the same scope, in one transaction. */
+export async function replaceCoordinatorAssignment(
+  assignmentId: string,
+  body: { user_id: string; start_date?: string },
+) {
+  const payload = await apiRequest<unknown>(`${BASE}/assignments/${assignmentId}/replace`, {
+    method: "POST",
+    body,
+  });
+  return unwrapApiData<{ ended: CoordinationAssignment; created: CoordinationAssignment }>(payload);
 }
 
 export type CoordinatorBackfillSkipReason =
@@ -253,7 +371,7 @@ export async function backfillCoordinatorAssignments(
   dryRun = true,
 ) {
   const payload = await apiRequest<unknown>(
-    `/admin/coordination/local-fields/${localFieldId}/backfill`,
+    `${BASE}/local-fields/${localFieldId}/backfill`,
     { method: "POST", body: { dry_run: dryRun } },
   );
   return unwrapApiData<CoordinatorBackfillResult>(payload);

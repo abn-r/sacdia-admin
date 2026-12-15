@@ -3,6 +3,7 @@ import { ApiError } from "@/lib/api/client";
 import {
   buildCoordinatorAssignmentPayload,
   extractCoordinationConflictReason,
+  extractCoordinationHolderId,
 } from "@/lib/api/coordination";
 
 describe("buildCoordinatorAssignmentPayload", () => {
@@ -53,6 +54,22 @@ describe("buildCoordinatorAssignmentPayload", () => {
 });
 
 describe("extractCoordinationConflictReason", () => {
+  it("reads reason from the error body data", () => {
+    const error = new ApiError("conflict", 409, {
+      status: "error",
+      code: "RECORD_CONFLICT",
+      message: "Conflict",
+      data: { reason: "zone_type_slot_taken", holder_assignment_id: "a-1" },
+    });
+    expect(extractCoordinationConflictReason(error)).toBe("zone_type_slot_taken");
+    expect(extractCoordinationHolderId(error)).toBe("a-1");
+  });
+
+  it("falls back to details outside production", () => {
+    const error = new ApiError("conflict", 409, { details: { reason: "zone_name_taken" } });
+    expect(extractCoordinationConflictReason(error)).toBe("zone_name_taken");
+  });
+
   it("reads reason from namedArgs", () => {
     const error = new ApiError("conflict", 409, {
       namedArgs: { reason: "director_coordinator_same_section_conflict" },

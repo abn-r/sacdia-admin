@@ -1,5 +1,5 @@
-import { ListPageSkeleton } from "@/components/shared/list-page-skeleton";
+import { CoordinationSkeleton } from "@/components/coordination/coordination-skeleton";
 
 export default function Loading() {
-  return <ListPageSkeleton rows={5} filters={0} />;
+  return <CoordinationSkeleton variant="field" withHeader />;
 }

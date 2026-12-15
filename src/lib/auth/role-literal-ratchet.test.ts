@@ -24,8 +24,6 @@ const ALLOWLIST: Record<string, string> = {
   "components/clubs/detail/detail-test-data.ts": "club role rows of the club detail test fixtures",
   "components/rbac/user-roles-panel.tsx":
     "badge variant per role row and PLATFORM_ADMIN_ROLES (rows only super-admin may mutate)",
-  "components/coordination/coordination-assignments-panel.tsx":
-    "role filter of the coordinator candidate query (GET /admin/users?role=)",
   "components/camporee-scoring/camporee-judges-panel.tsx": "judge role labels",
   "lib/users/role-buckets.ts": "grouping of a user's role rows (administrative / operational)",
   "lib/clubs/types.ts": "SECTION_OFFICER_ROLES: club officer roles rendered in section forms",
