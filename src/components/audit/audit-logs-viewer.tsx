@@ -484,7 +484,7 @@ export function AuditLogsViewer() {
       ) : null}
 
       <Sheet open={detailItem !== null} onOpenChange={(open) => !open && closeDetail()}>
-        <SheetContent className="flex flex-col overflow-y-auto sm:max-w-md">
+        <SheetContent className="flex flex-col overflow-y-auto data-[side=right]:sm:max-w-md">
           <SheetHeader>
             <SheetTitle>
               {detailItem ? whatHappened(detailItem, describeAuditRoute({ summary: detailItem.summary })) : ""}

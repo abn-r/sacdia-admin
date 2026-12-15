@@ -44,7 +44,7 @@ export function InvestitureStatesSheet({ status }: { status: string }) {
         <StatusBadge intent={investitureStatusIntent(status)} label={stateLabel(status)} size="sm" />
       </button>
       <Sheet open={open} onOpenChange={setOpen}>
-        <SheetContent className="gap-0 overflow-y-auto sm:max-w-md">
+        <SheetContent className="gap-0 overflow-y-auto data-[side=right]:sm:max-w-md">
           <SheetHeader className="border-b px-6 py-5">
             <SheetTitle>{t("title")}</SheetTitle>
             <SheetDescription>{t("description")}</SheetDescription>

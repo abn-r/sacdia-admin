@@ -255,7 +255,7 @@ export function ScoreEntrySheet({
   const t = useTranslations("camporees.panel.progress");
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent side="right" className="gap-0 overflow-y-auto sm:max-w-3xl">
+      <SheetContent side="right" className="gap-0 overflow-y-auto data-[side=right]:sm:max-w-3xl">
         <SheetHeader>
           <SheetTitle>{t("sheetTitle")}</SheetTitle>
           <SheetDescription>{t("sheetDescription")}</SheetDescription>

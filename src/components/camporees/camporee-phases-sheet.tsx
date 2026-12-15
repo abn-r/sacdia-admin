@@ -70,7 +70,7 @@ export function CamporeePhasesSheet({ phase, dates, open, onOpenChange }: Campor
 
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent side="right" className="gap-0 overflow-y-auto sm:max-w-md">
+      <SheetContent side="right" className="gap-0 overflow-y-auto data-[side=right]:sm:max-w-md">
         <SheetHeader>
           <SheetTitle>{t("sheetTitle")}</SheetTitle>
           <SheetDescription>{t("sheetDescription")}</SheetDescription>

@@ -81,7 +81,7 @@ export function AttentionSheet({
       <SheetContent
         side="right"
         className={cn(
-          "gap-0 p-0 max-sm:w-full data-[side=right]:sm:max-w-lg",
+          "gap-0 p-0 data-[side=right]:max-sm:w-full data-[side=right]:sm:max-w-lg",
           pane && "shadow-lg",
         )}
         onInteractOutside={(event) => {

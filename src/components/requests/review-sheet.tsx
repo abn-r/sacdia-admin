@@ -168,7 +168,7 @@ export function ReviewSheet({
   return (
     <Sheet open={open} onOpenChange={handleOpenChange}>
       <SheetContent
-        className={`flex w-full flex-col gap-0 p-0 ${wide ? "sm:max-w-2xl" : "sm:max-w-md"}`}
+        className={`flex data-[side=right]:w-full flex-col gap-0 p-0 ${wide ? "data-[side=right]:sm:max-w-2xl" : "data-[side=right]:sm:max-w-md"}`}
       >
         {navigation ? <QueueSheetNav navigation={navigation} disabled={locked} /> : null}
         <SheetHeader className={`border-b ${navigation ? "pr-40" : "pr-14"}`}>

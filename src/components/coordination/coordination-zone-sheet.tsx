@@ -121,7 +121,7 @@ export function CoordinationZoneSheet({
   return (
     <>
       <Sheet open={zone !== null} onOpenChange={(next) => (next ? undefined : onClose())}>
-        <SheetContent className="flex h-full w-full flex-col gap-0 overflow-hidden bg-background p-0 sm:max-w-md">
+        <SheetContent className="flex h-full data-[side=right]:w-full flex-col gap-0 overflow-hidden bg-background p-0 data-[side=right]:sm:max-w-md">
           {zone ? (
             <>
               <SheetHeader className="shrink-0 space-y-1 border-b px-6 py-5 pr-14">

@@ -279,7 +279,7 @@ export function ActivitySeriesSheet({
   return (
     <>
       <Sheet open={activity !== null} onOpenChange={close}>
-        <SheetContent className="w-full gap-0 data-[side=right]:sm:max-w-lg">
+        <SheetContent className="data-[side=right]:w-full gap-0 data-[side=right]:sm:max-w-lg">
           <SheetHeader className="pr-12">
             <SheetTitle>{data?.name ?? activity?.name ?? ""}</SheetTitle>
             <SheetDescription>{t("sub", { where: sectionName })}</SheetDescription>

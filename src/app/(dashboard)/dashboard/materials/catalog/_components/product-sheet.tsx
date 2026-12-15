@@ -32,7 +32,7 @@ export function ProductSheet({
 
   return (
     <Sheet open={product !== null} onOpenChange={onOpenChange}>
-      <SheetContent className="w-full gap-0 data-[side=right]:sm:max-w-md">
+      <SheetContent className="data-[side=right]:w-full gap-0 data-[side=right]:sm:max-w-md">
         {product ? (
           <>
             <SheetHeader className="gap-1 border-b pr-14">

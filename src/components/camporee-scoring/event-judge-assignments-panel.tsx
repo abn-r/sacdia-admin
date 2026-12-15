@@ -544,7 +544,7 @@ export function EventJudgeAssignmentsPanel({
       </Group>
 
       <Sheet open={sheetOpen} onOpenChange={(open) => !open && backToList()}>
-        <SheetContent side="right" className="gap-0 overflow-y-auto sm:max-w-2xl">
+        <SheetContent side="right" className="gap-0 overflow-y-auto data-[side=right]:sm:max-w-2xl">
           <SheetHeader>
             <SheetTitle>{tp("sheetTitle", { event: selectedEvent?.title ?? "" })}</SheetTitle>
             <SheetDescription>{t("detailDescription")}</SheetDescription>
