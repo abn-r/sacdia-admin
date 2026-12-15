@@ -314,6 +314,41 @@ describe("CoordinationScreen · local field", () => {
     expect(api.createCoordinatorAssignment).not.toHaveBeenCalled();
   });
 
+  it("closes the suggestion and reloads the field when the whole-field slot was taken meanwhile", async () => {
+    const { toast } = await import("sonner");
+    api.getCoordinationFieldCoverage.mockResolvedValue(coverage());
+    api.backfillCoordinatorAssignments
+      .mockResolvedValueOnce({
+        dry_run: true,
+        local_field_id: 1,
+        existing_general: null,
+        created: [{ ...candidate(), assignment_id: null }],
+        skipped: [],
+      })
+      .mockRejectedValueOnce(
+        new ApiError("Conflict", 409, {
+          status: "error",
+          code: "RECORD_CONFLICT",
+          message: "Conflict",
+          data: { reason: "general_slot_taken" },
+        }),
+      );
+    renderScreen();
+
+    const [suggest] = await screen.findAllByRole("button", { name: "Asignar todo el campo a…" });
+    fireEvent.click(suggest!);
+    const dialog = await screen.findByRole("dialog");
+    await within(dialog).findByText("Sugerida");
+    const loads = api.getCoordinationFieldCoverage.mock.calls.length;
+
+    fireEvent.click(within(dialog).getByRole("button", { name: "Asignar" }));
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+    expect(toast.error).toHaveBeenCalledWith(
+      "Alguien ya coordina todo el campo. Actualizamos la pantalla: está en su fila, con «Reemplazar» en «…».",
+    );
+    await waitFor(() => expect(api.getCoordinationFieldCoverage.mock.calls.length).toBeGreaterThan(loads));
+  });
+
   it("shows only the next step while the field is not set up", async () => {
     api.getCoordinationFieldCoverage.mockResolvedValue(
       coverage({

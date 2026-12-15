@@ -4222,7 +4222,8 @@
       "proposed": "Sugerida",
       "preview": "Verá las <b>{total, plural, one {# sección} other {# secciones}}</b> del campo.",
       "previewGap": "Verá las <b>{total, plural, one {# sección} other {# secciones}}</b> del campo; {count, plural, one {# deja} other {# dejan}} de estar sin coordinador.",
-      "submit": "Asignar"
+      "submit": "Asignar",
+      "generalTaken": "Alguien ya coordina todo el campo. Actualizamos la pantalla: está en su fila, con «Reemplazar» en «…»."
     },
     "toast": {
       "assigned": "{name} coordina {scope}",

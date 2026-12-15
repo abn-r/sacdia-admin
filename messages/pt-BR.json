@@ -4222,7 +4222,8 @@
       "proposed": "Sugerida",
       "preview": "Verá as <b>{total, plural, one {# seção} other {# seções}}</b> do campo.",
       "previewGap": "Verá as <b>{total, plural, one {# seção} other {# seções}}</b> do campo; {count, plural, one {# deixa} other {# deixam}} de estar sem coordenador.",
-      "submit": "Atribuir"
+      "submit": "Atribuir",
+      "generalTaken": "Alguém já coordena todo o campo. Atualizamos a tela: a pessoa está na linha dela, com «Substituir» em «…»."
     },
     "toast": {
       "assigned": "{name} coordena {scope}",
