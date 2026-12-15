@@ -6474,30 +6474,125 @@
         "when": "Alguém completa uma conquista",
         "to": "A pessoa; se for menor, seus responsáveis"
       },
+      "achievements_retroactive": {
+        "label": "Conquista recuperada",
+        "when": "Uma conquista já cumprida é encontrada ao revisar o histórico",
+        "to": "A pessoa; se menor, seus responsáveis"
+      },
       "master_honors_awarded": {
         "label": "Mestrado concedido",
         "when": "As especialidades de um mestrado são concluídas",
         "to": "A pessoa; se for menor, seus responsáveis"
+      },
+      "master_honors_recovered": {
+        "label": "Maestria vigente de novo",
+        "when": "Uma maestria que não contava volta a ser cumprida",
+        "to": "A pessoa; se menor, seus responsáveis"
+      },
+      "master_honors_not_current": {
+        "label": "Maestria para revisar",
+        "when": "Uma maestria deixa de estar vigente",
+        "to": "A pessoa; se menor, seus responsáveis"
       },
       "units_member_of_month": {
         "label": "Membro do mês",
         "when": "No dia 1, ao avaliar o mês anterior",
         "to": "Vencedores e direção do clube"
       },
+      "units_member_of_month_director": {
+        "label": "Membro do mês na sua seção",
+        "when": "O membro do mês de uma seção é escolhido",
+        "to": "Direção da seção"
+      },
       "investiture_invested": {
         "label": "Investidura registrada",
         "when": "Uma investidura é registrada",
         "to": "A pessoa investida e seus responsáveis"
+      },
+      "investiture_submitted": {
+        "label": "Investidura enviada",
+        "when": "Uma solicitação de investidura é enviada",
+        "to": "Quem deve revisá-la"
+      },
+      "investiture_club_approved": {
+        "label": "Investidura aprovada pelo clube",
+        "when": "O clube aprova uma solicitação de investidura",
+        "to": "Quem segue na revisão"
+      },
+      "investiture_coordinator_approved": {
+        "label": "Investidura aprovada pela coordenação",
+        "when": "A coordenação aprova uma solicitação de investidura",
+        "to": "Quem segue na revisão"
+      },
+      "investiture_field_approved": {
+        "label": "Investidura aprovada pelo campo",
+        "when": "O campo aprova uma solicitação de investidura",
+        "to": "Quem a enviou"
+      },
+      "investiture_rejected": {
+        "label": "Investidura não autorizada",
+        "when": "Uma pessoa ou o sistema rejeita uma investidura",
+        "to": "A pessoa e a diretoria da seção"
       },
       "validation_honor_approved": {
         "label": "Especialidade aprovada",
         "when": "Uma especialidade enviada é aprovada",
         "to": "Quem a enviou"
       },
+      "validation_honor_submitted": {
+        "label": "Especialidade para revisar",
+        "when": "Um membro conclui uma especialidade e a envia para revisão",
+        "to": "Coordenação e direção da seção"
+      },
+      "validation_honor_rejected": {
+        "label": "Especialidade com ajustes",
+        "when": "Uma especialidade enviada é devolvida para ajustes",
+        "to": "Quem a enviou"
+      },
+      "validation_class_submitted": {
+        "label": "Classe para validar",
+        "when": "Um membro envia uma classe para validação",
+        "to": "Quem a valida"
+      },
+      "validation_class_approved": {
+        "label": "Classe aprovada",
+        "when": "Uma classe enviada é aprovada",
+        "to": "Quem a enviou"
+      },
+      "validation_class_rejected": {
+        "label": "Classe com ajustes",
+        "when": "Uma classe enviada é devolvida para ajustes",
+        "to": "Quem a enviou"
+      },
       "requests_transfer_created": {
         "label": "Pedido de transferência",
         "when": "Alguém pede para mudar de clube",
         "to": "Direção do clube de destino"
+      },
+      "requests_transfer_approved": {
+        "label": "Transferência aprovada",
+        "when": "Uma solicitação de transferência é aprovada",
+        "to": "Quem a pediu"
+      },
+      "requests_transfer_rejected": {
+        "label": "Transferência para revisar",
+        "when": "Uma solicitação de transferência é devolvida para revisão",
+        "to": "Quem a pediu"
+      },
+      "requests_assignment_created": {
+        "label": "Solicitação de função",
+        "when": "Alguém pede para atribuir uma função em uma seção",
+        "to": "Direção da seção"
+      },
+      "requests_assignment_approved": {
+        "label": "Função aprovada",
+        "when": "A atribuição de uma função é aprovada",
+        "to": "Quem a pediu e a pessoa designada"
+      },
+      "requests_assignment_rejected": {
+        "label": "Função em revisão",
+        "when": "A atribuição de uma função é devolvida para revisão",
+        "to": "Quem a pediu e a pessoa designada"
       },
       "membership_requests_new_request": {
         "label": "Pedido de ingresso",
@@ -6528,6 +6623,91 @@
         "label": "Inscrição no Campori pendente",
         "when": "O clube não concluiu a inscrição a tempo",
         "to": "Direção do clube"
+      },
+      "family_custody_transferred": {
+        "label": "Menor sob custódia do clube",
+        "when": "Um menor fica sem responsável registrado",
+        "to": "Direção e subdireção do clube"
+      },
+      "family_evidence_uploaded": {
+        "label": "Evidência enviada",
+        "when": "Um menor envia evidência de uma classe ou especialidade",
+        "to": "Seus responsáveis verificados"
+      },
+      "family_consent_verified": {
+        "label": "Consentimento verificado",
+        "when": "O clube verifica a ficha de consentimento assinada",
+        "to": "Responsáveis verificados do menor"
+      },
+      "family_security": {
+        "label": "Aviso de segurança",
+        "when": "Algo acontece na conta de um menor, como um login ou uma troca de senha",
+        "to": "Seus responsáveis verificados"
+      },
+      "family_guardian_linked": {
+        "label": "Responsável vinculado",
+        "when": "Um adulto se vincula como responsável de um menor",
+        "to": "O menor"
+      },
+      "family_teen_reminder": {
+        "label": "Vincule um responsável",
+        "when": "Um menor continua sem responsável vinculado após 7, 30 e 83 dias",
+        "to": "O menor"
+      },
+      "family_age_nudge": {
+        "label": "Já pode ter seu acesso",
+        "when": "Um menor sem acesso próprio atinge a idade mínima para entrar",
+        "to": "Seus responsáveis verificados"
+      },
+      "family_majority_notice": {
+        "label": "Maioridade próxima",
+        "when": "Faltam 30 dias para alguém atingir a maioridade",
+        "to": "A pessoa, seus responsáveis ou, se sob custódia, a direção do clube"
+      },
+      "family_majority_released": {
+        "label": "Conta independente",
+        "when": "Uma pessoa atinge a maioridade e a conta passa a ser só dela",
+        "to": "A pessoa"
+      },
+      "family_majority_reminder": {
+        "label": "Lembrete de maioridade",
+        "when": "Restam 7 dias e 1 dia para aceitar os termos após a maioridade",
+        "to": "A pessoa; sem conta, seus antigos responsáveis"
+      },
+      "family_majority_frozen": {
+        "label": "Conta em pausa",
+        "when": "O prazo termina sem aceitar os termos após a maioridade",
+        "to": "A pessoa"
+      },
+      "family_majority_handover": {
+        "label": "Entrega da conta",
+        "when": "Uma pessoa sem conta atinge a maioridade e deve reivindicá-la",
+        "to": "Seus antigos responsáveis e, se sob custódia, a direção do clube"
+      },
+      "insurance_deadline_reminder_d30": {
+        "label": "Seguros: faltam 30 dias",
+        "when": "Faltam 30 dias para o prazo de compra de seguros",
+        "to": "Direção, secretaria e tesouraria de seções com membros sem seguro"
+      },
+      "insurance_deadline_reminder_d7": {
+        "label": "Seguros: faltam 7 dias",
+        "when": "Faltam 7 dias para o prazo de compra de seguros",
+        "to": "Direção, secretaria e tesouraria de seções com membros sem seguro"
+      },
+      "insurance_deadline_reminder_d0": {
+        "label": "Seguros: o prazo vence hoje",
+        "when": "É o último dia do prazo de compra de seguros",
+        "to": "Direção, secretaria e tesouraria de seções com membros sem seguro"
+      },
+      "insurance_deadline_reminder_after": {
+        "label": "Seguros: o prazo venceu",
+        "when": "Passou um dia do prazo de compra de seguros",
+        "to": "Direção, secretaria e tesouraria de seções com membros sem seguro"
+      },
+      "insurance_deadline_summary": {
+        "label": "Resumo de seguros do campo",
+        "when": "Faltam 7 dias para o prazo de compra de seguros",
+        "to": "Direção e assistência do campo local"
       },
       "system_alert_cron_failure": {
         "label": "Alerta do sistema",

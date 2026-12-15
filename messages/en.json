@@ -6474,30 +6474,125 @@
         "when": "Someone completes an achievement",
         "to": "The person; for minors, their guardians"
       },
+      "achievements_retroactive": {
+        "label": "Achievement recovered",
+        "when": "A completed achievement is found when reviewing the history",
+        "to": "The person; if a minor, their guardians"
+      },
       "master_honors_awarded": {
         "label": "Master award granted",
         "when": "The honors of a master award are completed",
         "to": "The person; for minors, their guardians"
+      },
+      "master_honors_recovered": {
+        "label": "Master honor current again",
+        "when": "A master honor that had stopped counting is met again",
+        "to": "The person; if a minor, their guardians"
+      },
+      "master_honors_not_current": {
+        "label": "Master honor to review",
+        "when": "A master honor stops being current",
+        "to": "The person; if a minor, their guardians"
       },
       "units_member_of_month": {
         "label": "Member of the month",
         "when": "On day 1, when the previous month is evaluated",
         "to": "Winners and club leadership"
       },
+      "units_member_of_month_director": {
+        "label": "Member of the month in your section",
+        "when": "The member of the month of a section is chosen",
+        "to": "Director of the section"
+      },
       "investiture_invested": {
         "label": "Investiture recorded",
         "when": "An investiture is recorded",
         "to": "The invested person and their guardians"
+      },
+      "investiture_submitted": {
+        "label": "Investiture submitted",
+        "when": "An investiture request is submitted",
+        "to": "Those who must review it"
+      },
+      "investiture_club_approved": {
+        "label": "Investiture approved by the club",
+        "when": "The club approves an investiture request",
+        "to": "Those next in the review"
+      },
+      "investiture_coordinator_approved": {
+        "label": "Investiture approved by coordination",
+        "when": "Coordination approves an investiture request",
+        "to": "Those next in the review"
+      },
+      "investiture_field_approved": {
+        "label": "Investiture approved by the field",
+        "when": "The field approves an investiture request",
+        "to": "Those who submitted it"
+      },
+      "investiture_rejected": {
+        "label": "Investiture not authorized",
+        "when": "A person or the system rejects an investiture",
+        "to": "The person and the section board"
       },
       "validation_honor_approved": {
         "label": "Honor approved",
         "when": "A submitted honor is approved",
         "to": "Whoever submitted it"
       },
+      "validation_honor_submitted": {
+        "label": "Honor to review",
+        "when": "A member finishes an honor and submits it for review",
+        "to": "Coordination and director of the section"
+      },
+      "validation_honor_rejected": {
+        "label": "Honor needs changes",
+        "when": "A submitted honor is sent back for changes",
+        "to": "Whoever submitted it"
+      },
+      "validation_class_submitted": {
+        "label": "Class to validate",
+        "when": "A member submits a class for validation",
+        "to": "Those who validate it"
+      },
+      "validation_class_approved": {
+        "label": "Class approved",
+        "when": "A submitted class is approved",
+        "to": "Whoever submitted it"
+      },
+      "validation_class_rejected": {
+        "label": "Class needs changes",
+        "when": "A submitted class is sent back for changes",
+        "to": "Whoever submitted it"
+      },
       "requests_transfer_created": {
         "label": "Transfer request",
         "when": "Someone asks to change clubs",
         "to": "Leadership of the destination club"
+      },
+      "requests_transfer_approved": {
+        "label": "Transfer approved",
+        "when": "A transfer request is approved",
+        "to": "Whoever requested it"
+      },
+      "requests_transfer_rejected": {
+        "label": "Transfer needs review",
+        "when": "A transfer request is sent back for review",
+        "to": "Whoever requested it"
+      },
+      "requests_assignment_created": {
+        "label": "Role request",
+        "when": "Someone asks to assign a role in a section",
+        "to": "Director of the section"
+      },
+      "requests_assignment_approved": {
+        "label": "Role approved",
+        "when": "A role assignment is approved",
+        "to": "Whoever requested it and the person assigned"
+      },
+      "requests_assignment_rejected": {
+        "label": "Role under review",
+        "when": "A role assignment is sent back for review",
+        "to": "Whoever requested it and the person assigned"
       },
       "membership_requests_new_request": {
         "label": "Membership request",
@@ -6528,6 +6623,91 @@
         "label": "Camporee enrollment pending",
         "when": "The club did not finish enrollment on time",
         "to": "Club leadership"
+      },
+      "family_custody_transferred": {
+        "label": "Minor in club custody",
+        "when": "A minor is left without a registered guardian",
+        "to": "Director and deputy director of the club"
+      },
+      "family_evidence_uploaded": {
+        "label": "Evidence uploaded",
+        "when": "A minor uploads evidence for a class or honor",
+        "to": "Their verified guardians"
+      },
+      "family_consent_verified": {
+        "label": "Consent verified",
+        "when": "The club verifies the signed consent form",
+        "to": "The minor's verified guardians"
+      },
+      "family_security": {
+        "label": "Security notice",
+        "when": "Something happens on a minor's account, such as a login or a password change",
+        "to": "Their verified guardians"
+      },
+      "family_guardian_linked": {
+        "label": "Guardian linked",
+        "when": "An adult links as a minor's guardian",
+        "to": "The minor"
+      },
+      "family_teen_reminder": {
+        "label": "Link a guardian",
+        "when": "A minor still has no linked guardian after 7, 30 and 83 days",
+        "to": "The minor"
+      },
+      "family_age_nudge": {
+        "label": "Can now have their own login",
+        "when": "A minor without their own login reaches the minimum age to sign in",
+        "to": "Their verified guardians"
+      },
+      "family_majority_notice": {
+        "label": "Coming of age soon",
+        "when": "Someone is 30 days away from reaching the age of majority",
+        "to": "The person, their guardians or, if in club custody, the club director"
+      },
+      "family_majority_released": {
+        "label": "Independent account",
+        "when": "A person reaches the age of majority and the account becomes theirs alone",
+        "to": "The person"
+      },
+      "family_majority_reminder": {
+        "label": "Age of majority reminder",
+        "when": "7 days and 1 day remain to accept the terms after coming of age",
+        "to": "The person; if no account, their former guardians"
+      },
+      "family_majority_frozen": {
+        "label": "Account paused",
+        "when": "The deadline passes without accepting the terms after coming of age",
+        "to": "The person"
+      },
+      "family_majority_handover": {
+        "label": "Account handover",
+        "when": "A person without an account reaches the age of majority and must claim it",
+        "to": "Their former guardians and, if in club custody, the club director"
+      },
+      "insurance_deadline_reminder_d30": {
+        "label": "Insurance: 30 days left",
+        "when": "30 days remain before the insurance purchase deadline",
+        "to": "Director, secretary and treasurer of sections with uninsured members"
+      },
+      "insurance_deadline_reminder_d7": {
+        "label": "Insurance: 7 days left",
+        "when": "7 days remain before the insurance purchase deadline",
+        "to": "Director, secretary and treasurer of sections with uninsured members"
+      },
+      "insurance_deadline_reminder_d0": {
+        "label": "Insurance: deadline today",
+        "when": "It is the last day of the insurance purchase deadline",
+        "to": "Director, secretary and treasurer of sections with uninsured members"
+      },
+      "insurance_deadline_reminder_after": {
+        "label": "Insurance: deadline passed",
+        "when": "One day has passed since the insurance purchase deadline",
+        "to": "Director, secretary and treasurer of sections with uninsured members"
+      },
+      "insurance_deadline_summary": {
+        "label": "Field insurance summary",
+        "when": "7 days remain before the insurance purchase deadline",
+        "to": "Director and assistant of the local field"
       },
       "system_alert_cron_failure": {
         "label": "System alert",
