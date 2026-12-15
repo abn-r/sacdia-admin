@@ -45,9 +45,10 @@ export const investitureScreens: ScreenDefinition[] = [
     surfaces: ["admin"],
     viewAny: { permissions: [USER_CERTIFICATIONS_READ] },
     capabilities: [
-      // PATCH .../users/:userId/certifications/:id/progress — L251-252
+      // POST .../users/:userId/certifications/:id/withdraw (B4). The backend
+      // also limits it to the actor's territory and to the open states.
       {
-        id: "manage",
+        id: "withdraw",
         kind: "button",
         gate: { permissions: [USER_CERTIFICATIONS_MANAGE] },
       },

@@ -1198,67 +1198,264 @@
     },
     "certYear": {
       "certifications": {
-        "list": {
-          "searchLabel": "Search certification",
-          "searchPlaceholder": "Name or description",
-          "pageOnlyNotice": "Filtering this page only",
-          "noResultsTitle": "No results",
-          "noResultsDescription": "Nothing matches the search or filter.",
-          "clearFilters": "Clear filters",
-          "summary": "{count, plural, one {# certification} other {# certifications}}"
+        "page": {
+          "title": "Certifications",
+          "listFinding": "{count, plural, one {# published certification} other {# published certifications}}",
+          "listLabel": "Certifications",
+          "listNote": "With a single certification this list does not show: the panel opens it directly.",
+          "loadFailed": "The certifications could not be loaded.",
+          "emptyTitle": "No published certifications",
+          "emptyText": "Once a version is published in Catalogs, it will show up here.",
+          "programCrumb": "Program"
         },
-        "detail": {
-          "factDuration": "Duration",
-          "factModules": "Modules",
-          "factSections": "Items",
-          "durationWeeks": "{count, plural, one {# week} other {# weeks}}",
-          "tabModules": "Modules",
-          "tabEnrolled": "Enrolled"
+        "facts": {
+          "version": "Version <b>{number}</b> in force",
+          "noVersion": "No published version",
+          "durationRange": "{min} to {max} months",
+          "durationExact": "{months, plural, one {# month} other {# months}}",
+          "durationMin": "From {months, plural, one {# month} other {# months}}",
+          "durationMax": "Up to {months, plural, one {# month} other {# months}}",
+          "structure": "<b>{modules}</b> {modules, plural, one {module} other {modules}} · <b>{requirements}</b> {requirements, plural, one {requirement} other {requirements}}",
+          "active": "<b>{count}</b> {count, plural, one {active enrollee} other {active enrollees}} {where}",
+          "listLine": "Version {number} in force · {duration} · {modules, plural, one {# module} other {# modules}} · {requirements, plural, one {# requirement} other {# requirements}}",
+          "listLineNoVersion": "No published version"
         },
-        "enrolled": {
-          "searchLabel": "Search person",
-          "searchPlaceholder": "Name",
-          "statusLabel": "Status",
-          "statusAll": "All",
-          "colPerson": "Person",
-          "colEnrolled": "Enrolled",
-          "colProgress": "Progress",
-          "colStatus": "Status",
-          "viewProgress": "View progress",
-          "noResultsTitle": "No results",
-          "noResultsDescription": "Nothing matches the search or filter.",
-          "clearFilters": "Clear filters",
-          "emptyTitle": "No one enrolled",
-          "emptyDescription": "No one is enrolled in this certification.",
-          "unavailableTitle": "We couldn't load the enrolled people",
-          "unavailableDescription": "The enrolled list isn't available on the server yet. Try again later.",
-          "status": {
-            "ENROLLED": "Enrolled",
-            "IN_PROGRESS": "In progress",
-            "READY_FOR_CLOSEOUT": "Ready for closeout",
-            "SUBMITTED_FOR_FINAL_REVIEW": "In final review",
-            "APPROVED": "Approved",
-            "CERTIFIED": "Certified",
-            "WITHDRAWN": "Withdrawn",
-            "EXPIRED": "Expired",
-            "CHANGES_REQUESTED": "Changes requested"
+        "where": {
+          "field": "in {name}",
+          "ALL": "across the country",
+          "DIVISION": "in your division",
+          "UNION": "in your union",
+          "LOCAL_FIELD": "in your local fields",
+          "NONE": "in your territory"
+        },
+        "links": {
+          "program": "View program",
+          "toQueue": "Go to the queue",
+          "toQueueCount": "{count, plural, one {# waits for review} other {# wait for review}}",
+          "configure": "Configure in Catalogs",
+          "noConfigure": "Configuring the certification needs a permission your role does not have."
+        },
+        "noVersion": "This certification has no published version. Enrolled people stay on their version; the program will show once one is published in Catalogs.",
+        "figures": {
+          "label": "Where the enrollees stand. Each figure filters the list",
+          "revision": "Waiting for review",
+          "revisionLate": "{count} for {days} d or more",
+          "revisionNoneLate": "None overdue",
+          "participante": "Waiting for the participant",
+          "participanteSub": "Changes asked or closeout not uploaded",
+          "parado": "No movement 30+ days",
+          "paradoSub": "Nothing sent",
+          "ready": "Ready for closeout",
+          "readySub": "Board proof missing",
+          "certified": "Certified",
+          "certifiedSub": "Of {count, plural, one {# enrollee} other {# enrollees}}"
+        },
+        "controls": {
+          "fieldLabel": "Local field",
+          "fieldAll": "All local fields",
+          "searchLabel": "Search by name, club or section",
+          "searchPlaceholder": "Name, club or section",
+          "activeFilter": "Only: <b>{label}</b>",
+          "clearFilter": "Clear filter"
+        },
+        "situations": {
+          "revision": {
+            "label": "Waiting for review",
+            "hint": "The work is ours: requirements sent or a closeout to review, in the queue."
+          },
+          "participante": {
+            "label": "Waiting for the participant",
+            "hint": "Changes were asked or the board proof is still missing."
+          },
+          "parado": {
+            "label": "No movement",
+            "hint": "{days} days or more without sending anything."
+          },
+          "avanzando": {
+            "label": "Moving",
+            "hint": "Moved in the last {days} days and waits on nobody."
+          },
+          "cerrado": {
+            "label": "Closed",
+            "hint": "Certified, withdrawn and expired."
           }
         },
-        "progress": {
-          "title": "Certification progress",
-          "summary": "{certification} · {done} of {total} items",
-          "enrolledOn": "Enrolled on {date}",
-          "certifiedOn": "Completed on {date}",
-          "moduleHeading": "Module {index} · {title}",
-          "moduleHeadingUntitled": "Module {index}",
-          "noModules": "This certification has no items to mark.",
-          "noSections": "No items.",
-          "readOnly": "Read only: you don't have permission to mark items.",
-          "sectionFallback": "Item {id}",
-          "completedOn": "Completed on {date}",
-          "unsaved": "{count, plural, one {# unsaved change} other {# unsaved changes}}",
-          "saved": "Progress saved",
-          "saveFailed": "{count, plural, one {Couldn't save # item} other {Couldn't save # items}}"
+        "columns": {
+          "person": "Person",
+          "now": "Now",
+          "ended": "How it ended",
+          "progress": "Progress",
+          "wait": "Waiting",
+          "lastMove": "Last movement",
+          "closedOn": "Closed",
+          "status": "Status"
+        },
+        "row": {
+          "progress": "{approved} of {total}",
+          "sent": "{count, plural, one {# sent} other {# sent}}",
+          "days": "{days, plural, =0 {today} other {# d}}",
+          "since": "since {date}",
+          "late": "Waiting for {days} d or more",
+          "noClub": "No club",
+          "open": "{name}, {where}. {next} Open progress"
+        },
+        "next": {
+          "ago": "{days, plural, =0 {today} =1 {yesterday} other {# d ago}}",
+          "certified": "Certified on {date}.",
+          "withdrawn": "Withdrawn on {date}, with {approved} of {total} approved.",
+          "expired": "Expired on {date} unfinished: {approved} of {total} approved.",
+          "finalReview": "<b>The closeout waits for the final review</b>{short, select, yes {} other {, since {ago}}}.",
+          "approved": "<b>Approved: the certificate is still to be issued</b>{short, select, yes {} other {, since {ago}}}.",
+          "closeoutChanges": "<b>Upload the board minutes again</b>: the closeout came back with changes{short, select, yes {} other { {ago}}}.",
+          "readyForCloseout": "<b>Upload the board proof</b> to ask for the final review.{short, select, yes {} other { Ready since {ago}.}}",
+          "submittedOne": "<b>“{requirement}” waits for review</b>{short, select, yes {} other {, since {ago}}}.",
+          "submittedMany": "<b>{count} requirements wait for review</b>{short, select, yes {} other {, since {ago}}}.",
+          "changesOne": "<b>Fix “{requirement}”</b>{short, select, yes {} other {: changes asked {ago}}}.",
+          "changesMany": "<b>Fix {count} requirements</b>{short, select, yes {} other {: changes asked {ago}}}.",
+          "idle": "{short, select, yes {Next: “{requirement}”.} other {<b>No movement since {ago}</b>. Next: “{requirement}”.}}",
+          "notStarted": "Has not sent anything yet. Starts with “{requirement}”.",
+          "next": "Next: “{requirement}”.",
+          "nextDraft": "Next: “{requirement}”, with a draft saved{short, select, yes {} other { {ago}}}.",
+          "allDone": "Every required requirement is approved."
+        },
+        "status": {
+          "ENROLLED": "Enrolled",
+          "IN_PROGRESS": "In progress",
+          "READY_FOR_CLOSEOUT": "Ready for closeout",
+          "SUBMITTED_FOR_FINAL_REVIEW": "In final review",
+          "APPROVED": "Approved",
+          "CERTIFIED": "Certified",
+          "WITHDRAWN": "Withdrawn",
+          "EXPIRED": "Expired",
+          "CHANGES_REQUESTED": "Changes requested"
+        },
+        "requirementStatus": {
+          "NOT_STARTED": "Not started",
+          "DRAFT": "Draft",
+          "SUBMITTED": "Sent",
+          "CHANGES_REQUESTED": "Changes asked",
+          "APPROVED": "Approved"
+        },
+        "states": {
+          "loading": "Loading enrollees",
+          "loadFailed": "The enrollees could not be loaded.",
+          "emptyTitle": "Nobody has enrolled {where}.",
+          "emptyText": "People enroll from the app when they meet the eligibility. They will show up here, grouped by what they need.",
+          "noScopeTitle": "Your account has no territory assigned.",
+          "noScopeText": "The list fills in once your account is assigned to a local field, a union or a division.",
+          "noMatchTitle": "Nobody matches the filter.",
+          "noMatchText": "Clear the filter or the search to see everyone.",
+          "clearAll": "Clear filters",
+          "quiet": "Each person shows up once, under the most urgent thing they have. Progress is decided by the review of each requirement in the queue."
+        },
+        "sheet": {
+          "where": "{club} · {section}",
+          "enrolledOn": "Enrolled on {date} · version {version}",
+          "enrolledOnNoVersion": "Enrolled on {date}",
+          "sumLabel": "Progress",
+          "approved": "Approved",
+          "approvedValue": "{approved} of {total}",
+          "submitted": "Sent",
+          "changes": "Changes asked",
+          "unsent": "Not sent",
+          "attention": "To attend",
+          "moduleHeading": "{index} · {name}",
+          "moduleCount": "{done} of {total}",
+          "untitledModule": "Module {index}",
+          "untitledRequirement": "Requirement {id}",
+          "loadFailed": "This person's progress could not be loaded.",
+          "closedNoDetail": "The enrollment is closed: the detail per requirement is no longer available.",
+          "noRequirements": "This version has no requirements.",
+          "openInQueue": "Open in the queue",
+          "footNote": "Progress is decided by the review of each requirement; nothing is marked by hand here.",
+          "req": {
+            "approvedOn": "Approved on {date}",
+            "approvedComment": "Approved on {date} · “{comment}”",
+            "sentWaiting": "Sent on {date}, waiting for review since {ago}",
+            "sentChanges": "Sent on {date} · changes asked on {reviewed}",
+            "changesOn": "Changes asked on {reviewed}",
+            "draft": "Draft saved",
+            "notStarted": "Not started",
+            "optional": "Optional",
+            "commentOn": "Review comment, {date}"
+          },
+          "closeout": {
+            "heading": "Closeout",
+            "proof": "Board proof",
+            "proofMissing": "Not uploaded yet. The participant uploads it from the app.",
+            "proofUploaded": "Uploaded on {date}",
+            "proofReturned": "Came back with changes. The participant uploads it again from the app.",
+            "final": "Final review",
+            "finalWaiting": "Waiting since {date}",
+            "finalApproved": "Approved on {date}",
+            "certificate": "Certificate",
+            "certificatePending": "Still to be issued in the closeout queue",
+            "certificateIssued": "Issued on {date}",
+            "chipMissing": "Not uploaded",
+            "chipUploaded": "Uploaded",
+            "chipChanges": "Changes asked",
+            "chipInReview": "In review",
+            "chipApproved": "Approved",
+            "chipNotIssued": "Not issued",
+            "chipIssued": "Issued"
+          }
+        },
+        "withdraw": {
+          "action": "Withdraw…",
+          "title": "Withdraw {name}?",
+          "description": "Leaves “{certification}” and moves to Closed as Withdrawn, with {approved} of {total} requirements approved. If they still meet the eligibility, they can enroll again from the app.",
+          "reasonLabel": "Reason for the withdrawal",
+          "reasonPlaceholder": "Why they leave; it stays in the enrollment history",
+          "confirm": "Withdraw",
+          "done": "{name} was withdrawn from the certification.",
+          "blocked": {
+            "noPermission": "Your role reads the progress but does not withdraw enrollments.",
+            "SUBMITTED_FOR_FINAL_REVIEW": "Cannot be withdrawn while the closeout is in final review.",
+            "APPROVED": "Already approved: only the certificate is left to issue. Cannot be withdrawn.",
+            "CERTIFIED": "Already certified.",
+            "WITHDRAWN": "Already withdrawn.",
+            "EXPIRED": "The enrollment already expired."
+          },
+          "errors": {
+            "notAbandonable": "Their state no longer allows a withdrawal. The list was reloaded.",
+            "notFound": "They no longer have an active enrollment. The list was reloaded.",
+            "forbidden": "You cannot withdraw this person: they are outside your territory or your role does not allow it.",
+            "failed": "The withdrawal failed. Try again."
+          }
+        },
+        "program": {
+          "title": "Program",
+          "versionPublished": "Version <b>{number}</b> published on {date}",
+          "versionLine": "Version <b>{number}</b>",
+          "duration": "Duration <b>{duration}</b>",
+          "back": "Back to the follow-up",
+          "boardHeading": "Progress by module",
+          "colModule": "Module",
+          "colComplete": "Have it complete",
+          "colSubmitted": "Sent",
+          "colChanges": "Changes asked",
+          "colStuck": "Where most get stuck",
+          "moduleHeading": "{index} · {name}",
+          "moduleRequirements": "{count, plural, one {# requirement} other {# requirements}}",
+          "completeOf": "{complete} of {total}",
+          "completeUnknown": "No data",
+          "barLabel": "{complete} of {total} have it complete",
+          "stuckCount": "{count} with changes",
+          "nobodyStuck": "Nobody with changes",
+          "mobileSub": "{submitted} sent · {changes} with changes",
+          "mobileComplete": "complete",
+          "mobileStuck": "Stuck on {name}",
+          "foot": "{count, plural, one {# active person} other {# active people}}",
+          "footRight": "Not counting certified, withdrawn or expired",
+          "boardFailed": "The progress by module could not be loaded.",
+          "boardEmptyTitle": "Nobody active {where}.",
+          "boardEmptyText": "The board fills in once someone enrolled in the published version starts sending requirements.",
+          "requirementsHeading": "Requirements of the published version",
+          "required": "Required",
+          "optional": "Optional",
+          "requirementApproved": "Approved by {approved} of {total}",
+          "noModules": "This version has no modules.",
+          "note": "Published version only. Versions, requirements and publishing are configured in Catalogs."
         }
       }
     }
@@ -10104,10 +10301,6 @@
     }
   },
   "certifications": {
-    "toasts": {
-      "progress_load_failed": "Could not load the user's progress",
-      "progress_update_failed": "Could not update the progress"
-    },
     "list": {
       "empty_title": "No certifications",
       "empty_description": "No certifications have been registered.",
@@ -10129,36 +10322,6 @@
       "required": "Required",
       "expand_all": "Expand all",
       "collapse_all": "Collapse all"
-    },
-    "pages": {
-      "list": {
-        "title": "Certifications",
-        "description": "Browse certifications and enrolled user progress.",
-        "loadFailed": "Could not load certifications.",
-        "countSingular": "certification found",
-        "countPlural": "certifications found"
-      },
-      "detail": {
-        "description": "Certification detail",
-        "back": "Back",
-        "infoCardTitle": "General information",
-        "labelId": "ID",
-        "labelDuration": "Duration",
-        "labelModules": "Modules",
-        "labelSections": "Total sections",
-        "durationWeeks": "{count} weeks",
-        "statusActive": "Active",
-        "statusInactive": "Inactive",
-        "tabModules": "Modules & sections",
-        "tabUsers": "Enrolled users",
-        "programCardTitle": "Program structure",
-        "enrolledCardTitle": "Enrolled users"
-      }
-    },
-    "enrolledUsers": {
-      "emptyTitle": "No enrolled users",
-      "emptyDescription": "No users are enrolled in this certification.",
-      "viewProgressTitle": "View detailed progress"
     }
   },
   "certificationsAdmin": {

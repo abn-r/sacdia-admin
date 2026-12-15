@@ -1198,67 +1198,264 @@
     },
     "certYear": {
       "certifications": {
-        "list": {
-          "searchLabel": "Rechercher une certification",
-          "searchPlaceholder": "Nom ou description",
-          "pageOnlyNotice": "Filtrage de cette page uniquement",
-          "noResultsTitle": "Aucun résultat",
-          "noResultsDescription": "Rien ne correspond à la recherche ou au filtre.",
-          "clearFilters": "Effacer les filtres",
-          "summary": "{count, plural, one {# certification} other {# certifications}}"
+        "page": {
+          "title": "Certifications",
+          "listFinding": "{count, plural, one {# certification publiée} other {# certifications publiées}}",
+          "listLabel": "Certifications",
+          "listNote": "Avec une seule certification, cette liste n’apparaît pas : le panneau l’ouvre directement.",
+          "loadFailed": "Impossible de charger les certifications.",
+          "emptyTitle": "Aucune certification publiée",
+          "emptyText": "Dès qu’une version est publiée dans Catalogues, elle apparaîtra ici.",
+          "programCrumb": "Programme"
         },
-        "detail": {
-          "factDuration": "Durée",
-          "factModules": "Modules",
-          "factSections": "Éléments",
-          "durationWeeks": "{count, plural, one {# semaine} other {# semaines}}",
-          "tabModules": "Modules",
-          "tabEnrolled": "Inscrits"
+        "facts": {
+          "version": "Version <b>{number}</b> en vigueur",
+          "noVersion": "Aucune version publiée",
+          "durationRange": "{min} à {max} mois",
+          "durationExact": "{months} mois",
+          "durationMin": "À partir de {months} mois",
+          "durationMax": "Jusqu’à {months} mois",
+          "structure": "<b>{modules}</b> {modules, plural, one {module} other {modules}} · <b>{requirements}</b> {requirements, plural, one {exigence} other {exigences}}",
+          "active": "<b>{count}</b> {count, plural, one {inscrit actif} other {inscrits actifs}} {where}",
+          "listLine": "Version {number} en vigueur · {duration} · {modules, plural, one {# module} other {# modules}} · {requirements, plural, one {# exigence} other {# exigences}}",
+          "listLineNoVersion": "Aucune version publiée"
         },
-        "enrolled": {
-          "searchLabel": "Rechercher une personne",
-          "searchPlaceholder": "Nom",
-          "statusLabel": "Statut",
-          "statusAll": "Tous",
-          "colPerson": "Personne",
-          "colEnrolled": "Inscrit",
-          "colProgress": "Progression",
-          "colStatus": "Statut",
-          "viewProgress": "Voir la progression",
-          "noResultsTitle": "Aucun résultat",
-          "noResultsDescription": "Rien ne correspond à la recherche ou au filtre.",
-          "clearFilters": "Effacer les filtres",
-          "emptyTitle": "Aucun inscrit",
-          "emptyDescription": "Personne n'est inscrit à cette certification.",
-          "unavailableTitle": "Impossible de charger les inscrits",
-          "unavailableDescription": "La liste des inscrits n'est pas encore disponible sur le serveur. Réessayez plus tard.",
-          "status": {
-            "ENROLLED": "Inscrit",
-            "IN_PROGRESS": "En cours",
-            "READY_FOR_CLOSEOUT": "Prêt pour la clôture",
-            "SUBMITTED_FOR_FINAL_REVIEW": "En revue finale",
-            "APPROVED": "Approuvé",
-            "CERTIFIED": "Certifié",
-            "WITHDRAWN": "Retiré",
-            "EXPIRED": "Expiré",
-            "CHANGES_REQUESTED": "Modifications demandées"
+        "where": {
+          "field": "dans {name}",
+          "ALL": "dans tout le pays",
+          "DIVISION": "dans ta division",
+          "UNION": "dans ton union",
+          "LOCAL_FIELD": "dans tes champs locaux",
+          "NONE": "dans ton territoire"
+        },
+        "links": {
+          "program": "Voir le programme",
+          "toQueue": "Aller à la file",
+          "toQueueCount": "{count, plural, one {# attend une révision} other {# attendent une révision}}",
+          "configure": "Configurer dans Catalogues",
+          "noConfigure": "Configurer la certification demande une permission que ton rôle n’a pas."
+        },
+        "noVersion": "Cette certification n’a pas de version publiée. Les inscrits restent sur leur version ; le programme apparaîtra quand une version sera publiée dans Catalogues.",
+        "figures": {
+          "label": "Situation des inscrits. Chaque chiffre filtre la liste",
+          "revision": "Attendent une révision",
+          "revisionLate": "{count} depuis {days} j ou plus",
+          "revisionNoneLate": "Aucune en retard",
+          "participante": "Attendent le participant",
+          "participanteSub": "Modifications demandées ou clôture non envoyée",
+          "parado": "Sans mouvement 30+ jours",
+          "paradoSub": "Rien envoyé",
+          "ready": "Prêts pour la clôture",
+          "readySub": "Il manque le justificatif du comité",
+          "certified": "Certifiés",
+          "certifiedSub": "Sur {count, plural, one {# inscrit} other {# inscrits}}"
+        },
+        "controls": {
+          "fieldLabel": "Champ local",
+          "fieldAll": "Tous les champs locaux",
+          "searchLabel": "Rechercher par nom, club ou section",
+          "searchPlaceholder": "Nom, club ou section",
+          "activeFilter": "Seulement : <b>{label}</b>",
+          "clearFilter": "Retirer le filtre"
+        },
+        "situations": {
+          "revision": {
+            "label": "Attendent une révision",
+            "hint": "Le travail est pour nous : exigences envoyées ou une clôture à réviser, dans la file."
+          },
+          "participante": {
+            "label": "Attendent le participant",
+            "hint": "Des modifications ont été demandées ou il manque le justificatif du comité."
+          },
+          "parado": {
+            "label": "Sans mouvement",
+            "hint": "{days} jours ou plus sans rien envoyer."
+          },
+          "avanzando": {
+            "label": "En progression",
+            "hint": "A bougé dans les {days} derniers jours et n’attend personne."
+          },
+          "cerrado": {
+            "label": "Clôturés",
+            "hint": "Certifiés, retirés et expirés."
           }
         },
-        "progress": {
-          "title": "Progression dans la certification",
-          "summary": "{certification} · {done} sur {total} éléments",
-          "enrolledOn": "Inscrit le {date}",
-          "certifiedOn": "Terminé le {date}",
-          "moduleHeading": "Module {index} · {title}",
-          "moduleHeadingUntitled": "Module {index}",
-          "noModules": "Cette certification n'a aucun élément à cocher.",
-          "noSections": "Aucun élément.",
-          "readOnly": "Lecture seule : vous n'avez pas la permission de cocher des éléments.",
-          "sectionFallback": "Élément {id}",
-          "completedOn": "Terminé le {date}",
-          "unsaved": "{count, plural, one {# modification non enregistrée} other {# modifications non enregistrées}}",
-          "saved": "Progression enregistrée",
-          "saveFailed": "{count, plural, one {Impossible d'enregistrer # élément} other {Impossible d'enregistrer # éléments}}"
+        "columns": {
+          "person": "Personne",
+          "now": "Maintenant",
+          "ended": "Comment cela s’est terminé",
+          "progress": "Avancement",
+          "wait": "Attente",
+          "lastMove": "Dernier mouvement",
+          "closedOn": "Clôturé",
+          "status": "Statut"
+        },
+        "row": {
+          "progress": "{approved} sur {total}",
+          "sent": "{count, plural, one {# envoyée} other {# envoyées}}",
+          "days": "{days, plural, =0 {aujourd’hui} other {# j}}",
+          "since": "depuis le {date}",
+          "late": "Attend depuis {days} j ou plus",
+          "noClub": "Sans club",
+          "open": "{name}, {where}. {next} Ouvrir l’avancement"
+        },
+        "next": {
+          "ago": "{days, plural, =0 {aujourd’hui} =1 {hier} other {il y a # j}}",
+          "certified": "Certifié le {date}.",
+          "withdrawn": "Retiré le {date}, avec {approved} sur {total} approuvées.",
+          "expired": "Expiré le {date} sans terminer : {approved} sur {total} approuvées.",
+          "finalReview": "<b>La clôture attend la révision finale</b>{short, select, yes {} other {, depuis {ago}}}.",
+          "approved": "<b>Approuvé : il reste à émettre le certificat</b>{short, select, yes {} other {, depuis {ago}}}.",
+          "closeoutChanges": "<b>Renvoyer le procès-verbal du comité</b> : la clôture est revenue avec des modifications{short, select, yes {} other { {ago}}}.",
+          "readyForCloseout": "<b>Envoyer le justificatif du comité</b> pour demander la révision finale.{short, select, yes {} other { Prêt depuis {ago}.}}",
+          "submittedOne": "<b>« {requirement} » attend une révision</b>{short, select, yes {} other {, depuis {ago}}}.",
+          "submittedMany": "<b>{count} exigences attendent une révision</b>{short, select, yes {} other {, depuis {ago}}}.",
+          "changesOne": "<b>Corriger « {requirement} »</b>{short, select, yes {} other { : modifications demandées {ago}}}.",
+          "changesMany": "<b>Corriger {count} exigences</b>{short, select, yes {} other { : modifications demandées {ago}}}.",
+          "idle": "{short, select, yes {Suite : « {requirement} ».} other {<b>Sans mouvement depuis {ago}</b>. Suite : « {requirement} ».}}",
+          "notStarted": "N’a encore rien envoyé. Commence par « {requirement} ».",
+          "next": "Suite : « {requirement} ».",
+          "nextDraft": "Suite : « {requirement} », avec un brouillon enregistré{short, select, yes {} other { {ago}}}.",
+          "allDone": "Toutes les exigences obligatoires sont approuvées."
+        },
+        "status": {
+          "ENROLLED": "Inscrit",
+          "IN_PROGRESS": "En cours",
+          "READY_FOR_CLOSEOUT": "Prêt pour la clôture",
+          "SUBMITTED_FOR_FINAL_REVIEW": "En révision finale",
+          "APPROVED": "Approuvé",
+          "CERTIFIED": "Certifié",
+          "WITHDRAWN": "Retiré",
+          "EXPIRED": "Expiré",
+          "CHANGES_REQUESTED": "Modifications demandées"
+        },
+        "requirementStatus": {
+          "NOT_STARTED": "Non commencée",
+          "DRAFT": "Brouillon",
+          "SUBMITTED": "Envoyée",
+          "CHANGES_REQUESTED": "À modifier",
+          "APPROVED": "Approuvée"
+        },
+        "states": {
+          "loading": "Chargement des inscrits",
+          "loadFailed": "Impossible de charger les inscrits.",
+          "emptyTitle": "Personne ne s’est inscrit {where}.",
+          "emptyText": "Les inscriptions se font depuis l’application, quand la personne remplit l’éligibilité. Elles apparaîtront ici, regroupées selon ce dont elles ont besoin.",
+          "noScopeTitle": "Ton compte n’a pas de territoire assigné.",
+          "noScopeText": "La liste se remplit quand ton compte est assigné à un champ local, une union ou une division.",
+          "noMatchTitle": "Personne ne correspond au filtre.",
+          "noMatchText": "Retire le filtre ou la recherche pour voir tout le monde.",
+          "clearAll": "Retirer les filtres",
+          "quiet": "Chaque personne apparaît une seule fois, sous ce qu’elle a de plus urgent. L’avancement dépend de la révision de chaque exigence dans la file."
+        },
+        "sheet": {
+          "where": "{club} · {section}",
+          "enrolledOn": "Inscrit le {date} · version {version}",
+          "enrolledOnNoVersion": "Inscrit le {date}",
+          "sumLabel": "Avancement",
+          "approved": "Approuvées",
+          "approvedValue": "{approved} sur {total}",
+          "submitted": "Envoyées",
+          "changes": "À modifier",
+          "unsent": "Non envoyées",
+          "attention": "À traiter",
+          "moduleHeading": "{index} · {name}",
+          "moduleCount": "{done} sur {total}",
+          "untitledModule": "Module {index}",
+          "untitledRequirement": "Exigence {id}",
+          "loadFailed": "Impossible de charger l’avancement de cette personne.",
+          "closedNoDetail": "L’inscription est clôturée : le détail par exigence n’est plus disponible.",
+          "noRequirements": "Cette version n’a pas d’exigences.",
+          "openInQueue": "Ouvrir dans la file",
+          "footNote": "L’avancement dépend de la révision de chaque exigence ; ici rien ne se coche à la main.",
+          "req": {
+            "approvedOn": "Approuvée le {date}",
+            "approvedComment": "Approuvée le {date} · « {comment} »",
+            "sentWaiting": "Envoyée le {date}, attend une révision depuis {ago}",
+            "sentChanges": "Envoyée le {date} · modifications demandées le {reviewed}",
+            "changesOn": "Modifications demandées le {reviewed}",
+            "draft": "Brouillon enregistré",
+            "notStarted": "Non commencée",
+            "optional": "Facultative",
+            "commentOn": "Commentaire de la révision, {date}"
+          },
+          "closeout": {
+            "heading": "Clôture",
+            "proof": "Justificatif du comité",
+            "proofMissing": "Pas encore envoyé. Le participant l’envoie depuis l’application.",
+            "proofUploaded": "Envoyé le {date}",
+            "proofReturned": "Revenu avec des modifications. Le participant le renvoie depuis l’application.",
+            "final": "Révision finale",
+            "finalWaiting": "En attente depuis le {date}",
+            "finalApproved": "Approuvée le {date}",
+            "certificate": "Certificat",
+            "certificatePending": "Reste à émettre dans la file de clôture",
+            "certificateIssued": "Émis le {date}",
+            "chipMissing": "Non envoyé",
+            "chipUploaded": "Envoyé",
+            "chipChanges": "À modifier",
+            "chipInReview": "En révision",
+            "chipApproved": "Approuvée",
+            "chipNotIssued": "Non émis",
+            "chipIssued": "Émis"
+          }
+        },
+        "withdraw": {
+          "action": "Retirer…",
+          "title": "Retirer {name} ?",
+          "description": "Quitte « {certification} » et passe dans Clôturés comme Retiré, avec {approved} sur {total} exigences approuvées. S’il remplit toujours l’éligibilité, il peut se réinscrire depuis l’application.",
+          "reasonLabel": "Motif du retrait",
+          "reasonPlaceholder": "Pourquoi il se retire ; reste dans l’historique de l’inscription",
+          "confirm": "Retirer",
+          "done": "{name} a été retiré de la certification.",
+          "blocked": {
+            "noPermission": "Ton rôle consulte l’avancement, mais ne retire pas d’inscriptions.",
+            "SUBMITTED_FOR_FINAL_REVIEW": "Impossible de retirer pendant que la clôture est en révision finale.",
+            "APPROVED": "Déjà approuvé : il ne reste qu’à émettre le certificat. Impossible de retirer.",
+            "CERTIFIED": "Déjà certifié.",
+            "WITHDRAWN": "Déjà retiré.",
+            "EXPIRED": "L’inscription a déjà expiré."
+          },
+          "errors": {
+            "notAbandonable": "Son statut ne permet plus de le retirer. La liste a été rechargée.",
+            "notFound": "Il n’a plus d’inscription active. La liste a été rechargée.",
+            "forbidden": "Tu ne peux pas retirer cette personne : elle est hors de ton territoire ou ton rôle ne le permet pas.",
+            "failed": "Le retrait a échoué. Réessaie."
+          }
+        },
+        "program": {
+          "title": "Programme",
+          "versionPublished": "Version <b>{number}</b> publiée le {date}",
+          "versionLine": "Version <b>{number}</b>",
+          "duration": "Durée <b>{duration}</b>",
+          "back": "Retour au suivi",
+          "boardHeading": "Avancement par module",
+          "colModule": "Module",
+          "colComplete": "L'ont terminé",
+          "colSubmitted": "Envoyées",
+          "colChanges": "À modifier",
+          "colStuck": "Où l’on bloque le plus",
+          "moduleHeading": "{index} · {name}",
+          "moduleRequirements": "{count, plural, one {# exigence} other {# exigences}}",
+          "completeOf": "{complete} sur {total}",
+          "completeUnknown": "Pas de donnée",
+          "barLabel": "{complete} sur {total} l'ont terminé",
+          "stuckCount": "{count} à modifier",
+          "nobodyStuck": "Personne à modifier",
+          "mobileSub": "{submitted} envoyées · {changes} à modifier",
+          "mobileComplete": "terminé",
+          "mobileStuck": "Bloque sur {name}",
+          "foot": "{count, plural, one {# personne active} other {# personnes actives}}",
+          "footRight": "Sans compter les certifiés, retirés ni expirés",
+          "boardFailed": "Impossible de charger l’avancement par module.",
+          "boardEmptyTitle": "Personne d’actif {where}.",
+          "boardEmptyText": "Le tableau se remplit quand une personne inscrite à la version publiée commence à envoyer des exigences.",
+          "requirementsHeading": "Exigences de la version publiée",
+          "required": "Obligatoire",
+          "optional": "Facultative",
+          "requirementApproved": "Approuvée par {approved} sur {total}",
+          "noModules": "Cette version n’a pas de modules.",
+          "note": "Seulement la version publiée. Les versions, les exigences et la publication se configurent dans Catalogues."
         }
       }
     }
@@ -10104,10 +10301,6 @@
     }
   },
   "certifications": {
-    "toasts": {
-      "progress_load_failed": "Impossible de charger la progression de l'utilisateur",
-      "progress_update_failed": "Impossible de mettre à jour la progression"
-    },
     "list": {
       "empty_title": "Aucune certification",
       "empty_description": "Aucune certification enregistrée n'a été trouvée.",
@@ -10129,36 +10322,6 @@
       "required": "Requis",
       "expand_all": "Tout développer",
       "collapse_all": "Tout réduire"
-    },
-    "pages": {
-      "list": {
-        "title": "Certifications",
-        "description": "Consultation des certifications et de la progression des utilisateurs inscrits.",
-        "loadFailed": "Impossible de charger les certifications.",
-        "countSingular": "certification trouvée",
-        "countPlural": "certifications trouvées"
-      },
-      "detail": {
-        "description": "Détail de la certification",
-        "back": "Retour",
-        "infoCardTitle": "Informations générales",
-        "labelId": "ID",
-        "labelDuration": "Durée",
-        "labelModules": "Modules",
-        "labelSections": "Sections totales",
-        "durationWeeks": "{count} semaines",
-        "statusActive": "Actif",
-        "statusInactive": "Inactif",
-        "tabModules": "Modules et sections",
-        "tabUsers": "Utilisateurs inscrits",
-        "programCardTitle": "Structure du programme",
-        "enrolledCardTitle": "Utilisateurs inscrits"
-      }
-    },
-    "enrolledUsers": {
-      "emptyTitle": "Aucun utilisateur inscrit",
-      "emptyDescription": "Aucun utilisateur n'est inscrit à cette certification.",
-      "viewProgressTitle": "Voir la progression détaillée"
     }
   },
   "certificationsAdmin": {

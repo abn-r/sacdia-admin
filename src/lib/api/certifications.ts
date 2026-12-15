@@ -1,92 +1,24 @@
 import { apiRequest } from "@/lib/api/client";
+import {
+  normalizeCertificationEnrollmentsPage,
+  normalizeRequirementStats,
+  type CertificationEnrollmentsPage,
+  type EnrollmentSituation,
+  type RequirementStats,
+} from "@/lib/certifications/enrollments";
 
-// ─── Public / operational types ────────────────────────────────────────────
+// ─── Public catalog (B3) ─────────────────────────────────────────────────────
 //
-// NOTE: `certification_modules`/`certification_sections` use `name` in the
-// real backend contract (Prisma models + admin DTOs), not `title`. Only
-// `certification_versions` has a `title` field. These types previously
-// declared `title`/`order`/`is_required`, which never matched the backend —
-// `catalog-normalize.ts` already mitigated this with `title ?? name` lookups.
+// GET /certifications/certifications and /certifications/certifications/:id
+// only describe the PUBLISHED version (modules and sections active, by
+// `sort_order`), plus `version` and `requirements_count`. Normalizers live in
+// `src/lib/certifications/list.ts` and `program.ts`.
 // See docs/api/ENDPOINTS-LIVE-REFERENCE.md (certifications) in the sacdia workspace.
-
-export type CertificationSection = {
-  section_id: number;
-  name: string;
-  description?: string | null;
-  sort_order?: number | null;
-  required?: boolean;
-};
-
-export type CertificationModule = {
-  module_id: number;
-  name: string;
-  description?: string | null;
-  sort_order?: number | null;
-  sections: CertificationSection[];
-};
-
-export type Certification = {
-  certification_id: number;
-  name: string;
-  description?: string | null;
-  duration_weeks?: number | null;
-  active?: boolean;
-  modules?: CertificationModule[];
-  modules_count?: number;
-};
 
 export type CertificationListQuery = {
   page?: number;
   limit?: number;
 };
-
-export type UserCertificationEnrollment = {
-  enrollment_id?: number;
-  user_id: string;
-  certification_id: number;
-  enrolled_at?: string | null;
-  completed_at?: string | null;
-  progress_percent?: number | null;
-  certification?: Pick<Certification, "certification_id" | "name" | "description">;
-  user?: {
-    user_id: string;
-    first_name?: string;
-    last_name?: string;
-    email?: string;
-    photo?: string | null;
-  };
-};
-
-export type SectionProgress = {
-  section_id: number;
-  title?: string;
-  completed: boolean;
-  completed_at?: string | null;
-  notes?: string | null;
-};
-
-export type ModuleProgress = {
-  module_id: number;
-  title?: string;
-  sections: SectionProgress[];
-};
-
-export type UserCertificationProgress = {
-  user_id: string;
-  certification_id: number;
-  enrolled_at?: string | null;
-  completed_at?: string | null;
-  progress_percent?: number | null;
-  modules: ModuleProgress[];
-};
-
-export type UpdateSectionProgressPayload = {
-  section_id: number;
-  completed: boolean;
-  notes?: string;
-};
-
-// ─── Public API functions ───────────────────────────────────────────────────
 
 export async function listCertifications(query: CertificationListQuery = {}) {
   const params: Record<string, string | number | boolean | undefined> = {};
@@ -100,133 +32,42 @@ export async function getCertificationById(certificationId: number) {
   return apiRequest<unknown>(`/certifications/certifications/${certificationId}`);
 }
 
-export async function getUserCertifications(userId: string) {
-  return apiRequest<unknown>(`/certifications/users/${encodeURIComponent(userId)}/certifications`);
-}
-
+/** Read-only progress of one person (status, dates and last comment per requirement). */
 export async function getUserCertificationProgress(userId: string, certificationId: number) {
   return apiRequest<unknown>(
     `/certifications/users/${encodeURIComponent(userId)}/certifications/${certificationId}/progress`,
   );
 }
 
-export async function updateUserCertificationProgress(
+/**
+ * Withdraws a person from a certification from the panel (B4). The reason is
+ * trimmed and 3-500 characters long; the WITHDRAWN event keeps the actor.
+ * 409 `CERT_ENROLLMENT_NOT_ABANDONABLE` when the state does not allow it.
+ */
+export async function withdrawUserFromCertification(
   userId: string,
   certificationId: number,
-  payload: UpdateSectionProgressPayload,
+  reason: string,
 ) {
   return apiRequest<unknown>(
-    `/certifications/users/${encodeURIComponent(userId)}/certifications/${certificationId}/progress`,
-    { method: "PATCH", body: payload },
+    `/certifications/users/${encodeURIComponent(userId)}/certifications/${certificationId}/withdraw`,
+    { method: "POST", body: { reason: reason.trim() } },
   );
 }
 
-export async function enrollUserInCertification(
-  userId: string,
-  certificationId: number,
-) {
-  return apiRequest<unknown>(
-    `/certifications/users/${encodeURIComponent(userId)}/certifications/enroll`,
-    { method: "POST", body: { certification_id: certificationId } },
-  );
-}
-
-export async function unenrollUserFromCertification(
-  userId: string,
-  certificationId: number,
-) {
-  return apiRequest<unknown>(
-    `/certifications/users/${encodeURIComponent(userId)}/certifications/${certificationId}`,
-    { method: "DELETE" },
-  );
-}
-
-// ─── Enrollments by certification (backend contract B2) ──────────────────────
-//
-// GET /certifications/certifications/:id/enrollments?page=&limit=&search=&status= (B2)
-// Pending deploy: until the endpoint exists the call fails with a 404 and the
-// "Inscritos" tab renders an ErrorState (never an empty list).
-
-export type CertificationEnrollmentRow = {
-  enrollment_id: number;
-  user_id: string;
-  name: string;
-  paternal_last_name: string | null;
-  maternal_last_name: string | null;
-  club_name: string | null;
-  section_name: string | null;
-  /** certification_enrollment_status_enum */
-  status: string;
-  progress_percent: number;
-  enrollment_date: string;
-};
-
-export type CertificationEnrollmentsPage = {
-  items: CertificationEnrollmentRow[];
-  total: number;
-  page: number;
-  limit: number;
-};
+// ─── Enrollments by certification (B1) and requirement stats (B2) ────────────
 
 export type CertificationEnrollmentsParams = {
   page?: number;
   limit?: number;
   search?: string;
   status?: string;
+  situation?: EnrollmentSituation;
+  localFieldId?: number | null;
 };
 
-type EnrollmentRecord = Record<string, unknown>;
-
-function enrollmentText(value: unknown): string | null {
-  if (typeof value !== "string") return null;
-  const trimmed = value.trim();
-  return trimmed.length > 0 ? trimmed : null;
-}
-
-function enrollmentNumber(value: unknown, fallback: number): number {
-  const parsed = typeof value === "number" ? value : Number(value);
-  return Number.isFinite(parsed) ? parsed : fallback;
-}
-
-/** Reads the B2 envelope (`{ data: { items, total, page, limit } }`, or the bare data). */
-export function normalizeCertificationEnrollmentsPage(
-  payload: unknown,
-  fallback: { page: number; limit: number } = { page: 1, limit: 20 },
-): CertificationEnrollmentsPage {
-  const root = (payload && typeof payload === "object" ? payload : {}) as EnrollmentRecord;
-  const data = (
-    root.data && typeof root.data === "object" && !Array.isArray(root.data) ? root.data : root
-  ) as EnrollmentRecord;
-  const rawItems = Array.isArray(data.items) ? data.items : [];
-
-  const items = rawItems.flatMap((entry): CertificationEnrollmentRow[] => {
-    if (!entry || typeof entry !== "object") return [];
-    const row = entry as EnrollmentRecord;
-    const userId = enrollmentText(row.user_id);
-    if (!userId) return [];
-    return [
-      {
-        enrollment_id: enrollmentNumber(row.enrollment_id, 0),
-        user_id: userId,
-        name: enrollmentText(row.name) ?? "",
-        paternal_last_name: enrollmentText(row.paternal_last_name),
-        maternal_last_name: enrollmentText(row.maternal_last_name),
-        club_name: enrollmentText(row.club_name),
-        section_name: enrollmentText(row.section_name),
-        status: enrollmentText(row.status) ?? "ENROLLED",
-        progress_percent: Math.min(100, Math.max(0, enrollmentNumber(row.progress_percent, 0))),
-        enrollment_date: enrollmentText(row.enrollment_date) ?? "",
-      },
-    ];
-  });
-
-  return {
-    items,
-    total: Math.max(0, enrollmentNumber(data.total, items.length)),
-    page: Math.max(1, enrollmentNumber(data.page, fallback.page)),
-    limit: Math.max(1, enrollmentNumber(data.limit, fallback.limit)),
-  };
-}
+/** The follow-up list loads the whole scope in one page (the backend caps it at 500). */
+export const ENROLLMENTS_PAGE_LIMIT = 500;
 
 export async function listCertificationEnrollments(
   certificationId: number,
@@ -234,17 +75,39 @@ export async function listCertificationEnrollments(
 ): Promise<CertificationEnrollmentsPage> {
   const query: Record<string, string | number | boolean | undefined> = {};
   const page = typeof params.page === "number" && params.page > 0 ? params.page : 1;
-  const limit = typeof params.limit === "number" && params.limit > 0 ? params.limit : 20;
+  const limit =
+    typeof params.limit === "number" && params.limit > 0
+      ? Math.min(params.limit, ENROLLMENTS_PAGE_LIMIT)
+      : ENROLLMENTS_PAGE_LIMIT;
   query.page = page;
   query.limit = limit;
   const search = params.search?.trim();
   if (search) query.search = search;
   if (params.status) query.status = params.status;
+  if (params.situation) query.situation = params.situation;
+  if (typeof params.localFieldId === "number" && params.localFieldId > 0) {
+    query.local_field_id = params.localFieldId;
+  }
 
   const payload = await apiRequest<unknown>(`/certifications/certifications/${certificationId}/enrollments`, {
     params: query,
   });
   return normalizeCertificationEnrollmentsPage(payload, { page, limit });
+}
+
+export async function getCertificationRequirementStats(
+  certificationId: number,
+  params: { localFieldId?: number | null } = {},
+): Promise<RequirementStats> {
+  const query: Record<string, string | number | boolean | undefined> = {};
+  if (typeof params.localFieldId === "number" && params.localFieldId > 0) {
+    query.local_field_id = params.localFieldId;
+  }
+  const payload = await apiRequest<unknown>(
+    `/certifications/certifications/${certificationId}/enrollments/requirement-stats`,
+    { params: query },
+  );
+  return normalizeRequirementStats(payload);
 }
 
 // ─── Admin engine types ──────────────────────────────────────────────────────

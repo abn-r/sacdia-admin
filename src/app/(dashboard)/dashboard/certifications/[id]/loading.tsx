@@ -1,5 +1,5 @@
-import { DetailPageSkeleton } from "@/components/shared/list-page-skeleton";
+import { CertificationPageSkeleton } from "@/components/certifications/certification-skeleton";
 
 export default function Loading() {
-  return <DetailPageSkeleton />;
+  return <CertificationPageSkeleton />;
 }
