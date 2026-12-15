@@ -2384,103 +2384,6 @@
       }
     },
     "community": {
-      "coordination": {
-        "page": {
-          "description": "Zones et coordinateurs du champ local."
-        },
-        "scope": {
-          "fallback": "Champ local"
-        },
-        "tabs": {
-          "label": "Sections de la coordination",
-          "zones": "Zones",
-          "assignments": "Affectations"
-        },
-        "loadError": {
-          "title": "Impossible de charger la coordination",
-          "fieldsTitle": "Impossible de charger les champs locaux"
-        },
-        "actions": {
-          "newZone": "Nouvelle zone",
-          "newAssignment": "Nouvelle affectation",
-          "migrate": "Migrer les coordinateurs…",
-          "viewDetail": "Voir le détail",
-          "activateZone": "Activer la zone…",
-          "deactivateZone": "Désactiver la zone…",
-          "activateAssignment": "Activer l'affectation…",
-          "deactivateAssignment": "Désactiver l'affectation…",
-          "activateConfirm": "Activer",
-          "deactivateConfirm": "Désactiver",
-          "remove": "Retirer",
-          "add": "Ajouter",
-          "close": "Fermer",
-          "cancel": "Annuler"
-        },
-        "zones": {
-          "colZone": "Zone",
-          "colCoordinators": "Coordinateurs",
-          "more": "+{count}",
-          "districtCount": "{count, plural, one {# district} other {# districts}}",
-          "coordinatorCount": "{count, plural, one {# coordinateur} other {# coordinateurs}}",
-          "emptyTitle": "Aucune zone pour le moment",
-          "emptyDescription": "Créez une zone pour regrouper des districts et lui affecter des coordinateurs."
-        },
-        "zoneSheet": {
-          "summary": "{districts, plural, one {# district} other {# districts}} · {coordinators, plural, one {# coordinateur} other {# coordinateurs}}",
-          "addDistrict": "Ajouter un district",
-          "addHint": "Un district ne peut appartenir qu'à une seule zone active.",
-          "noAvailableDistricts": "Il ne reste aucun district libre dans ce champ local.",
-          "coordinators": "Coordinateurs",
-          "noCoordinators": "Personne ne coordonne encore cette zone.",
-          "removeAria": "Retirer {district} de {zone}"
-        },
-        "removeDistrict": {
-          "title": "Retirer le district {district} de {zone} ?",
-          "withCoordinators": "{count, plural, one {La personne qui coordonne cette zone ne voit plus} other {Les personnes qui coordonnent cette zone ne voient plus}} les sections du district {district} : {names}.",
-          "withoutCoordinators": "Personne ne coordonne cette zone, donc personne ne perd l'accès. Le district redevient libre pour une autre zone.",
-          "confirm": "Retirer le district"
-        },
-        "zoneToggle": {
-          "deactivateTitle": "Désactiver {zone} ?",
-          "activateTitle": "Activer {zone} ?",
-          "deactivateDescription": "Ses districts redeviennent libres pour une autre zone. {count, plural, =0 {Aucune affectation active ne l'utilise.} one {L'affectation active qui l'utilise ne donne plus accès à ses sections.} other {Les # affectations actives qui l'utilisent ne donnent plus accès à ses sections.}} Rien n'est supprimé : vous pouvez la réactiver.",
-          "activateDescription": "La zone compte de nouveau pour les affectations et réserve ses districts."
-        },
-        "zoneDialog": {
-          "title": "Nouvelle zone",
-          "submit": "Créer la zone"
-        },
-        "assignments": {
-          "types": {
-            "general": "Tout le champ",
-            "zone": "Zone",
-            "section": "Club et section"
-          },
-          "emptyDescription": "Affectez une personne ayant le rôle de coordinateur à tout le champ, à une zone ou à une section.",
-          "deactivate": {
-            "title": "Désactiver l'affectation de {name} ?",
-            "description": "{name} ne coordonne plus {scope}. L'affectation est conservée et vous pouvez la réactiver."
-          },
-          "activate": {
-            "title": "Activer l'affectation de {name} ?",
-            "description": "{name} coordonne de nouveau {scope}."
-          }
-        },
-        "assignmentDialog": {
-          "title": "Nouvelle affectation",
-          "scopeGeneral": "Tout le champ",
-          "scopeZone": "Zone",
-          "scopeSection": "Club et section",
-          "candidatesError": "Impossible de charger les coordinateurs",
-          "sectionsError": "Impossible de charger les sections de ce club."
-        },
-        "backfill": {
-          "title": "Migrer les coordinateurs",
-          "willCreate": "{count, plural, one {# affectation générale sera créée} other {# affectations générales seront créées}}",
-          "skippedHeading": "Non migrés ({count})",
-          "loadError": "Impossible de calculer la migration"
-        }
-      },
       "notifications": {
         "page": {
           "description": "Notifications push envoyées à l'application."
@@ -3975,126 +3878,392 @@
       "system": "Système"
     }
   },
-  "coordinationAdmin": {
+  "coordination": {
     "page": {
-      "title": "Coordination",
-      "description": "Zones, coordinateurs généraux et assignations directes par section."
+      "title": "Coordination"
     },
-    "emptyNoLocalField": {
-      "title": "Aucun champ local disponible",
-      "description": "Sélectionnez ou configurez un champ local avant de gérer les coordinateurs."
+    "header": {
+      "fieldContext": "{districts, plural, one {# district} other {# districts}} · {clubs, plural, one {# club} other {# clubs}} · {sections, plural, one {# section} other {# sections}}",
+      "fieldsCount": "{count, plural, one {# champ local} other {# champs locaux}}",
+      "newZone": "Nouvelle zone",
+      "assign": "Affecter",
+      "readOnly": "Lecture seule. Le champ local le configure.",
+      "crumbsLabel": "Territoire",
+      "allSystem": "Tout le système",
+      "divisionFallback": "Division",
+      "unionFallback": "Union"
     },
-    "assignmentTypes": {
-      "general": "Général",
-      "zone": "Zone + section",
-      "section": "Club/section direct"
-    },
-    "targets": {
-      "allLocalField": "Tout le champ local",
-      "zoneFallback": "Zone {id}",
-      "clubTypeFallback": "Type {id}",
-      "clubFallback": "Club",
-      "sectionFallback": "Section {id}"
-    },
-    "errors": {
-      "generic": "L'opération n'a pas pu être terminée.",
-      "zoneNameRequired": "Le nom de la zone est obligatoire.",
-      "zoneAndDistrictRequired": "Sélectionnez une zone et un district.",
-      "coordinatorRequired": "Sélectionnez un coordinateur.",
-      "assignmentScopeRequired": "Complétez le périmètre de l'assignation.",
-      "directorConflict": "Cet utilisateur est déjà directeur d'une section incluse dans ce périmètre.",
-      "missingRole": "L'utilisateur doit avoir un rôle de coordinateur avant d'être assigné.",
-      "districtInZone": "Ce district appartient déjà à une autre zone active."
-    },
-    "success": {
-      "zoneCreated": "Zone créée.",
-      "districtAssigned": "District assigné à la zone.",
-      "districtRemoved": "District retiré de la zone.",
-      "zoneActivated": "Zone activée.",
-      "zoneDeactivated": "Zone désactivée.",
-      "assignmentCreated": "Assignation créée.",
-      "assignmentActivated": "Assignation activée.",
-      "assignmentDeactivated": "Assignation désactivée."
-    },
-    "localField": {
-      "title": "Champ local",
-      "description": "Les zones et assignations sont administrées dans le champ local sélectionné.",
-      "placeholder": "Sélectionner un champ local"
-    },
-    "zones": {
-      "title": "Zones",
-      "description": "Regroupez des districts afin qu'un coordinateur de zone voie les sections correspondantes.",
-      "namePlaceholder": "Zone 1",
-      "descriptionPlaceholder": "Nord / Métropolitaine",
-      "empty": "Il n'y a pas encore de zones pour ce champ local.",
-      "noDistricts": "Aucun district"
-    },
-    "assignments": {
-      "newTitle": "Nouvelle assignation",
-      "newDescription": "L'autorité finale est toujours résolue en sections de club.",
-      "directorConflictRule": "Règle : si l’utilisateur est déjà directeur d’une section, il ne peut pas être assigné comme coordinateur de cette même section.",
-      "title": "Assignations actives",
-      "description": "Un coordinateur peut cumuler plusieurs périmètres ; l'app recevra le périmètre combiné.",
-      "empty": "Aucune assignation enregistrée.",
-      "usersEmpty": "Aucun utilisateur n'a le rôle de coordinateur.",
-      "usersEmptyLink": "Créer un utilisateur"
-    },
-    "fields": {
-      "name": "Nom",
-      "description": "Description",
-      "zone": "Zone",
-      "selectZone": "Sélectionner une zone",
-      "district": "District",
-      "districts": "Districts",
-      "selectDistrict": "Sélectionner un district",
-      "status": "État",
-      "actions": "Actions",
-      "coordinator": "Coordinateur",
-      "selectUser": "Sélectionner un utilisateur",
-      "type": "Type",
-      "section": "Section",
-      "clubSection": "Club / section",
-      "selectSection": "Sélectionner une section",
-      "club": "Club",
-      "selectClub": "Sélectionner un club",
-      "clubType": "Type de club",
-      "selectClubType": "Sélectionner un type",
-      "scope": "Périmètre"
+    "tabs": {
+      "label": "Vue",
+      "zones": "Par zone",
+      "people": "Personnes"
     },
     "actions": {
-      "createZone": "Créer une zone",
-      "assignDistrict": "Assigner le district",
-      "createAssignment": "Créer l'assignation",
-      "activate": "Activer",
-      "deactivate": "Désactiver"
+      "cancel": "Annuler"
+    },
+    "coverage": {
+      "with": "Avec coordinateur",
+      "onlyAll": "Tout le champ seulement",
+      "none": "Sans coordinateur"
     },
     "status": {
+      "current": "En cours",
+      "ending": "Se termine le {date}",
+      "endingToday": "Se termine aujourd'hui",
+      "scheduled": "Programmée",
+      "ended": "Terminée"
+    },
+    "zoneStatus": {
       "active": "Active",
       "inactive": "Inactive"
     },
-    "gate": {
-      "forbiddenTitle": "Pas d'autorisation pour gérer la coordination",
-      "forbiddenDescription": "L'autorisation coordination:manage est requise. Les coordinateurs n'administrent pas ce panneau."
+    "scope": {
+      "general": "Tout le champ",
+      "zone": "Zone · type de club",
+      "section": "Une section"
     },
-    "backfill": {
-      "action": "Migrer les coordinateurs actuels",
-      "title": "Migrer les coordinateurs du champ",
-      "description": "Prend les utilisateurs avec un rôle de coordinateur et ce champ local, et crée au plus une assignation GENERAL. N'écrit ni zones ni sections.",
-      "loading": "Calcul des candidats…",
-      "existingGeneral": "Ce champ a déjà un coordinateur général actif.",
-      "willCreate": "{count} assignation GENERAL sera créée.",
-      "noneEligible": "Personne n'est éligible pour GENERAL dans ce champ.",
-      "skipped": "{count} ignorés",
-      "cancel": "Annuler",
-      "confirm": "Créer l'assignation",
-      "applied": "{count} assignation GENERAL créée.",
-      "nothingToApply": "Rien à migrer.",
-      "reasons": {
-        "alreadyHasGeneral": "est déjà le coordinateur général",
-        "alreadyAssigned": "a déjà une assignation dans ce champ",
-        "directorConflict": "est directeur d'une section du champ",
-        "generalSlotTaken": "le créneau GENERAL est déjà pris"
+    "dates": {
+      "since": "Depuis le {start}",
+      "sinceUntil": "Depuis le {start} · jusqu'au {end}"
+    },
+    "summary": {
+      "title": "Couverture de {name}",
+      "today": "Aujourd'hui, {date}",
+      "unconfigured": "Non configuré",
+      "ofTotal": "{with} sur {total}",
+      "leadText": "sections ont un coordinateur proche (de leur zone ou de leur section)",
+      "leadShort": "sections ont un coordinateur proche",
+      "barLabel": "{with} avec coordinateur, {onlyAll} tout le champ seulement, {none} sans coordinateur",
+      "barEmpty": "Aucune des {total} sections n'a de coordinateur",
+      "generalHolder": "Tout le champ : <person></person>, depuis le {start}.",
+      "generalHolderUntil": "Tout le champ : <person></person>, depuis le {start}, jusqu'au {end}.",
+      "generalOnlyAll": "{count, plural, one {La # section sans coordinateur proche n'est vue que par cette personne.} other {Les # sections sans coordinateur proche ne sont vues que par cette personne.}}",
+      "generalScheduled": "Tout le champ : personne aujourd'hui. {name} commence le {date}.",
+      "generalNobody": "Tout le champ : <b>personne</b>.",
+      "generalNobodySections": "{count, plural, one {# section n'est vue par aucun coordinateur.} other {# sections ne sont vues par aucun coordinateur.}}",
+      "assignGeneral": "Affecter tout le champ",
+      "suggestGeneral": "Affecter tout le champ à…",
+      "gapsTitle": "Où manque un coordinateur proche",
+      "allCovered": "Chaque section a un coordinateur proche.",
+      "gapSections": "<b>{count}</b> {count, plural, one {section} other {sections}}",
+      "gapScheduled": "À partir du {date}",
+      "gapDistrict": "{name} (sans zone)",
+      "footPeople": "{count, plural, one {# personne coordonne} other {# personnes coordonnent}} dans {name}. Calculé avec les affectations du jour.",
+      "footToday": "Calculé avec les affectations du jour, {date}.",
+      "footSuggest": "{count, plural, one {# personne avec le rôle sans affectation} other {# personnes avec le rôle sans affectation}} : affecter tout le champ à…",
+      "seePeople": "Voir les personnes",
+      "setupUnassigned": "{count, plural, one {# personne a} other {# personnes ont}} un rôle de coordinateur et aucune affectation dans {name}.",
+      "nextZonesTitle": "Étape suivante : regroupe les districts en zones",
+      "nextZonesText": "Une zone réunit des districts pour qu'une personne coordonne un type de club dans chacun d'eux. {name} a {count, plural, one {# district} other {# districts}} et aucun n'est dans une zone. Ensuite, tu choisis qui coordonne chaque type de club dans chaque zone.",
+      "nextZonesAction": "Créer la première zone",
+      "nextAssignTitle": "Étape suivante : choisis qui coordonne chaque type de club",
+      "nextAssignText": "Les zones ont déjà des districts, mais personne ne les coordonne. Affecte une personne par type de club dans chaque zone ; ce que tu ne couvres pas peut être vu par la personne qui coordonne tout le champ.",
+      "nextAssignAction": "Affecter {scope}"
+    },
+    "zone": {
+      "noDistricts": "Sans districts",
+      "counts": "{clubs, plural, one {# club} other {# clubs}} · {sections, plural, one {# section} other {# sections}}",
+      "changeDistricts": "Modifier les districts…",
+      "rename": "Renommer…",
+      "deactivate": "Désactiver la zone…",
+      "emptyDistricts": "{name} n'a pas encore de districts : la personne qui la coordonne ne voit aucune section.",
+      "addDistricts": "Ajouter des districts",
+      "tableCaption": "Coordinateurs de {name} par type de club",
+      "colType": "Type de club",
+      "colCoordinates": "Coordonne",
+      "colSections": "Sections",
+      "colStatus": "État",
+      "slotAssign": "Sans coordinateur · affecter",
+      "nobody": "Sans coordinateur",
+      "showClubs": "Voir {clubs, plural, one {# club} other {# clubs}} et {sections, plural, one {# section} other {# sections}}",
+      "showClubsOnly": "Voir {clubs, plural, one {# club} other {# clubs}}",
+      "clubsCaption": "Clubs et sections de {name}",
+      "colClub": "Club",
+      "colDistrict": "District",
+      "noSection": "Pas de section",
+      "ownSuffix": "{name} · propre"
+    },
+    "groups": {
+      "free": "Sans zone",
+      "freeCount": "{count, plural, one {# district} other {# districts}}",
+      "freeEmpty": "Tous les districts sont dans une zone active.",
+      "addToZone": "Ajouter à une zone",
+      "showEmptyDistricts": "Voir {count, plural, one {# district sans clubs} other {# districts sans clubs}}",
+      "chipWith": "{count} avec coordinateur",
+      "chipOnlyAll": "{count} tout le champ seulement",
+      "chipNone": "{count} sans coordinateur",
+      "own": "Sections avec leur propre coordinateur",
+      "ownCount": "{count, plural, one {# affectation} other {# affectations}}",
+      "ownEmpty": "Aucune section n'a son propre coordinateur.",
+      "assignSection": "Affecter une section",
+      "inactive": "Zones inactives",
+      "inactiveCount": "{count, plural, one {# zone} other {# zones}}",
+      "inactiveHeld": "{count, plural, one {# affectation sans effet} other {# affectations sans effet}} tant qu'elle est inactive",
+      "inactiveNone": "Ne donne accès à personne",
+      "activate": "Activer"
+    },
+    "assignmentActions": {
+      "replace": "Remplacer…",
+      "editDates": "Modifier les dates…",
+      "terminate": "Terminer…",
+      "withdraw": "Retirer l'affectation…",
+      "addScope": "Ajouter une portée…",
+      "scoped": "{action} : {scope}"
+    },
+    "territory": {
+      "title": "Couverture de {name}",
+      "leadText": "sections ont un coordinateur proche dans {count, plural, one {# champ} other {# champs}}",
+      "withoutGeneral": "<b>{count} sur {total}</b> champs n'ont personne pour tout le champ",
+      "allGeneral": "Tous les champs ont quelqu'un pour tout le champ",
+      "withoutZones": " · {count, plural, one {# champ sans zones} other {# champs sans zones}}",
+      "attentionTitle": "Champs qui demandent de l'attention",
+      "attentionNone": "<b>{count}</b> sans coordinateur",
+      "attentionGeneral": "Sans tout le champ",
+      "attentionZones": "Sans zones",
+      "allOk": "Tous les champs ont une coordination complète.",
+      "tableTitle": "Champs locaux",
+      "tableMeta": "Touche un champ pour voir ses zones et qui coordonne",
+      "caption": "Coordination par champ local dans {name}",
+      "colField": "Champ local",
+      "colZones": "Zones",
+      "colFree": "Districts sans zone",
+      "colWith": "Avec coordinateur",
+      "colNone": "Sans coordinateur",
+      "colGeneral": "Tout le champ",
+      "colOpen": "Ouvrir",
+      "noZones": "Sans zones",
+      "nobody": "Personne",
+      "since": "depuis le {date}",
+      "unionGroup": "· {count, plural, one {# champ} other {# champs}} · {with} sur {total} avec coordinateur",
+      "emptyTitle": "Aucun champ local",
+      "emptyDescription": "Ton compte n'atteint aucun champ local. Demande qu'on t'affecte un territoire."
+    },
+    "people": {
+      "looseTitle": "Avec le rôle et sans affectation",
+      "looseCount": "{count, plural, one {# personne} other {# personnes}}",
+      "assignLoose": "Affecter…",
+      "looseFoot": "{name} n'a personne pour tout le champ.",
+      "suggest": "Affecter tout le champ à…",
+      "segLabel": "Affectations",
+      "current": "En cours",
+      "previous": "Précédentes",
+      "search": "Rechercher une personne",
+      "searchPlaceholder": "Nom ou e-mail",
+      "kind": "Portée",
+      "allKinds": "Toutes les portées",
+      "colPerson": "Personne",
+      "colCoordinates": "Coordonne",
+      "colSections": "Sections vues",
+      "colSince": "Depuis",
+      "colScope": "Portée",
+      "colUntil": "Jusqu'au",
+      "colStatus": "État",
+      "colBy": "Affecté par",
+      "currentCaption": "Personnes qui coordonnent aujourd'hui",
+      "previousCaption": "Affectations précédentes",
+      "noMatchTitle": "Personne ne correspond",
+      "noMatchText": "Essaie un autre nom ou toutes les portées.",
+      "noPreviousTitle": "Aucune affectation précédente",
+      "noPreviousText": "Quand tu termines une affectation, elle apparaît ici, séparée de celles en cours.",
+      "noCurrentTitle": "Personne ne coordonne encore",
+      "noCurrentText": "Affecte quelqu'un à tout le champ, à un type de club dans une zone ou à une section."
+    },
+    "roleHelp": {
+      "text": "Le rôle de coordinateur ouvre seulement la porte ; ce que chaque personne voit dépend de son affectation.",
+      "link": "Donner le rôle dans Utilisateurs"
+    },
+    "person": {
+      "general": "Tout le champ",
+      "coordinates": "Coordonne",
+      "noneCurrent": "Aucune affectation en cours dans {name}.",
+      "sees": "{dates} · voit {count, plural, one {# section} other {# sections}}",
+      "willSee": "{dates} · verra {count, plural, one {# section} other {# sections}}",
+      "createdBy": "Affecté par {name} le {date}",
+      "createdByNoDate": "Affecté par {name}",
+      "replace": "Remplacer",
+      "editDates": "Modifier les dates",
+      "terminate": "Terminer",
+      "withdraw": "Retirer l'affectation",
+      "seesToday": "Sections vues aujourd'hui",
+      "notYet": "Aucune pour l'instant : son affectation commence plus tard.",
+      "none": "Aucune.",
+      "previous": "Précédentes",
+      "previousRange": "{start} – {end}",
+      "noEnd": "sans date",
+      "addScope": "Ajouter une portée",
+      "close": "Fermer"
+    },
+    "assign": {
+      "title": "Affecter un coordinateur",
+      "titleReplace": "Remplacer {name}",
+      "person": "Personne",
+      "personPlaceholder": "Rechercher par nom ou e-mail",
+      "personSearch": "Nom ou e-mail…",
+      "personLoading": "Recherche…",
+      "personError": "La liste des personnes n'a pas pu être chargée.",
+      "retry": "Réessayer",
+      "personEmpty": "Personne avec un rôle de coordinateur ne correspond.",
+      "personDirects": "Dirige {sections}",
+      "personScopes": "{count, plural, one {# portée} other {# portées}}",
+      "personFree": "Sans affectation",
+      "personFooter": "Seules les personnes avec un rôle de coordinateur apparaissent.",
+      "personTruncated": "Il y a plus de personnes : écris pour affiner la recherche.",
+      "scope": "Portée",
+      "generalHint": "Voit toutes les sections actives de {name}, dans n'importe quel district.",
+      "zone": "Zone",
+      "zonePlaceholder": "Choisir une zone",
+      "noZones": "Aucune zone active",
+      "zoneNoDistricts": "sans districts",
+      "clubType": "Type de club",
+      "clubTypePlaceholder": "Choisir un type",
+      "taken": "{name} · tenu par {holder}",
+      "club": "Club",
+      "clubPlaceholder": "Rechercher un club",
+      "clubSearch": "Nom du club ou du district…",
+      "clubEmpty": "Aucun club ne correspond.",
+      "clubSections": "{count, plural, one {# section} other {# sections}}",
+      "section": "Section",
+      "sectionPlaceholder": "Choisir une section",
+      "sectionFirst": "Choisis d'abord le club",
+      "samePerson": "{name} coordonne déjà {scope}. Pour changer les dates, utilise « Modifier les dates ».",
+      "held": "<b>{name}</b> le coordonne depuis le {start}. Chaque portée a une seule personne.",
+      "heldUntil": "<b>{name}</b> le coordonne depuis le {start}, jusqu'au {end}. Chaque portée a une seule personne.",
+      "heldScheduled": "<b>{name}</b> l'a programmé à partir du {date}. Chaque portée a une seule personne.",
+      "replaceLabel": "Remplacer {name}",
+      "replaceHint": "Son affectation se termine aujourd'hui et celle-ci commence à la date que tu choisis, en une seule action.",
+      "replaceHintScheduled": "Son affectation programmée est retirée et celle-ci commence à la date que tu choisis, en une seule action.",
+      "directorConflict": "{name} dirige {sections}, qui fait partie de cette portée. Qui dirige une section ne peut pas la coordonner.",
+      "previewField": "Verra <b>{count, plural, one {# section} other {# sections}}</b> du champ.",
+      "previewClubs": "Verra <b>{count, plural, one {# section} other {# sections}}</b> : {clubs}.",
+      "previewMore": "{clubs} et {count, plural, one {# club de plus} other {# clubs de plus}}",
+      "previewNoDistricts": "{zone} n'a pas encore de districts : aucune section ne sera vue tant que tu ne les ajoutes pas.",
+      "previewNone": "Il n'y a pas de sections de ce type dans cette zone : aucune section ne sera vue.",
+      "start": "Depuis",
+      "startHint": "Elle reste programmée jusqu'à cette date.",
+      "end": "Jusqu'au (facultatif)",
+      "endHint": "Vide : sans date de fin.",
+      "submit": "Affecter",
+      "submitReplace": "Remplacer",
+      "errors": {
+        "person": "Choisis une personne.",
+        "zone": "Choisis la zone.",
+        "clubType": "Choisis le type de club.",
+        "club": "Choisis le club.",
+        "section": "Choisis la section.",
+        "start": "Choisis la date de début.",
+        "dates": "La date de fin ne peut pas être antérieure à la date de début.",
+        "occupied": "Coche « Remplacer » ou choisis une autre portée."
       }
+    },
+    "terminate": {
+      "title": "Terminer l'affectation de {name} ?",
+      "text": "Cesse de coordonner {scope}. {impact} L'affectation passe dans « Précédentes ».",
+      "impactNone": "Aucune section ne reste sans coordinateur : une autre affectation la couvre.",
+      "impactGeneral": "{count, plural, one {La # section vue aujourd'hui seulement par la personne qui coordonne tout le champ reste sans coordinateur.} other {Les # sections vues aujourd'hui seulement par la personne qui coordonne tout le champ restent sans coordinateur.}}",
+      "impactOnlyAll": "En terminant, {count, plural, one {# section reste} other {# sections restent}} avec seulement la coordination de tout le champ.",
+      "impactNobody": "En terminant, {count, plural, one {# section reste} other {# sections restent}} sans coordinateur.",
+      "whenLabel": "Quand elle se termine",
+      "today": "Aujourd'hui, {date}",
+      "todayHint": "Cesse de voir ses sections maintenant.",
+      "other": "Une autre date",
+      "otherHint": "Reste en cours jusqu'à ce jour.",
+      "dateLabel": "Date de fin",
+      "errorDate": "Choisis une date à partir d'aujourd'hui.",
+      "confirm": "Terminer",
+      "withdrawTitle": "Retirer l'affectation programmée de {name} ?",
+      "withdrawText": "Cette personne allait coordonner {scope} à partir du {date}. Elle ne commence pas et la place se libère.",
+      "withdrawConfirm": "Retirer l'affectation"
+    },
+    "editDates": {
+      "title": "Modifier les dates",
+      "submit": "Enregistrer les dates"
+    },
+    "zoneForm": {
+      "createTitle": "Nouvelle zone",
+      "name": "Nom",
+      "namePlaceholder": "Zone Ouest",
+      "nameRequired": "Écris le nom de la zone.",
+      "districts": "Districts",
+      "districtsHint": "Un district ne peut être que dans une seule zone active.",
+      "inZone": "Dans {zone}",
+      "createHint": "Ensuite, affecte qui coordonne chaque type de club de la zone.",
+      "createSubmit": "Créer la zone",
+      "renameTitle": "Renommer",
+      "save": "Enregistrer",
+      "districtsTitle": "Districts de {zone}",
+      "impactHolders": "Tu retires {districts} : {people} ne voient plus {count, plural, one {# section} other {# sections}} de là.",
+      "impactFree": "Tu retires {districts} : personne ne coordonne encore cette zone ; {count, plural, one {# section se libère} other {# sections se libèrent}}.",
+      "districtsSubmit": "Enregistrer les districts",
+      "addTitle": "Ajouter {district} à une zone",
+      "zone": "Zone",
+      "newZone": "Nouvelle zone…",
+      "newZoneHint": "Crée une zone avec {district}.",
+      "continue": "Continuer"
+    },
+    "zoneToggle": {
+      "deactivateTitle": "Désactiver {zone} ?",
+      "activateTitle": "Activer {zone} ?",
+      "freed": "{count, plural, =0 {Elle n'a pas de districts.} one {Son # district se libère pour une autre zone.} other {Ses # districts se libèrent pour une autre zone.}}",
+      "nobody": "Personne ne la coordonne aujourd'hui.",
+      "liveOnlyAll": "{live, plural, one {L'affectation qui l'utilise cesse} other {Les # affectations qui l'utilisent cessent}} de donner accès : {count, plural, one {# section reste} other {# sections restent}} avec seulement la coordination de tout le champ.",
+      "liveNobody": "{live, plural, one {L'affectation qui l'utilise cesse} other {Les # affectations qui l'utilisent cessent}} de donner accès : {count, plural, one {# section reste} other {# sections restent}} sans coordinateur.",
+      "reversible": "Rien n'est supprimé : tu peux la réactiver.",
+      "activateText": "Elle compte de nouveau pour les affectations. Elle ne récupère pas ses districts : ajoute-lui des districts ensuite.",
+      "deactivate": "Désactiver",
+      "activate": "Activer"
+    },
+    "suggest": {
+      "title": "Affecter tout le champ",
+      "loading": "Chargement de l'aperçu",
+      "loadError": "Nous n'avons pas pu préparer l'aperçu",
+      "nobody": "Personne à suggérer : aucune personne du champ avec un rôle de coordinateur n'est libre.",
+      "intro": "{count, plural, one {# personne de ce champ a} other {# personnes de ce champ ont}} un rôle de coordinateur et aucune affectation. Choisis qui coordonne tout le champ.",
+      "personLabel": "Personne",
+      "proposed": "Suggérée",
+      "preview": "Verra les <b>{total, plural, one {# section} other {# sections}}</b> du champ.",
+      "previewGap": "Verra les <b>{total, plural, one {# section} other {# sections}}</b> du champ ; {count, plural, one {# cesse} other {# cessent}} d'être sans coordinateur.",
+      "submit": "Affecter"
+    },
+    "toast": {
+      "assigned": "{name} coordonne {scope}",
+      "replaced": "{name} remplace {previous} dans {scope}",
+      "withdrawn": "L'affectation programmée de {name} a été retirée",
+      "ended": "{name} a cessé de coordonner {scope}",
+      "endsOn": "{name} coordonne {scope} jusqu'au {date}",
+      "datesSaved": "Dates de {name} mises à jour : {dates}",
+      "zoneCreated": "Tu as créé {name} avec {count, plural, one {# district} other {# districts}}",
+      "zoneRenamed": "La zone s'appelle maintenant {name}",
+      "zoneDistricts": "{zone} : {changes}",
+      "added": "tu as ajouté {names}",
+      "removed": "tu as retiré {names}",
+      "and": " et ",
+      "districtAdded": "{district} est maintenant dans {zone}",
+      "zoneDeactivated": "{zone} est inactive ; {districts} sont libres",
+      "zoneDeactivatedEmpty": "{zone} est inactive ; elle n'avait pas de districts",
+      "zoneActivated": "{zone} est active",
+      "generalAssigned": "{name} coordonne tout le champ"
+    },
+    "errors": {
+      "zone_name_taken": "Il existe déjà une zone avec ce nom dans ce champ.",
+      "zone_inactive": "La zone est inactive : active-la avant de modifier ses districts.",
+      "general_slot_taken": "Quelqu'un coordonne déjà tout le champ. Coche « Remplacer » pour le changer.",
+      "zone_type_slot_taken": "Quelqu'un coordonne déjà ce type de club dans cette zone. Coche « Remplacer » pour le changer.",
+      "section_slot_taken": "Quelqu'un coordonne déjà cette section. Coche « Remplacer » pour le changer.",
+      "user_local_field_mismatch": "Cette personne appartient à un autre champ local. Tu ne peux affecter que des personnes de ce champ.",
+      "assignment_already_ended": "Cette affectation était déjà terminée.",
+      "district_local_field_mismatch": "Ce district n'appartient pas à ce champ local.",
+      "zone_local_field_mismatch": "Cette zone n'appartient pas à ce champ local.",
+      "section_local_field_mismatch": "Cette section n'appartient pas à ce champ local.",
+      "invalid_date_range": "La date de fin ne peut pas être antérieure à la date de début.",
+      "district_already_in_active_zone": "Un des districts est déjà dans une autre zone active.",
+      "director_coordinator_same_section_conflict": "Cette personne dirige une section de cette portée. Qui dirige une section ne peut pas la coordonner.",
+      "user_missing_coordinator_role": "Cette personne n'a pas de rôle de coordinateur. Donne-lui le rôle dans Utilisateurs.",
+      "invalid_coordinator_assignment_shape": "Complète la portée : choisis la zone et le type de club, ou la section.",
+      "generic": "L'opération n'a pas pu être effectuée."
+    },
+    "load": {
+      "title": "Nous n'avons pas pu charger la coordination",
+      "fieldsTitle": "Nous n'avons pas pu charger les champs locaux"
     }
   },
   "catalogs": {

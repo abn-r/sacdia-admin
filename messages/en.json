@@ -2384,103 +2384,6 @@
       }
     },
     "community": {
-      "coordination": {
-        "page": {
-          "description": "Zones and coordinators of the local field."
-        },
-        "scope": {
-          "fallback": "Local field"
-        },
-        "tabs": {
-          "label": "Coordination sections",
-          "zones": "Zones",
-          "assignments": "Assignments"
-        },
-        "loadError": {
-          "title": "We couldn't load coordination",
-          "fieldsTitle": "We couldn't load the local fields"
-        },
-        "actions": {
-          "newZone": "New zone",
-          "newAssignment": "New assignment",
-          "migrate": "Migrate coordinators…",
-          "viewDetail": "View details",
-          "activateZone": "Activate zone…",
-          "deactivateZone": "Deactivate zone…",
-          "activateAssignment": "Activate assignment…",
-          "deactivateAssignment": "Deactivate assignment…",
-          "activateConfirm": "Activate",
-          "deactivateConfirm": "Deactivate",
-          "remove": "Remove",
-          "add": "Add",
-          "close": "Close",
-          "cancel": "Cancel"
-        },
-        "zones": {
-          "colZone": "Zone",
-          "colCoordinators": "Coordinators",
-          "more": "+{count}",
-          "districtCount": "{count, plural, one {# district} other {# districts}}",
-          "coordinatorCount": "{count, plural, one {# coordinator} other {# coordinators}}",
-          "emptyTitle": "No zones yet",
-          "emptyDescription": "Create a zone to group districts and assign coordinators to it."
-        },
-        "zoneSheet": {
-          "summary": "{districts, plural, one {# district} other {# districts}} · {coordinators, plural, one {# coordinator} other {# coordinators}}",
-          "addDistrict": "Add district",
-          "addHint": "A district can only be in one active zone.",
-          "noAvailableDistricts": "No free districts are left in this local field.",
-          "coordinators": "Coordinators",
-          "noCoordinators": "Nobody coordinates this zone yet.",
-          "removeAria": "Remove {district} from {zone}"
-        },
-        "removeDistrict": {
-          "title": "Remove the {district} district from {zone}?",
-          "withCoordinators": "{count, plural, one {The person who coordinates this zone stops seeing} other {The people who coordinate this zone stop seeing}} the sections of the {district} district: {names}.",
-          "withoutCoordinators": "Nobody coordinates this zone, so nobody loses access. The district becomes free for another zone.",
-          "confirm": "Remove district"
-        },
-        "zoneToggle": {
-          "deactivateTitle": "Deactivate {zone}?",
-          "activateTitle": "Activate {zone}?",
-          "deactivateDescription": "Its districts become free for another zone. {count, plural, =0 {No active assignments use it.} one {The active assignment that uses it stops giving access to its sections.} other {The # active assignments that use it stop giving access to its sections.}} Nothing is deleted: you can activate it again.",
-          "activateDescription": "The zone counts again for assignments and reserves its districts."
-        },
-        "zoneDialog": {
-          "title": "New zone",
-          "submit": "Create zone"
-        },
-        "assignments": {
-          "types": {
-            "general": "Whole field",
-            "zone": "Zone",
-            "section": "Club and section"
-          },
-          "emptyDescription": "Assign a person with the coordinator role to the whole field, a zone or a section.",
-          "deactivate": {
-            "title": "Deactivate {name}'s assignment?",
-            "description": "{name} stops coordinating {scope}. The assignment is kept and you can activate it again."
-          },
-          "activate": {
-            "title": "Activate {name}'s assignment?",
-            "description": "{name} coordinates {scope} again."
-          }
-        },
-        "assignmentDialog": {
-          "title": "New assignment",
-          "scopeGeneral": "Whole field",
-          "scopeZone": "Zone",
-          "scopeSection": "Club and section",
-          "candidatesError": "We couldn't load the coordinators",
-          "sectionsError": "We couldn't load this club's sections."
-        },
-        "backfill": {
-          "title": "Migrate coordinators",
-          "willCreate": "{count, plural, one {# general assignment will be created} other {# general assignments will be created}}",
-          "skippedHeading": "Not migrated ({count})",
-          "loadError": "We couldn't calculate the migration"
-        }
-      },
       "notifications": {
         "page": {
           "description": "Push notifications sent to the app."
@@ -3975,126 +3878,392 @@
       "system": "System"
     }
   },
-  "coordinationAdmin": {
+  "coordination": {
     "page": {
-      "title": "Coordination",
-      "description": "Zones, general coordinators, and direct assignments by section."
+      "title": "Coordination"
     },
-    "emptyNoLocalField": {
-      "title": "No local field available",
-      "description": "Select or configure a local field before managing coordinators."
+    "header": {
+      "fieldContext": "{districts, plural, one {# district} other {# districts}} · {clubs, plural, one {# club} other {# clubs}} · {sections, plural, one {# section} other {# sections}}",
+      "fieldsCount": "{count, plural, one {# local field} other {# local fields}}",
+      "newZone": "New zone",
+      "assign": "Assign",
+      "readOnly": "Read only. The local field sets it up.",
+      "crumbsLabel": "Territory",
+      "allSystem": "Whole system",
+      "divisionFallback": "Division",
+      "unionFallback": "Union"
     },
-    "assignmentTypes": {
-      "general": "General",
-      "zone": "Zone + section",
-      "section": "Direct club/section"
-    },
-    "targets": {
-      "allLocalField": "Entire local field",
-      "zoneFallback": "Zone {id}",
-      "clubTypeFallback": "Type {id}",
-      "clubFallback": "Club",
-      "sectionFallback": "Section {id}"
-    },
-    "errors": {
-      "generic": "The operation could not be completed.",
-      "zoneNameRequired": "The zone name is required.",
-      "zoneAndDistrictRequired": "Select a zone and a district.",
-      "coordinatorRequired": "Select a coordinator.",
-      "assignmentScopeRequired": "Complete the assignment scope.",
-      "directorConflict": "That user is already director of a section in this scope.",
-      "missingRole": "The user needs a coordinator role before they can be assigned.",
-      "districtInZone": "That district already belongs to another active zone."
-    },
-    "success": {
-      "zoneCreated": "Zone created.",
-      "districtAssigned": "District assigned to the zone.",
-      "districtRemoved": "District removed from the zone.",
-      "zoneActivated": "Zone activated.",
-      "zoneDeactivated": "Zone deactivated.",
-      "assignmentCreated": "Assignment created.",
-      "assignmentActivated": "Assignment activated.",
-      "assignmentDeactivated": "Assignment deactivated."
-    },
-    "localField": {
-      "title": "Local field",
-      "description": "Zones and assignments are managed inside the selected local field.",
-      "placeholder": "Select local field"
-    },
-    "zones": {
-      "title": "Zones",
-      "description": "Group districts so a zone coordinator sees the corresponding sections.",
-      "namePlaceholder": "Zone 1",
-      "descriptionPlaceholder": "North / Metropolitan",
-      "empty": "There are no zones for this local field yet.",
-      "noDistricts": "No districts"
-    },
-    "assignments": {
-      "newTitle": "New assignment",
-      "newDescription": "Final authority is always resolved to club sections.",
-      "directorConflictRule": "Rule: if the user is already director of a section, they cannot be assigned as coordinator of that same section.",
-      "title": "Active assignments",
-      "description": "A coordinator can accumulate several scopes; the app receives the combined scope.",
-      "empty": "No assignments registered.",
-      "usersEmpty": "There are no users with a coordinator role.",
-      "usersEmptyLink": "Create user"
-    },
-    "fields": {
-      "name": "Name",
-      "description": "Description",
-      "zone": "Zone",
-      "selectZone": "Select zone",
-      "district": "District",
-      "districts": "Districts",
-      "selectDistrict": "Select district",
-      "status": "Status",
-      "actions": "Actions",
-      "coordinator": "Coordinator",
-      "selectUser": "Select user",
-      "type": "Type",
-      "section": "Section",
-      "clubSection": "Club / section",
-      "selectSection": "Select section",
-      "club": "Club",
-      "selectClub": "Select club",
-      "clubType": "Club type",
-      "selectClubType": "Select type",
-      "scope": "Scope"
+    "tabs": {
+      "label": "View",
+      "zones": "By zone",
+      "people": "People"
     },
     "actions": {
-      "createZone": "Create zone",
-      "assignDistrict": "Assign district",
-      "createAssignment": "Create assignment",
-      "activate": "Activate",
-      "deactivate": "Deactivate"
+      "cancel": "Cancel"
+    },
+    "coverage": {
+      "with": "With coordinator",
+      "onlyAll": "Whole field only",
+      "none": "No coordinator"
     },
     "status": {
+      "current": "Current",
+      "ending": "Ends {date}",
+      "endingToday": "Ends today",
+      "scheduled": "Scheduled",
+      "ended": "Ended"
+    },
+    "zoneStatus": {
       "active": "Active",
       "inactive": "Inactive"
     },
-    "gate": {
-      "forbiddenTitle": "No permission to manage coordination",
-      "forbiddenDescription": "The coordination:manage permission is required. Coordinators do not administer this panel."
+    "scope": {
+      "general": "Whole field",
+      "zone": "Zone · club type",
+      "section": "One section"
     },
-    "backfill": {
-      "action": "Migrate current coordinators",
-      "title": "Migrate local-field coordinators",
-      "description": "Takes users with a coordinator role and this local field, and creates at most one GENERAL assignment. It does not write zones or sections.",
-      "loading": "Calculating candidates…",
-      "existingGeneral": "This local field already has an active general coordinator.",
-      "willCreate": "{count} GENERAL assignment will be created.",
-      "noneEligible": "Nobody is eligible for GENERAL in this local field.",
-      "skipped": "{count} skipped",
-      "cancel": "Cancel",
-      "confirm": "Create assignment",
-      "applied": "Created {count} GENERAL assignment.",
-      "nothingToApply": "There was nothing to migrate.",
-      "reasons": {
-        "alreadyHasGeneral": "already the general coordinator",
-        "alreadyAssigned": "already has an assignment in this field",
-        "directorConflict": "is director of a section in this field",
-        "generalSlotTaken": "the GENERAL slot is already taken"
+    "dates": {
+      "since": "Since {start}",
+      "sinceUntil": "Since {start} · until {end}"
+    },
+    "summary": {
+      "title": "Coverage of {name}",
+      "today": "Today, {date}",
+      "unconfigured": "Not set up",
+      "ofTotal": "{with} of {total}",
+      "leadText": "sections have a nearby coordinator (from their zone or their section)",
+      "leadShort": "sections have a nearby coordinator",
+      "barLabel": "{with} with coordinator, {onlyAll} whole field only, {none} without coordinator",
+      "barEmpty": "None of {total} sections has a coordinator",
+      "generalHolder": "Whole field: <person></person>, since {start}.",
+      "generalHolderUntil": "Whole field: <person></person>, since {start}, until {end}.",
+      "generalOnlyAll": "{count, plural, one {The # section without a nearby coordinator is seen only by that person.} other {The # sections without a nearby coordinator are seen only by that person.}}",
+      "generalScheduled": "Whole field: nobody today. {name} starts on {date}.",
+      "generalNobody": "Whole field: <b>nobody</b>.",
+      "generalNobodySections": "{count, plural, one {# section is seen by no coordinator.} other {# sections are seen by no coordinator.}}",
+      "assignGeneral": "Assign the whole field",
+      "suggestGeneral": "Assign the whole field to…",
+      "gapsTitle": "Where a nearby coordinator is missing",
+      "allCovered": "Every section has a nearby coordinator.",
+      "gapSections": "<b>{count}</b> {count, plural, one {section} other {sections}}",
+      "gapScheduled": "From {date}",
+      "gapDistrict": "{name} (no zone)",
+      "footPeople": "{count, plural, one {# person coordinates} other {# people coordinate}} in {name}. Calculated with today's assignments.",
+      "footToday": "Calculated with today's assignments, {date}.",
+      "footSuggest": "{count, plural, one {# person with the role and no assignment} other {# people with the role and no assignment}}: assign the whole field to…",
+      "seePeople": "See people",
+      "setupUnassigned": "{count, plural, one {# person has} other {# people have}} a coordinator role and no assignment in {name}.",
+      "nextZonesTitle": "Next: group the districts into zones",
+      "nextZonesText": "A zone brings districts together so one person coordinates a club type across all of them. {name} has {count, plural, one {# district} other {# districts}} and none is in a zone. Then you choose who coordinates each club type in each zone.",
+      "nextZonesAction": "Create the first zone",
+      "nextAssignTitle": "Next: choose who coordinates each club type",
+      "nextAssignText": "The zones already have districts, but nobody coordinates them. Assign one person per club type in each zone; whatever you leave out can be seen by whoever coordinates the whole field.",
+      "nextAssignAction": "Assign {scope}"
+    },
+    "zone": {
+      "noDistricts": "No districts",
+      "counts": "{clubs, plural, one {# club} other {# clubs}} · {sections, plural, one {# section} other {# sections}}",
+      "changeDistricts": "Change districts…",
+      "rename": "Rename…",
+      "deactivate": "Deactivate zone…",
+      "emptyDistricts": "{name} has no districts yet: whoever coordinates it sees no section.",
+      "addDistricts": "Add districts",
+      "tableCaption": "Coordinators of {name} by club type",
+      "colType": "Club type",
+      "colCoordinates": "Coordinates",
+      "colSections": "Sections",
+      "colStatus": "Status",
+      "slotAssign": "No coordinator · assign",
+      "nobody": "No coordinator",
+      "showClubs": "See {clubs, plural, one {# club} other {# clubs}} and {sections, plural, one {# section} other {# sections}}",
+      "showClubsOnly": "See {clubs, plural, one {# club} other {# clubs}}",
+      "clubsCaption": "Clubs and sections of {name}",
+      "colClub": "Club",
+      "colDistrict": "District",
+      "noSection": "No section",
+      "ownSuffix": "{name} · own"
+    },
+    "groups": {
+      "free": "No zone",
+      "freeCount": "{count, plural, one {# district} other {# districts}}",
+      "freeEmpty": "Every district is in an active zone.",
+      "addToZone": "Add to a zone",
+      "showEmptyDistricts": "See {count, plural, one {# district without clubs} other {# districts without clubs}}",
+      "chipWith": "{count} with coordinator",
+      "chipOnlyAll": "{count} whole field only",
+      "chipNone": "{count} without coordinator",
+      "own": "Sections with their own coordinator",
+      "ownCount": "{count, plural, one {# assignment} other {# assignments}}",
+      "ownEmpty": "No section has its own coordinator.",
+      "assignSection": "Assign a section",
+      "inactive": "Inactive zones",
+      "inactiveCount": "{count, plural, one {# zone} other {# zones}}",
+      "inactiveHeld": "{count, plural, one {# assignment without effect} other {# assignments without effect}} while it is inactive",
+      "inactiveNone": "Gives access to nobody",
+      "activate": "Activate"
+    },
+    "assignmentActions": {
+      "replace": "Replace…",
+      "editDates": "Edit dates…",
+      "terminate": "End…",
+      "withdraw": "Remove assignment…",
+      "addScope": "Add scope…",
+      "scoped": "{action}: {scope}"
+    },
+    "territory": {
+      "title": "Coverage of {name}",
+      "leadText": "sections have a nearby coordinator in {count, plural, one {# field} other {# fields}}",
+      "withoutGeneral": "<b>{count} of {total}</b> fields have nobody for the whole field",
+      "allGeneral": "Every field has someone for the whole field",
+      "withoutZones": " · {count, plural, one {# field without zones} other {# fields without zones}}",
+      "attentionTitle": "Fields that need attention",
+      "attentionNone": "<b>{count}</b> without coordinator",
+      "attentionGeneral": "No whole field",
+      "attentionZones": "No zones",
+      "allOk": "Every field has full coordination.",
+      "tableTitle": "Local fields",
+      "tableMeta": "Tap a field to see its zones and who coordinates",
+      "caption": "Coordination by local field in {name}",
+      "colField": "Local field",
+      "colZones": "Zones",
+      "colFree": "Districts without zone",
+      "colWith": "With coordinator",
+      "colNone": "Without coordinator",
+      "colGeneral": "Whole field",
+      "colOpen": "Open",
+      "noZones": "No zones",
+      "nobody": "Nobody",
+      "since": "since {date}",
+      "unionGroup": "· {count, plural, one {# field} other {# fields}} · {with} of {total} with coordinator",
+      "emptyTitle": "No local fields",
+      "emptyDescription": "Your account reaches no local field. Ask to be assigned a territory."
+    },
+    "people": {
+      "looseTitle": "With the role and no assignment",
+      "looseCount": "{count, plural, one {# person} other {# people}}",
+      "assignLoose": "Assign…",
+      "looseFoot": "{name} has nobody for the whole field.",
+      "suggest": "Assign the whole field to…",
+      "segLabel": "Assignments",
+      "current": "Current",
+      "previous": "Previous",
+      "search": "Search person",
+      "searchPlaceholder": "Name or email",
+      "kind": "Scope",
+      "allKinds": "All scopes",
+      "colPerson": "Person",
+      "colCoordinates": "Coordinates",
+      "colSections": "Sections seen",
+      "colSince": "Since",
+      "colScope": "Scope",
+      "colUntil": "Until",
+      "colStatus": "Status",
+      "colBy": "Assigned by",
+      "currentCaption": "People who coordinate today",
+      "previousCaption": "Previous assignments",
+      "noMatchTitle": "Nobody matches",
+      "noMatchText": "Try another name or all scopes.",
+      "noPreviousTitle": "No previous assignments",
+      "noPreviousText": "When you end an assignment it shows up here, apart from the current ones.",
+      "noCurrentTitle": "Nobody coordinates yet",
+      "noCurrentText": "Assign someone to the whole field, to a club type in a zone or to a section."
+    },
+    "roleHelp": {
+      "text": "The coordinator role only opens the door; what each person sees is decided by their assignment.",
+      "link": "Give the role in Users"
+    },
+    "person": {
+      "general": "Whole field",
+      "coordinates": "Coordinates",
+      "noneCurrent": "No current assignments in {name}.",
+      "sees": "{dates} · sees {count, plural, one {# section} other {# sections}}",
+      "willSee": "{dates} · will see {count, plural, one {# section} other {# sections}}",
+      "createdBy": "Assigned by {name} on {date}",
+      "createdByNoDate": "Assigned by {name}",
+      "replace": "Replace",
+      "editDates": "Edit dates",
+      "terminate": "End",
+      "withdraw": "Remove assignment",
+      "seesToday": "Sections seen today",
+      "notYet": "None yet: the assignment starts later.",
+      "none": "None.",
+      "previous": "Previous",
+      "previousRange": "{start} – {end}",
+      "noEnd": "no date",
+      "addScope": "Add scope",
+      "close": "Close"
+    },
+    "assign": {
+      "title": "Assign coordinator",
+      "titleReplace": "Replace {name}",
+      "person": "Person",
+      "personPlaceholder": "Search by name or email",
+      "personSearch": "Name or email…",
+      "personLoading": "Searching…",
+      "personError": "The list of people could not be loaded.",
+      "retry": "Retry",
+      "personEmpty": "Nobody with a coordinator role matches.",
+      "personDirects": "Directs {sections}",
+      "personScopes": "{count, plural, one {# scope} other {# scopes}}",
+      "personFree": "No assignment",
+      "personFooter": "Only people with a coordinator role show up.",
+      "personTruncated": "There are more people: type to narrow the search.",
+      "scope": "Scope",
+      "generalHint": "Sees every active section of {name}, in any district.",
+      "zone": "Zone",
+      "zonePlaceholder": "Choose zone",
+      "noZones": "No active zones",
+      "zoneNoDistricts": "no districts",
+      "clubType": "Club type",
+      "clubTypePlaceholder": "Choose type",
+      "taken": "{name} · held by {holder}",
+      "club": "Club",
+      "clubPlaceholder": "Search club",
+      "clubSearch": "Club or district name…",
+      "clubEmpty": "No club matches.",
+      "clubSections": "{count, plural, one {# section} other {# sections}}",
+      "section": "Section",
+      "sectionPlaceholder": "Choose section",
+      "sectionFirst": "Choose the club first",
+      "samePerson": "{name} already coordinates {scope}. To change dates use «Edit dates».",
+      "held": "<b>{name}</b> coordinates it since {start}. Each scope has a single person.",
+      "heldUntil": "<b>{name}</b> coordinates it since {start}, until {end}. Each scope has a single person.",
+      "heldScheduled": "<b>{name}</b> has it scheduled from {date}. Each scope has a single person.",
+      "replaceLabel": "Replace {name}",
+      "replaceHint": "Their assignment ends today and this one starts on the date you choose, in a single action.",
+      "replaceHintScheduled": "Their scheduled assignment is removed and this one starts on the date you choose, in a single action.",
+      "directorConflict": "{name} directs {sections}, which falls in this scope. Whoever directs a section cannot coordinate it.",
+      "previewField": "Will see <b>{count, plural, one {# section} other {# sections}}</b> of the field.",
+      "previewClubs": "Will see <b>{count, plural, one {# section} other {# sections}}</b>: {clubs}.",
+      "previewMore": "{clubs} and {count, plural, one {# more club} other {# more clubs}}",
+      "previewNoDistricts": "{zone} has no districts yet: no section will be seen until you add them.",
+      "previewNone": "There are no sections of that type in this zone: no section will be seen.",
+      "start": "From",
+      "startHint": "It stays scheduled until that date.",
+      "end": "Until (optional)",
+      "endHint": "Empty: no end date.",
+      "submit": "Assign",
+      "submitReplace": "Replace",
+      "errors": {
+        "person": "Choose a person.",
+        "zone": "Choose the zone.",
+        "clubType": "Choose the club type.",
+        "club": "Choose the club.",
+        "section": "Choose the section.",
+        "start": "Choose the start date.",
+        "dates": "The end date cannot be before the start date.",
+        "occupied": "Check «Replace» or choose another scope."
       }
+    },
+    "terminate": {
+      "title": "End {name}'s assignment?",
+      "text": "Stops coordinating {scope}. {impact} The assignment moves to «Previous».",
+      "impactNone": "No section is left without coordinator: another assignment covers it.",
+      "impactGeneral": "{count, plural, one {The # section only seen today by whoever coordinates the whole field is left without coordinator.} other {The # sections only seen today by whoever coordinates the whole field are left without coordinator.}}",
+      "impactOnlyAll": "When it ends, {count, plural, one {# section is left} other {# sections are left}} with only the whole-field coordination.",
+      "impactNobody": "When it ends, {count, plural, one {# section is left} other {# sections are left}} without coordinator.",
+      "whenLabel": "When it ends",
+      "today": "Today, {date}",
+      "todayHint": "Stops seeing their sections now.",
+      "other": "Another date",
+      "otherHint": "Stays current until that day.",
+      "dateLabel": "End date",
+      "errorDate": "Choose a date from today on.",
+      "confirm": "End",
+      "withdrawTitle": "Remove {name}'s scheduled assignment?",
+      "withdrawText": "They were going to coordinate {scope} from {date}. It never starts and the slot becomes free.",
+      "withdrawConfirm": "Remove assignment"
+    },
+    "editDates": {
+      "title": "Edit dates",
+      "submit": "Save dates"
+    },
+    "zoneForm": {
+      "createTitle": "New zone",
+      "name": "Name",
+      "namePlaceholder": "West Zone",
+      "nameRequired": "Write the zone's name.",
+      "districts": "Districts",
+      "districtsHint": "A district can only be in one active zone.",
+      "inZone": "In {zone}",
+      "createHint": "Then assign who coordinates each club type of the zone.",
+      "createSubmit": "Create zone",
+      "renameTitle": "Rename",
+      "save": "Save",
+      "districtsTitle": "Districts of {zone}",
+      "impactHolders": "You remove {districts}: {people} stop seeing {count, plural, one {# section} other {# sections}} there.",
+      "impactFree": "You remove {districts}: nobody coordinates this zone yet; {count, plural, one {# section becomes free} other {# sections become free}}.",
+      "districtsSubmit": "Save districts",
+      "addTitle": "Add {district} to a zone",
+      "zone": "Zone",
+      "newZone": "New zone…",
+      "newZoneHint": "Creates a zone with {district}.",
+      "continue": "Continue"
+    },
+    "zoneToggle": {
+      "deactivateTitle": "Deactivate {zone}?",
+      "activateTitle": "Activate {zone}?",
+      "freed": "{count, plural, =0 {It has no districts.} one {Its # district becomes free for another zone.} other {Its # districts become free for another zone.}}",
+      "nobody": "Nobody coordinates it today.",
+      "liveOnlyAll": "{live, plural, one {The assignment that uses it stops} other {The # assignments that use it stop}} giving access: {count, plural, one {# section is left} other {# sections are left}} with only the whole-field coordination.",
+      "liveNobody": "{live, plural, one {The assignment that uses it stops} other {The # assignments that use it stop}} giving access: {count, plural, one {# section is left} other {# sections are left}} without coordinator.",
+      "reversible": "Nothing is deleted: you can activate it again.",
+      "activateText": "It counts again for the assignments. It does not get its districts back: add districts afterwards.",
+      "deactivate": "Deactivate",
+      "activate": "Activate"
+    },
+    "suggest": {
+      "title": "Assign the whole field",
+      "loading": "Loading the preview",
+      "loadError": "We could not prepare the preview",
+      "nobody": "There is nobody to suggest: nobody in the field with a coordinator role is free.",
+      "intro": "{count, plural, one {# person of this field has} other {# people of this field have}} a coordinator role and no assignment. Choose who coordinates the whole field.",
+      "personLabel": "Person",
+      "proposed": "Suggested",
+      "preview": "Will see the <b>{total, plural, one {# section} other {# sections}}</b> of the field.",
+      "previewGap": "Will see the <b>{total, plural, one {# section} other {# sections}}</b> of the field; {count, plural, one {# stops} other {# stop}} being without coordinator.",
+      "submit": "Assign"
+    },
+    "toast": {
+      "assigned": "{name} coordinates {scope}",
+      "replaced": "{name} replaces {previous} in {scope}",
+      "withdrawn": "{name}'s scheduled assignment was removed",
+      "ended": "{name} stopped coordinating {scope}",
+      "endsOn": "{name} coordinates {scope} until {date}",
+      "datesSaved": "{name}'s dates updated: {dates}",
+      "zoneCreated": "You created {name} with {count, plural, one {# district} other {# districts}}",
+      "zoneRenamed": "The zone is now called {name}",
+      "zoneDistricts": "{zone}: {changes}",
+      "added": "you added {names}",
+      "removed": "you removed {names}",
+      "and": " and ",
+      "districtAdded": "{district} is now in {zone}",
+      "zoneDeactivated": "{zone} is inactive; {districts} became free",
+      "zoneDeactivatedEmpty": "{zone} is inactive; it had no districts",
+      "zoneActivated": "{zone} is active",
+      "generalAssigned": "{name} coordinates the whole field"
+    },
+    "errors": {
+      "zone_name_taken": "There is already a zone with that name in this field.",
+      "zone_inactive": "The zone is inactive: activate it before changing its districts.",
+      "general_slot_taken": "Someone already coordinates the whole field. Check «Replace» to change it.",
+      "zone_type_slot_taken": "Someone already coordinates that club type in that zone. Check «Replace» to change it.",
+      "section_slot_taken": "Someone already coordinates that section. Check «Replace» to change it.",
+      "user_local_field_mismatch": "That person belongs to another local field. You can only assign people of this field.",
+      "assignment_already_ended": "That assignment had already ended.",
+      "district_local_field_mismatch": "That district is not from this local field.",
+      "zone_local_field_mismatch": "That zone is not from this local field.",
+      "section_local_field_mismatch": "That section is not from this local field.",
+      "invalid_date_range": "The end date cannot be before the start date.",
+      "district_already_in_active_zone": "One of the districts is already in another active zone.",
+      "director_coordinator_same_section_conflict": "That person directs a section in this scope. Whoever directs a section cannot coordinate it.",
+      "user_missing_coordinator_role": "That person has no coordinator role. Give them the role in Users.",
+      "invalid_coordinator_assignment_shape": "Complete the scope: choose the zone and the club type, or the section.",
+      "generic": "The operation could not be completed."
+    },
+    "load": {
+      "title": "We could not load coordination",
+      "fieldsTitle": "We could not load the local fields"
     }
   },
   "catalogs": {

@@ -2413,103 +2413,6 @@ export interface IntlMessages {
       };
     };
     community: {
-      coordination: {
-        page: {
-          description: string;
-        };
-        scope: {
-          fallback: string;
-        };
-        tabs: {
-          label: string;
-          zones: string;
-          assignments: string;
-        };
-        loadError: {
-          title: string;
-          fieldsTitle: string;
-        };
-        actions: {
-          newZone: string;
-          newAssignment: string;
-          migrate: string;
-          viewDetail: string;
-          activateZone: string;
-          deactivateZone: string;
-          activateAssignment: string;
-          deactivateAssignment: string;
-          activateConfirm: string;
-          deactivateConfirm: string;
-          remove: string;
-          add: string;
-          close: string;
-          cancel: string;
-        };
-        zones: {
-          colZone: string;
-          colCoordinators: string;
-          more: string;
-          districtCount: string;
-          coordinatorCount: string;
-          emptyTitle: string;
-          emptyDescription: string;
-        };
-        zoneSheet: {
-          summary: string;
-          addDistrict: string;
-          addHint: string;
-          noAvailableDistricts: string;
-          coordinators: string;
-          noCoordinators: string;
-          removeAria: string;
-        };
-        removeDistrict: {
-          title: string;
-          withCoordinators: string;
-          withoutCoordinators: string;
-          confirm: string;
-        };
-        zoneToggle: {
-          deactivateTitle: string;
-          activateTitle: string;
-          deactivateDescription: string;
-          activateDescription: string;
-        };
-        zoneDialog: {
-          title: string;
-          submit: string;
-        };
-        assignments: {
-          types: {
-            general: string;
-            zone: string;
-            section: string;
-          };
-          emptyDescription: string;
-          deactivate: {
-            title: string;
-            description: string;
-          };
-          activate: {
-            title: string;
-            description: string;
-          };
-        };
-        assignmentDialog: {
-          title: string;
-          scopeGeneral: string;
-          scopeZone: string;
-          scopeSection: string;
-          candidatesError: string;
-          sectionsError: string;
-        };
-        backfill: {
-          title: string;
-          willCreate: string;
-          skippedHeading: string;
-          loadError: string;
-        };
-      };
       notifications: {
         page: {
           description: string;
@@ -4004,126 +3907,392 @@ export interface IntlMessages {
       system: string;
     };
   };
-  coordinationAdmin: {
+  coordination: {
     page: {
       title: string;
-      description: string;
     };
-    emptyNoLocalField: {
-      title: string;
-      description: string;
+    header: {
+      fieldContext: string;
+      fieldsCount: string;
+      newZone: string;
+      assign: string;
+      readOnly: string;
+      crumbsLabel: string;
+      allSystem: string;
+      divisionFallback: string;
+      unionFallback: string;
     };
-    assignmentTypes: {
+    tabs: {
+      label: string;
+      zones: string;
+      people: string;
+    };
+    actions: {
+      cancel: string;
+    };
+    coverage: {
+      with: string;
+      onlyAll: string;
+      none: string;
+    };
+    status: {
+      current: string;
+      ending: string;
+      endingToday: string;
+      scheduled: string;
+      ended: string;
+    };
+    zoneStatus: {
+      active: string;
+      inactive: string;
+    };
+    scope: {
       general: string;
       zone: string;
       section: string;
     };
-    targets: {
-      allLocalField: string;
-      zoneFallback: string;
-      clubTypeFallback: string;
-      clubFallback: string;
-      sectionFallback: string;
+    dates: {
+      since: string;
+      sinceUntil: string;
+    };
+    summary: {
+      title: string;
+      today: string;
+      unconfigured: string;
+      ofTotal: string;
+      leadText: string;
+      leadShort: string;
+      barLabel: string;
+      barEmpty: string;
+      generalHolder: string;
+      generalHolderUntil: string;
+      generalOnlyAll: string;
+      generalScheduled: string;
+      generalNobody: string;
+      generalNobodySections: string;
+      assignGeneral: string;
+      suggestGeneral: string;
+      gapsTitle: string;
+      allCovered: string;
+      gapSections: string;
+      gapScheduled: string;
+      gapDistrict: string;
+      footPeople: string;
+      footToday: string;
+      footSuggest: string;
+      seePeople: string;
+      setupUnassigned: string;
+      nextZonesTitle: string;
+      nextZonesText: string;
+      nextZonesAction: string;
+      nextAssignTitle: string;
+      nextAssignText: string;
+      nextAssignAction: string;
+    };
+    zone: {
+      noDistricts: string;
+      counts: string;
+      changeDistricts: string;
+      rename: string;
+      deactivate: string;
+      emptyDistricts: string;
+      addDistricts: string;
+      tableCaption: string;
+      colType: string;
+      colCoordinates: string;
+      colSections: string;
+      colStatus: string;
+      slotAssign: string;
+      nobody: string;
+      showClubs: string;
+      showClubsOnly: string;
+      clubsCaption: string;
+      colClub: string;
+      colDistrict: string;
+      noSection: string;
+      ownSuffix: string;
+    };
+    groups: {
+      free: string;
+      freeCount: string;
+      freeEmpty: string;
+      addToZone: string;
+      showEmptyDistricts: string;
+      chipWith: string;
+      chipOnlyAll: string;
+      chipNone: string;
+      own: string;
+      ownCount: string;
+      ownEmpty: string;
+      assignSection: string;
+      inactive: string;
+      inactiveCount: string;
+      inactiveHeld: string;
+      inactiveNone: string;
+      activate: string;
+    };
+    assignmentActions: {
+      replace: string;
+      editDates: string;
+      terminate: string;
+      withdraw: string;
+      addScope: string;
+      scoped: string;
+    };
+    territory: {
+      title: string;
+      leadText: string;
+      withoutGeneral: string;
+      allGeneral: string;
+      withoutZones: string;
+      attentionTitle: string;
+      attentionNone: string;
+      attentionGeneral: string;
+      attentionZones: string;
+      allOk: string;
+      tableTitle: string;
+      tableMeta: string;
+      caption: string;
+      colField: string;
+      colZones: string;
+      colFree: string;
+      colWith: string;
+      colNone: string;
+      colGeneral: string;
+      colOpen: string;
+      noZones: string;
+      nobody: string;
+      since: string;
+      unionGroup: string;
+      emptyTitle: string;
+      emptyDescription: string;
+    };
+    people: {
+      looseTitle: string;
+      looseCount: string;
+      assignLoose: string;
+      looseFoot: string;
+      suggest: string;
+      segLabel: string;
+      current: string;
+      previous: string;
+      search: string;
+      searchPlaceholder: string;
+      kind: string;
+      allKinds: string;
+      colPerson: string;
+      colCoordinates: string;
+      colSections: string;
+      colSince: string;
+      colScope: string;
+      colUntil: string;
+      colStatus: string;
+      colBy: string;
+      currentCaption: string;
+      previousCaption: string;
+      noMatchTitle: string;
+      noMatchText: string;
+      noPreviousTitle: string;
+      noPreviousText: string;
+      noCurrentTitle: string;
+      noCurrentText: string;
+    };
+    roleHelp: {
+      text: string;
+      link: string;
+    };
+    person: {
+      general: string;
+      coordinates: string;
+      noneCurrent: string;
+      sees: string;
+      willSee: string;
+      createdBy: string;
+      createdByNoDate: string;
+      replace: string;
+      editDates: string;
+      terminate: string;
+      withdraw: string;
+      seesToday: string;
+      notYet: string;
+      none: string;
+      previous: string;
+      previousRange: string;
+      noEnd: string;
+      addScope: string;
+      close: string;
+    };
+    assign: {
+      title: string;
+      titleReplace: string;
+      person: string;
+      personPlaceholder: string;
+      personSearch: string;
+      personLoading: string;
+      personError: string;
+      retry: string;
+      personEmpty: string;
+      personDirects: string;
+      personScopes: string;
+      personFree: string;
+      personFooter: string;
+      personTruncated: string;
+      scope: string;
+      generalHint: string;
+      zone: string;
+      zonePlaceholder: string;
+      noZones: string;
+      zoneNoDistricts: string;
+      clubType: string;
+      clubTypePlaceholder: string;
+      taken: string;
+      club: string;
+      clubPlaceholder: string;
+      clubSearch: string;
+      clubEmpty: string;
+      clubSections: string;
+      section: string;
+      sectionPlaceholder: string;
+      sectionFirst: string;
+      samePerson: string;
+      held: string;
+      heldUntil: string;
+      heldScheduled: string;
+      replaceLabel: string;
+      replaceHint: string;
+      replaceHintScheduled: string;
+      directorConflict: string;
+      previewField: string;
+      previewClubs: string;
+      previewMore: string;
+      previewNoDistricts: string;
+      previewNone: string;
+      start: string;
+      startHint: string;
+      end: string;
+      endHint: string;
+      submit: string;
+      submitReplace: string;
+      errors: {
+        person: string;
+        zone: string;
+        clubType: string;
+        club: string;
+        section: string;
+        start: string;
+        dates: string;
+        occupied: string;
+      };
+    };
+    terminate: {
+      title: string;
+      text: string;
+      impactNone: string;
+      impactGeneral: string;
+      impactOnlyAll: string;
+      impactNobody: string;
+      whenLabel: string;
+      today: string;
+      todayHint: string;
+      other: string;
+      otherHint: string;
+      dateLabel: string;
+      errorDate: string;
+      confirm: string;
+      withdrawTitle: string;
+      withdrawText: string;
+      withdrawConfirm: string;
+    };
+    editDates: {
+      title: string;
+      submit: string;
+    };
+    zoneForm: {
+      createTitle: string;
+      name: string;
+      namePlaceholder: string;
+      nameRequired: string;
+      districts: string;
+      districtsHint: string;
+      inZone: string;
+      createHint: string;
+      createSubmit: string;
+      renameTitle: string;
+      save: string;
+      districtsTitle: string;
+      impactHolders: string;
+      impactFree: string;
+      districtsSubmit: string;
+      addTitle: string;
+      zone: string;
+      newZone: string;
+      newZoneHint: string;
+      continue: string;
+    };
+    zoneToggle: {
+      deactivateTitle: string;
+      activateTitle: string;
+      freed: string;
+      nobody: string;
+      liveOnlyAll: string;
+      liveNobody: string;
+      reversible: string;
+      activateText: string;
+      deactivate: string;
+      activate: string;
+    };
+    suggest: {
+      title: string;
+      loading: string;
+      loadError: string;
+      nobody: string;
+      intro: string;
+      personLabel: string;
+      proposed: string;
+      preview: string;
+      previewGap: string;
+      submit: string;
+    };
+    toast: {
+      assigned: string;
+      replaced: string;
+      withdrawn: string;
+      ended: string;
+      endsOn: string;
+      datesSaved: string;
+      zoneCreated: string;
+      zoneRenamed: string;
+      zoneDistricts: string;
+      added: string;
+      removed: string;
+      and: string;
+      districtAdded: string;
+      zoneDeactivated: string;
+      zoneDeactivatedEmpty: string;
+      zoneActivated: string;
+      generalAssigned: string;
     };
     errors: {
+      zone_name_taken: string;
+      zone_inactive: string;
+      general_slot_taken: string;
+      zone_type_slot_taken: string;
+      section_slot_taken: string;
+      user_local_field_mismatch: string;
+      assignment_already_ended: string;
+      district_local_field_mismatch: string;
+      zone_local_field_mismatch: string;
+      section_local_field_mismatch: string;
+      invalid_date_range: string;
+      district_already_in_active_zone: string;
+      director_coordinator_same_section_conflict: string;
+      user_missing_coordinator_role: string;
+      invalid_coordinator_assignment_shape: string;
       generic: string;
-      zoneNameRequired: string;
-      zoneAndDistrictRequired: string;
-      coordinatorRequired: string;
-      assignmentScopeRequired: string;
-      directorConflict: string;
-      missingRole: string;
-      districtInZone: string;
     };
-    success: {
-      zoneCreated: string;
-      districtAssigned: string;
-      districtRemoved: string;
-      zoneActivated: string;
-      zoneDeactivated: string;
-      assignmentCreated: string;
-      assignmentActivated: string;
-      assignmentDeactivated: string;
-    };
-    localField: {
+    load: {
       title: string;
-      description: string;
-      placeholder: string;
-    };
-    zones: {
-      title: string;
-      description: string;
-      namePlaceholder: string;
-      descriptionPlaceholder: string;
-      empty: string;
-      noDistricts: string;
-    };
-    assignments: {
-      newTitle: string;
-      newDescription: string;
-      directorConflictRule: string;
-      title: string;
-      description: string;
-      empty: string;
-      usersEmpty: string;
-      usersEmptyLink: string;
-    };
-    fields: {
-      name: string;
-      description: string;
-      zone: string;
-      selectZone: string;
-      district: string;
-      districts: string;
-      selectDistrict: string;
-      status: string;
-      actions: string;
-      coordinator: string;
-      selectUser: string;
-      type: string;
-      section: string;
-      clubSection: string;
-      selectSection: string;
-      club: string;
-      selectClub: string;
-      clubType: string;
-      selectClubType: string;
-      scope: string;
-    };
-    actions: {
-      createZone: string;
-      assignDistrict: string;
-      createAssignment: string;
-      activate: string;
-      deactivate: string;
-    };
-    status: {
-      active: string;
-      inactive: string;
-    };
-    gate: {
-      forbiddenTitle: string;
-      forbiddenDescription: string;
-    };
-    backfill: {
-      action: string;
-      title: string;
-      description: string;
-      loading: string;
-      existingGeneral: string;
-      willCreate: string;
-      noneEligible: string;
-      skipped: string;
-      cancel: string;
-      confirm: string;
-      applied: string;
-      nothingToApply: string;
-      reasons: {
-        alreadyHasGeneral: string;
-        alreadyAssigned: string;
-        directorConflict: string;
-        generalSlotTaken: string;
-      };
+      fieldsTitle: string;
     };
   };
   catalogs: {
