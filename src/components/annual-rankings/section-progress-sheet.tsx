@@ -47,7 +47,7 @@ export function SectionProgressSheet({ item, onOpenChange, clubTypeName, yearNam
 
   return (
     <Sheet open={item !== null} onOpenChange={onOpenChange}>
-      <SheetContent className="flex w-full flex-col gap-0 sm:max-w-md">
+      <SheetContent className="flex w-full flex-col gap-0 data-[side=right]:sm:max-w-md">
         <SheetHeader className="border-b">
           <SheetTitle>{name}</SheetTitle>
           <SheetDescription>

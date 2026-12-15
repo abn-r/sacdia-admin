@@ -383,7 +383,7 @@ export function CamporeeOrderReviewSheet({
   return (
     <>
       <Sheet open={order != null} onOpenChange={(next) => (!next ? onClose() : undefined)}>
-        <SheetContent className="flex h-full w-full flex-col gap-0 overflow-hidden bg-background p-0 sm:max-w-xl">
+        <SheetContent className="flex h-full w-full flex-col gap-0 overflow-hidden bg-background p-0 data-[side=right]:sm:max-w-xl">
           <SheetHeader className="border-b px-6 py-5">
             <SheetTitle className="flex items-center gap-2 pr-8">
               {logo ? (

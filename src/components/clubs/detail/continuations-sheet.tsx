@@ -93,7 +93,7 @@ export function ContinuationsSheet({
 
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent className="flex h-full flex-col gap-0 overflow-hidden bg-background p-0 sm:max-w-md">
+      <SheetContent className="flex h-full flex-col gap-0 overflow-hidden bg-background p-0 data-[side=right]:sm:max-w-md">
         <SheetHeader className="border-b px-6 py-5">
           <SheetTitle>
             {yearLabel ? t("title", { year: yearLabel }) : t("titleNoYear")}

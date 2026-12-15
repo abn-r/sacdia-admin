@@ -219,7 +219,7 @@ export function CamporeeOrderDetail({
   return (
     <>
       <Sheet open={open} onOpenChange={onOpenChange}>
-        <SheetContent className="flex w-full flex-col gap-0 overflow-y-auto sm:max-w-xl">
+        <SheetContent className="flex w-full flex-col gap-0 overflow-y-auto data-[side=right]:sm:max-w-xl">
           <SheetHeader>
             <SheetTitle>{t("detail.title")}</SheetTitle>
             <SheetDescription>
