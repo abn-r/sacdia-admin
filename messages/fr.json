@@ -6474,30 +6474,125 @@
         "when": "Quelqu’un termine une réussite",
         "to": "La personne ; si elle est mineure, ses tuteurs"
       },
+      "achievements_retroactive": {
+        "label": "Succès récupéré",
+        "when": "Un succès déjà atteint est détecté en revoyant l'historique",
+        "to": "La personne ; si mineure, ses tuteurs"
+      },
       "master_honors_awarded": {
         "label": "Maîtrise décernée",
         "when": "Les spécialités d’une maîtrise sont terminées",
         "to": "La personne ; si elle est mineure, ses tuteurs"
+      },
+      "master_honors_recovered": {
+        "label": "Maîtrise de nouveau valide",
+        "when": "Une maîtrise qui ne comptait plus est de nouveau remplie",
+        "to": "La personne ; si mineure, ses tuteurs"
+      },
+      "master_honors_not_current": {
+        "label": "Maîtrise à revoir",
+        "when": "Une maîtrise n'est plus valide",
+        "to": "La personne ; si mineure, ses tuteurs"
       },
       "units_member_of_month": {
         "label": "Membre du mois",
         "when": "Le 1er, à l’évaluation du mois précédent",
         "to": "Gagnants et direction du club"
       },
+      "units_member_of_month_director": {
+        "label": "Membre du mois dans ta section",
+        "when": "Le membre du mois d'une section est choisi",
+        "to": "Direction de la section"
+      },
       "investiture_invested": {
         "label": "Investiture enregistrée",
         "when": "Une investiture est enregistrée",
         "to": "La personne investie et ses tuteurs"
+      },
+      "investiture_submitted": {
+        "label": "Investiture envoyée",
+        "when": "Une demande d'investiture est envoyée",
+        "to": "Ceux qui doivent l'examiner"
+      },
+      "investiture_club_approved": {
+        "label": "Investiture approuvée par le club",
+        "when": "Le club approuve une demande d'investiture",
+        "to": "Ceux qui suivent dans l'examen"
+      },
+      "investiture_coordinator_approved": {
+        "label": "Investiture approuvée par la coordination",
+        "when": "La coordination approuve une demande d'investiture",
+        "to": "Ceux qui suivent dans l'examen"
+      },
+      "investiture_field_approved": {
+        "label": "Investiture approuvée par le champ",
+        "when": "Le champ approuve une demande d'investiture",
+        "to": "Ceux qui l'ont envoyée"
+      },
+      "investiture_rejected": {
+        "label": "Investiture non autorisée",
+        "when": "Une personne ou le système refuse une investiture",
+        "to": "La personne et la direction de la section"
       },
       "validation_honor_approved": {
         "label": "Spécialité approuvée",
         "when": "Une spécialité envoyée est approuvée",
         "to": "Qui l’a envoyée"
       },
+      "validation_honor_submitted": {
+        "label": "Spécialité à examiner",
+        "when": "Un membre termine une spécialité et l'envoie en examen",
+        "to": "Coordination et direction de la section"
+      },
+      "validation_honor_rejected": {
+        "label": "Spécialité à corriger",
+        "when": "Une spécialité envoyée est renvoyée pour corrections",
+        "to": "Celui qui l'a envoyée"
+      },
+      "validation_class_submitted": {
+        "label": "Classe à valider",
+        "when": "Un membre envoie une classe à valider",
+        "to": "Ceux qui la valident"
+      },
+      "validation_class_approved": {
+        "label": "Classe approuvée",
+        "when": "Une classe envoyée est approuvée",
+        "to": "Celui qui l'a envoyée"
+      },
+      "validation_class_rejected": {
+        "label": "Classe à corriger",
+        "when": "Une classe envoyée est renvoyée pour corrections",
+        "to": "Celui qui l'a envoyée"
+      },
       "requests_transfer_created": {
         "label": "Demande de transfert",
         "when": "Quelqu’un demande à changer de club",
         "to": "Direction du club de destination"
+      },
+      "requests_transfer_approved": {
+        "label": "Transfert approuvé",
+        "when": "Une demande de transfert est approuvée",
+        "to": "Celui qui l'a demandé"
+      },
+      "requests_transfer_rejected": {
+        "label": "Transfert à revoir",
+        "when": "Une demande de transfert est renvoyée pour examen",
+        "to": "Celui qui l'a demandé"
+      },
+      "requests_assignment_created": {
+        "label": "Demande de rôle",
+        "when": "Quelqu'un demande d'attribuer un rôle dans une section",
+        "to": "Direction de la section"
+      },
+      "requests_assignment_approved": {
+        "label": "Rôle approuvé",
+        "when": "L'attribution d'un rôle est approuvée",
+        "to": "Celui qui l'a demandé et la personne concernée"
+      },
+      "requests_assignment_rejected": {
+        "label": "Rôle à revoir",
+        "when": "L'attribution d'un rôle est renvoyée pour examen",
+        "to": "Celui qui l'a demandé et la personne concernée"
       },
       "membership_requests_new_request": {
         "label": "Demande d’adhésion",
@@ -6528,6 +6623,91 @@
         "label": "Inscription au camporee en attente",
         "when": "Le club n’a pas terminé l’inscription à temps",
         "to": "Direction du club"
+      },
+      "family_custody_transferred": {
+        "label": "Mineur sous la garde du club",
+        "when": "Un mineur n'a plus de tuteur enregistré",
+        "to": "Direction et direction adjointe du club"
+      },
+      "family_evidence_uploaded": {
+        "label": "Preuve envoyée",
+        "when": "Un mineur envoie une preuve pour une classe ou une spécialité",
+        "to": "Ses tuteurs vérifiés"
+      },
+      "family_consent_verified": {
+        "label": "Consentement vérifié",
+        "when": "Le club vérifie la fiche de consentement signée",
+        "to": "Tuteurs vérifiés du mineur"
+      },
+      "family_security": {
+        "label": "Alerte de sécurité",
+        "when": "Quelque chose se passe sur le compte d'un mineur, comme une connexion ou un changement de mot de passe",
+        "to": "Ses tuteurs vérifiés"
+      },
+      "family_guardian_linked": {
+        "label": "Tuteur lié",
+        "when": "Un adulte se lie comme tuteur d'un mineur",
+        "to": "Le mineur"
+      },
+      "family_teen_reminder": {
+        "label": "Lie un tuteur",
+        "when": "Un mineur n'a toujours pas de tuteur lié après 7, 30 et 83 jours",
+        "to": "Le mineur"
+      },
+      "family_age_nudge": {
+        "label": "Peut avoir son propre accès",
+        "when": "Un mineur sans accès propre atteint l'âge minimum pour se connecter",
+        "to": "Ses tuteurs vérifiés"
+      },
+      "family_majority_notice": {
+        "label": "Majorité proche",
+        "when": "Il reste 30 jours avant la majorité de quelqu'un",
+        "to": "La personne, ses tuteurs ou, si sous garde du club, sa direction"
+      },
+      "family_majority_released": {
+        "label": "Compte indépendant",
+        "when": "Une personne atteint la majorité et le compte devient uniquement le sien",
+        "to": "La personne"
+      },
+      "family_majority_reminder": {
+        "label": "Rappel de majorité",
+        "when": "Il reste 7 jours et 1 jour pour accepter les conditions après la majorité",
+        "to": "La personne ; sans compte, ses anciens tuteurs"
+      },
+      "family_majority_frozen": {
+        "label": "Compte en pause",
+        "when": "Le délai passe sans accepter les conditions après la majorité",
+        "to": "La personne"
+      },
+      "family_majority_handover": {
+        "label": "Remise du compte",
+        "when": "Une personne sans compte atteint la majorité et doit le réclamer",
+        "to": "Ses anciens tuteurs et, si sous garde du club, sa direction"
+      },
+      "insurance_deadline_reminder_d30": {
+        "label": "Assurances : 30 jours restants",
+        "when": "Il reste 30 jours avant la date limite d'achat des assurances",
+        "to": "Direction, secrétariat et trésorerie des sections avec des membres non assurés"
+      },
+      "insurance_deadline_reminder_d7": {
+        "label": "Assurances : 7 jours restants",
+        "when": "Il reste 7 jours avant la date limite d'achat des assurances",
+        "to": "Direction, secrétariat et trésorerie des sections avec des membres non assurés"
+      },
+      "insurance_deadline_reminder_d0": {
+        "label": "Assurances : échéance aujourd'hui",
+        "when": "C'est le dernier jour du délai d'achat des assurances",
+        "to": "Direction, secrétariat et trésorerie des sections avec des membres non assurés"
+      },
+      "insurance_deadline_reminder_after": {
+        "label": "Assurances : délai dépassé",
+        "when": "Un jour s'est écoulé depuis la date limite d'achat des assurances",
+        "to": "Direction, secrétariat et trésorerie des sections avec des membres non assurés"
+      },
+      "insurance_deadline_summary": {
+        "label": "Résumé des assurances du champ",
+        "when": "Il reste 7 jours avant la date limite d'achat des assurances",
+        "to": "Direction et assistance du champ local"
       },
       "system_alert_cron_failure": {
         "label": "Alerte système",

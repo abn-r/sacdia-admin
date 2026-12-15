@@ -6504,7 +6504,22 @@ export interface IntlMessages {
         when: string;
         to: string;
       };
+      achievements_retroactive: {
+        label: string;
+        when: string;
+        to: string;
+      };
       master_honors_awarded: {
+        label: string;
+        when: string;
+        to: string;
+      };
+      master_honors_recovered: {
+        label: string;
+        when: string;
+        to: string;
+      };
+      master_honors_not_current: {
         label: string;
         when: string;
         to: string;
@@ -6514,7 +6529,37 @@ export interface IntlMessages {
         when: string;
         to: string;
       };
+      units_member_of_month_director: {
+        label: string;
+        when: string;
+        to: string;
+      };
       investiture_invested: {
+        label: string;
+        when: string;
+        to: string;
+      };
+      investiture_submitted: {
+        label: string;
+        when: string;
+        to: string;
+      };
+      investiture_club_approved: {
+        label: string;
+        when: string;
+        to: string;
+      };
+      investiture_coordinator_approved: {
+        label: string;
+        when: string;
+        to: string;
+      };
+      investiture_field_approved: {
+        label: string;
+        when: string;
+        to: string;
+      };
+      investiture_rejected: {
         label: string;
         when: string;
         to: string;
@@ -6524,7 +6569,57 @@ export interface IntlMessages {
         when: string;
         to: string;
       };
+      validation_honor_submitted: {
+        label: string;
+        when: string;
+        to: string;
+      };
+      validation_honor_rejected: {
+        label: string;
+        when: string;
+        to: string;
+      };
+      validation_class_submitted: {
+        label: string;
+        when: string;
+        to: string;
+      };
+      validation_class_approved: {
+        label: string;
+        when: string;
+        to: string;
+      };
+      validation_class_rejected: {
+        label: string;
+        when: string;
+        to: string;
+      };
       requests_transfer_created: {
+        label: string;
+        when: string;
+        to: string;
+      };
+      requests_transfer_approved: {
+        label: string;
+        when: string;
+        to: string;
+      };
+      requests_transfer_rejected: {
+        label: string;
+        when: string;
+        to: string;
+      };
+      requests_assignment_created: {
+        label: string;
+        when: string;
+        to: string;
+      };
+      requests_assignment_approved: {
+        label: string;
+        when: string;
+        to: string;
+      };
+      requests_assignment_rejected: {
         label: string;
         when: string;
         to: string;
@@ -6555,6 +6650,91 @@ export interface IntlMessages {
         to: string;
       };
       camporees_late_enrollment: {
+        label: string;
+        when: string;
+        to: string;
+      };
+      family_custody_transferred: {
+        label: string;
+        when: string;
+        to: string;
+      };
+      family_evidence_uploaded: {
+        label: string;
+        when: string;
+        to: string;
+      };
+      family_consent_verified: {
+        label: string;
+        when: string;
+        to: string;
+      };
+      family_security: {
+        label: string;
+        when: string;
+        to: string;
+      };
+      family_guardian_linked: {
+        label: string;
+        when: string;
+        to: string;
+      };
+      family_teen_reminder: {
+        label: string;
+        when: string;
+        to: string;
+      };
+      family_age_nudge: {
+        label: string;
+        when: string;
+        to: string;
+      };
+      family_majority_notice: {
+        label: string;
+        when: string;
+        to: string;
+      };
+      family_majority_released: {
+        label: string;
+        when: string;
+        to: string;
+      };
+      family_majority_reminder: {
+        label: string;
+        when: string;
+        to: string;
+      };
+      family_majority_frozen: {
+        label: string;
+        when: string;
+        to: string;
+      };
+      family_majority_handover: {
+        label: string;
+        when: string;
+        to: string;
+      };
+      insurance_deadline_reminder_d30: {
+        label: string;
+        when: string;
+        to: string;
+      };
+      insurance_deadline_reminder_d7: {
+        label: string;
+        when: string;
+        to: string;
+      };
+      insurance_deadline_reminder_d0: {
+        label: string;
+        when: string;
+        to: string;
+      };
+      insurance_deadline_reminder_after: {
+        label: string;
+        when: string;
+        to: string;
+      };
+      insurance_deadline_summary: {
         label: string;
         when: string;
         to: string;
