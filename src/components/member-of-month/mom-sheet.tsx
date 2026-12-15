@@ -12,7 +12,7 @@ import { ErrorState } from "@/components/shared/error-state";
 import { Skeleton } from "@/components/ui/skeleton";
 import { errorStateFromError } from "@/lib/api/error-state";
 import { getMomSectionHistory, type MomHistoryItem, type MomSectionRow } from "@/lib/api/member-of-month";
-import { SHOW_NOT_EVALUATED, momKindChip, notifyChip } from "@/lib/reports/delivery-model";
+import { momKindChip, notifyChip } from "@/lib/reports/delivery-model";
 import { formatInstantDay } from "@/lib/reports/format";
 import { monthInSentence, monthTitle } from "@/lib/reports/period";
 
@@ -125,8 +125,7 @@ export function MomSheet({
   const before = (history.data ?? []).filter(
     (item) =>
       item.year * 12 + item.month < year * 12 + month &&
-      item.kind !== "pending" &&
-      (SHOW_NOT_EVALUATED || item.kind !== "not_evaluated"),
+      item.kind !== "pending",
   );
   const kindChip = momKindChip(row.kind);
   const notice = row.kind === "none" ? null : notifyChip(row.notified);
