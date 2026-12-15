@@ -6509,26 +6509,6 @@
         "when": "Uma investidura é registrada",
         "to": "A pessoa investida e seus responsáveis"
       },
-      "investiture_submitted": {
-        "label": "Investidura enviada",
-        "when": "Uma solicitação de investidura é enviada",
-        "to": "Quem deve revisá-la"
-      },
-      "investiture_club_approved": {
-        "label": "Investidura aprovada pelo clube",
-        "when": "O clube aprova uma solicitação de investidura",
-        "to": "Quem segue na revisão"
-      },
-      "investiture_coordinator_approved": {
-        "label": "Investidura aprovada pela coordenação",
-        "when": "A coordenação aprova uma solicitação de investidura",
-        "to": "Quem segue na revisão"
-      },
-      "investiture_field_approved": {
-        "label": "Investidura aprovada pelo campo",
-        "when": "O campo aprova uma solicitação de investidura",
-        "to": "Quem a enviou"
-      },
       "investiture_rejected": {
         "label": "Investidura não autorizada",
         "when": "Uma pessoa ou o sistema rejeita uma investidura",
@@ -6547,21 +6527,6 @@
       "validation_honor_rejected": {
         "label": "Especialidade com ajustes",
         "when": "Uma especialidade enviada é devolvida para ajustes",
-        "to": "Quem a enviou"
-      },
-      "validation_class_submitted": {
-        "label": "Classe para validar",
-        "when": "Um membro envia uma classe para validação",
-        "to": "Quem a valida"
-      },
-      "validation_class_approved": {
-        "label": "Classe aprovada",
-        "when": "Uma classe enviada é aprovada",
-        "to": "Quem a enviou"
-      },
-      "validation_class_rejected": {
-        "label": "Classe com ajustes",
-        "when": "Uma classe enviada é devolvida para ajustes",
         "to": "Quem a enviou"
       },
       "requests_transfer_created": {

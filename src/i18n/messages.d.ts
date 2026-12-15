@@ -6539,26 +6539,6 @@ export interface IntlMessages {
         when: string;
         to: string;
       };
-      investiture_submitted: {
-        label: string;
-        when: string;
-        to: string;
-      };
-      investiture_club_approved: {
-        label: string;
-        when: string;
-        to: string;
-      };
-      investiture_coordinator_approved: {
-        label: string;
-        when: string;
-        to: string;
-      };
-      investiture_field_approved: {
-        label: string;
-        when: string;
-        to: string;
-      };
       investiture_rejected: {
         label: string;
         when: string;
@@ -6575,21 +6555,6 @@ export interface IntlMessages {
         to: string;
       };
       validation_honor_rejected: {
-        label: string;
-        when: string;
-        to: string;
-      };
-      validation_class_submitted: {
-        label: string;
-        when: string;
-        to: string;
-      };
-      validation_class_approved: {
-        label: string;
-        when: string;
-        to: string;
-      };
-      validation_class_rejected: {
         label: string;
         when: string;
         to: string;

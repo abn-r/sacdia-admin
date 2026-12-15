@@ -6509,26 +6509,6 @@
         "when": "Une investiture est enregistrée",
         "to": "La personne investie et ses tuteurs"
       },
-      "investiture_submitted": {
-        "label": "Investiture envoyée",
-        "when": "Une demande d'investiture est envoyée",
-        "to": "Ceux qui doivent l'examiner"
-      },
-      "investiture_club_approved": {
-        "label": "Investiture approuvée par le club",
-        "when": "Le club approuve une demande d'investiture",
-        "to": "Ceux qui suivent dans l'examen"
-      },
-      "investiture_coordinator_approved": {
-        "label": "Investiture approuvée par la coordination",
-        "when": "La coordination approuve une demande d'investiture",
-        "to": "Ceux qui suivent dans l'examen"
-      },
-      "investiture_field_approved": {
-        "label": "Investiture approuvée par le champ",
-        "when": "Le champ approuve une demande d'investiture",
-        "to": "Ceux qui l'ont envoyée"
-      },
       "investiture_rejected": {
         "label": "Investiture non autorisée",
         "when": "Une personne ou le système refuse une investiture",
@@ -6547,21 +6527,6 @@
       "validation_honor_rejected": {
         "label": "Spécialité à corriger",
         "when": "Une spécialité envoyée est renvoyée pour corrections",
-        "to": "Celui qui l'a envoyée"
-      },
-      "validation_class_submitted": {
-        "label": "Classe à valider",
-        "when": "Un membre envoie une classe à valider",
-        "to": "Ceux qui la valident"
-      },
-      "validation_class_approved": {
-        "label": "Classe approuvée",
-        "when": "Une classe envoyée est approuvée",
-        "to": "Celui qui l'a envoyée"
-      },
-      "validation_class_rejected": {
-        "label": "Classe à corriger",
-        "when": "Une classe envoyée est renvoyée pour corrections",
         "to": "Celui qui l'a envoyée"
       },
       "requests_transfer_created": {
