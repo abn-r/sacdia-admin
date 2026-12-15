@@ -6509,26 +6509,6 @@
         "when": "An investiture is recorded",
         "to": "The invested person and their guardians"
       },
-      "investiture_submitted": {
-        "label": "Investiture submitted",
-        "when": "An investiture request is submitted",
-        "to": "Those who must review it"
-      },
-      "investiture_club_approved": {
-        "label": "Investiture approved by the club",
-        "when": "The club approves an investiture request",
-        "to": "Those next in the review"
-      },
-      "investiture_coordinator_approved": {
-        "label": "Investiture approved by coordination",
-        "when": "Coordination approves an investiture request",
-        "to": "Those next in the review"
-      },
-      "investiture_field_approved": {
-        "label": "Investiture approved by the field",
-        "when": "The field approves an investiture request",
-        "to": "Those who submitted it"
-      },
       "investiture_rejected": {
         "label": "Investiture not authorized",
         "when": "A person or the system rejects an investiture",
@@ -6547,21 +6527,6 @@
       "validation_honor_rejected": {
         "label": "Honor needs changes",
         "when": "A submitted honor is sent back for changes",
-        "to": "Whoever submitted it"
-      },
-      "validation_class_submitted": {
-        "label": "Class to validate",
-        "when": "A member submits a class for validation",
-        "to": "Those who validate it"
-      },
-      "validation_class_approved": {
-        "label": "Class approved",
-        "when": "A submitted class is approved",
-        "to": "Whoever submitted it"
-      },
-      "validation_class_rejected": {
-        "label": "Class needs changes",
-        "when": "A submitted class is sent back for changes",
         "to": "Whoever submitted it"
       },
       "requests_transfer_created": {
