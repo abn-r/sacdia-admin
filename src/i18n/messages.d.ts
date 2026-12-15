@@ -4449,6 +4449,7 @@ export interface IntlMessages {
       preview: string;
       previewGap: string;
       submit: string;
+      generalTaken: string;
     };
     toast: {
       assigned: string;

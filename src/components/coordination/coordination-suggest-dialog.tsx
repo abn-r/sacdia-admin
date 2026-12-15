@@ -22,6 +22,7 @@ import {
   backfillCoordinatorAssignments,
   buildCoordinatorAssignmentPayload,
   createCoordinatorAssignment,
+  extractCoordinationConflictReason,
   type CoordinationFieldCoverage,
   type CoordinatorBackfillResult,
 } from "@/lib/api/coordination";
@@ -123,6 +124,14 @@ function SuggestBody({
       onClose();
       await onChanged();
     } catch (error) {
+      // Someone took the whole-field slot meanwhile: this dialog has no
+      // «Reemplazar», so close it and reload the field to show the holder.
+      if (extractCoordinationConflictReason(error) === "general_slot_taken") {
+        toast.error(t("suggest.generalTaken"));
+        onClose();
+        await onChanged();
+        return;
+      }
       setFailure(errorMessage(error));
     } finally {
       setSaving(false);

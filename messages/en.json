@@ -4419,7 +4419,8 @@
       "proposed": "Suggested",
       "preview": "Will see the <b>{total, plural, one {# section} other {# sections}}</b> of the field.",
       "previewGap": "Will see the <b>{total, plural, one {# section} other {# sections}}</b> of the field; {count, plural, one {# stops} other {# stop}} being without coordinator.",
-      "submit": "Assign"
+      "submit": "Assign",
+      "generalTaken": "Someone already coordinates the whole field. We refreshed the screen: they are on their row, with «Replace» under «…»."
     },
     "toast": {
       "assigned": "{name} coordinates {scope}",

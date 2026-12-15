@@ -4419,7 +4419,8 @@
       "proposed": "Suggérée",
       "preview": "Verra les <b>{total, plural, one {# section} other {# sections}}</b> du champ.",
       "previewGap": "Verra les <b>{total, plural, one {# section} other {# sections}}</b> du champ ; {count, plural, one {# cesse} other {# cessent}} d'être sans coordinateur.",
-      "submit": "Affecter"
+      "submit": "Affecter",
+      "generalTaken": "Quelqu’un coordonne déjà tout le champ. L’écran a été actualisé : cette personne est sur sa ligne, avec « Remplacer » dans « … »."
     },
     "toast": {
       "assigned": "{name} coordonne {scope}",
