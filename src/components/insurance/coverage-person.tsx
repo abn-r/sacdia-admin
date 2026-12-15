@@ -307,7 +307,7 @@ export function CoveragePersonSheet({
 
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent side="right" className="w-full data-[side=right]:sm:max-w-md">
+      <SheetContent side="right" className="data-[side=right]:w-full data-[side=right]:sm:max-w-md">
         {person && context ? (
           <>
             <SheetHeader className="gap-3 border-b">

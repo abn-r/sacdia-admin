@@ -55,7 +55,7 @@ interface HonorApprovalSheetProps {
 export function HonorApprovalSheet({ validation, onOpenChange, navigation, onResolved }: HonorApprovalSheetProps) {
   return (
     <Sheet open={validation !== null} onOpenChange={onOpenChange}>
-      <SheetContent className="w-full sm:max-w-lg">
+      <SheetContent className="data-[side=right]:w-full data-[side=right]:sm:max-w-lg">
         {validation && (
           <SheetBody
             key={String(validation.validation_id)}

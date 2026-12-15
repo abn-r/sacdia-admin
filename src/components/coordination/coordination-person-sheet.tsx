@@ -102,7 +102,7 @@ export function CoordinationPersonSheet({ userId, onClose }: { userId: string | 
 
   return (
     <Sheet open={Boolean(userId && user)} onOpenChange={(next) => (next ? undefined : onClose())}>
-      <SheetContent side="right" className="w-full gap-0 p-0 data-[side=right]:sm:max-w-lg">
+      <SheetContent side="right" className="gap-0 p-0 data-[side=right]:w-full data-[side=right]:sm:max-w-lg">
         <SheetHeader className="border-b p-5 pr-14">
           <SheetTitle className="font-semibold text-base tracking-tight">{user ? personName(user) : ""}</SheetTitle>
           {sub ? <SheetDescription>{sub}</SheetDescription> : null}

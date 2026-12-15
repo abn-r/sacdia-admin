@@ -60,7 +60,7 @@ export function InventoryItemSheet({
 
   return (
     <Sheet open={item !== null} onOpenChange={onOpenChange}>
-      <SheetContent className="w-full gap-0 data-[side=right]:sm:max-w-lg">
+      <SheetContent className="data-[side=right]:w-full gap-0 data-[side=right]:sm:max-w-lg">
         {item ? (
           <>
             <SheetHeader className="gap-1 border-b pr-14">
