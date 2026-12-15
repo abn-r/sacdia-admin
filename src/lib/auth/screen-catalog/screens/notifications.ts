@@ -1,27 +1,22 @@
 import {
   NOTIFICATIONS_BROADCAST,
-  NOTIFICATIONS_CLUB,
+  NOTIFICATIONS_READ_HISTORY,
   NOTIFICATIONS_SEND,
 } from "@/lib/auth/permissions";
 
 import type { ScreenDefinition } from "../types";
 import { capabilityAccess, viewOnlyScreen } from "./_helpers";
 
-const NOTIFICATION_SENDER_PERMISSIONS = [
-  NOTIFICATIONS_SEND,
-  NOTIFICATIONS_BROADCAST,
-  NOTIFICATIONS_CLUB,
-];
-
 export const notificationsScreens: ScreenDefinition[] = [
   {
     id: "notifications-hub",
     surfaces: ["admin"],
-    // Compose is a route of the notifications page.
+    // Compose is a sheet route of the notifications page.
     path: "/dashboard/notifications/new",
-    // Hub: POST /notifications/{send,broadcast,club} —
-    // notifications.controller.ts:118,136,155. Permission-only, no @GlobalRoles.
-    viewAny: { permissions: [...NOTIFICATION_SENDER_PERMISSIONS] },
+    // POST /admin/notifications/sends/user (`notifications:send`) and
+    // /sends/territory, /sends/all (`notifications:broadcast`); the class keeps
+    // @GlobalRoles(ADMIN, SUPER_ADMIN) (contract §2.2, §3.4).
+    viewAny: { permissions: [NOTIFICATIONS_SEND, NOTIFICATIONS_BROADCAST] },
     capabilities: [
       {
         id: "send_direct",
@@ -29,19 +24,20 @@ export const notificationsScreens: ScreenDefinition[] = [
         gate: { permissions: [NOTIFICATIONS_SEND] },
       },
       {
-        id: "broadcast",
+        id: "send_territory",
         kind: "button",
         gate: { permissions: [NOTIFICATIONS_BROADCAST] },
       },
       {
-        id: "send_club",
+        id: "broadcast",
         kind: "button",
-        gate: { permissions: [NOTIFICATIONS_CLUB] },
+        gate: { permissions: [NOTIFICATIONS_BROADCAST] },
       },
     ],
   },
+  // GET /admin/notifications/sends* and /auto/*: `notifications:read_history` (contract §3.3).
   viewOnlyScreen("notifications-history", {
-    permissions: [...NOTIFICATION_SENDER_PERMISSIONS],
+    permissions: [NOTIFICATIONS_READ_HISTORY],
   }),
   {
     // Platform configuration (`system.config.read`); PATCH settings share it.

@@ -2,7 +2,14 @@ import { describe, expect, it } from "vitest";
 
 import { buildUser } from "@/lib/auth/testing/auth-user-fixture";
 
-import { SCREEN_CATALOG, canCapability, canViewScreen } from "./index";
+import {
+  SCREEN_CATALOG,
+  canCapability,
+  canViewScreen,
+  getCapability,
+  getScreen,
+  resolveScreenPath,
+} from "./index";
 
 
 describe("finances", () => {
@@ -220,6 +227,20 @@ describe("resources", () => {
         "delete",
       ),
     ).toBe(true);
+  });
+
+  it("gates «Eliminados» and «Restaurar» on resources:delete, panel only", () => {
+    expect(canCapability(buildUser(["director-lf"], ["resources:read"]), "resources-list", "restore")).toBe(false);
+    expect(
+      canCapability(buildUser(["director-lf"], ["resources:read", "resources:delete"]), "resources-list", "restore"),
+    ).toBe(true);
+    const restore = getCapability("resources-list", "restore");
+    expect(restore?.surfaces).toEqual(["admin"]);
+  });
+
+  it("opens categories as a sheet of the resources page", () => {
+    const screen = getScreen("resources-categories");
+    expect(screen && resolveScreenPath(screen)).toBe("/dashboard/resources");
   });
 
   it("gates category verbs on resource_categories:*", () => {

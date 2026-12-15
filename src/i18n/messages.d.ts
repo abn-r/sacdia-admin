@@ -2610,108 +2610,6 @@ export interface IntlMessages {
       };
     };
     community: {
-      notifications: {
-        page: {
-          description: string;
-        };
-        tabs: {
-          label: string;
-          sent: string;
-          categories: string;
-        };
-        actions: {
-          new: string;
-        };
-        kpis: {
-          label: string;
-          activeDevices: string;
-          activeDevicesHint: string;
-          idleDevices: string;
-          windowHint: string;
-          sent: string;
-          delivered: string;
-          loadError: string;
-        };
-        history: {
-          colNotification: string;
-          colFor: string;
-          colDelivered: string;
-          deliveredOf: string;
-          noDevices: string;
-          loadError: string;
-          noResultsTitle: string;
-          noResultsDescription: string;
-          clearFilters: string;
-          filteredNote: string;
-          filters: {
-            searchLabel: string;
-            searchPlaceholder: string;
-            audienceLabel: string;
-            audienceAll: string;
-            audience: {
-              person: string;
-              club: string;
-              everyone: string;
-              role: string;
-            };
-            rangeLabel: string;
-            range: {
-              "7": string;
-              "30": string;
-              "90": string;
-              all: string;
-            };
-          };
-        };
-        compose: {
-          title: string;
-          description: string;
-          audienceLabel: string;
-          audience: {
-            person: string;
-            club: string;
-            everyone: string;
-          };
-          clubLabel: string;
-          everyoneWarning: string;
-          everyoneWarningNoCount: string;
-          previewHeading: string;
-          previewTitlePlaceholder: string;
-          previewBodyPlaceholder: string;
-          cancel: string;
-          submit: string;
-          submitEveryone: string;
-          validationFailed: string;
-          confirmEveryone: {
-            title: string;
-            description: string;
-            descriptionNoCount: string;
-            confirm: string;
-            confirmNoCount: string;
-          };
-        };
-        categories: {
-          colCategory: string;
-          colMobile: string;
-          colDefault: string;
-          colUserCanDisable: string;
-          loadErrorTitle: string;
-          loadErrorDescription: string;
-          readOnly: string;
-          hint: string;
-          names: {
-            activities: string;
-            achievements: string;
-            approvals: string;
-            invitations: string;
-            reminders: string;
-            investiture: string;
-            validation: string;
-            requests: string;
-            camporees: string;
-          };
-        };
-      };
     };
   };
   ops: {
@@ -2964,49 +2862,32 @@ export interface IntlMessages {
     };
     resources: {
       title: string;
-      description: string;
-      summary: string;
-      tabs: {
-        aria: string;
-        library: string;
-        categories: string;
+      context: {
+        all: string;
+        division: string;
+        union: string;
+        local_field: string;
+        open: string;
+        openPlace: string;
+        yourTerritory: string;
       };
       actions: {
+        categories: string;
         upload: string;
-        download: string;
-        openLink: string;
-        edit: string;
-        delete: string;
-        cancel: string;
       };
-      filters: {
-        search: string;
-        type: string;
-        typeAll: string;
-        scope: string;
-        scopeAll: string;
-        category: string;
-        categoryAll: string;
-        clubType: string;
-        clubTypeAll: string;
-        clear: string;
+      finding: {
+        published: string;
+        byTerritory: string;
+        canChange: string;
+        new30d: string;
+        trash: string;
       };
-      columns: {
-        resource: string;
-        type: string;
-        category: string;
-        scope: string;
-        clubType: string;
-        uploader: string;
-        date: string;
-      };
-      types: {
-        document: string;
-        audio: string;
-        image: string;
-        video_link: string;
-        text: string;
-        unknown: string;
+      readOnly: {
+        roleReads: string;
+        system: string;
+        otherTerritory: string;
+        restoreOther: string;
+        noDelete: string;
       };
       levels: {
         system: string;
@@ -3014,102 +2895,247 @@ export interface IntlMessages {
         union: string;
         local_field: string;
       };
-      scope: {
-        divisionId: string;
-        unionId: string;
-        localFieldId: string;
+      levelsLower: {
+        division: string;
+        union: string;
+        local_field: string;
       };
-      empty: {
-        title: string;
+      types: {
+        document: string;
+        audio: string;
+        image: string;
+        video_link: string;
+        text: string;
+      };
+      typesPlural: {
+        all: string;
+        document: string;
+        audio: string;
+        image: string;
+        video_link: string;
+        text: string;
+      };
+      toolbar: {
+        search: string;
+        searchPlaceholder: string;
+        type: string;
+        category: string;
+        categoryAll: string;
+        scope: string;
+        clubType: string;
+        any: string;
+        sort: string;
+        sortRecent: string;
+        sortName: string;
+        sortSize: string;
+      };
+      list: {
+        view: string;
+        viewPublished: string;
+        viewDeleted: string;
+        library: string;
+        libraryOf: string;
+        keysHint: string;
+        colResource: string;
+        colScope: string;
+        colClubType: string;
+        colUploaded: string;
+        allClubs: string;
+        noCategory: string;
+        wholeSystem: string;
+        textInApp: string;
+        deletedBy: string;
+        deletedUnknown: string;
+        restore: string;
+        restoreLabel: string;
+        restored: string;
+        restoreFailed: string;
+        more: string;
+        remaining: string;
+        moreError: string;
+        refreshError: string;
+        errorTitle: string;
+        emptyTitle: string;
+        emptyCreator: string;
+        emptyReader: string;
+        emptyFilteredTitle: string;
+        emptyFilteredText: string;
+        emptyTrashTitle: string;
+        emptyTrashText: string;
+        emptyTrashFilteredTitle: string;
+        emptyTrashFilteredText: string;
+        clearFilters: string;
+      };
+      sheet: {
+        loadingTitle: string;
+        error: string;
+        retry: string;
+        goneTitle: string;
+        goneText: string;
+        file: string;
+        link: string;
+        content: string;
+        noFile: string;
+        textInApp: string;
+        textChars: string;
+        download: string;
+        openLink: string;
+        copyText: string;
+        copied: string;
+        copyFailed: string;
+        downloadFailed: string;
+        replace: string;
+        replaceDrop: string;
+        replaceHint: string;
+        replaceNote: string;
+        replaceNoteNoFile: string;
+        replaced: string;
+        replaceFailed: string;
+        data: string;
+        editData: string;
+        editing: string;
         description: string;
-        noResultsTitle: string;
-        noResultsDescription: string;
+        noDescription: string;
+        category: string;
+        clubType: string;
+        type: string;
+        scope: string;
+        level: string;
+        territory: string;
+        seenBy: string;
+        seenByBefore: string;
+        clubs: string;
+        peopleInApp: string;
+        member: string;
+        memberMeta: string;
+        memberAria: string;
+        memberSearch: string;
+        memberLine: string;
+        memberLineSystem: string;
+        memberDeleted: string;
+        record: string;
+        uploadedBy: string;
+        date: string;
+        modified: string;
+        noChanges: string;
+        unknownPerson: string;
+        deletedTitle: string;
+        deletedText: string;
+        deletedTextUnknown: string;
+        save: string;
+        saved: string;
+        saveFailed: string;
+        cancel: string;
+        restore: string;
+        delete: string;
+      };
+      edit: {
+        title: string;
+        titleRequired: string;
+        description: string;
+        optional: string;
+        url: string;
+        urlInvalid: string;
+        text: string;
+        textRequired: string;
+        category: string;
+        noCategory: string;
+        clubType: string;
+        allClubs: string;
+        fixedNote: string;
+      };
+      file: {
+        choose: string;
+        remove: string;
+        errors: {
+          extension: string;
+          extensionNone: string;
+          size: string;
+          type: string;
+        };
+        typeWord: {
+          document: string;
+          audio: string;
+          image: string;
+        };
+        exts: {
+          document: string;
+          audio: string;
+          image: string;
+        };
       };
       delete: {
         title: string;
         description: string;
-        success: string;
-      };
-      edit: {
-        title: string;
-        description: string;
-        typeFixed: string;
-        replaceFile: string;
-        replaceFileHint: string;
-        save: string;
-        success: string;
-        failedTitle: string;
-        titleRequired: string;
-      };
-      categories: {
-        created: string;
-        updated: string;
-        deleted: string;
-        saveFailed: string;
-        nameRequired: string;
+        action: string;
+        done: string;
       };
       upload: {
         title: string;
         description: string;
-        steps: {
-          file: string;
-          data: string;
-          scope: string;
-        };
-        type: string;
-        dropzone: {
-          title: string;
-          change: string;
-          hint: {
-            document: string;
-            audio: string;
-            image: string;
-          };
-        };
-        fileTooLarge: string;
-        videoUrl: string;
-        videoUrlHint: string;
-        content: string;
-        fields: {
-          title: string;
-          titlePlaceholder: string;
-          description: string;
-          category: string;
-          noCategory: string;
-          clubType: string;
-          allClubs: string;
-        };
-        categoriesFailed: string;
+        what: string;
+        kindFile: string;
+        kindLink: string;
+        kindText: string;
+        drop: string;
+        acceptHint: string;
+        fileRequired: string;
+        url: string;
+        urlPlaceholder: string;
+        urlHint: string;
+        scope: string;
         level: string;
-        levelHint: string;
-        levelHintAll: string;
-        levelHintNone: string;
-        territoryLocked: string;
-        selectUnion: string;
-        selectLocalField: string;
-        territoryId: {
-          division: string;
-          union: string;
-          local_field: string;
-        };
-        summary: {
-          label: string;
-          systemAll: string;
-          systemType: string;
-          territoryAll: string;
-          territoryType: string;
-          pending: string;
-          noLevels: string;
-        };
-        publish: string;
-        success: string;
-        failedTitle: string;
-        errors: {
-          fileRequired: string;
-          levelNotAllowed: string;
-          territoryRequired: string;
-          unknown: string;
-        };
+        territory: string;
+        targetsError: string;
+        noTargets: string;
+        categoriesFailed: string;
+        cancel: string;
+        submit: string;
+        submitting: string;
+        done: string;
+        failed: string;
+      };
+      categories: {
+        title: string;
+        description: string;
+        summary: string;
+        new: string;
+        name: string;
+        nameRequired: string;
+        descriptionLabel: string;
+        optional: string;
+        cancel: string;
+        save: string;
+        create: string;
+        resources: string;
+        noResources: string;
+        inactive: string;
+        edit: string;
+        deactivate: string;
+        activate: string;
+        delete: string;
+        created: string;
+        saved: string;
+        deactivated: string;
+        activated: string;
+        deleted: string;
+        failed: string;
+        deactivateTitle: string;
+        deactivateText: string;
+        deactivateAction: string;
+        inUseTitle: string;
+        inUseText: string;
+        inUseAction: string;
+        deleteTitle: string;
+        deleteText: string;
+        deleteAction: string;
+        readOnlyUploader: string;
+        readOnlyReader: string;
+        noDelete: string;
+        emptyTitle: string;
+        emptyText: string;
+        error: string;
+        retry: string;
       };
     };
   };
@@ -6239,87 +6265,515 @@ export interface IntlMessages {
     };
   };
   notifications: {
-    errors: {
-      send_failed: string;
-      broadcast_failed: string;
-      club_send_failed: string;
-    };
-    validation: {
-      user_id_required: string;
-      title_required: string;
-      body_required: string;
-      instance_type_required: string;
-      instance_type_invalid: string;
-      instance_id_required: string;
-      instance_id_invalid: string;
-    };
-    success: {
-      sent: string;
-      broadcast_sent: string;
-      club_sent: string;
-    };
-    forms: {
-      direct_title: string;
-      direct_description: string;
-      broadcast_title: string;
-      broadcast_description: string;
-      broadcast_warning: string;
-      club_title: string;
-      club_description: string;
-      label_instance_target: string;
-      placeholder_instance_target: string;
-      no_club_targets: string;
-      club_targets_load_error: string;
-      label_user_id: string;
-      placeholder_user_id: string;
-      label_title: string;
-      placeholder_title_notification: string;
-      placeholder_title_broadcast: string;
-      label_body: string;
-      placeholder_body: string;
-      label_instance_type: string;
-      placeholder_instance_type: string;
-      option_adventurers: string;
-      option_pathfinders: string;
-      option_master_guilds: string;
-      label_instance_id: string;
-      placeholder_instance_id: string;
-      submit_send: string;
-      submit_broadcast: string;
-      submit_club: string;
-    };
-    history: {
-      col_title: string;
-      col_type: string;
-      col_target: string;
-      col_sent: string;
-      col_failed: string;
-      col_sent_by: string;
-      col_date: string;
-      empty_title: string;
-      empty_description: string;
-      error_load: string;
-      type_broadcast: string;
-      type_user: string;
-      type_club: string;
-      type_section_role: string;
-      type_global_role: string;
-      target_all: string;
-      target_user: string;
-      target_user_unknown: string;
-      target_club_section: string;
-      target_section_role: string;
-      target_global_role: string;
-      sender_system: string;
-    };
     page: {
       title: string;
       description: string;
+      new: string;
+      tabSent: string;
+      tabNotices: string;
+      tabsLabel: string;
+      system: string;
+      yourTerritory: string;
+      contextSent: string;
+      contextSentSystem: string;
+      contextNotices: string;
+      contextNoticesSystem: string;
     };
-    pageHistory: {
+    common: {
+      queued: string;
+      readOf: string;
+      people: string;
+      retry: string;
+      notFoundTitle: string;
+      notFoundText: string;
+    };
+    dest: {
+      kind: {
+        user: string;
+        territory_role: string;
+        all: string;
+        club_section: string;
+      };
+      audience: {
+        membership: string;
+        board: string;
+        counselors: string;
+        parents: string;
+      };
+      audienceShort: {
+        membership: string;
+        board: string;
+        counselors: string;
+        parents: string;
+      };
+      audienceHint: {
+        membership: string;
+        board: string;
+        counselors: string;
+        parents: string;
+      };
+      system: string;
+      allSystem: string;
+      allIn: string;
+      audienceOfType: string;
+      territoryShort: string;
+      clubSectionWho: string;
+    };
+    summary: {
+      title: string;
+      meta: string;
+      lead: string;
+      noneLead: string;
+      empty: string;
+      error: string;
+      barLabel: string;
+      read: string;
+      unread: string;
+      queued: string;
+      asideTitle: string;
+      asideValue: string;
+      finding: string;
+    };
+    toolbar: {
+      search: string;
+      searchPlaceholder: string;
+      origin: string;
+      originManual: string;
+      originAll: string;
+      originAuto: string;
+      dest: string;
+      destAny: string;
+      destUser: string;
+      destTerritory: string;
+      destAll: string;
+      destClubSection: string;
+      date: string;
+      days7: string;
+      days30: string;
+      days90: string;
+      days0: string;
+    };
+    list: {
+      titleManual: string;
+      titleAll: string;
+      titleAuto: string;
+      keysHint: string;
+      colNotification: string;
+      colSentBy: string;
+      colPeople: string;
+      colRead: string;
+      today: string;
+      yesterday: string;
+      dayCount: string;
+      autoGroup: string;
+      autoCount: string;
+      autoSends: string;
+      namesMore: string;
+      system: string;
+      automatic: string;
+      unknownSender: string;
+      more: string;
+      remaining: string;
+      moreError: string;
+      refreshError: string;
+      errorTitle: string;
+      emptyTitle: string;
+      emptySender: string;
+      emptyReader: string;
+      emptyFilteredTitle: string;
+      emptyFilteredText: string;
+      clearFilters: string;
+      newAction: string;
+    };
+    send: {
+      loadingTitle: string;
+      subtitle: string;
+      error: string;
+      facts: {
+        people: string;
+        read: string;
+        readSub: string;
+        unread: string;
+        withApp: string;
+        inboxOnlySub: string;
+        inboxOnly: string;
+        status: string;
+        queued: string;
+        queuedSub: string;
+      };
+      queuedNote: string;
+      message: string;
+      fullMessage: string;
+      who: string;
+      rows: {
+        to: string;
+        whom: string;
+        territory: string;
+        section: string;
+        sentBy: string;
+      };
+      unknownSender: string;
+      byTerritory: string;
+      byTerritoryMeta: string;
+      readsLabel: string;
+      unattributed: string;
+      others: string;
+      duplicate: string;
+    };
+    recipients: {
+      title: string;
+      count: string;
+      search: string;
+      searchPlaceholder: string;
+      filter: string;
+      all: string;
+      read: string;
+      unread: string;
+      readAt: string;
+      notRead: string;
+      queued: string;
+      noClub: string;
+      emptyTitle: string;
+      emptyText: string;
+      clear: string;
+      error: string;
+      range: string;
+      page: string;
+      prev: string;
+      next: string;
+    };
+    auto: {
+      loadingTitle: string;
+      subtitle: string;
+      error: string;
+      facts: {
+        people: string;
+        peopleSystem: string;
+        peopleIn: string;
+        read: string;
+        unread: string;
+      };
+      what: string;
+      rows: {
+        notice: string;
+        when: string;
+        whom: string;
+        category: string;
+        mandatory: string;
+      };
+      mandatoryYes: string;
+      preview: string;
+      byTerritory: string;
+      byTerritoryEmpty: string;
+      readOf: string;
+      unattributed: string;
+      others: string;
+      note: string;
+      configure: string;
+    };
+    preview: {
+      inbox: string;
+      label: string;
+      titlePlaceholder: string;
+      bodyPlaceholder: string;
+      badge: {
+        personal: string;
+        announcement: string;
+        club: string;
+        field: string;
+        agenda: string;
+        achievement: string;
+        review: string;
+        date: string;
+        system: string;
+      };
+    };
+    sources: {
+      activities_created: {
+        label: string;
+        when: string;
+        to: string;
+      };
+      activities_reminder: {
+        label: string;
+        when: string;
+        to: string;
+      };
+      achievements_unlock: {
+        label: string;
+        when: string;
+        to: string;
+      };
+      master_honors_awarded: {
+        label: string;
+        when: string;
+        to: string;
+      };
+      units_member_of_month: {
+        label: string;
+        when: string;
+        to: string;
+      };
+      investiture_invested: {
+        label: string;
+        when: string;
+        to: string;
+      };
+      validation_honor_approved: {
+        label: string;
+        when: string;
+        to: string;
+      };
+      requests_transfer_created: {
+        label: string;
+        when: string;
+        to: string;
+      };
+      membership_requests_new_request: {
+        label: string;
+        when: string;
+        to: string;
+      };
+      club_enrollments_reviewed: {
+        label: string;
+        when: string;
+        to: string;
+      };
+      monthly_reports_reminder: {
+        label: string;
+        when: string;
+        to: string;
+      };
+      finances_reminder: {
+        label: string;
+        when: string;
+        to: string;
+      };
+      camporees_late_payment: {
+        label: string;
+        when: string;
+        to: string;
+      };
+      camporees_late_enrollment: {
+        label: string;
+        when: string;
+        to: string;
+      };
+      system_alert_cron_failure: {
+        label: string;
+        when: string;
+        to: string;
+      };
+    };
+    categories: {
+      activities: {
+        name: string;
+        description: string;
+      };
+      achievements: {
+        name: string;
+        description: string;
+      };
+      approvals: {
+        name: string;
+        description: string;
+      };
+      invitations: {
+        name: string;
+        description: string;
+      };
+      reminders: {
+        name: string;
+        description: string;
+      };
+      investiture: {
+        name: string;
+        description: string;
+      };
+      validation: {
+        name: string;
+        description: string;
+      };
+      requests: {
+        name: string;
+        description: string;
+      };
+      camporees: {
+        name: string;
+        description: string;
+      };
+    };
+    notices: {
+      findingOn: string;
+      findingOnText: string;
+      findingLegacy: string;
+      seeSent: string;
+      note: string;
+      listTitle: string;
+      keysHint: string;
+      colCategory: string;
+      colReach: string;
+      colLastChange: string;
+      colApp: string;
+      legacyGroup: string;
+      legacyHint: string;
+      legacyNoApp: string;
+      legacyArrives: string;
+      reserved: string;
+      moreSources: string;
+      unknownActor: string;
+      noChanges: string;
+      switchLabel: string;
+      appOn: string;
+      appOff: string;
+      readOnly: string;
+      errorTitle: string;
+      emptyTitle: string;
+      emptyText: string;
+      errors: {
+        save: string;
+      };
+      sheet: {
+        missingTitle: string;
+        facts: {
+          reach: string;
+          reachSub: string;
+          reachOff: string;
+          sent30: string;
+          sent30Sub: string;
+          read: string;
+        };
+        switches: string;
+        switchesMeta: string;
+        app: string;
+        appOnText: string;
+        appOffText: string;
+        default: string;
+        defaultOnText: string;
+        defaultOffText: string;
+        readOnly: string;
+        sources: string;
+        sourcesMeta: string;
+        sourcesEmpty: string;
+        legacyTitle: string;
+        legacyText: string;
+        legacySources: string;
+        legacyNow: string;
+        history: string;
+        historyMeta: string;
+        historyEmpty: string;
+        historyError: string;
+        change: {
+          appOn: string;
+          appOff: string;
+          defaultOn: string;
+          defaultOff: string;
+        };
+        changeBy: string;
+        unknownActor: string;
+        affected: string;
+      };
+      confirm: {
+        appOffTitle: string;
+        appOffText: string;
+        appOffConsequence: string;
+        appOffConfirm: string;
+        appOnTitle: string;
+        appOnText: string;
+        appOnConsequence: string;
+        appOnConfirm: string;
+        defaultOnTitle: string;
+        defaultOnText: string;
+        defaultOnConfirm: string;
+        defaultOffTitle: string;
+        defaultOffText: string;
+        defaultOffConfirm: string;
+        defaultConsequence: string;
+        impactLoading: string;
+        impactError: string;
+        audit: string;
+        done: {
+          appOn: string;
+          appOff: string;
+          defaultOn: string;
+          defaultOff: string;
+        };
+      };
+    };
+    compose: {
       title: string;
       description: string;
-      loadingFallback: string;
+      to: string;
+      kindHint: {
+        user: string;
+        territory_role: string;
+        all: string;
+      };
+      person: {
+        label: string;
+        placeholder: string;
+        hint: string;
+        results: string;
+        loading: string;
+        empty: string;
+        error: string;
+        hasApp: string;
+        noApp: string;
+        change: string;
+      };
+      territory: string;
+      territoryLevel: {
+        system: string;
+        division: string;
+        union: string;
+        local_field: string;
+        club: string;
+      };
+      territoryPick: string;
+      territoryAll: string;
+      territoryError: string;
+      territoryUnavailable: string;
+      section: string;
+      sectionAll: string;
+      audience: string;
+      allSystem: string;
+      allIn: string;
+      reach: string;
+      reachError: string;
+      titleLabel: string;
+      titlePlaceholder: string;
+      bodyLabel: string;
+      bodyPlaceholder: string;
+      bodyHint: string;
+      preview: string;
+      previewClamp: string;
+      now: string;
+      footerReach: string;
+      cancel: string;
+      send: string;
+      sentToast: string;
+      queuedToast: string;
+      confirm: {
+        title: string;
+        description: string;
+        action: string;
+        to: string;
+      };
+      errors: {
+        person: string;
+        territory: string;
+        title: string;
+        body: string;
+        invalid: string;
+        failed: string;
+        NOTIF_AUDIENCE_EMPTY: string;
+        NOTIF_TARGET_OUT_OF_SCOPE: string;
+        NOTIF_TARGET_NOT_FOUND: string;
+        NOTIF_RECIPIENT_INACTIVE: string;
+        NOTIF_BROADCAST_QUEUE_UNAVAILABLE: string;
+        NOTIF_SEND_FORBIDDEN: string;
+        ADMIN_USER_SCOPE_MISSING: string;
+      };
     };
   };
   units: {
@@ -7185,21 +7639,6 @@ export interface IntlMessages {
       removeDialogDescription: string;
       removeCancel: string;
       removeConfirm: string;
-    };
-  };
-  resource_categories: {
-    errors: {
-      no_permission_create: string;
-      no_permission_update: string;
-      no_permission_delete: string;
-      create_failed: string;
-      update_failed: string;
-      delete_failed: string;
-    };
-    validation: {
-      name_required: string;
-      category_not_identified_update: string;
-      category_not_identified_delete: string;
     };
   };
   achievements: {
@@ -8568,92 +9007,6 @@ export interface IntlMessages {
       supplies: {
         title: string;
       };
-    };
-  };
-  resources: {
-    errors: {
-      create_permission_denied: string;
-      update_permission_denied: string;
-      delete_permission_denied: string;
-      create_failed: string;
-      update_failed: string;
-      delete_failed: string;
-      update_not_found: string;
-      delete_not_found: string;
-      scope_denied: string;
-    };
-    validation: {
-      title_required: string;
-      resource_type_required: string;
-      video_url_required: string;
-      content_required: string;
-    };
-    toasts: {
-      download_link_failed: string;
-    };
-    categoriesCrud: {
-      pageTitle: string;
-      pageDescription: string;
-      createCategory: string;
-      filtersTitle: string;
-      filtersSubtitle: string;
-      filterName: string;
-      filterNamePlaceholder: string;
-      filterStatus: string;
-      statusAll: string;
-      statusActive: string;
-      statusInactive: string;
-      noResults: string;
-      noResultsDesc: string;
-      emptyTitle: string;
-      emptyDesc: string;
-      colName: string;
-      colDescription: string;
-      colStatus: string;
-      colActions: string;
-      fieldName: string;
-      fieldNamePlaceholder: string;
-      fieldDescription: string;
-      fieldDescriptionPlaceholder: string;
-      fieldActive: string;
-      createDialogTitle: string;
-      createDialogDesc: string;
-      editDialogTitle: string;
-      deleteDialogTitle: string;
-      deleteDialogDesc: string;
-      edit: string;
-      delete: string;
-      cancel: string;
-      createSubmit: string;
-      saveChanges: string;
-      noPermissions: string;
-    };
-    pages: {
-      list: {
-        forbiddenDetail: string;
-      };
-      categories: {
-        forbiddenDetail: string;
-      };
-    };
-    placeholders: {
-      title: string;
-      description: string;
-      selectType: string;
-      selectCategory: string;
-      selectClubType: string;
-      selectScope: string;
-      selectUnion: string;
-      unionId: string;
-      selectLocalField: string;
-      localFieldId: string;
-      videoUrl: string;
-      content: string;
-      searchTitle: string;
-      filterType: string;
-      filterStatus: string;
-      filterScope: string;
-      filterClubType: string;
     };
   };
   evidence_review: {
@@ -13418,90 +13771,6 @@ export interface IntlMessages {
       empty: string;
       loadError: string;
       clearSelection: string;
-    };
-  };
-  configuration: {
-    notifications: {
-      title: string;
-      description: string;
-      breadcrumbConfiguration: string;
-      statsLoadError: string;
-      sendPermissionHint: string;
-      unified: {
-        title: string;
-        description: string;
-      };
-      compose: {
-        title: string;
-        newButton: string;
-        typeLabel: string;
-        sectionRecipient: string;
-        sectionContent: string;
-        submitHint: string;
-        submitting: string;
-        submittingHint: string;
-        validationFailed: string;
-        tabsShort: {
-          direct: string;
-          broadcast: string;
-          club: string;
-        };
-      };
-      stats: {
-        activeTokens: string;
-        inactiveTokens: string;
-        sent30d: string;
-        successRate30d: string;
-      };
-      sections: {
-        management: {
-          title: string;
-          description: string;
-        };
-        send: {
-          title: string;
-          description: string;
-        };
-        history: {
-          title: string;
-          description: string;
-        };
-        categories: {
-          title: string;
-          description: string;
-        };
-      };
-      categories: {
-        intro: string;
-        colCategory: string;
-        colMobile: string;
-        colDefault: string;
-        colMobileApp: string;
-        colDescription: string;
-        yes: string;
-        no: string;
-        enabled: string;
-        disabled: string;
-        defaultEnabled: string;
-        saveSuccess: string;
-        saveError: string;
-        loadError: string;
-        mobileToggleAria: string;
-        defaultToggleAria: string;
-        mobileToggleHelp: string;
-        adminBypassNote: string;
-        items: {
-          activities: string;
-          achievements: string;
-          approvals: string;
-          invitations: string;
-          reminders: string;
-          investiture: string;
-          validation: string;
-          requests: string;
-          camporees: string;
-        };
-      };
     };
   };
   certification_reviews: {

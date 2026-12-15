@@ -7,138 +7,159 @@ import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { PageAccessForbidden } from "@/components/shared/page-access-forbidden";
 import { PageHeader } from "@/components/shared/page-header";
+import { TerritoryUnconfigured } from "@/components/shared/territory-unconfigured";
 import { UrlTabs } from "@/components/shared/url-tabs";
-import { NotificationCategoriesTable } from "@/components/notifications/notification-categories-table";
-import { NotificationHistoryFilters } from "@/components/notifications/notification-history-filters";
-import { NotificationHistoryTable } from "@/components/notifications/notification-history-table";
-import { NotificationStatsCards } from "@/components/notifications/notification-stats-cards";
-import { getNotificationCategorySettings } from "@/lib/api/notifications";
-import { errorStateFromError } from "@/lib/api/error-state";
-import { canCapability, canViewScreen } from "@/lib/auth/screen-catalog";
-import { requireAdminUser } from "@/lib/auth/session";
-import { canComposeAny, resolveComposePermissions } from "@/lib/notifications/compose-data";
+import { NoticesView } from "@/components/notifications/notices-view";
+import { SendsSummary } from "@/components/notifications/sends-summary";
+import { SendsView } from "@/components/notifications/sends-view";
+import { getApiErrorCode } from "@/lib/api/action-error";
+import { errorStateFromError, type ErrorStateFromError } from "@/lib/api/error-state";
 import {
-  parseHistoryFilters,
-  parseNotificationTab,
-  type NotificationTab,
-} from "@/lib/notifications/history-view";
-import type { NotificationCategorySetting } from "@/lib/notifications/categories";
+  getNotificationCategories,
+  getNotificationSends,
+  getNotificationSendsSummary,
+  type NotificationCategoryRow,
+  type NotificationSendsResponse,
+  type NotificationSendsSummary,
+} from "@/lib/api/notifications";
+import { requireAdminUser } from "@/lib/auth/session";
+import { canComposeAny } from "@/lib/notifications/compose";
+import { dayKeyOf } from "@/lib/notifications/display";
+import { actorName, notificationsAccess, viewerPlace } from "@/lib/notifications/page-data";
+import { parseNotificationTab, parseSendsFilters, toSendsQuery } from "@/lib/notifications/sends-view";
 
 type SearchParams = Promise<Record<string, string | string[] | undefined>>;
 
-function readPositiveInt(value: string | string[] | undefined, fallback: number): number {
-  const raw = typeof value === "string" ? value : Array.isArray(value) ? value[0] : undefined;
-  const parsed = Number(raw);
-  return Number.isFinite(parsed) && parsed >= 1 ? Math.floor(parsed) : fallback;
-}
+const SCOPE_MISSING = "ADMIN_USER_SCOPE_MISSING";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("notifications.page");
   return { title: t("title") };
 }
 
+/**
+ * Notificaciones (contract §5.3): «Envíos» (manual sends and the day's
+ * automatic notices) and «Avisos automáticos» (category switches). Both tabs
+ * are server-rendered; sheets and filters live in the URL.
+ */
 export default async function NotificationsPage({ searchParams }: { searchParams: SearchParams }) {
   const user = await requireAdminUser();
   const t = await getTranslations("notifications.page");
-  const tc = await getTranslations("people.community.notifications");
+  const access = notificationsAccess(user);
 
-  const canSent = canViewScreen(user, "notifications-history");
-  const canCategories = canViewScreen(user, "notifications-categories");
-
-  if (!canSent && !canCategories) {
+  if (!access.sent && !access.notices) {
     return <PageAccessForbidden title={t("title")} />;
   }
 
   const raw = await searchParams;
   const requested = parseNotificationTab(typeof raw.tab === "string" ? raw.tab : undefined);
-  const tab: NotificationTab =
-    requested === "categories" && canCategories ? "categories" : canSent ? "sent" : "categories";
-  const defaultTab: NotificationTab = canSent ? "sent" : "categories";
+  const tab = requested === "notices" && access.notices ? "notices" : access.sent ? "sent" : "notices";
+  const canCompose = canComposeAny(access.compose);
+  const place = viewerPlace(user);
 
   const tabs = [
-    ...(canSent ? [{ value: "sent", label: tc("tabs.sent") }] : []),
-    ...(canCategories ? [{ value: "categories", label: tc("tabs.categories") }] : []),
+    ...(access.sent ? [{ value: "sent", label: t("tabSent"), href: "/dashboard/notifications" }] : []),
+    ...(access.notices
+      ? [{ value: "notices", label: t("tabNotices"), href: "/dashboard/notifications?tab=notices" }]
+      : []),
   ];
 
-  const canCompose = canComposeAny(resolveComposePermissions(user));
+  const header = (context: string | null) => (
+    <PageHeader
+      title={t("title")}
+      description={context ?? t("description")}
+      actions={
+        canCompose ? (
+          <Button asChild>
+            <Link href="/dashboard/notifications/new">
+              <Plus aria-hidden />
+              {t("new")}
+            </Link>
+          </Button>
+        ) : undefined
+      }
+    />
+  );
+
+  const tabBar =
+    tabs.length > 1 ? (
+      <Suspense fallback={<Skeleton className="h-9 w-64" />}>
+        <UrlTabs tabs={tabs} value={tab} defaultValue="sent" ariaLabel={t("tabsLabel")} />
+      </Suspense>
+    ) : null;
+
+  if (tab === "notices") {
+    let categories: NotificationCategoryRow[] | null = null;
+    let failure: ErrorStateFromError | null = null;
+    try {
+      categories = await getNotificationCategories();
+    } catch (error) {
+      if (getApiErrorCode(error) === SCOPE_MISSING) return <Unconfigured title={t("title")} />;
+      failure = errorStateFromError(error);
+    }
+    const context = place.isSystem
+      ? t("contextNoticesSystem")
+      : t("contextNotices", { place: place.name ?? t("yourTerritory") });
+    return (
+      <div className="space-y-6">
+        {header(context)}
+        {tabBar}
+        <NoticesView
+          categories={categories}
+          failure={failure}
+          canEdit={access.editNotices}
+          actorName={actorName(user)}
+        />
+      </div>
+    );
+  }
+
+  const filters = parseSendsFilters(raw);
+  let sends: NotificationSendsResponse | null = null;
+  let summary: NotificationSendsSummary | null = null;
+  let failure: ErrorStateFromError | null = null;
+  const [sendsResult, summaryResult] = await Promise.allSettled([
+    getNotificationSends(toSendsQuery(filters)),
+    getNotificationSendsSummary(30),
+  ]);
+  if (sendsResult.status === "fulfilled") sends = sendsResult.value;
+  else {
+    if (getApiErrorCode(sendsResult.reason) === SCOPE_MISSING) return <Unconfigured title={t("title")} />;
+    failure = errorStateFromError(sendsResult.reason);
+  }
+  if (summaryResult.status === "fulfilled") summary = summaryResult.value;
+
+  const viewer = sends?.viewer ?? null;
+  const isSystem = viewer ? viewer.tier === "all" : place.isSystem;
+  const placeName = isSystem
+    ? t("system")
+    : (viewer?.territory.name ?? place.name ?? t("yourTerritory"));
+  const context = isSystem ? t("contextSentSystem") : t("contextSent", { place: placeName });
 
   return (
     <div className="space-y-6">
-      <PageHeader
-        title={t("title")}
-        description={tc("page.description")}
-        actions={
-          tab === "sent" && canCompose ? (
-            <Button asChild>
-              <Link href="/dashboard/notifications/new">
-                <Plus className="size-4" />
-                {tc("actions.new")}
-              </Link>
-            </Button>
-          ) : undefined
-        }
+      {header(context)}
+      {tabBar}
+      <SendsSummary summary={summary} place={placeName} />
+      <SendsView
+        initial={sends}
+        initialError={failure}
+        initialFilters={filters}
+        today={dayKeyOf(new Date())}
+        place={placeName}
+        isSystem={isSystem}
+        canCompose={canCompose}
+        canConfigureNotices={access.notices}
       />
-
-      {tabs.length > 1 ? (
-        <Suspense fallback={<Skeleton className="h-9 w-64" />}>
-          <UrlTabs tabs={tabs} defaultValue={defaultTab} ariaLabel={tc("tabs.label")} />
-        </Suspense>
-      ) : null}
-
-      {tab === "sent" ? (
-        <SentTab raw={raw} />
-      ) : (
-        <CategoriesTab canEdit={canCapability(user, "notifications-categories", "update")} />
-      )}
     </div>
   );
 }
 
-function SentTab({ raw }: { raw: Record<string, string | string[] | undefined> }) {
-  const page = readPositiveInt(raw.page, 1);
-  const limit = Math.min(readPositiveInt(raw.limit, 20), 100);
-  const filters = parseHistoryFilters(raw);
-
+async function Unconfigured({ title }: { title: string }) {
   return (
-    <div className="space-y-4">
-      <Suspense fallback={<Skeleton className="h-24 rounded-xl" />}>
-        <NotificationStatsCards />
-      </Suspense>
-      <Suspense fallback={<Skeleton className="h-9" />}>
-        <NotificationHistoryFilters />
-      </Suspense>
-      <Suspense
-        key={`${page}-${limit}-${filters.q}-${filters.audience}-${filters.range}`}
-        fallback={<Skeleton className="h-64 rounded-xl" />}
-      >
-        <NotificationHistoryTable page={page} limit={limit} filters={filters} />
-      </Suspense>
-    </div>
-  );
-}
-
-async function CategoriesTab({ canEdit }: { canEdit: boolean }) {
-  const t = await getTranslations("people.community.notifications.categories");
-
-  let categories: NotificationCategorySetting[] | null = null;
-  let failure: ReturnType<typeof errorStateFromError> | null = null;
-  try {
-    const result = await getNotificationCategorySettings();
-    if (Array.isArray(result)) categories = result;
-    else failure = { kind: "error", detail: { at: new Date() } };
-  } catch (error) {
-    failure = errorStateFromError(error);
-  }
-
-  return (
-    <div className="space-y-3">
-      <NotificationCategoriesTable categories={categories} failure={failure} canEdit={canEdit} />
-      {categories !== null ? (
-        <>
-          {canEdit ? null : <p className="text-muted-foreground text-sm">{t("readOnly")}</p>}
-          <p className="text-muted-foreground text-xs">{t("hint")}</p>
-        </>
-      ) : null}
+    <div className="space-y-6">
+      <PageHeader title={title} />
+      <TerritoryUnconfigured />
     </div>
   );
 }

@@ -1,172 +1,152 @@
 "use server";
 
+import { revalidatePath } from "next/cache";
 import { getTranslations } from "next-intl/server";
-import { getActionErrorMessage } from "@/lib/api/action-error";
+import { getActionErrorMessage, getApiErrorCode } from "@/lib/api/action-error";
+import { ApiError } from "@/lib/api/client";
 import {
-  sendNotification,
-  broadcastNotification,
-  sendClubNotification,
-  type NotificationInstanceType,
+  patchNotificationCategory,
+  sendNotificationToAll,
+  sendNotificationToTerritory,
+  sendNotificationToUser,
+  type NotificationAudience,
+  type NotificationCategoryField,
+  type NotificationTerritoryLevel,
 } from "@/lib/api/notifications";
-import { canCapability } from "@/lib/auth/screen-catalog";
-import { requireAdminUser } from "@/lib/auth/session";
+import { requireCapability } from "@/lib/auth/require-capability";
+import { isNotificationCategory } from "@/lib/notifications/categories";
+import { BODY_MAX, TITLE_MAX } from "@/lib/notifications/compose";
 
-type NotificationsTranslator = Awaited<
-  ReturnType<typeof getTranslations<"notifications">>
->;
+export type SendNotificationInput = {
+  title: string;
+  body: string;
+  clientRequestId: string;
+} & (
+  | { kind: "user"; userId: string }
+  | {
+      kind: "territory_role";
+      level: NotificationTerritoryLevel;
+      id: number;
+      clubTypeId: number | null;
+      audience: NotificationAudience;
+    }
+  | { kind: "all" }
+);
 
-const VALID_INSTANCE_TYPES: NotificationInstanceType[] = [
-  'adventurers',
-  'pathfinders',
-  'master_guilds',
-];
+export type SendNotificationResult =
+  | { ok: true; logId: number; people: number; queued: boolean }
+  | { ok: false; error: string; code?: string };
 
-function isValidInstanceType(value: string): value is NotificationInstanceType {
-  return (VALID_INSTANCE_TYPES as string[]).includes(value);
-}
-
-export type NotificationActionState = {
-  error?: string;
-  success?: string;
-  fieldErrors?: Record<string, string>;
+const CAPABILITY: Record<SendNotificationInput["kind"], string> = {
+  user: "send_direct",
+  territory_role: "send_territory",
+  all: "broadcast",
 };
 
-function collectCommonFieldErrors(
-  t: NotificationsTranslator,
-  title: string,
-  body: string,
-): Record<string, string> {
-  const errors: Record<string, string> = {};
-  if (!title) errors.title = t("validation.title_required");
-  if (!body) errors.body = t("validation.body_required");
-  return errors;
+/** API codes with their own words in the sheet (contract §3.1). */
+const SEND_ERROR_CODES = [
+  "NOTIF_AUDIENCE_EMPTY",
+  "NOTIF_TARGET_OUT_OF_SCOPE",
+  "NOTIF_TARGET_NOT_FOUND",
+  "NOTIF_RECIPIENT_INACTIVE",
+  "NOTIF_BROADCAST_QUEUE_UNAVAILABLE",
+  "NOTIF_SEND_FORBIDDEN",
+  "ADMIN_USER_SCOPE_MISSING",
+] as const;
+
+/** B1: these answer with their own message; the sheet shows it as is in an error toast. */
+const BACKEND_MESSAGE_CODES: readonly string[] = ["NOTIF_BROADCAST_QUEUE_UNAVAILABLE", "NOTIF_SEND_FORBIDDEN"];
+
+type SendErrorCode = (typeof SEND_ERROR_CODES)[number];
+
+function isSendErrorCode(code: string | undefined): code is SendErrorCode {
+  return (SEND_ERROR_CODES as readonly string[]).includes(code ?? "");
 }
 
-function readString(formData: FormData, key: string) {
-  return String(formData.get(key) ?? "").trim();
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const LEVELS: readonly NotificationTerritoryLevel[] = ["division", "union", "local_field", "club", "club_section"];
+const AUDIENCES: readonly NotificationAudience[] = ["membership", "board", "counselors", "parents"];
+
+export async function sendNotificationAction(
+  input: SendNotificationInput,
+): Promise<SendNotificationResult> {
+  const gate = await requireCapability("notifications-hub", CAPABILITY[input.kind] ?? "send_direct");
+  if (!gate.ok) return { ok: false, error: gate.error };
+  const t = await getTranslations("notifications.compose.errors");
+
+  const title = input.title.trim();
+  const body = input.body.trim();
+  if (!title || !body || title.length > TITLE_MAX || body.length > BODY_MAX) {
+    return { ok: false, error: t("invalid") };
+  }
+  const base = {
+    title,
+    body,
+    ...(UUID_RE.test(input.clientRequestId) ? { client_request_id: input.clientRequestId } : {}),
+  };
+
+  try {
+    let result;
+    if (input.kind === "user") {
+      if (!UUID_RE.test(input.userId)) return { ok: false, error: t("invalid") };
+      result = await sendNotificationToUser({ ...base, user_id: input.userId });
+    } else if (input.kind === "territory_role") {
+      if (
+        !LEVELS.includes(input.level) ||
+        !Number.isInteger(input.id) ||
+        input.id < 1 ||
+        !AUDIENCES.includes(input.audience)
+      ) {
+        return { ok: false, error: t("invalid") };
+      }
+      result = await sendNotificationToTerritory({
+        ...base,
+        level: input.level,
+        id: input.id,
+        audience: input.audience,
+        ...(input.clubTypeId && input.clubTypeId > 0 ? { club_type_id: input.clubTypeId } : {}),
+      });
+    } else {
+      result = await sendNotificationToAll(base);
+    }
+    revalidatePath("/dashboard/notifications");
+    return { ok: true, logId: result.log_id, people: result.people, queued: result.queued };
+  } catch (error) {
+    const code = getApiErrorCode(error);
+    if (code && BACKEND_MESSAGE_CODES.includes(code)) {
+      const message = error instanceof ApiError && error.message.trim() ? error.message : t(code as SendErrorCode);
+      return { ok: false, error: message, code };
+    }
+    if (isSendErrorCode(code)) return { ok: false, error: t(code), code };
+    return { ok: false, error: getActionErrorMessage(error, t("failed")), code };
+  }
 }
 
-function parseSelectedTarget(value: string): {
-  instanceType: NotificationInstanceType;
-  instanceId: number;
-} | null {
-  if (!value) return null;
-  const [typeRaw, idRaw] = value.split(":");
-  if (!typeRaw || !idRaw || !isValidInstanceType(typeRaw)) {
-    return null;
-  }
-  const instanceId = Number(idRaw);
-  if (!Number.isFinite(instanceId) || instanceId <= 0) {
-    return null;
-  }
+export type UpdateCategoryResult = { ok: true } | { ok: false; error: string };
 
-  return { instanceType: typeRaw, instanceId };
-}
+/** One switch of an automatic notice; the backend audits it (S4). */
+export async function updateNotificationCategoryAction(input: {
+  category: string;
+  field: NotificationCategoryField;
+  value: boolean;
+}): Promise<UpdateCategoryResult> {
+  const gate = await requireCapability("notifications-categories", "update");
+  if (!gate.ok) return { ok: false, error: gate.error };
+  const t = await getTranslations("notifications.notices.errors");
 
-export async function sendDirectNotificationAction(
-  _: NotificationActionState,
-  formData: FormData,
-): Promise<NotificationActionState> {
-  const user = await requireAdminUser();
-  const t = await getTranslations("notifications");
-
-  if (!canCapability(user, "notifications-hub", "send_direct")) {
-    return { error: t("errors.send_failed") };
-  }
-
-  const userId = readString(formData, "user_id");
-  const title = readString(formData, "title");
-  const body = readString(formData, "body");
-
-  const fieldErrors = collectCommonFieldErrors(t, title, body);
-  if (!userId) fieldErrors.user_id = t("validation.user_id_required");
-  if (Object.keys(fieldErrors).length > 0) {
-    return { fieldErrors };
+  if (
+    !isNotificationCategory(input.category) ||
+    (input.field !== "mobileEnabled" && input.field !== "defaultEnabled") ||
+    typeof input.value !== "boolean"
+  ) {
+    return { ok: false, error: t("save") };
   }
 
   try {
-    await sendNotification({ userId, title, body });
+    await patchNotificationCategory({ category: input.category, [input.field]: input.value });
+    revalidatePath("/dashboard/notifications");
+    return { ok: true };
   } catch (error) {
-    return {
-      error: getActionErrorMessage(error, t("errors.send_failed"), {
-        endpointLabel: "/notifications/send",
-      }),
-    };
+    return { ok: false, error: getActionErrorMessage(error, t("save")) };
   }
-
-  return { success: t("success.sent") };
-}
-
-export async function broadcastNotificationAction(
-  _: NotificationActionState,
-  formData: FormData,
-): Promise<NotificationActionState> {
-  const user = await requireAdminUser();
-  const t = await getTranslations("notifications");
-
-  if (!canCapability(user, "notifications-hub", "broadcast")) {
-    return { error: t("errors.broadcast_failed") };
-  }
-
-  const title = readString(formData, "title");
-  const body = readString(formData, "body");
-
-  const fieldErrors = collectCommonFieldErrors(t, title, body);
-  if (Object.keys(fieldErrors).length > 0) {
-    return { fieldErrors };
-  }
-
-  try {
-    await broadcastNotification({ title, body });
-  } catch (error) {
-    return {
-      error: getActionErrorMessage(error, t("errors.broadcast_failed"), {
-        endpointLabel: "/notifications/broadcast",
-      }),
-    };
-  }
-
-  return { success: t("success.broadcast_sent") };
-}
-
-export async function clubNotificationAction(
-  _: NotificationActionState,
-  formData: FormData,
-): Promise<NotificationActionState> {
-  const user = await requireAdminUser();
-  const t = await getTranslations("notifications");
-
-  if (!canCapability(user, "notifications-hub", "send_club")) {
-    return { error: t("errors.club_send_failed") };
-  }
-
-  const targetRaw = readString(formData, "instance_target");
-  const selectedTarget = parseSelectedTarget(targetRaw);
-  const title = readString(formData, "title");
-  const body = readString(formData, "body");
-
-  const fieldErrors = collectCommonFieldErrors(t, title, body);
-  if (!targetRaw) {
-    fieldErrors.instance_id = t("validation.instance_id_required");
-  } else if (!selectedTarget) {
-    fieldErrors.instance_id = t("validation.instance_id_invalid");
-  }
-
-  if (Object.keys(fieldErrors).length > 0 || !selectedTarget) {
-    return { fieldErrors };
-  }
-
-  const { instanceType, instanceId } = selectedTarget;
-
-  try {
-    await sendClubNotification(instanceType, instanceId, { title, body });
-  } catch (error) {
-    return {
-      error: getActionErrorMessage(error, t("errors.club_send_failed"), {
-        endpointLabel: `/notifications/club/${instanceType}/${instanceId}`,
-      }),
-    };
-  }
-
-  return { success: t("success.club_sent") };
 }

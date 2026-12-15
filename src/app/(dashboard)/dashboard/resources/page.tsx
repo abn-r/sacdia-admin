@@ -1,234 +1,89 @@
-import Link from "next/link";
+import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
-import { Upload } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { EndpointErrorBanner } from "@/components/shared/endpoint-error-banner";
+import { PageAccessForbidden } from "@/components/shared/page-access-forbidden";
 import { PageHeader } from "@/components/shared/page-header";
-import { UrlTabs, type UrlTabItem } from "@/components/shared/url-tabs";
-import { ResourceCategoriesCrudPage } from "@/components/resources/resource-categories-crud-page";
-import { ResourcesCrudPage } from "@/components/resources/resources-crud-page";
+import { TerritoryUnconfigured } from "@/components/shared/territory-unconfigured";
+import { ResourcesView } from "@/components/resources/resources-view";
+import { getApiErrorCode } from "@/lib/api/action-error";
+import { errorStateFromError, type ErrorStateFromError } from "@/lib/api/error-state";
 import {
-  extractItems,
-  loadResourceFormData,
-  toLoadFailure,
-  toPositiveNumber,
-} from "@/components/resources/resource-form-data";
-import type { ResourcesLoadFailure } from "@/components/resources/resource-meta";
-import { listResources, type ResourceType, type ScopeLevel } from "@/lib/api/resources";
-import { canCapability, canViewScreen } from "@/lib/auth/screen-catalog";
+  getResourcesSummary,
+  listResourceCategories,
+  listResourceTrash,
+  listResources,
+  type ResourceCategory,
+  type ResourceItem,
+  type ResourcePage,
+  type ResourceTrashItem,
+  type ResourcesSummary,
+} from "@/lib/api/resources";
 import { requireAdminUser } from "@/lib/auth/session";
-import { pageResourceCategories, parseCategoryStatus } from "@/lib/resources/category-list";
+import { loadClubTypes, resourcesAccess, resourcesViewer } from "@/lib/resources/page-data";
+import { parseResourceFilters, parseResourceView, toListQuery } from "@/lib/resources/resource-query";
 
 type SearchParams = Promise<Record<string, string | string[] | undefined>>;
-type GenericRecord = Record<string, unknown>;
-type Tab = "library" | "categories";
 
-type PageMeta = { page: number; limit: number; total: number; totalPages: number };
+const SCOPE_MISSING = "ADMIN_USER_SCOPE_MISSING";
 
-const VALID_RESOURCE_TYPES: ResourceType[] = ["document", "audio", "image", "video_link", "text"];
-const VALID_SCOPE_LEVELS: ScopeLevel[] = ["system", "division", "union", "local_field"];
-
-function readParam(
-  raw: Record<string, string | string[] | undefined>,
-  key: string,
-): string | undefined {
-  const value = raw[key];
-  if (typeof value === "string") return value;
-  if (Array.isArray(value)) return value.find((entry) => typeof entry === "string");
-  return undefined;
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("ops.resources");
+  return { title: t("title") };
 }
 
-function readPositiveNumber(
-  raw: Record<string, string | string[] | undefined>,
-  key: string,
-): number | undefined {
-  const value = readParam(raw, key);
-  if (!value) return undefined;
-  const parsed = Number(value);
-  return Number.isFinite(parsed) && parsed > 0 ? parsed : undefined;
-}
-
-function toRecord(value: unknown): GenericRecord | null {
-  if (!value || typeof value !== "object") return null;
-  return value as GenericRecord;
-}
-
-function extractMeta(
-  payload: unknown,
-  fallbackPage: number,
-  fallbackLimit: number,
-  fallbackTotal: number,
-): PageMeta {
-  const root = toRecord(payload);
-  const nestedData = toRecord(root?.data);
-  const metaRecord = toRecord(nestedData?.meta) ?? toRecord(root?.meta) ?? nestedData;
-
-  const page = toPositiveNumber(metaRecord?.page) ?? fallbackPage;
-  const limit = toPositiveNumber(metaRecord?.limit) ?? fallbackLimit;
-  const total =
-    toPositiveNumber(metaRecord?.total) ?? toPositiveNumber(metaRecord?.count) ?? fallbackTotal;
-  const totalPages =
-    toPositiveNumber(metaRecord?.totalPages) ??
-    toPositiveNumber(metaRecord?.total_pages) ??
-    Math.max(1, Math.ceil(total / Math.max(limit, 1)));
-
-  return { page, limit, total, totalPages };
-}
-
+/**
+ * Recursos (contract §5.1, §5.3): «Publicados» / «Eliminados» (`?view=deleted`),
+ * one sheet per resource (`?resource=<id>`) and the categories sheet
+ * (`?sheet=categories`). The first page renders on the server; the rest
+ * follows the URL on the client.
+ */
 export default async function ResourcesPage({ searchParams }: { searchParams: SearchParams }) {
   const user = await requireAdminUser();
   const t = await getTranslations("ops.resources");
-  const tPages = await getTranslations("resources.pages");
-
-  const canLibrary = canViewScreen(user, "resources-list");
-  const canCategories = canViewScreen(user, "resources-categories");
-
-  if (!canLibrary && !canCategories) {
-    return <EndpointErrorBanner state="forbidden" detail={tPages("list.forbiddenDetail")} />;
-  }
+  const access = resourcesAccess(user);
+  if (!access.read) return <PageAccessForbidden title={t("title")} />;
 
   const raw = await searchParams;
-  const page = readPositiveNumber(raw, "page") ?? 1;
-  const limit = readPositiveNumber(raw, "limit") ?? 20;
-  const requestedTab = readParam(raw, "tab");
-  const tab: Tab =
-    requestedTab === "categories" && canCategories
-      ? "categories"
-      : canLibrary
-        ? "library"
-        : "categories";
+  const filters = parseResourceFilters(raw);
+  const view = parseResourceView(raw, access.restore);
+  const query = toListQuery(filters, view);
 
-  const rawType = readParam(raw, "resource_type");
-  const resourceType = VALID_RESOURCE_TYPES.includes(rawType as ResourceType)
-    ? (rawType as ResourceType)
-    : undefined;
-  const rawScope = readParam(raw, "scope_level");
-  const scopeLevel = VALID_SCOPE_LEVELS.includes(rawScope as ScopeLevel)
-    ? (rawScope as ScopeLevel)
-    : undefined;
-  const clubTypeId = readPositiveNumber(raw, "club_type_id");
-  const categoryId = readPositiveNumber(raw, "category_id");
-  const search = readParam(raw, "search");
-  const hasLibraryFilters = Boolean(resourceType || scopeLevel || clubTypeId || categoryId || search);
+  const [listResult, summaryResult, categoriesResult, clubTypes] = await Promise.allSettled([
+    view === "deleted" ? listResourceTrash(query) : listResources(query),
+    getResourcesSummary({}),
+    access.categories.read
+      ? listResourceCategories({ includeInactive: access.categories.update, with_counts: true })
+      : Promise.resolve([] as ResourceCategory[]),
+    loadClubTypes(),
+  ]);
 
-  const formData = await loadResourceFormData(user);
-
-  let items: GenericRecord[] = [];
-  let meta: PageMeta = { page, limit, total: 0, totalPages: 1 };
-  let libraryFailure: ResourcesLoadFailure | null = null;
-  let libraryTotal: number | null = null;
-
-  if (tab === "library") {
-    try {
-      const payload = await listResources({
-        page,
-        limit,
-        resource_type: resourceType,
-        resource_category_id: categoryId,
-        club_type_id: clubTypeId,
-        scope_level: scopeLevel,
-        search,
-      });
-      items = extractItems(payload);
-      meta = extractMeta(payload, page, limit, items.length);
-      if (!hasLibraryFilters) libraryTotal = meta.total;
-    } catch (error) {
-      libraryFailure = toLoadFailure(error);
+  let list: ResourcePage<ResourceItem | ResourceTrashItem> | null = null;
+  let failure: ErrorStateFromError | null = null;
+  if (listResult.status === "fulfilled") list = listResult.value;
+  else {
+    if (getApiErrorCode(listResult.reason) === SCOPE_MISSING) {
+      return (
+        <div className="space-y-6">
+          <PageHeader title={t("title")} />
+          <TerritoryUnconfigured />
+        </div>
+      );
     }
+    failure = errorStateFromError(listResult.reason);
   }
-
-  // The tab count is the unfiltered total of the library: ask for it when this render
-  // is filtered or shows the other tab.
-  if (libraryTotal === null && canLibrary && !libraryFailure) {
-    try {
-      const payload = await listResources({ page: 1, limit: 1 });
-      libraryTotal = extractMeta(payload, 1, 1, extractItems(payload).length).total;
-    } catch {
-      libraryTotal = null;
-    }
-  }
-
-  const categoryTotal = formData.categoriesFailure ? null : formData.categoryRecords.length;
-
-  let categoryItems: GenericRecord[] = [];
-  let categoryMeta: PageMeta = { page, limit, total: 0, totalPages: 1 };
-  if (tab === "categories" && !formData.categoriesFailure) {
-    ({ items: categoryItems, meta: categoryMeta } = pageResourceCategories(
-      formData.categoryRecords,
-      {
-        status: parseCategoryStatus(readParam(raw, "active")),
-        search,
-        page,
-        limit,
-      },
-    ));
-  }
-
-  const canCreate = canCapability(user, "resources-list", "create");
-  const tabs: UrlTabItem[] = [];
-  if (canLibrary) {
-    tabs.push({
-      value: "library",
-      label: t("tabs.library"),
-      ...(libraryTotal !== null ? { count: libraryTotal } : {}),
-      href: "/dashboard/resources",
-    });
-  }
-  if (canCategories) {
-    tabs.push({
-      value: "categories",
-      label: t("tabs.categories"),
-      ...(categoryTotal !== null ? { count: categoryTotal } : {}),
-      href: "/dashboard/resources?tab=categories",
-    });
-  }
-
-  const description =
-    libraryTotal !== null && categoryTotal !== null
-      ? t("summary", { resources: libraryTotal, categories: categoryTotal })
-      : t("description");
+  const summary: ResourcesSummary | null = summaryResult.status === "fulfilled" ? summaryResult.value : null;
 
   return (
-    <div className="space-y-6">
-      <PageHeader title={t("title")} description={description}>
-        {tab === "library" && canCreate && (
-          <Button asChild>
-            <Link href="/dashboard/resources/new">
-              <Upload aria-hidden />
-              {t("actions.upload")}
-            </Link>
-          </Button>
-        )}
-      </PageHeader>
-
-      {tabs.length > 1 && (
-        <UrlTabs tabs={tabs} defaultValue={tabs[0]?.value ?? "library"} ariaLabel={t("tabs.aria")} />
-      )}
-
-      {tab === "library" ? (
-        <ResourcesCrudPage
-          items={items}
-          meta={meta}
-          categories={formData.categories}
-          clubTypes={formData.clubTypes}
-          unions={formData.unions}
-          localFields={formData.localFields}
-          canCreate={canCreate}
-          canEdit={canCapability(user, "resources-list", "update")}
-          canDelete={canCapability(user, "resources-list", "delete")}
-          loadError={libraryFailure}
-          loadedAt={new Date().toISOString()}
-        />
-      ) : (
-        <ResourceCategoriesCrudPage
-          items={categoryItems}
-          meta={categoryMeta}
-          canCreate={canCapability(user, "resources-categories", "create")}
-          canEdit={canCapability(user, "resources-categories", "update")}
-          canDelete={canCapability(user, "resources-categories", "delete")}
-          loadError={formData.categoriesFailure}
-        />
-      )}
-    </div>
+    <ResourcesView
+      initialList={list}
+      initialError={failure}
+      initialSummary={summary}
+      initialFilters={filters}
+      initialView={view}
+      initialCategories={categoriesResult.status === "fulfilled" ? categoriesResult.value : []}
+      categoriesFailed={categoriesResult.status === "rejected"}
+      clubTypes={clubTypes.status === "fulfilled" ? clubTypes.value : []}
+      access={access}
+      viewer={resourcesViewer(user)}
+    />
   );
 }

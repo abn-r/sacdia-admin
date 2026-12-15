@@ -2580,110 +2580,7 @@
         "saveFailed": "No se pudo guardar la salud. Revisa los datos y vuelve a guardar."
       }
     },
-    "community": {
-      "notifications": {
-        "page": {
-          "description": "Push enviados a la app."
-        },
-        "tabs": {
-          "label": "Secciones de notificaciones",
-          "sent": "Enviadas",
-          "categories": "Categorías"
-        },
-        "actions": {
-          "new": "Nueva notificación"
-        },
-        "kpis": {
-          "label": "Resumen de los últimos 30 días",
-          "activeDevices": "Dispositivos activos",
-          "activeDevicesHint": "con la app instalada",
-          "idleDevices": "Sin actividad",
-          "windowHint": "en {days} días",
-          "sent": "Enviadas",
-          "delivered": "Entregadas",
-          "loadError": "No pudimos cargar las cifras de envío"
-        },
-        "history": {
-          "colNotification": "Notificación",
-          "colFor": "Para",
-          "colDelivered": "Entregadas",
-          "deliveredOf": "{delivered} de {total}",
-          "noDevices": "Sin dispositivos",
-          "loadError": "No pudimos cargar el historial",
-          "noResultsTitle": "Sin coincidencias",
-          "noResultsDescription": "Ninguna de las últimas {count} notificaciones coincide con los filtros.",
-          "clearFilters": "Limpiar filtros",
-          "filteredNote": "Filtrando entre las últimas {count} notificaciones enviadas.",
-          "filters": {
-            "searchLabel": "Buscar por título",
-            "searchPlaceholder": "Buscar por título",
-            "audienceLabel": "Para",
-            "audienceAll": "Todos los destinos",
-            "audience": {
-              "person": "Una persona",
-              "club": "Club o sección",
-              "everyone": "Todos",
-              "role": "Por rol"
-            },
-            "rangeLabel": "Fecha",
-            "range": {
-              "7": "Últimos 7 días",
-              "30": "Últimos 30 días",
-              "90": "Últimos 90 días",
-              "all": "Cualquier fecha"
-            }
-          }
-        },
-        "compose": {
-          "title": "Nueva notificación",
-          "description": "Se envía de inmediato.",
-          "audienceLabel": "Para",
-          "audience": {
-            "person": "Una persona",
-            "club": "Club o sección",
-            "everyone": "Todos"
-          },
-          "clubLabel": "Club o sección",
-          "everyoneWarning": "{count, plural, one {Llega al único dispositivo con la app instalada.} other {Llega a los # dispositivos con la app instalada.}}",
-          "everyoneWarningNoCount": "Llega a todos los dispositivos con la app instalada.",
-          "previewHeading": "Así se verá",
-          "previewTitlePlaceholder": "Título de la notificación",
-          "previewBodyPlaceholder": "Mensaje",
-          "cancel": "Cancelar",
-          "submit": "Enviar",
-          "submitEveryone": "Enviar a todos…",
-          "validationFailed": "Revisa los campos marcados antes de enviar.",
-          "confirmEveryone": {
-            "title": "¿Enviar a todos?",
-            "description": "«{title}» llegará a {count, plural, one {# dispositivo} other {# dispositivos}}. No se puede deshacer.",
-            "descriptionNoCount": "«{title}» llegará a todos los dispositivos registrados. No se puede deshacer.",
-            "confirm": "{count, plural, one {Enviar a # dispositivo} other {Enviar a # dispositivos}}",
-            "confirmNoCount": "Enviar a todos"
-          }
-        },
-        "categories": {
-          "colCategory": "Categoría",
-          "colMobile": "Llega a la app",
-          "colDefault": "Activa al crear cuenta",
-          "colUserCanDisable": "La persona la puede apagar",
-          "loadErrorTitle": "No pudimos cargar las categorías",
-          "loadErrorDescription": "No mostramos valores por defecto para no sobrescribir la configuración real.",
-          "readOnly": "Solo quien administra la configuración del sistema puede cambiar las categorías.",
-          "hint": "Apagar «Llega a la app» bloquea el push y la bandeja de esa categoría para todos. Los avisos administrativos llegan siempre.",
-          "names": {
-            "activities": "Actividades",
-            "achievements": "Logros",
-            "approvals": "Aprobaciones",
-            "invitations": "Invitaciones",
-            "reminders": "Recordatorios",
-            "investiture": "Investiduras",
-            "validation": "Validaciones",
-            "requests": "Solicitudes",
-            "camporees": "Camporees"
-          }
-        }
-      }
-    }
+    "community": {}
   },
   "ops": {
     "club": {
@@ -2935,49 +2832,32 @@
     },
     "resources": {
       "title": "Recursos",
-      "description": "Documentos, audios, imágenes y videos que ven los clubes en la app.",
-      "summary": "{resources, plural, one {# recurso} other {# recursos}} en {categories, plural, one {# categoría} other {# categorías}}.",
-      "tabs": {
-        "aria": "Secciones de recursos",
-        "library": "Biblioteca",
-        "categories": "Categorías"
+      "context": {
+        "all": "Todo lo publicado en el sistema",
+        "division": "Lo de tu división, sus uniones y campos, y lo del sistema",
+        "union": "Lo de tu unión y sus campos, y lo de tu división y el sistema",
+        "local_field": "Lo de tu campo y lo que publican tu unión, tu división y el sistema",
+        "open": "Consultas y descargas lo que se publica para los clubes que acompañas",
+        "openPlace": "Tus clubes",
+        "yourTerritory": "Tu territorio"
       },
       "actions": {
-        "upload": "Subir recurso",
-        "download": "Descargar",
-        "openLink": "Abrir enlace",
-        "edit": "Editar",
-        "delete": "Eliminar",
-        "cancel": "Cancelar"
+        "categories": "Categorías",
+        "upload": "Subir recurso"
       },
-      "filters": {
-        "search": "Buscar",
-        "type": "Tipo",
-        "typeAll": "Todos los tipos",
-        "scope": "Alcance",
-        "scopeAll": "Todos los alcances",
-        "category": "Categoría",
-        "categoryAll": "Todas las categorías",
-        "clubType": "Tipo de club",
-        "clubTypeAll": "Todos los clubes",
-        "clear": "Limpiar filtros"
+      "finding": {
+        "published": "{count, plural, one {{n} recurso publicado} other {{n} recursos publicados}}",
+        "byTerritory": "{n} publicados por {anchor}",
+        "canChange": "{count, plural, one {{n} lo puedes cambiar} other {{n} los puedes cambiar}}",
+        "new30d": "{count, plural, one {{n} nuevo} other {{n} nuevos}} en los últimos 30 días",
+        "trash": "Los eliminados no se ven en la app. <b>Restaurar</b> los publica otra vez con el mismo alcance."
       },
-      "columns": {
-        "resource": "Recurso",
-        "type": "Tipo",
-        "category": "Categoría",
-        "scope": "Alcance",
-        "clubType": "Club",
-        "uploader": "Subido por",
-        "date": "Fecha"
-      },
-      "types": {
-        "document": "Documento",
-        "audio": "Audio",
-        "image": "Imagen",
-        "video_link": "Video",
-        "text": "Texto",
-        "unknown": "Desconocido"
+      "readOnly": {
+        "roleReads": "Tu rol consulta y descarga recursos; subirlos es de la dirección del campo.",
+        "system": "Lo publicó el sistema: solo super admin lo cambia.",
+        "otherTerritory": "Lo publicó {level} {name}: lo cambia quien administra ese territorio.",
+        "restoreOther": "Lo publicó {level} {name}: lo restaura quien administra ese territorio.",
+        "noDelete": "Eliminar recursos es de administración; tu rol crea y edita."
       },
       "levels": {
         "system": "Sistema",
@@ -2985,102 +2865,247 @@
         "union": "Unión",
         "local_field": "Campo local"
       },
-      "scope": {
-        "divisionId": "División #{id}",
-        "unionId": "Unión #{id}",
-        "localFieldId": "Campo local #{id}"
+      "levelsLower": {
+        "division": "división",
+        "union": "unión",
+        "local_field": "campo local"
       },
-      "empty": {
-        "title": "Aún no hay recursos",
-        "description": "Sube el primer recurso para ponerlo a disposición de los clubes.",
-        "noResultsTitle": "Sin resultados",
-        "noResultsDescription": "Ningún recurso coincide con los filtros aplicados. Prueba ajustarlos."
+      "types": {
+        "document": "Documento",
+        "audio": "Audio",
+        "image": "Imagen",
+        "video_link": "Enlace de video",
+        "text": "Texto"
       },
-      "delete": {
-        "title": "¿Eliminar «{name}»?",
-        "description": "El recurso deja de mostrarse a los clubes en la app. El archivo guardado no se elimina.",
-        "success": "Recurso eliminado."
+      "typesPlural": {
+        "all": "Todos",
+        "document": "Documentos",
+        "audio": "Audio",
+        "image": "Imágenes",
+        "video_link": "Videos",
+        "text": "Textos"
+      },
+      "toolbar": {
+        "search": "Buscar",
+        "searchPlaceholder": "Buscar por título",
+        "type": "Tipo",
+        "category": "Categoría",
+        "categoryAll": "Todas las categorías",
+        "scope": "Alcance",
+        "clubType": "Tipo de club",
+        "any": "Cualquiera",
+        "sort": "Orden",
+        "sortRecent": "Más recientes",
+        "sortName": "Nombre A–Z",
+        "sortSize": "Más pesados"
+      },
+      "list": {
+        "view": "Vista",
+        "viewPublished": "Publicados",
+        "viewDeleted": "Eliminados",
+        "library": "Biblioteca",
+        "libraryOf": "{shown} de {total}",
+        "keysHint": "j / k para moverte entre recursos con la hoja abierta",
+        "colResource": "Recurso",
+        "colScope": "Alcance",
+        "colClubType": "Tipo de club",
+        "colUploaded": "Subido",
+        "allClubs": "Todos los clubes",
+        "noCategory": "Sin categoría",
+        "wholeSystem": "Todo el sistema",
+        "textInApp": "Texto en la app",
+        "deletedBy": "Eliminado por {name} · {date}",
+        "deletedUnknown": "Eliminado · {date}",
+        "restore": "Restaurar",
+        "restoreLabel": "Restaurar {title}",
+        "restored": "«{title}» restaurado",
+        "restoreFailed": "No se pudo restaurar el recurso.",
+        "more": "Mostrar {n} más",
+        "remaining": "quedan {n}",
+        "moreError": "No se pudieron cargar más recursos.",
+        "refreshError": "No se pudo actualizar la lista. Lo que ves puede no estar al día.",
+        "errorTitle": "No se pudieron cargar los recursos",
+        "emptyTitle": "Todavía no hay recursos",
+        "emptyCreator": "Sube manuales, formularios, himnos o imágenes para que los clubes los tengan en la app.",
+        "emptyReader": "Cuando se publique un recurso para tu territorio aparece aquí.",
+        "emptyFilteredTitle": "Ningún recurso coincide con los filtros",
+        "emptyFilteredText": "Quita un filtro o busca con otras palabras.",
+        "emptyTrashTitle": "No hay recursos eliminados",
+        "emptyTrashText": "Lo que elimines queda aquí y puedes restaurarlo cuando quieras.",
+        "emptyTrashFilteredTitle": "Ningún eliminado coincide",
+        "emptyTrashFilteredText": "Busca con otras palabras.",
+        "clearFilters": "Quitar filtros"
+      },
+      "sheet": {
+        "loadingTitle": "Cargando recurso…",
+        "error": "No se pudo cargar el recurso.",
+        "retry": "Reintentar",
+        "goneTitle": "Este recurso ya no está disponible",
+        "goneText": "Se eliminó o ya no está en tu territorio.",
+        "file": "Archivo",
+        "link": "Enlace",
+        "content": "Contenido",
+        "noFile": "Sin archivo",
+        "textInApp": "Texto en la app",
+        "textChars": "{count, plural, one {# carácter} other {# caracteres}}",
+        "download": "Descargar",
+        "openLink": "Abrir enlace",
+        "copyText": "Copiar texto",
+        "copied": "Texto copiado",
+        "copyFailed": "No se pudo copiar el texto.",
+        "downloadFailed": "No se pudo abrir el archivo. Intenta otra vez.",
+        "replace": "Reemplazar archivo",
+        "replaceDrop": "Arrastra el archivo nuevo aquí",
+        "replaceHint": "{exts} · hasta {max} MB · mismo tipo que el actual",
+        "replaceNote": "El título, la categoría y el alcance no cambian. El archivo actual ({file}) se borra al reemplazarlo.",
+        "replaceNoteNoFile": "El título, la categoría y el alcance no cambian.",
+        "replaced": "Archivo reemplazado",
+        "replaceFailed": "No se pudo reemplazar el archivo.",
+        "data": "Datos",
+        "editData": "Editar datos",
+        "editing": "Editando",
+        "description": "Descripción",
+        "noDescription": "Sin descripción",
+        "category": "Categoría",
+        "clubType": "Tipo de club",
+        "type": "Tipo",
+        "scope": "Alcance",
+        "level": "Nivel",
+        "territory": "Territorio",
+        "seenBy": "Lo ven",
+        "seenByBefore": "Lo veían",
+        "clubs": "{count, plural, one {# club} other {# clubes}}",
+        "peopleInApp": "{count, plural, one {# persona} other {# personas}} en la app",
+        "member": "Cómo lo ve un miembro",
+        "memberMeta": "App · Recursos",
+        "memberAria": "Pantalla Recursos de la app con {count, plural, one {# recurso} other {# recursos}}",
+        "memberSearch": "Buscar recursos…",
+        "memberLine": "Un miembro de {name} lo encuentra junto a {count, plural, =0 {ningún otro recurso} one {# recurso más} other {# recursos más}}.",
+        "memberLineSystem": "Un miembro de cualquier club lo encuentra junto a {count, plural, =0 {ningún otro recurso} one {# recurso más} other {# recursos más}}.",
+        "memberDeleted": "Así se veía antes de eliminarlo.",
+        "record": "Registro",
+        "uploadedBy": "Subido por",
+        "date": "Fecha",
+        "modified": "Última modificación",
+        "noChanges": "Sin cambios",
+        "unknownPerson": "Sin registro",
+        "deletedTitle": "Eliminado: no se ve en la app",
+        "deletedText": "Lo eliminó {name} el {date}. Restaurarlo lo publica otra vez con el mismo alcance.",
+        "deletedTextUnknown": "Se eliminó el {date}. Restaurarlo lo publica otra vez con el mismo alcance.",
+        "save": "Guardar cambios",
+        "saved": "Cambios guardados",
+        "saveFailed": "No se pudieron guardar los cambios.",
+        "cancel": "Cancelar",
+        "restore": "Restaurar",
+        "delete": "Eliminar…"
       },
       "edit": {
-        "title": "Editar recurso",
-        "description": "Modifica los datos del recurso. Si eliges un archivo nuevo, reemplaza al anterior.",
-        "typeFixed": "El tipo y el alcance no se pueden cambiar. Sube un recurso nuevo si necesitas otro.",
-        "replaceFile": "Reemplazar archivo",
-        "replaceFileHint": "Opcional. Si no eliges uno, se conserva el archivo actual.",
-        "save": "Guardar cambios",
-        "success": "Recurso actualizado.",
-        "failedTitle": "No pudimos guardar los cambios",
-        "titleRequired": "Escribe un título."
+        "title": "Título",
+        "titleRequired": "Escribe un título.",
+        "description": "Descripción",
+        "optional": "(opcional)",
+        "url": "Enlace del video",
+        "urlInvalid": "Pega un enlace que empiece con https://",
+        "text": "Texto",
+        "textRequired": "Escribe el texto.",
+        "category": "Categoría",
+        "noCategory": "Sin categoría",
+        "clubType": "Tipo de club",
+        "allClubs": "Todos los clubes",
+        "fixedNote": "El tipo y el alcance no se cambian aquí: para otro alcance, sube un recurso nuevo."
       },
-      "categories": {
-        "created": "Categoría creada.",
-        "updated": "Categoría actualizada.",
-        "deleted": "Categoría eliminada.",
-        "saveFailed": "No pudimos guardar la categoría",
-        "nameRequired": "Escribe un nombre."
+      "file": {
+        "choose": "Elegir archivo",
+        "remove": "Quitar",
+        "errors": {
+          "extension": "El sistema no acepta archivos .{ext}. Usa PDF, Word, Excel, MP3, WAV, OGG, JPG, PNG o WebP.",
+          "extensionNone": "El sistema no acepta ese archivo. Usa PDF, Word, Excel, MP3, WAV, OGG, JPG, PNG o WebP.",
+          "size": "El archivo pesa {size} y el límite es {max} MB.",
+          "type": "Este recurso es de tipo {type}: elige {exts}. Para otro tipo, sube un recurso nuevo."
+        },
+        "typeWord": {
+          "document": "documento",
+          "audio": "audio",
+          "image": "imagen"
+        },
+        "exts": {
+          "document": "PDF, Word o Excel",
+          "audio": "MP3, WAV u OGG",
+          "image": "JPG, PNG o WebP"
+        }
+      },
+      "delete": {
+        "title": "¿Eliminar «{title}»?",
+        "description": "Deja de verse en la app y en la biblioteca. Puedes restaurarlo desde Eliminados.",
+        "action": "Eliminar",
+        "done": "«{title}» eliminado"
       },
       "upload": {
         "title": "Subir recurso",
-        "description": "Elige el archivo, completa sus datos y define quién lo verá.",
-        "steps": {
-          "file": "Archivo",
-          "data": "Datos",
-          "scope": "Alcance"
-        },
-        "type": "Tipo",
-        "dropzone": {
-          "title": "Arrastra el archivo o elígelo",
-          "change": "Cambiar archivo",
-          "hint": {
-            "document": "PDF, Word, PowerPoint o Excel · hasta 50 MB",
-            "audio": "MP3, WAV, OGG, AAC o M4A · hasta 50 MB",
-            "image": "JPG, PNG, WebP o GIF · hasta 50 MB"
-          }
-        },
-        "fileTooLarge": "El archivo pesa {size} y el límite es 50 MB.",
-        "videoUrl": "URL del video",
-        "videoUrlHint": "Enlace a YouTube, Vimeo u otro servicio de video.",
-        "content": "Contenido",
-        "fields": {
-          "title": "Título",
-          "titlePlaceholder": "Ej. Manual del Conquistador 2026",
-          "description": "Descripción",
-          "category": "Categoría",
-          "noCategory": "Sin categoría",
-          "clubType": "Tipo de club",
-          "allClubs": "Todos los clubes"
-        },
-        "categoriesFailed": "No pudimos cargar las categorías.",
+        "description": "Como {name}",
+        "what": "Qué subes",
+        "kindFile": "Archivo",
+        "kindLink": "Enlace de video",
+        "kindText": "Texto",
+        "drop": "Arrastra un archivo aquí",
+        "acceptHint": "PDF, Word o Excel · MP3, WAV u OGG · JPG, PNG o WebP · hasta {max} MB",
+        "fileRequired": "Elige un archivo.",
+        "url": "Enlace del video",
+        "urlPlaceholder": "https://www.youtube.com/watch?v=…",
+        "urlHint": "YouTube, Vimeo u otro sitio. La app lo abre fuera de SACDIA.",
+        "scope": "Alcance",
         "level": "Nivel",
-        "levelHint": "Tu rol puede publicar en nivel {levels}.",
-        "levelHintAll": "Tu rol puede publicar en cualquier nivel.",
-        "levelHintNone": "Tu rol no puede publicar recursos en ningún nivel.",
-        "territoryLocked": "Tu rol está fijado a este territorio; no se puede cambiar.",
-        "selectUnion": "Elige una unión",
-        "selectLocalField": "Elige un campo local",
-        "territoryId": {
-          "division": "ID de la división",
-          "union": "ID de la unión",
-          "local_field": "ID del campo local"
-        },
-        "summary": {
-          "label": "Lo verán",
-          "systemAll": "Todos los clubes de SACDIA",
-          "systemType": "Los clubes de {clubType} de todo SACDIA",
-          "territoryAll": "Todos los clubes de {territory}",
-          "territoryType": "Los clubes de {clubType} de {territory}",
-          "pending": "Elige el territorio para saber quién lo verá.",
-          "noLevels": "Tu rol no puede publicar recursos."
-        },
-        "publish": "Publicar recurso",
-        "success": "Recurso publicado.",
-        "failedTitle": "No pudimos publicar el recurso",
-        "errors": {
-          "fileRequired": "Elige un archivo para continuar.",
-          "levelNotAllowed": "Tu rol no puede publicar en este nivel o territorio.",
-          "territoryRequired": "Elige el territorio del recurso.",
-          "unknown": "Ocurrió un error inesperado."
-        }
+        "territory": "Territorio",
+        "targetsError": "No pudimos saber dónde puedes publicar. Cierra y vuelve a intentar.",
+        "noTargets": "Tu rol no puede publicar recursos en ningún territorio.",
+        "categoriesFailed": "No se pudieron cargar las categorías: puedes subirlo sin categoría y asignarla después.",
+        "cancel": "Cancelar",
+        "submit": "Subir recurso",
+        "submitting": "Subiendo…",
+        "done": "«{title}» publicado",
+        "failed": "No se pudo subir el recurso."
+      },
+      "categories": {
+        "title": "Categorías de recursos",
+        "description": "Ordenan la biblioteca en la app",
+        "summary": "{count, plural, one {{n} activa} other {{n} activas}} · la misma lista para todos los territorios",
+        "new": "Nueva categoría",
+        "name": "Nombre",
+        "nameRequired": "Escribe un nombre.",
+        "descriptionLabel": "Descripción",
+        "optional": "(opcional)",
+        "cancel": "Cancelar",
+        "save": "Guardar",
+        "create": "Crear categoría",
+        "resources": "{count, plural, one {{n} recurso} other {{n} recursos}}",
+        "noResources": "Sin recursos",
+        "inactive": "Inactiva",
+        "edit": "Editar",
+        "deactivate": "Desactivar",
+        "activate": "Activar",
+        "delete": "Eliminar…",
+        "created": "Categoría «{name}» creada",
+        "saved": "Categoría guardada",
+        "deactivated": "{name} desactivada",
+        "activated": "{name} activada",
+        "deleted": "{name} eliminada",
+        "failed": "No se pudo guardar la categoría.",
+        "deactivateTitle": "¿Desactivar {name}?",
+        "deactivateText": "{count, plural, one {Su recurso sigue publicado y se ve} other {Sus # recursos siguen publicados y se ven}} en la app sin categoría hasta que la actives otra vez. Ya no se ofrece al subir.",
+        "deactivateAction": "Desactivar",
+        "inUseTitle": "{name} tiene recursos",
+        "inUseText": "No se puede eliminar mientras tenga {count, plural, one {# recurso publicado} other {# recursos publicados}}. Muévelos a otra categoría o desactívala: los recursos quedan sin categoría y siguen publicados.",
+        "inUseAction": "Entendido",
+        "deleteTitle": "¿Eliminar {name}?",
+        "deleteText": "No tiene recursos publicados. Se quita de la lista para todos los territorios.",
+        "deleteAction": "Eliminar",
+        "readOnlyUploader": "Las categorías son de todo el sistema: las editan super admin y administración. Tú las usas al subir.",
+        "readOnlyReader": "Las categorías son de todo el sistema: las editan super admin y administración.",
+        "noDelete": "Eliminar categorías es de administración; tu rol crea y edita.",
+        "emptyTitle": "Todavía no hay categorías",
+        "emptyText": "Las categorías ordenan la biblioteca en la app. Un recurso puede quedar sin categoría.",
+        "error": "No se pudieron cargar las categorías.",
+        "retry": "Reintentar"
       }
     }
   },
@@ -6210,87 +6235,515 @@
     }
   },
   "notifications": {
-    "errors": {
-      "send_failed": "No se pudo enviar la notificación",
-      "broadcast_failed": "No se pudo enviar la difusión general",
-      "club_send_failed": "No se pudo enviar la notificación al club"
-    },
-    "validation": {
-      "user_id_required": "Selecciona un miembro",
-      "title_required": "Ingresa el título",
-      "body_required": "Ingresa el mensaje",
-      "instance_type_required": "Selecciona el tipo de club",
-      "instance_type_invalid": "El tipo de club no es válido",
-      "instance_id_required": "Selecciona una sección",
-      "instance_id_invalid": "La sección seleccionada no es válida"
-    },
-    "success": {
-      "sent": "Notificación enviada",
-      "broadcast_sent": "Difusión general enviada",
-      "club_sent": "Notificación de club enviada"
-    },
-    "forms": {
-      "direct_title": "Envío directo",
-      "direct_description": "Enviar una notificación push a un usuario específico.",
-      "broadcast_title": "Difusión general",
-      "broadcast_description": "Enviar notificación push a todos los usuarios registrados.",
-      "broadcast_warning": "Esta acción enviará la notificación a todos los usuarios con token FCM registrado.",
-      "club_title": "Por club",
-      "club_description": "Enviar notificación a todos los miembros de un club.",
-      "label_instance_target": "Club/sección autorizada",
-      "placeholder_instance_target": "Seleccionar club/sección...",
-      "no_club_targets": "No tienes targets de club autorizados para enviar notificaciones.",
-      "club_targets_load_error": "No se pudieron cargar los targets de club autorizados.",
-      "label_user_id": "Miembro",
-      "placeholder_user_id": "Buscar miembro...",
-      "label_title": "Título",
-      "placeholder_title_notification": "Título de la notificación",
-      "placeholder_title_broadcast": "Título de la difusión general",
-      "label_body": "Mensaje",
-      "placeholder_body": "Contenido del mensaje",
-      "label_instance_type": "Tipo de club",
-      "placeholder_instance_type": "Seleccionar tipo de club...",
-      "option_adventurers": "Aventureros",
-      "option_pathfinders": "Conquistadores",
-      "option_master_guilds": "Guías Mayores",
-      "label_instance_id": "Sección",
-      "placeholder_instance_id": "Selecciona una sección",
-      "submit_send": "Enviar notificación",
-      "submit_broadcast": "Enviar difusión general",
-      "submit_club": "Enviar a club"
-    },
-    "history": {
-      "col_title": "Título",
-      "col_type": "Tipo",
-      "col_target": "Destino",
-      "col_sent": "Enviados",
-      "col_failed": "Fallidos",
-      "col_sent_by": "Enviado por",
-      "col_date": "Fecha",
-      "empty_title": "Sin historial",
-      "empty_description": "Aún no se han enviado notificaciones.",
-      "error_load": "No se pudo cargar el historial de notificaciones.",
-      "type_broadcast": "Difusión general",
-      "type_user": "Usuario",
-      "type_club": "Club",
-      "type_section_role": "Rol en sección",
-      "type_global_role": "Rol global",
-      "target_all": "Todos",
-      "target_user": "Usuario",
-      "target_user_unknown": "Usuario no encontrado",
-      "target_club_section": "Sección de club",
-      "target_section_role": "Rol en sección",
-      "target_global_role": "Rol global",
-      "sender_system": "Sistema"
-    },
     "page": {
       "title": "Notificaciones",
-      "description": "Envío de notificaciones push a usuarios."
+      "description": "Lo que llega a la app: notificaciones manuales y avisos automáticos.",
+      "new": "Nueva notificación",
+      "tabSent": "Envíos",
+      "tabNotices": "Avisos automáticos",
+      "tabsLabel": "Notificaciones",
+      "system": "Sistema",
+      "yourTerritory": "tu territorio",
+      "contextSent": "{place} · Ves los envíos que llegan a personas de tu territorio",
+      "contextSentSystem": "Sistema · Ves todos los envíos del sistema",
+      "contextNotices": "{place} · Los conteos son de personas de tu territorio",
+      "contextNoticesSystem": "Sistema · Los conteos son de todo el sistema"
     },
-    "pageHistory": {
-      "title": "Historial de notificaciones",
-      "description": "Registro de todas las notificaciones enviadas.",
-      "loadingFallback": "Cargando historial..."
+    "common": {
+      "queued": "En cola",
+      "readOf": "{read} de {total}",
+      "people": "{count, plural, one {# persona} other {# personas}}",
+      "retry": "Reintentar",
+      "notFoundTitle": "No está disponible",
+      "notFoundText": "No existe o no es de tu territorio."
+    },
+    "dest": {
+      "kind": {
+        "user": "Una persona",
+        "territory_role": "Por territorio y rol",
+        "all": "Todos",
+        "club_section": "Club o sección"
+      },
+      "audience": {
+        "membership": "Toda la membresía",
+        "board": "Directivas",
+        "counselors": "Consejeros",
+        "parents": "Padres o tutores"
+      },
+      "audienceShort": {
+        "membership": "Toda la membresía",
+        "board": "Directivas",
+        "counselors": "Consejeros",
+        "parents": "Padres o tutores"
+      },
+      "audienceHint": {
+        "membership": "Cada miembro activo de los clubes",
+        "board": "Directores, subdirectores, secretaría y tesorería",
+        "counselors": "Consejeros de unidad",
+        "parents": "Padres o tutores con cuenta de los menores"
+      },
+      "system": "Sistema",
+      "allSystem": "Todas las personas del sistema",
+      "allIn": "Todas las personas de {name}",
+      "audienceOfType": "{audience} de {clubType}",
+      "territoryShort": "{who} · {name}",
+      "clubSectionWho": "Miembros de la sección"
+    },
+    "summary": {
+      "title": "Últimos 30 días",
+      "meta": "Notificaciones manuales · {place}",
+      "lead": "{count, plural, one {persona alcanzada} other {personas alcanzadas}}",
+      "noneLead": "personas alcanzadas",
+      "empty": "No se enviaron notificaciones manuales en estos 30 días.",
+      "error": "No se pudo cargar el resumen de los últimos 30 días.",
+      "barLabel": "Leídas {read}, sin leer {unread}, en cola {queued}",
+      "read": "Leídas",
+      "unread": "Sin leer",
+      "queued": "En cola",
+      "asideTitle": "Por tipo de destino",
+      "asideValue": "{count, plural, one {# persona} other {# personas}}",
+      "finding": "{sends, plural, one {# envío} other {# envíos}} a {people, plural, one {# persona} other {# personas}} · {pct} leídas"
+    },
+    "toolbar": {
+      "search": "Buscar",
+      "searchPlaceholder": "Título o mensaje",
+      "origin": "Origen",
+      "originManual": "Manuales",
+      "originAll": "Todo",
+      "originAuto": "Automáticos",
+      "dest": "Destino",
+      "destAny": "Cualquiera",
+      "destUser": "Una persona",
+      "destTerritory": "Por territorio y rol",
+      "destAll": "Todos",
+      "destClubSection": "Club o sección",
+      "date": "Fecha",
+      "days7": "Últimos 7 días",
+      "days30": "Últimos 30 días",
+      "days90": "Últimos 90 días",
+      "days0": "Cualquier fecha"
+    },
+    "list": {
+      "titleManual": "Notificaciones manuales",
+      "titleAll": "Todo lo enviado",
+      "titleAuto": "Avisos automáticos",
+      "keysHint": "j / k para moverte entre envíos con la hoja abierta",
+      "colNotification": "Notificación",
+      "colSentBy": "Enviada por",
+      "colPeople": "Personas",
+      "colRead": "Leídas",
+      "today": "Hoy · {day}",
+      "yesterday": "Ayer · {day}",
+      "dayCount": "{count, plural, one {# envío} other {# envíos}}",
+      "autoGroup": "Avisos automáticos",
+      "autoCount": "{count, plural, one {# aviso} other {# avisos}}",
+      "autoSends": "{count, plural, one {# aviso} other {# avisos}}",
+      "namesMore": "{names} y {count, plural, one {# más} other {# más}}",
+      "system": "Sistema",
+      "automatic": "Automático",
+      "unknownSender": "Cuenta eliminada",
+      "more": "Mostrar {count, plural, one {# día más} other {# días más}}",
+      "remaining": "quedan {count}",
+      "moreError": "No se pudieron cargar más días. Intenta de nuevo.",
+      "refreshError": "No se pudo actualizar la lista. Se muestra lo último que cargó.",
+      "errorTitle": "No se pudieron cargar los envíos",
+      "emptyTitle": "Todavía no hay envíos",
+      "emptySender": "Cuando envíes una notificación, aquí verás a cuántas personas llegó y cuántas la leyeron.",
+      "emptyReader": "Aquí verás las notificaciones que lleguen a personas de tu territorio.",
+      "emptyFilteredTitle": "Nada coincide con estos filtros",
+      "emptyFilteredText": "Prueba con otra fecha, otro destino o quita la búsqueda.",
+      "clearFilters": "Quitar filtros",
+      "newAction": "Nueva notificación"
+    },
+    "send": {
+      "loadingTitle": "Cargando envío",
+      "subtitle": "Manual · {date}",
+      "error": "No se pudo cargar este envío.",
+      "facts": {
+        "people": "Personas",
+        "read": "Leídas",
+        "readSub": "{count, plural, one {# persona} other {# personas}}",
+        "unread": "Sin leer",
+        "withApp": "Con la app",
+        "inboxOnlySub": "{count} solo en la bandeja",
+        "inboxOnly": "Solo bandeja",
+        "status": "Estado",
+        "queued": "En cola",
+        "queuedSub": "Se está entregando"
+      },
+      "queuedNote": "El envío sigue en cola. Las lecturas aparecen cuando termine de entregarse.",
+      "message": "Mensaje",
+      "fullMessage": "Mensaje completo",
+      "who": "A quién",
+      "rows": {
+        "to": "Para",
+        "whom": "Quiénes",
+        "territory": "Territorio",
+        "section": "Sección",
+        "sentBy": "Enviada por"
+      },
+      "unknownSender": "Cuenta eliminada",
+      "byTerritory": "Lecturas por territorio",
+      "byTerritoryMeta": "Un nivel abajo · los 6 con más personas",
+      "readsLabel": "{read} de {total} leídas",
+      "unattributed": "Sin territorio",
+      "others": "Otros",
+      "duplicate": "Duplicar como nueva"
+    },
+    "recipients": {
+      "title": "Destinatarios",
+      "count": "{count, plural, one {# persona} other {# personas}}",
+      "search": "Buscar destinatarios",
+      "searchPlaceholder": "Nombre o club",
+      "filter": "Lectura",
+      "all": "Todas",
+      "read": "Leídas",
+      "unread": "Sin leer",
+      "readAt": "Leída · {time}",
+      "notRead": "Sin leer",
+      "queued": "En cola",
+      "noClub": "Sin club",
+      "emptyTitle": "Nadie coincide",
+      "emptyText": "Prueba con otro nombre o con otro filtro.",
+      "clear": "Quitar búsqueda y filtro",
+      "error": "No se pudieron cargar los destinatarios.",
+      "range": "{from}–{to} de {total}",
+      "page": "Página {page} de {pages}",
+      "prev": "Página anterior",
+      "next": "Página siguiente"
+    },
+    "auto": {
+      "loadingTitle": "Cargando aviso",
+      "subtitle": "Automático · {date}",
+      "error": "No se pudo cargar este aviso.",
+      "facts": {
+        "people": "Personas",
+        "peopleSystem": "en todo el sistema",
+        "peopleIn": "en {place}",
+        "read": "Leídas",
+        "unread": "Sin leer"
+      },
+      "what": "Qué la envía",
+      "rows": {
+        "notice": "Aviso",
+        "when": "Cuándo",
+        "whom": "A quién",
+        "category": "Categoría",
+        "mandatory": "Obligatorio"
+      },
+      "mandatoryYes": "Llega aunque la categoría esté apagada en el perfil",
+      "preview": "Así se ve en la app",
+      "byTerritory": "Por territorio",
+      "byTerritoryEmpty": "Nadie de tu territorio lo recibió este día.",
+      "readOf": "{read} de {total} leídas",
+      "unattributed": "Sin territorio",
+      "others": "Otros",
+      "note": "Se muestra un renglón por día y por aviso: uno por persona sería una fila por cada miembro.",
+      "configure": "Configurar este aviso"
+    },
+    "preview": {
+      "inbox": "Notificaciones",
+      "label": "Vista previa en la app: {badge}. {title}. {body}",
+      "titlePlaceholder": "Título de la notificación",
+      "bodyPlaceholder": "El mensaje aparece aquí.",
+      "badge": {
+        "personal": "Para ti",
+        "announcement": "Aviso general",
+        "club": "Tu club",
+        "field": "Tu campo",
+        "agenda": "Agenda",
+        "achievement": "Logro",
+        "review": "Revisión",
+        "date": "Fecha límite",
+        "system": "Sistema"
+      }
+    },
+    "sources": {
+      "activities_created": {
+        "label": "Actividad nueva",
+        "when": "La directiva publica una actividad del club",
+        "to": "Miembros de la sección"
+      },
+      "activities_reminder": {
+        "label": "Recordatorio de actividad",
+        "when": "Un día antes de una actividad",
+        "to": "Inscritos en la actividad"
+      },
+      "achievements_unlock": {
+        "label": "Logro desbloqueado",
+        "when": "Alguien completa un logro",
+        "to": "La persona; si es menor, sus tutores"
+      },
+      "master_honors_awarded": {
+        "label": "Maestría otorgada",
+        "when": "Se completan las especialidades de una maestría",
+        "to": "La persona; si es menor, sus tutores"
+      },
+      "units_member_of_month": {
+        "label": "Miembro del mes",
+        "when": "El día 1, al evaluar el mes anterior",
+        "to": "Ganadores y dirección del club"
+      },
+      "investiture_invested": {
+        "label": "Investidura registrada",
+        "when": "Se registra una investidura",
+        "to": "La persona investida y sus tutores"
+      },
+      "validation_honor_approved": {
+        "label": "Especialidad aprobada",
+        "when": "Se aprueba una especialidad enviada",
+        "to": "Quien la envió"
+      },
+      "requests_transfer_created": {
+        "label": "Solicitud de traslado",
+        "when": "Alguien pide cambiar de club",
+        "to": "Dirección del club de destino"
+      },
+      "membership_requests_new_request": {
+        "label": "Solicitud de ingreso",
+        "when": "Alguien pide entrar a un club",
+        "to": "Dirección del club"
+      },
+      "club_enrollments_reviewed": {
+        "label": "Inscripción anual revisada",
+        "when": "Se aprueba o rechaza la inscripción anual",
+        "to": "Director y quien la envió"
+      },
+      "monthly_reports_reminder": {
+        "label": "Recordatorio de informe mensual",
+        "when": "Días 1 a 4 del mes, si el informe no tiene datos",
+        "to": "Directiva de la sección"
+      },
+      "finances_reminder": {
+        "label": "Recordatorio de finanzas",
+        "when": "El último día del mes",
+        "to": "Tesorería y dirección del club"
+      },
+      "camporees_late_payment": {
+        "label": "Pago de camporee pendiente",
+        "when": "Un inscrito tiene saldo vencido",
+        "to": "La persona; si es menor, sus tutores"
+      },
+      "camporees_late_enrollment": {
+        "label": "Inscripción a camporee pendiente",
+        "when": "El club no completó la inscripción a tiempo",
+        "to": "Dirección del club"
+      },
+      "system_alert_cron_failure": {
+        "label": "Alerta del sistema",
+        "when": "Falla un proceso programado",
+        "to": "Super admin"
+      }
+    },
+    "categories": {
+      "activities": {
+        "name": "Actividades",
+        "description": "Actividades y eventos del club."
+      },
+      "achievements": {
+        "name": "Logros",
+        "description": "Logros, especialidades y progreso."
+      },
+      "approvals": {
+        "name": "Aprobaciones",
+        "description": "Aprobaciones y estados de solicitudes."
+      },
+      "invitations": {
+        "name": "Invitaciones",
+        "description": "Invitaciones a clubes y roles."
+      },
+      "reminders": {
+        "name": "Recordatorios",
+        "description": "Recordatorios y plazos."
+      },
+      "investiture": {
+        "name": "Investiduras",
+        "description": "Investiduras y ceremonias."
+      },
+      "validation": {
+        "name": "Validaciones",
+        "description": "Validación de evidencias."
+      },
+      "requests": {
+        "name": "Solicitudes",
+        "description": "Solicitudes de materiales y trámites."
+      },
+      "camporees": {
+        "name": "Camporees",
+        "description": "Camporees y eventos regionales."
+      }
+    },
+    "notices": {
+      "findingOn": "{on} de {live}",
+      "findingOnText": "categorías llegan a la app",
+      "findingLegacy": "{count, plural, one {# es de versiones anteriores y ya no se envía} other {# son de versiones anteriores y ya no se envían}}",
+      "seeSent": "Ver lo que se envió",
+      "note": "Los interruptores valen para todo el sistema y se aplican al momento. No detienen las notificaciones manuales ni los avisos de seguridad de la cuenta.",
+      "listTitle": "Categorías",
+      "keysHint": "j / k para moverte entre categorías con la hoja abierta",
+      "colCategory": "Categoría",
+      "colReach": "Reciben hoy",
+      "colLastChange": "Último cambio",
+      "colApp": "Llega a la app",
+      "legacyGroup": "De versiones anteriores",
+      "legacyHint": "Ya no se envían; sus avisos llegan en otra categoría",
+      "legacyNoApp": "No aparece en la app",
+      "legacyArrives": "Sus avisos llegan como {category}",
+      "reserved": "Reservada: ningún proceso la envía todavía",
+      "moreSources": "{list} y {count, plural, one {# más} other {# más}}",
+      "unknownActor": "Cuenta eliminada",
+      "noChanges": "Sin cambios registrados",
+      "switchLabel": "Llega a la app: {category}",
+      "appOn": "Encendida",
+      "appOff": "Apagada",
+      "readOnly": "Tu rol consulta los avisos automáticos; no puede cambiarlos.",
+      "errorTitle": "No se pudieron cargar los avisos automáticos",
+      "emptyTitle": "No hay avisos automáticos configurados",
+      "emptyText": "Cuando el sistema tenga categorías de avisos, aparecerán aquí.",
+      "errors": {
+        "save": "No se pudo guardar el cambio. Intenta de nuevo."
+      },
+      "sheet": {
+        "missingTitle": "Categoría",
+        "facts": {
+          "reach": "Reciben hoy",
+          "reachSub": "personas",
+          "reachOff": "apagada",
+          "sent30": "Avisados en 30 días",
+          "sent30Sub": "personas",
+          "read": "Leídas"
+        },
+        "switches": "Interruptores",
+        "switchesMeta": "Para todo el sistema",
+        "app": "Llega a la app",
+        "appOnText": "Aviso en el teléfono y bandeja para quien no la apagó en su perfil.",
+        "appOffText": "Apagada: nadie la recibe, ni en el teléfono ni en la bandeja.",
+        "default": "Activa al crear cuenta",
+        "defaultOnText": "Encendida en el perfil de quien no la ha tocado, también en las cuentas nuevas.",
+        "defaultOffText": "Apagada en el perfil de quien no la ha tocado, también en las cuentas nuevas.",
+        "readOnly": "Tu rol no cambia los interruptores.",
+        "sources": "Qué la envía",
+        "sourcesMeta": "{count, plural, one {# fuente} other {# fuentes}}",
+        "sourcesEmpty": "Reservada: ningún proceso la envía todavía.",
+        "legacyTitle": "Ya no se envía.",
+        "legacyText": "Es de una versión anterior de la app. Sus avisos llegan hoy como {category} y la categoría no aparece en el perfil de nadie.",
+        "legacySources": "Lo que enviaba",
+        "legacyNow": "Ahora en {category}",
+        "history": "Historial de cambios",
+        "historyMeta": "{count, plural, one {# cambio} other {# cambios}}",
+        "historyEmpty": "Sin cambios registrados.",
+        "historyError": "No se pudo cargar el historial.",
+        "change": {
+          "appOn": "Encendió «Llega a la app»",
+          "appOff": "Apagó «Llega a la app»",
+          "defaultOn": "Encendió «Activa al crear cuenta»",
+          "defaultOff": "Apagó «Activa al crear cuenta»"
+        },
+        "changeBy": "{name} · {date}",
+        "unknownActor": "Cuenta eliminada",
+        "affected": "{count, plural, one {# persona} other {# personas}}"
+      },
+      "confirm": {
+        "appOffTitle": "¿Apagar {category} en la app?",
+        "appOffText": "Dejan de llegar a la app: ni aviso en el teléfono ni bandeja. Las notificaciones manuales siguen llegando.",
+        "appOffConsequence": "{count, plural, one {persona deja de recibir {category}} other {personas dejan de recibir {category}}}",
+        "appOffConfirm": "Apagar",
+        "appOnTitle": "¿Encender {category} en la app?",
+        "appOnText": "Los avisos de {category} vuelven a llegar a quien no los apagó en su perfil.",
+        "appOnConsequence": "{count, plural, one {persona vuelve a recibir {category}} other {personas vuelven a recibir {category}}}",
+        "appOnConfirm": "Encender",
+        "defaultOnTitle": "¿Activar {category} al crear cuenta?",
+        "defaultOnText": "Las cuentas nuevas la tendrán encendida.",
+        "defaultOnConfirm": "Activar",
+        "defaultOffTitle": "¿Desactivar {category} al crear cuenta?",
+        "defaultOffText": "Las cuentas nuevas la tendrán apagada hasta que la enciendan.",
+        "defaultOffConfirm": "Desactivar",
+        "defaultConsequence": "Cambia también para quien no la ha tocado en su perfil: {count, plural, one {# persona} other {# personas}}",
+        "impactLoading": "Contando a quién le llega…",
+        "impactError": "No se pudo contar a quién le llega.",
+        "audit": "Queda registrado: {name}, hoy.",
+        "done": {
+          "appOn": "{category}: llega a la app",
+          "appOff": "{category}: ya no llega a la app",
+          "defaultOn": "{category}: activa al crear cuenta",
+          "defaultOff": "{category}: apagada al crear cuenta"
+        }
+      }
+    },
+    "compose": {
+      "title": "Nueva notificación",
+      "description": "Llega a la bandeja de la app; quien tiene la app recibe también un aviso en el teléfono.",
+      "to": "Para",
+      "kindHint": {
+        "user": "Una cuenta de tu territorio",
+        "territory_role": "Un territorio, un club o una sección",
+        "all": "Todas las personas de tu territorio"
+      },
+      "person": {
+        "label": "Persona",
+        "placeholder": "Nombre, correo o club",
+        "hint": "Escribe al menos 2 letras.",
+        "results": "Personas",
+        "loading": "Buscando…",
+        "empty": "Nadie coincide en tu territorio.",
+        "error": "No se pudo buscar. Intenta de nuevo.",
+        "hasApp": "Tiene la app",
+        "noApp": "sin la app: la ve en la bandeja al entrar",
+        "change": "Cambiar persona"
+      },
+      "territory": "Territorio",
+      "territoryLevel": {
+        "system": "Sistema",
+        "division": "División",
+        "union": "Unión",
+        "local_field": "Campo local",
+        "club": "Club"
+      },
+      "territoryPick": "Elige {level}",
+      "territoryAll": "Todo {name}",
+      "territoryError": "No se pudo cargar el siguiente nivel. Elige de nuevo.",
+      "territoryUnavailable": "No se pudo cargar tu territorio. Cierra y vuelve a abrir.",
+      "section": "Sección",
+      "sectionAll": "Todas las secciones",
+      "audience": "A quién",
+      "allSystem": "Llega a todo el sistema: la membresía de cada club y los padres o tutores con cuenta.",
+      "allIn": "Llega a todo {place}: la membresía de cada club y los padres o tutores con cuenta.",
+      "reach": "<b>{people}</b> {count, plural, one {persona} other {personas}} · {withApp} con la app reciben aviso en el teléfono; {inboxOnly} solo en la bandeja",
+      "reachError": "No se pudo contar a quién llega.",
+      "titleLabel": "Título",
+      "titlePlaceholder": "Ej. Cambio de horario del sábado",
+      "bodyLabel": "Mensaje",
+      "bodyPlaceholder": "Lo que necesitas que sepan.",
+      "bodyHint": "Llega como texto simple, sin enlaces ni archivos",
+      "preview": "Así llega a la app",
+      "previewClamp": "En la bandeja se ven dos líneas; el mensaje completo aparece al abrirla.",
+      "now": "Ahora",
+      "footerReach": "Llega a {people} {count, plural, one {persona} other {personas}}",
+      "cancel": "Cancelar",
+      "send": "Enviar…",
+      "sentToast": "Enviada a {count, plural, one {# persona} other {# personas}}",
+      "queuedToast": "En cola para {count, plural, one {# persona} other {# personas}}",
+      "confirm": {
+        "title": "¿Enviar a {people} {count, plural, one {persona} other {personas}}?",
+        "description": "Se envía al momento y no se puede retirar.",
+        "action": "Enviar ahora",
+        "to": "Para: {dest}"
+      },
+      "errors": {
+        "person": "Elige a una persona.",
+        "territory": "Elige un territorio.",
+        "title": "Escribe un título.",
+        "body": "Escribe el mensaje.",
+        "invalid": "Revisa el título y el mensaje.",
+        "failed": "No se pudo enviar. Intenta de nuevo.",
+        "NOTIF_AUDIENCE_EMPTY": "Nadie recibe esta notificación con este destino. Elige otro.",
+        "NOTIF_TARGET_OUT_OF_SCOPE": "Ese destino está fuera de tu territorio.",
+        "NOTIF_TARGET_NOT_FOUND": "Ese destino ya no existe. Elige otro.",
+        "NOTIF_RECIPIENT_INACTIVE": "Esa cuenta está inactiva.",
+        "NOTIF_BROADCAST_QUEUE_UNAVAILABLE": "El envío a todos no está disponible en este momento. Intenta en unos minutos.",
+        "NOTIF_SEND_FORBIDDEN": "Esta solicitud de envío ya la usó otra cuenta. Intenta de nuevo.",
+        "ADMIN_USER_SCOPE_MISSING": "Tu cuenta no tiene territorio asignado. Pide que te lo asignen."
+      }
     }
   },
   "units": {
@@ -7156,21 +7609,6 @@
       "removeDialogDescription": "Se removerá el permiso {name} asignado directamente a este usuario. El usuario puede seguir teniendo el permiso a través de sus roles.",
       "removeCancel": "Cancelar",
       "removeConfirm": "Remover"
-    }
-  },
-  "resource_categories": {
-    "errors": {
-      "no_permission_create": "No tienes permisos para crear categorías de recursos.",
-      "no_permission_update": "No tienes permisos para editar categorías de recursos.",
-      "no_permission_delete": "No tienes permisos para eliminar categorías de recursos.",
-      "create_failed": "No se pudo crear la categoría.",
-      "update_failed": "No se pudo actualizar la categoría.",
-      "delete_failed": "No se pudo eliminar la categoría."
-    },
-    "validation": {
-      "name_required": "El nombre de la categoría es obligatorio.",
-      "category_not_identified_update": "No se pudo identificar la categoría a editar.",
-      "category_not_identified_delete": "No se pudo identificar la categoría a eliminar."
     }
   },
   "achievements": {
@@ -8539,92 +8977,6 @@
       "supplies": {
         "title": "Insumos de cocina"
       }
-    }
-  },
-  "resources": {
-    "errors": {
-      "create_permission_denied": "No tienes permisos para crear recursos.",
-      "update_permission_denied": "No tienes permisos para editar recursos.",
-      "delete_permission_denied": "No tienes permisos para eliminar recursos.",
-      "create_failed": "No se pudo crear el recurso.",
-      "update_failed": "No se pudo actualizar el recurso.",
-      "delete_failed": "No se pudo eliminar el recurso.",
-      "update_not_found": "No se pudo identificar el recurso a editar.",
-      "delete_not_found": "No se pudo identificar el recurso a eliminar.",
-      "scope_denied": "No puedes asignar este recurso fuera de tu territorio."
-    },
-    "validation": {
-      "title_required": "El título del recurso es obligatorio.",
-      "resource_type_required": "El tipo de recurso es obligatorio.",
-      "video_url_required": "La URL del video es obligatoria para recursos de tipo video.",
-      "content_required": "El contenido es obligatorio para recursos de tipo texto."
-    },
-    "toasts": {
-      "download_link_failed": "No se pudo obtener el enlace de descarga. Intenta de nuevo."
-    },
-    "categoriesCrud": {
-      "pageTitle": "Categorías de recursos",
-      "pageDescription": "Agrupa los recursos por categoría temática.",
-      "createCategory": "Crear categoría",
-      "filtersTitle": "Filtros",
-      "filtersSubtitle": "Refina el listado por campo",
-      "filterName": "Nombre",
-      "filterNamePlaceholder": "Buscar por nombre...",
-      "filterStatus": "Estado",
-      "statusAll": "Todos los estados",
-      "statusActive": "Activa",
-      "statusInactive": "Inactiva",
-      "noResults": "Sin resultados",
-      "noResultsDesc": "No hay categorías que coincidan con los filtros.",
-      "emptyTitle": "No hay categorías de recursos",
-      "emptyDesc": "Crea la primera categoría para organizar tus recursos.",
-      "colName": "Nombre",
-      "colDescription": "Descripción",
-      "colStatus": "Estado",
-      "colActions": "Acciones",
-      "fieldName": "Nombre",
-      "fieldNamePlaceholder": "Ej. Materiales de Clase",
-      "fieldDescription": "Descripción",
-      "fieldDescriptionPlaceholder": "Describe esta categoría de recursos",
-      "fieldActive": "Activa",
-      "createDialogTitle": "Crear categoría de recursos",
-      "createDialogDesc": "Completa los campos para registrar la nueva categoría.",
-      "editDialogTitle": "Editar categoría",
-      "deleteDialogTitle": "¿Eliminar categoría?",
-      "deleteDialogDesc": "Se eliminará la categoría \"{name}\". Esta acción no se puede deshacer.",
-      "edit": "Editar",
-      "delete": "Eliminar",
-      "cancel": "Cancelar",
-      "createSubmit": "Crear",
-      "saveChanges": "Guardar cambios",
-      "noPermissions": "No cuentas con permisos para modificar categorías de recursos."
-    },
-    "pages": {
-      "list": {
-        "forbiddenDetail": "No cuentas con permisos para ver recursos."
-      },
-      "categories": {
-        "forbiddenDetail": "No cuentas con permisos para ver categorías de recursos."
-      }
-    },
-    "placeholders": {
-      "title": "Ej. Manual del Conquistador 2025",
-      "description": "Descripción breve del recurso (opcional)",
-      "selectType": "Seleccionar tipo",
-      "selectCategory": "Sin categoría",
-      "selectClubType": "Todos los clubes",
-      "selectScope": "Alcance",
-      "selectUnion": "Seleccionar unión",
-      "unionId": "Unión",
-      "selectLocalField": "Seleccionar campo local",
-      "localFieldId": "Campo local",
-      "videoUrl": "https://youtube.com/watch?v=... o https://vimeo.com/...",
-      "content": "Escribe el contenido del recurso aquí...",
-      "searchTitle": "Buscar por título...",
-      "filterType": "Todos los tipos",
-      "filterStatus": "Todos",
-      "filterScope": "Todas",
-      "filterClubType": "Todos"
     }
   },
   "evidence_review": {
@@ -13389,90 +13741,6 @@
       "empty": "Sin resultados",
       "loadError": "Error al cargar secciones",
       "clearSelection": "Limpiar selección"
-    }
-  },
-  "configuration": {
-    "notifications": {
-      "title": "Notificaciones",
-      "description": "Envío push, historial y categorías de notificaciones.",
-      "breadcrumbConfiguration": "Configuración",
-      "statsLoadError": "No se pudieron cargar las estadísticas de notificaciones.",
-      "sendPermissionHint": "No tienes permisos para enviar notificaciones. Puedes consultar el historial y las categorías.",
-      "unified": {
-        "title": "Notificaciones",
-        "description": "Historial de envíos y creación de nuevas notificaciones push."
-      },
-      "compose": {
-        "title": "Nueva notificación",
-        "newButton": "Nueva notificación",
-        "typeLabel": "Tipo de envío",
-        "sectionRecipient": "Destinatario",
-        "sectionContent": "Contenido",
-        "submitHint": "La notificación se enviará de inmediato.",
-        "submitting": "Enviando…",
-        "submittingHint": "Procesando el envío. No cierres este panel.",
-        "validationFailed": "Revisa los campos marcados antes de enviar.",
-        "tabsShort": {
-          "direct": "Directo",
-          "broadcast": "Difusión general",
-          "club": "Club"
-        }
-      },
-      "stats": {
-        "activeTokens": "Tokens activos",
-        "inactiveTokens": "Tokens inactivos (30 d)",
-        "sent30d": "Enviados (30 d)",
-        "successRate30d": "Tasa de éxito (30 d)"
-      },
-      "sections": {
-        "management": {
-          "title": "Gestión",
-          "description": "Historial y envío de notificaciones push."
-        },
-        "send": {
-          "title": "Enviar",
-          "description": "Envío directo, difusión general o por club."
-        },
-        "history": {
-          "title": "Historial",
-          "description": "Registro de notificaciones enviadas."
-        },
-        "categories": {
-          "title": "Categorías",
-          "description": "Tipos de notificación y preferencias móviles."
-        }
-      },
-      "categories": {
-        "intro": "Configura qué categorías entregan push a la app móvil y el valor predeterminado para usuarios nuevos.",
-        "colCategory": "Categoría",
-        "colMobile": "Entrega móvil",
-        "colDefault": "Predeterminado",
-        "colMobileApp": "Visible en app",
-        "colDescription": "Descripción",
-        "yes": "Sí",
-        "no": "No",
-        "enabled": "Activado",
-        "disabled": "Desactivado",
-        "defaultEnabled": "Activado",
-        "saveSuccess": "Configuración de categoría actualizada.",
-        "saveError": "No se pudo actualizar la categoría.",
-        "loadError": "No se pudieron cargar las categorías. Se muestran valores predeterminados.",
-        "mobileToggleAria": "Entrega móvil para {category}",
-        "defaultToggleAria": "Predeterminado para {category}",
-        "mobileToggleHelp": "Desactivar Entrega móvil bloquea push e inbox móvil para esa categoría en todo el sistema. Visible en app indica si el usuario puede ver el toggle en Ajustes.",
-        "adminBypassNote": "Las notificaciones administrativas no respetan preferencias de usuario.",
-        "items": {
-          "activities": "Actividades y eventos del club.",
-          "achievements": "Logros, honores y progreso.",
-          "approvals": "Aprobaciones y estados de solicitudes.",
-          "invitations": "Invitaciones a clubes y roles.",
-          "reminders": "Recordatorios y plazos.",
-          "investiture": "Investiduras y ceremonias.",
-          "validation": "Validación de evidencias.",
-          "requests": "Solicitudes de materiales y trámites.",
-          "camporees": "Camporees y eventos regionales."
-        }
-      }
     }
   },
   "certification_reviews": {

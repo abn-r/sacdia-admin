@@ -158,6 +158,7 @@ export const INVENTORY_DELETE = "inventory:delete" satisfies PermissionKey;
 export const NOTIFICATIONS_SEND = "notifications:send" satisfies PermissionKey;
 export const NOTIFICATIONS_BROADCAST = "notifications:broadcast" satisfies PermissionKey;
 export const NOTIFICATIONS_CLUB = "notifications:club" satisfies PermissionKey;
+export const NOTIFICATIONS_READ_HISTORY = "notifications:read_history" satisfies PermissionKey;
 
 // --- Unidades (Units) ---
 export const UNITS_READ = "units:read" satisfies PermissionKey;
