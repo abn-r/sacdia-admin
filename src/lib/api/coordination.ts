@@ -250,8 +250,8 @@ export async function getCoordinationFieldCoverage(localFieldId: number) {
   return unwrapApiData<CoordinationFieldCoverage>(payload);
 }
 
-export async function listCoordinationCoverage(filters: { union_id?: number; division_id?: number } = {}) {
-  const payload = await apiRequest<unknown>(`${BASE}/coverage`, { params: filters });
+export async function listCoordinationCoverage() {
+  const payload = await apiRequest<unknown>(`${BASE}/coverage`);
   const data = unwrapApiData<{ fields?: CoordinationFieldRollup[] }>(payload);
   return Array.isArray(data?.fields) ? data.fields : [];
 }
