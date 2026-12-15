@@ -1227,67 +1227,264 @@ export interface IntlMessages {
     };
     certYear: {
       certifications: {
-        list: {
-          searchLabel: string;
-          searchPlaceholder: string;
-          pageOnlyNotice: string;
-          noResultsTitle: string;
-          noResultsDescription: string;
-          clearFilters: string;
-          summary: string;
-        };
-        detail: {
-          factDuration: string;
-          factModules: string;
-          factSections: string;
-          durationWeeks: string;
-          tabModules: string;
-          tabEnrolled: string;
-        };
-        enrolled: {
-          searchLabel: string;
-          searchPlaceholder: string;
-          statusLabel: string;
-          statusAll: string;
-          colPerson: string;
-          colEnrolled: string;
-          colProgress: string;
-          colStatus: string;
-          viewProgress: string;
-          noResultsTitle: string;
-          noResultsDescription: string;
-          clearFilters: string;
+        page: {
+          title: string;
+          listFinding: string;
+          listLabel: string;
+          listNote: string;
+          loadFailed: string;
           emptyTitle: string;
-          emptyDescription: string;
-          unavailableTitle: string;
-          unavailableDescription: string;
-          status: {
-            ENROLLED: string;
-            IN_PROGRESS: string;
-            READY_FOR_CLOSEOUT: string;
+          emptyText: string;
+          programCrumb: string;
+        };
+        facts: {
+          version: string;
+          noVersion: string;
+          durationRange: string;
+          durationExact: string;
+          durationMin: string;
+          durationMax: string;
+          structure: string;
+          active: string;
+          listLine: string;
+          listLineNoVersion: string;
+        };
+        where: {
+          field: string;
+          ALL: string;
+          DIVISION: string;
+          UNION: string;
+          LOCAL_FIELD: string;
+          NONE: string;
+        };
+        links: {
+          program: string;
+          toQueue: string;
+          toQueueCount: string;
+          configure: string;
+          noConfigure: string;
+        };
+        noVersion: string;
+        figures: {
+          label: string;
+          revision: string;
+          revisionLate: string;
+          revisionNoneLate: string;
+          participante: string;
+          participanteSub: string;
+          parado: string;
+          paradoSub: string;
+          ready: string;
+          readySub: string;
+          certified: string;
+          certifiedSub: string;
+        };
+        controls: {
+          fieldLabel: string;
+          fieldAll: string;
+          searchLabel: string;
+          searchPlaceholder: string;
+          activeFilter: string;
+          clearFilter: string;
+        };
+        situations: {
+          revision: {
+            label: string;
+            hint: string;
+          };
+          participante: {
+            label: string;
+            hint: string;
+          };
+          parado: {
+            label: string;
+            hint: string;
+          };
+          avanzando: {
+            label: string;
+            hint: string;
+          };
+          cerrado: {
+            label: string;
+            hint: string;
+          };
+        };
+        columns: {
+          person: string;
+          now: string;
+          ended: string;
+          progress: string;
+          wait: string;
+          lastMove: string;
+          closedOn: string;
+          status: string;
+        };
+        row: {
+          progress: string;
+          sent: string;
+          days: string;
+          since: string;
+          late: string;
+          noClub: string;
+          open: string;
+        };
+        next: {
+          ago: string;
+          certified: string;
+          withdrawn: string;
+          expired: string;
+          finalReview: string;
+          approved: string;
+          closeoutChanges: string;
+          readyForCloseout: string;
+          submittedOne: string;
+          submittedMany: string;
+          changesOne: string;
+          changesMany: string;
+          idle: string;
+          notStarted: string;
+          next: string;
+          nextDraft: string;
+          allDone: string;
+        };
+        status: {
+          ENROLLED: string;
+          IN_PROGRESS: string;
+          READY_FOR_CLOSEOUT: string;
+          SUBMITTED_FOR_FINAL_REVIEW: string;
+          APPROVED: string;
+          CERTIFIED: string;
+          WITHDRAWN: string;
+          EXPIRED: string;
+          CHANGES_REQUESTED: string;
+        };
+        requirementStatus: {
+          NOT_STARTED: string;
+          DRAFT: string;
+          SUBMITTED: string;
+          CHANGES_REQUESTED: string;
+          APPROVED: string;
+        };
+        states: {
+          loading: string;
+          loadFailed: string;
+          emptyTitle: string;
+          emptyText: string;
+          noScopeTitle: string;
+          noScopeText: string;
+          noMatchTitle: string;
+          noMatchText: string;
+          clearAll: string;
+          quiet: string;
+        };
+        sheet: {
+          where: string;
+          enrolledOn: string;
+          enrolledOnNoVersion: string;
+          sumLabel: string;
+          approved: string;
+          approvedValue: string;
+          submitted: string;
+          changes: string;
+          unsent: string;
+          attention: string;
+          moduleHeading: string;
+          moduleCount: string;
+          untitledModule: string;
+          untitledRequirement: string;
+          loadFailed: string;
+          closedNoDetail: string;
+          noRequirements: string;
+          openInQueue: string;
+          footNote: string;
+          req: {
+            approvedOn: string;
+            approvedComment: string;
+            sentWaiting: string;
+            sentChanges: string;
+            changesOn: string;
+            draft: string;
+            notStarted: string;
+            optional: string;
+            commentOn: string;
+          };
+          closeout: {
+            heading: string;
+            proof: string;
+            proofMissing: string;
+            proofUploaded: string;
+            proofReturned: string;
+            final: string;
+            finalWaiting: string;
+            finalApproved: string;
+            certificate: string;
+            certificatePending: string;
+            certificateIssued: string;
+            chipMissing: string;
+            chipUploaded: string;
+            chipChanges: string;
+            chipInReview: string;
+            chipApproved: string;
+            chipNotIssued: string;
+            chipIssued: string;
+          };
+        };
+        withdraw: {
+          action: string;
+          title: string;
+          description: string;
+          reasonLabel: string;
+          reasonPlaceholder: string;
+          confirm: string;
+          done: string;
+          blocked: {
+            noPermission: string;
             SUBMITTED_FOR_FINAL_REVIEW: string;
             APPROVED: string;
             CERTIFIED: string;
             WITHDRAWN: string;
             EXPIRED: string;
-            CHANGES_REQUESTED: string;
+          };
+          errors: {
+            notAbandonable: string;
+            notFound: string;
+            forbidden: string;
+            failed: string;
           };
         };
-        progress: {
+        program: {
           title: string;
-          summary: string;
-          enrolledOn: string;
-          certifiedOn: string;
+          versionPublished: string;
+          versionLine: string;
+          duration: string;
+          back: string;
+          boardHeading: string;
+          colModule: string;
+          colComplete: string;
+          colSubmitted: string;
+          colChanges: string;
+          colStuck: string;
           moduleHeading: string;
-          moduleHeadingUntitled: string;
+          moduleRequirements: string;
+          completeOf: string;
+          completeUnknown: string;
+          barLabel: string;
+          stuckCount: string;
+          nobodyStuck: string;
+          mobileSub: string;
+          mobileComplete: string;
+          mobileStuck: string;
+          foot: string;
+          footRight: string;
+          boardFailed: string;
+          boardEmptyTitle: string;
+          boardEmptyText: string;
+          requirementsHeading: string;
+          required: string;
+          optional: string;
+          requirementApproved: string;
           noModules: string;
-          noSections: string;
-          readOnly: string;
-          sectionFallback: string;
-          completedOn: string;
-          unsaved: string;
-          saved: string;
-          saveFailed: string;
+          note: string;
         };
       };
     };
@@ -10133,10 +10330,6 @@ export interface IntlMessages {
     };
   };
   certifications: {
-    toasts: {
-      progress_load_failed: string;
-      progress_update_failed: string;
-    };
     list: {
       empty_title: string;
       empty_description: string;
@@ -10158,36 +10351,6 @@ export interface IntlMessages {
       required: string;
       expand_all: string;
       collapse_all: string;
-    };
-    pages: {
-      list: {
-        title: string;
-        description: string;
-        loadFailed: string;
-        countSingular: string;
-        countPlural: string;
-      };
-      detail: {
-        description: string;
-        back: string;
-        infoCardTitle: string;
-        labelId: string;
-        labelDuration: string;
-        labelModules: string;
-        labelSections: string;
-        durationWeeks: string;
-        statusActive: string;
-        statusInactive: string;
-        tabModules: string;
-        tabUsers: string;
-        programCardTitle: string;
-        enrolledCardTitle: string;
-      };
-    };
-    enrolledUsers: {
-      emptyTitle: string;
-      emptyDescription: string;
-      viewProgressTitle: string;
     };
   };
   certificationsAdmin: {

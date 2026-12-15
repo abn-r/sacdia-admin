@@ -1,11 +1,17 @@
+import { normalizeCertificationVersion, type CertificationVersionSummary } from "@/lib/certifications/program";
+
 type GenericRecord = Record<string, unknown>;
 
+/** One certification of `GET /certifications/certifications` (published version only, B3). */
 export type CertificationListItem = {
   certification_id: number;
   name: string;
   description: string | null;
-  duration_weeks: number | null;
-  modules_count: number | null;
+  /** Modules of the published version. */
+  modules_count: number;
+  /** Requirements (sections) of the published version. */
+  requirements_count: number;
+  version: CertificationVersionSummary | null;
   active: boolean;
 };
 
@@ -14,10 +20,9 @@ export type CertificationListPage = {
   total: number;
 };
 
-function positiveNumber(value: unknown): number | null {
+function count(value: unknown): number {
   const parsed = typeof value === "number" ? value : Number(value);
-  if (!Number.isFinite(parsed) || parsed <= 0) return null;
-  return parsed;
+  return Number.isFinite(parsed) && parsed > 0 ? Math.trunc(parsed) : 0;
 }
 
 function extractItems(payload: unknown): GenericRecord[] {
@@ -45,17 +50,14 @@ function extractTotal(payload: unknown, fallback: number): number {
 }
 
 export function normalizeCertificationItem(item: GenericRecord): CertificationListItem {
-  const modulesRaw = item.modules;
   return {
-    certification_id: positiveNumber(item.certification_id) ?? positiveNumber(item.id) ?? 0,
+    certification_id: count(item.certification_id) || count(item.id),
     name: typeof item.name === "string" ? item.name : "",
     description:
       typeof item.description === "string" && item.description.trim() ? item.description : null,
-    duration_weeks: positiveNumber(item.duration_weeks) ?? positiveNumber(item.durationWeeks),
-    modules_count:
-      positiveNumber(item.modules_count) ??
-      positiveNumber(item.modulesCount) ??
-      (Array.isArray(modulesRaw) ? modulesRaw.length : null),
+    modules_count: count(item.modules_count) || (Array.isArray(item.modules) ? item.modules.length : 0),
+    requirements_count: count(item.requirements_count),
+    version: normalizeCertificationVersion(item.version),
     active: item.active !== false,
   };
 }
@@ -64,24 +66,4 @@ export function normalizeCertificationItem(item: GenericRecord): CertificationLi
 export function normalizeCertificationListPage(payload: unknown): CertificationListPage {
   const items = extractItems(payload).map(normalizeCertificationItem);
   return { items, total: extractTotal(payload, items.length) };
-}
-
-function fold(value: string): string {
-  return value
-    .normalize("NFD")
-    .replace(/[̀-ͯ]/g, "")
-    .toLowerCase();
-}
-
-/**
- * The API has no `search` param for certifications, so the query filters the
- * loaded page (name and description, accent- and case-insensitive).
- */
-export function filterCertifications(
-  items: CertificationListItem[],
-  query: string,
-): CertificationListItem[] {
-  const needle = fold(query.trim());
-  if (!needle) return items;
-  return items.filter((item) => fold(`${item.name} ${item.description ?? ""}`).includes(needle));
 }

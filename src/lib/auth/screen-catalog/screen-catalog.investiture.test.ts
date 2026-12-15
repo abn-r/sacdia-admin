@@ -100,21 +100,36 @@ describe("honor-instructor-proposals", () => {
 });
 
 describe("certifications-list", () => {
-  it("requires user_certifications:manage for the progress toggle", () => {
+  it("opens with user_certifications:read", () => {
+    expect(canViewScreen(buildUser(["director-lf"], ["user_certifications:read"]), "certifications-list")).toBe(true);
+    expect(canViewScreen(buildUser(["director-lf"], []), "certifications-list")).toBe(false);
+  });
+
+  it("requires user_certifications:manage to withdraw a person", () => {
     expect(
       canCapability(
         buildUser(["admin"], ["user_certifications:read"]),
         "certifications-list",
-        "manage",
+        "withdraw",
       ),
     ).toBe(false);
     expect(
       canCapability(
         buildUser(["admin"], ["user_certifications:manage"]),
         "certifications-list",
-        "manage",
+        "withdraw",
       ),
     ).toBe(true);
+  });
+
+  it("no longer publishes the manual progress capability", () => {
+    expect(
+      canCapability(
+        buildUser(["admin"], ["user_certifications:manage"]),
+        "certifications-list",
+        "manage",
+      ),
+    ).toBe(false);
   });
 });
 

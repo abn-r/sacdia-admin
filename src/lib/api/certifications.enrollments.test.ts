@@ -4,73 +4,69 @@ const { apiRequest } = vi.hoisted(() => ({ apiRequest: vi.fn() }));
 vi.mock("@/lib/api/client", () => ({ apiRequest }));
 
 import {
+  getCertificationRequirementStats,
   listCertificationEnrollments,
-  normalizeCertificationEnrollmentsPage,
+  withdrawUserFromCertification,
 } from "@/lib/api/certifications";
 
-const envelope = {
-  status: "success",
-  data: {
-    items: [
-      {
-        enrollment_id: 9,
-        user_id: "u-1",
-        name: "Valeria",
-        paternal_last_name: "Ortiz",
-        maternal_last_name: null,
-        club_name: "Club Orión",
-        section_name: "Guías Mayores",
-        status: "IN_PROGRESS",
-        progress_percent: 71,
-        enrollment_date: "2026-02-03T00:00:00.000Z",
-      },
-      { user_id: "", name: "sin usuario" },
-    ],
-    total: 23,
-    page: 2,
-    limit: 20,
-  },
-};
-
-describe("normalizeCertificationEnrollmentsPage", () => {
-  it("reads the B2 envelope and drops rows without a user", () => {
-    const page = normalizeCertificationEnrollmentsPage(envelope);
-    expect(page).toMatchObject({ total: 23, page: 2, limit: 20 });
-    expect(page.items).toHaveLength(1);
-    expect(page.items[0]).toMatchObject({
-      enrollment_id: 9,
-      name: "Valeria",
-      maternal_last_name: null,
-      status: "IN_PROGRESS",
-      progress_percent: 71,
-    });
-  });
-
-  it("clamps progress and uses the fallback page for a bare payload", () => {
-    const page = normalizeCertificationEnrollmentsPage(
-      { items: [{ user_id: "u", name: "A", progress_percent: 140 }] },
-      { page: 4, limit: 10 },
-    );
-    expect(page.items[0]?.progress_percent).toBe(100);
-    expect(page).toMatchObject({ page: 4, limit: 10, total: 1 });
-  });
+beforeEach(() => {
+  apiRequest.mockReset();
 });
 
 describe("listCertificationEnrollments", () => {
-  beforeEach(() => {
-    apiRequest.mockReset();
+  it("asks for the whole scope in one page by default", async () => {
+    apiRequest.mockResolvedValue({ status: "success", data: { items: [], total: 0, page: 1, limit: 500 } });
+    const page = await listCertificationEnrollments(3);
+    expect(apiRequest).toHaveBeenCalledWith("/certifications/certifications/3/enrollments", {
+      params: { page: 1, limit: 500 },
+    });
+    expect(page).toMatchObject({ items: [], total: 0, limit: 500 });
   });
 
-  it("sends page, limit and only the filters that have a value", async () => {
-    apiRequest.mockResolvedValue(envelope);
-    await listCertificationEnrollments(7, { page: 2, search: " Val ", status: "" });
-    expect(apiRequest).toHaveBeenCalledWith("/certifications/certifications/7/enrollments", {
-      params: { page: 2, limit: 20, search: "Val" },
+  it("sends the trimmed search, the field and the situation; caps the limit at 500", async () => {
+    apiRequest.mockResolvedValue({ data: { items: [] } });
+    await listCertificationEnrollments(3, {
+      search: "  orión ",
+      localFieldId: 7,
+      situation: "revision",
+      status: "IN_PROGRESS",
+      limit: 2000,
+    });
+    expect(apiRequest).toHaveBeenCalledWith("/certifications/certifications/3/enrollments", {
+      params: { page: 1, limit: 500, search: "orión", local_field_id: 7, situation: "revision", status: "IN_PROGRESS" },
     });
   });
 
-  it("lets a 404 propagate (it must not become an empty list)", async () => {
-    apiRequest.mockRejectedValue(new Error("Not Found"));
-    await expect(listCertificationEnrollments(7)).rejects.toThrow("Not Found");
+  it("leaves out an empty search and a missing field", async () => {
+    apiRequest.mockResolvedValue({ data: { items: [] } });
+    await listCertificationEnrollments(3, { search: "   ", localFieldId: null });
+    expect(apiRequest.mock.calls[0][1]).toEqual({ params: { page: 1, limit: 500 } });
+  });
+
+  it("lets a failure reach the caller (never an empty list)", async () => {
+    apiRequest.mockRejectedValue(new Error("404"));
+    await expect(listCertificationEnrollments(3)).rejects.toThrow("404");
+  });
+});
+
+describe("getCertificationRequirementStats", () => {
+  it("reads B2 for a field", async () => {
+    apiRequest.mockResolvedValue({ data: { version_id: 3, enrollments: 2, sections: [], modules: [{ module_id: 1, complete: 1 }] } });
+    const stats = await getCertificationRequirementStats(3, { localFieldId: 7 });
+    expect(apiRequest).toHaveBeenCalledWith("/certifications/certifications/3/enrollments/requirement-stats", {
+      params: { local_field_id: 7 },
+    });
+    expect(stats).toEqual({ version_id: 3, enrollments: 2, sections: [], modules: [{ module_id: 1, complete: 1 }] });
+  });
+});
+
+describe("withdrawUserFromCertification", () => {
+  it("posts the trimmed reason to the withdraw endpoint", async () => {
+    apiRequest.mockResolvedValue({ status: "success" });
+    await withdrawUserFromCertification("u 1", 3, "  Se mudó de campo  ");
+    expect(apiRequest).toHaveBeenCalledWith("/certifications/users/u%201/certifications/3/withdraw", {
+      method: "POST",
+      body: { reason: "Se mudó de campo" },
+    });
   });
 });
