@@ -38,7 +38,6 @@ export type ChipModel = { key: ChipKey; tone: ChipTone };
  * «Sin evaluar» (a month whose evaluation time passed and nothing ran) is kept
  * apart from «Sin puntos» so a failed run never reads as "nobody scored".
  */
-export const SHOW_NOT_EVALUATED = true;
 const NOT_EVALUATED_CHIP: ChipModel = { key: "notEvaluated", tone: "neutral" };
 
 const MONTHLY_CHIP: Record<MonthlyVisibleState, ChipModel> = {
@@ -188,12 +187,12 @@ export function momBreakdown(c: MomCounts): Breakdown<MomPartKey> {
     { key: "none", value: c.none, tone: "warning" },
     { key: "unnotified", value: c.unnotified, tone: "warning" },
   ];
-  if (SHOW_NOT_EVALUATED && c.not_evaluated > 0) {
+  if (c.not_evaluated > 0) {
     parts.push({ key: "notEvaluated", value: c.not_evaluated, tone: "none" });
     exceptions.unshift({ key: "notEvaluated", value: c.not_evaluated, tone: "neutral" });
   }
   return {
-    total: c.sections - c.pending - (SHOW_NOT_EVALUATED ? 0 : c.not_evaluated),
+    total: c.sections - c.pending,
     good: c.winner + c.tie,
     parts,
     exceptions,
@@ -231,8 +230,7 @@ export function periodicNeedsAttention(row: PeriodicDeliveryRow): boolean {
 }
 
 export function momNeedsAttention(row: { kind: MomKind; notified: boolean | null }): boolean {
-  if (row.kind === "none" || row.notified === false) return true;
-  return SHOW_NOT_EVALUATED && row.kind === "not_evaluated";
+  return row.kind === "none" || row.kind === "not_evaluated" || row.notified === false;
 }
 
 export type ClubGroup<R> = {
