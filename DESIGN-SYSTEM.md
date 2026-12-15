@@ -737,7 +737,7 @@ Siempre `AlertDialog` con confirmación; nunca `window.confirm`.
 
 ### 14.3 Sheet compose (acciones sobre un listado)
 
-Úsalo cuando se cumplan **todos**: la operación es secundaria respecto al listado, no hay pantalla de edición posterior (enviar, disparar, registrar), mantener el listado visible tras el submit es lo esperado, y el formulario no cabe cómodo en un Dialog (más de 4 campos, selects encadenados, variantes). Referencia: `notifications/notification-compose-sheet.tsx`.
+Úsalo cuando se cumplan **todos**: la operación es secundaria respecto al listado, no hay pantalla de edición posterior (enviar, disparar, registrar), mantener el listado visible tras el submit es lo esperado, y el formulario no cabe cómodo en un Dialog (más de 4 campos, selects encadenados, variantes). Referencia: `notifications/compose-sheet.tsx`.
 
 ```
 SheetHeader (border-b, px-6 py-5)    título + SheetDescription contextual

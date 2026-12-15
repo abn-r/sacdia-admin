@@ -3,8 +3,8 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 
 const resourceUploadSources = [
-  "src/components/resources/resources-crud-page.tsx",
-  "src/components/resources/resource-upload-form.tsx",
+  "src/components/resources/upload-sheet.tsx",
+  "src/components/resources/resource-sheet.tsx",
   "src/lib/api/resources.ts",
 ].map((path) => join(process.cwd(), path));
 

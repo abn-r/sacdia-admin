@@ -213,13 +213,16 @@ export const operationsScreens: ScreenDefinition[] = [
       { id: "create", kind: "button", gate: { permissions: [RESOURCES_CREATE] } },
       { id: "update", kind: "button", gate: { permissions: [RESOURCES_UPDATE] } },
       { id: "delete", kind: "button", gate: { permissions: [RESOURCES_DELETE] } },
+      // «Eliminados» and «Restaurar» (POST /resources/:id/restore needs resources:delete).
+      // Panel-only: the app never restores, so the app snapshot does not change.
+      { id: "restore", kind: "button", surfaces: ["admin"], gate: { permissions: [RESOURCES_DELETE] } },
     ],
   },
   {
     id: "resources-categories",
     surfaces: ["admin"],
-    // Tab of the resources page; the old route redirects there.
-    path: "/dashboard/resources/categories",
+    // A sheet of the resources page (`?sheet=categories`); the old route redirects there.
+    path: "/dashboard/resources",
     // resource-categories.controller.ts — permission-only, no @GlobalRoles.
     viewAny: { permissions: [RESOURCE_CATEGORIES_READ] },
     capabilities: [
