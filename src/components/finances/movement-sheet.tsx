@@ -127,7 +127,7 @@ export function MovementSheet({
         <SheetContent
           showCloseButton
           onCloseAutoFocus={onCloseAutoFocus}
-          className="flex h-full w-full flex-col gap-0 overflow-hidden bg-background p-0 data-[side=right]:sm:max-w-[520px]"
+          className="flex h-full data-[side=right]:w-full flex-col gap-0 overflow-hidden bg-background p-0 data-[side=right]:sm:max-w-[520px]"
         >
           {finance ? (
             <>

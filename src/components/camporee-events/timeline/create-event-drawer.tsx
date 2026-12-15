@@ -80,7 +80,7 @@ export function CreateEventDrawer({ open, onOpenChange, data, defaultDayNumber =
 
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent className="w-[520px] max-w-full data-[side=right]:sm:max-w-[520px] p-0 flex flex-col">
+      <SheetContent className="data-[side=right]:w-[520px] max-w-full data-[side=right]:sm:max-w-[520px] p-0 flex flex-col">
         <SheetHeader className="px-6 pt-5 pb-3 border-b border-border/60">
           <SheetTitle className="text-[16px] font-semibold tracking-tight">Crear evento</SheetTitle>
           <SheetDescription className="text-xs">

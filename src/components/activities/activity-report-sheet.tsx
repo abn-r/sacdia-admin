@@ -50,7 +50,7 @@ export function ActivityReportSheet({
 
   return (
     <Sheet open={section !== null} onOpenChange={onOpenChange}>
-      <SheetContent className="w-full gap-0 data-[side=right]:sm:max-w-xl">
+      <SheetContent className="data-[side=right]:w-full gap-0 data-[side=right]:sm:max-w-xl">
         {section ? (
           <>
             <SheetHeader className="pr-12">

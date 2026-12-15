@@ -218,7 +218,7 @@ export function ServiceCredentialReviewSheet({ credentialId, open, onOpenChange,
   return (
     <>
       <Sheet open={open} onOpenChange={handleOpenChange}>
-        <SheetContent className="flex w-full flex-col gap-0 p-0 data-[side=right]:sm:max-w-2xl">
+        <SheetContent className="flex data-[side=right]:w-full flex-col gap-0 p-0 data-[side=right]:sm:max-w-2xl">
           {navigation ? <QueueSheetNav navigation={navigation} disabled={busy} /> : null}
           <SheetHeader className={`border-b ${navigation ? "pr-40" : "pr-14"}`}>
             <SheetTitle>{t("detail.title")}</SheetTitle>

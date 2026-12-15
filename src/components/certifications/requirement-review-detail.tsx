@@ -234,7 +234,7 @@ export function RequirementReviewDetail({
 
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent className="flex w-full flex-col gap-0 overflow-y-auto data-[side=right]:sm:max-w-xl">
+      <SheetContent className="flex data-[side=right]:w-full flex-col gap-0 overflow-y-auto data-[side=right]:sm:max-w-xl">
         {navigation ? <QueueSheetNav navigation={navigation} disabled={submitting} /> : null}
         <SheetHeader className={navigation ? "pr-40" : undefined}>
           <SheetTitle>{detail ? detail.section_name : t("detail.title")}</SheetTitle>
