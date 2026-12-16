@@ -7,7 +7,12 @@ const notFoundMock = vi.fn(() => {
 });
 vi.mock("next/navigation", () => ({ notFound: () => notFoundMock() }));
 
-vi.mock("@/lib/auth/session", () => ({ requireAdminUser: vi.fn() }));
+vi.mock("@/lib/auth/session", () => ({ requireAdminUser: vi.fn(async () => ({ id: "me", name: "Mateo", paternal_last_name: "Herrera", email: "m@x.test" })) }));
+vi.mock("@/lib/auth/screen-catalog", () => ({ canViewScreen: () => true }));
+vi.mock("@/components/investiture-requests/viewer-kind", () => ({
+  viewerKindOf: () => "pastor",
+  viewerIdOf: () => "me",
+}));
 
 vi.mock("next-intl/server", () => ({
   getTranslations: async (namespace: string) => (key: string) => {
@@ -16,11 +21,6 @@ vi.mock("next-intl/server", () => ({
     for (const part of path) node = (node as Record<string, unknown>)?.[part];
     return typeof node === "string" ? node : path.join(".");
   },
-}));
-
-const listYearsMock = vi.fn();
-vi.mock("@/lib/api/catalogs", () => ({
-  listEcclesiasticalYears: () => listYearsMock(),
 }));
 
 const getRequestMock = vi.fn();
@@ -44,29 +44,20 @@ describe("InvestitureRequestDetailRoute", () => {
       ecclesiastical_year_id: 7,
       people: [],
     });
-    listYearsMock.mockReset().mockResolvedValue([
-      { ecclesiastical_year_id: 7, name: "2026", active: true },
-    ]);
   });
 
-  it("loads the request and resolves the year name", async () => {
+  it("loads the request and tells the page who is looking", async () => {
     const element = (await InvestitureRequestDetailRoute({
       params: Promise.resolve({ requestId: "r1" }),
     })) as unknown as Element;
 
     expect(getRequestMock).toHaveBeenCalledWith("r1");
-    expect(element.props.yearName).toBe("2026");
     expect((element.props.request as { request_id: string }).request_id).toBe("r1");
-  });
-
-  it("still renders when the year catalog fails", async () => {
-    listYearsMock.mockRejectedValue(new Error("down"));
-
-    const element = (await InvestitureRequestDetailRoute({
-      params: Promise.resolve({ requestId: "r1" }),
-    })) as unknown as Element;
-
-    expect(element.props.yearName).toBeNull();
+    expect(element.props.viewer).toBe("pastor");
+    expect(element.props.viewerId).toBe("me");
+    expect(element.props.viewerName).toBe("Mateo Herrera");
+    expect(element.props.canReadWindow).toBe(true);
+    expect(typeof element.props.nowIso).toBe("string");
   });
 
   it("returns notFound for a 404", async () => {

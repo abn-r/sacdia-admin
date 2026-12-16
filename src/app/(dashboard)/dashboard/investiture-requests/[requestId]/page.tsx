@@ -6,11 +6,13 @@ import { PageHeader } from "@/components/shared/page-header";
 import { getInvestitureRequestErrorMessage } from "@/components/investiture-requests/investiture-request-errors";
 import { RequestDetailClientPage } from "@/components/investiture-requests/request-detail-client-page";
 import { ApiError } from "@/lib/api/client";
-import { listEcclesiasticalYears } from "@/lib/api/catalogs";
+import { viewerIdOf, viewerKindOf } from "@/components/investiture-requests/viewer-kind";
 import {
   getInvestitureRequest,
   type InvestitureRequest,
 } from "@/lib/api/investiture-requests";
+import { canViewScreen } from "@/lib/auth/screen-catalog";
+import { getAuthUserDisplayName } from "@/lib/auth/display-name";
 import { requireAdminUser } from "@/lib/auth/session";
 
 interface RouteProps {
@@ -18,12 +20,12 @@ interface RouteProps {
 }
 
 export async function generateMetadata(): Promise<Metadata> {
-  const t = await getTranslations("investiture_requests");
-  return { title: t("detail.titleFallback") };
+  const tq = await getTranslations("queues.investitures.detail");
+  return { title: tq("titleFallback") };
 }
 
 export default async function InvestitureRequestDetailRoute({ params }: RouteProps) {
-  await requireAdminUser();
+  const user = await requireAdminUser();
   const t = await getTranslations("investiture_requests");
   const tq = await getTranslations("queues.investitures.detail");
   const { requestId } = await params;
@@ -47,10 +49,10 @@ export default async function InvestitureRequestDetailRoute({ params }: RoutePro
     return (
       <div className="flex flex-col gap-6">
         <PageHeader
-          title={t("detail.titleFallback")}
+          title={tq("titleFallback")}
           breadcrumbs={[
             { label: tq("breadcrumbList"), href: "/dashboard/investiture-requests" },
-            { label: t("detail.titleFallback") },
+            { label: tq("titleFallback") },
           ]}
         />
         <ErrorState
@@ -62,15 +64,14 @@ export default async function InvestitureRequestDetailRoute({ params }: RoutePro
     );
   }
 
-  let yearName: string | null = null;
-  try {
-    const years = await listEcclesiasticalYears();
-    yearName =
-      years.find((year) => year.ecclesiastical_year_id === request?.ecclesiastical_year_id)?.name ??
-      null;
-  } catch {
-    // The year label is informative only.
-  }
-
-  return <RequestDetailClientPage request={request} yearName={yearName} />;
+  return (
+    <RequestDetailClientPage
+      request={request}
+      nowIso={new Date().toISOString()}
+      viewer={viewerKindOf(user)}
+      viewerId={viewerIdOf(user)}
+      viewerName={getAuthUserDisplayName(user) || null}
+      canReadWindow={canViewScreen(user, "investiture-settings")}
+    />
+  );
 }

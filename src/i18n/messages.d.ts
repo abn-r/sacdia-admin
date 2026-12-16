@@ -3519,73 +3519,311 @@ export interface IntlMessages {
       list: {
         title: string;
         description: string;
-        finding: string;
+        yearPlaceholder: string;
+        windowLink: string;
+        lead: {
+          waiting: string;
+          nobody: string;
+          windowOpen: string;
+          windowOpenNoCount: string;
+          windowClosed: string;
+          windowNotStarted: string;
+          overdue: string;
+        };
         tabs: {
           label: string;
           pending: string;
           resolved: string;
         };
-        searchLabel: string;
-        searchPlaceholder: string;
-        columns: {
+        view: {
+          label: string;
+          agenda: string;
           section: string;
-          district: string;
-          toDecide: string;
-          investiture: string;
-          submitted: string;
-          result: string;
         };
-        undecided: string;
-        result: string;
-        waiting: string;
-        review: string;
-        view: string;
+        filters: {
+          district: string;
+          allDistricts: string;
+          field: string;
+          allFields: string;
+          search: string;
+          searchLabel: string;
+        };
+        columns: {
+          logo: string;
+          where: string;
+          district: string;
+          people: string;
+          presented: string;
+          investiture: string;
+          result: string;
+          resolved: string;
+          action: string;
+        };
+        tableLabel: {
+          pending: string;
+          resolved: string;
+        };
+        cells: {
+          toDecide: string;
+          noPastor: string;
+          youPastor: string;
+          ago: string;
+          noValue: string;
+          decide: string;
+          view: string;
+          result: {
+            invested: string;
+            rejected: string;
+            system: string;
+            removed: string;
+            closedYear: string;
+          };
+          resolvedOn: string;
+        };
+        day: {
+          overdue: string;
+          people: string;
+          afterWindow: string;
+          afterWindowClosed: string;
+          rel: {
+            today: string;
+            tomorrow: string;
+            yesterday: string;
+            inDays: string;
+            daysAgo: string;
+          };
+        };
+        authors: {
+          noPastor: string;
+          fieldAndPastors: string;
+          youAndField: string;
+          otherAndPastors: string;
+        };
+        lines: {
+          today: string;
+          windowOpen: string;
+          windowOpenNote: string;
+          windowClosed: string;
+          windowClosedNote: string;
+        };
+        hint: {
+          move: string;
+          open: string;
+        };
         empty: {
           pendingTitle: string;
-          pendingDescription: string;
+          pendingText: string;
+          seeResolved: string;
           resolvedTitle: string;
-          resolvedDescription: string;
+          resolvedText: string;
+          filteredTitle: string;
+          filteredText: string;
+          clearFilters: string;
         };
-        noResults: {
+        error: {
           title: string;
-          description: string;
-          clear: string;
         };
-        whoAuthorizes: {
-          title: string;
-          description: string;
+        access: {
+          pastorNoDistrict: {
+            title: string;
+            description: string;
+          };
+          notAuthorizer: {
+            title: string;
+            titleConfigure: string;
+            description: string;
+            link: string;
+          };
+          noField: {
+            title: string;
+            description: string;
+          };
+          noYear: {
+            title: string;
+            description: string;
+          };
         };
       };
       detail: {
+        titleFallback: string;
         breadcrumbList: string;
-        facts: {
-          investiture: string;
-          toDecide: string;
+        backToList: string;
+        nav: {
+          position: string;
+          keys: string;
+          prev: string;
+          next: string;
         };
-        people: string;
-        investAll: string;
+        noValue: string;
+        header: {
+          district: string;
+          presented: string;
+          people: string;
+          resolvedChip: string;
+          classes: string;
+          classPending: string;
+          classResolved: string;
+        };
+        lead: {
+          people: string;
+          firstSoon: string;
+          first: string;
+          firstPast: string;
+          windowOpen: string;
+          windowClosing: string;
+          windowClosed: string;
+          windowNotStarted: string;
+          resolved: string;
+        };
+        rail: {
+          label: string;
+        };
+        who: {
+          title: string;
+          list: string;
+          you: string;
+          youBare: string;
+          field: string;
+          fieldBare: string;
+          fieldRole: string;
+          pastorRole: string;
+          noteWithPastors: string;
+          noteAlone: string;
+          settings: string;
+        };
+        window: {
+          title: string;
+          closesIn: string;
+          closedSince: string;
+          opensOn: string;
+          meter: string;
+          noteOpen: string;
+          noteClosed: string;
+          noteNotStarted: string;
+        };
+        preview: {
+          title: string;
+          empty: string;
+          toOne: string;
+          toInvestedMany: string;
+          toRejectedMany: string;
+          toBoard: string;
+          rejectNote: string;
+          actorFallback: string;
+        };
+        clubRole: {
+          director: string;
+          secretary: string;
+          secretary_treasurer: string;
+        };
+        pending: {
+          title: string;
+          investAll: string;
+          investAllToast: string;
+          list: string;
+          sub: {
+            one: string;
+            oneLate: string;
+            many: string;
+          };
+        };
+        person: {
+          meta: string;
+          metaLate: string;
+          noClass: string;
+          noName: string;
+        };
+        decision: {
+          groupLabel: string;
+          invest: string;
+          reject: string;
+        };
+        comment: {
+          add: string;
+          label: string;
+          placeholder: string;
+          hint: string;
+        };
+        reject: {
+          label: string;
+          placeholder: string;
+          hint: string;
+          tooShort: string;
+        };
+        resolved: {
+          title: string;
+          list: string;
+          by: {
+            you: string;
+            youNoDate: string;
+            person: string;
+            personNoDate: string;
+            somebody: string;
+            system: string;
+            systemNoDate: string;
+            removed: string;
+            removedNoDate: string;
+            closedYear: string;
+            closedYearNoDate: string;
+          };
+          notes: {
+            system: string;
+            reason: string;
+            comment: string;
+          };
+          quote: string;
+          sharedDate: string;
+          byMany: {
+            you: string;
+            youNoDate: string;
+            person: string;
+            personNoDate: string;
+            somebody: string;
+            system: string;
+            systemNoDate: string;
+            removed: string;
+            removedNoDate: string;
+            closedYear: string;
+            closedYearNoDate: string;
+          };
+        };
         bar: {
+          region: string;
           summary: string;
-          needReason: string;
           confirm: string;
+          needMark: string;
+          needReason: string;
+        };
+        blocked: {
+          closed: string;
+          closedCanConfigure: string;
+          closedAskField: string;
+          closedNow: string;
+          notStarted: string;
+          notYours: string;
+          yearClosed: string;
         };
         confirm: {
           title: string;
           invest: string;
           reject: string;
-          undecided: string;
+          none: string;
           irreversible: string;
           action: string;
         };
-        result: {
-          title: string;
+        after: {
+          banner: string;
+          toast: string;
           invested: string;
-          rejectedByYou: string;
-          rejectedBySystem: string;
-          retired: string;
-          systemExplain: string;
-          bySystem: string;
-          reason: string;
+          rejected: string;
+          system: string;
+          next: string;
+        };
+        unapplied: {
+          title: string;
+          alreadyResolved: string;
+          dismiss: string;
+          unknownPerson: string;
         };
       };
       settings: {
@@ -15298,86 +15536,6 @@ export interface IntlMessages {
       rejected_by_system: string;
       removed: string;
       closed_year: string;
-    };
-    list: {
-      title: string;
-      description: string;
-      yearPlaceholder: string;
-      columns: {
-        club: string;
-        section: string;
-        district: string;
-        pending: string;
-        nextDate: string;
-        submitted: string;
-      };
-      emptyTitle: string;
-      emptyDescription: string;
-      noYearTitle: string;
-      noYearDescription: string;
-      noDistrictsTitle: string;
-      noDistrictsDescription: string;
-      noValue: string;
-    };
-    detail: {
-      titleFallback: string;
-      description: string;
-      noValue: string;
-      breadcrumbHome: string;
-      breadcrumbList: string;
-      windowClosedBanner: string;
-      readOnlyNotice: string;
-      columns: {
-        person: string;
-        class: string;
-        date: string;
-        status: string;
-        decision: string;
-      };
-      resolvedBy: string;
-      resolvedBySystem: string;
-      authorizationComment: string;
-      systemReasonFallback: string;
-      decision: {
-        groupLabel: string;
-        none: string;
-        invest: string;
-        reject: string;
-        commentLabel: string;
-        commentPlaceholder: string;
-        commentMax: string;
-        reasonLabel: string;
-        reasonPlaceholder: string;
-        reasonRequired: string;
-        reasonMax: string;
-      };
-      actionBar: {
-        confirm: string;
-        hint: string;
-      };
-      toasts: {
-        resolved: string;
-      };
-    };
-    confirmDialog: {
-      title: string;
-      description: string;
-      invest: string;
-      reject: string;
-      cancel: string;
-      confirm: string;
-      confirming: string;
-    };
-    summary: {
-      title: string;
-      dismiss: string;
-      invested: string;
-      rejectedByPerson: string;
-      rejectedBySystem: string;
-      retired: string;
-      notApplied: string;
-      alreadyResolved: string;
-      unknownPerson: string;
     };
   };
   investiture_config: {

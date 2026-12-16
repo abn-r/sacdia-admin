@@ -17,8 +17,11 @@ import {
   listInvestitureRequestsForAuthorizer,
   type InvestitureRequest,
 } from "@/lib/api/investiture-requests";
-import { isPastorOnlyUser } from "@/lib/auth/permission-utils";
+import { viewerKindOf } from "@/components/investiture-requests/viewer-kind";
+import { isSuperAdminUser } from "@/lib/auth/roles";
+import { canViewScreen } from "@/lib/auth/screen-catalog";
 import { requireAdminUser } from "@/lib/auth/session";
+import { listLocalFieldsForTerritory } from "@/lib/auth/territory-scope";
 
 type SearchParams = Promise<Record<string, string | string[] | undefined>>;
 
@@ -37,9 +40,26 @@ export default async function InvestitureRequestsPage({
   const user = await requireAdminUser();
   const t = await getTranslations("investiture_requests");
   const params = await searchParams;
+  const viewer = viewerKindOf(user);
+  const canViewRequests = canViewScreen(user, "investiture-requests");
+  const canReadWindow = canViewScreen(user, "investiture-settings");
+  const localFieldId = parseYearParam(params.local_field_id);
 
   const yearId =
     parseYearParam(params.year) ?? (await getActiveEcclesiasticalYearId());
+
+  // Only the super-admin sees every Field, so only he gets the Campo filter.
+  let fields: Array<{ id: number; name: string }> = [];
+  if (isSuperAdminUser(user)) {
+    try {
+      fields = (await listLocalFieldsForTerritory(user)).map((field) => ({
+        id: field.local_field_id,
+        name: field.name,
+      }));
+    } catch {
+      // The filter degrades to none; the list still loads.
+    }
+  }
 
   let years: EcclesiasticalYear[] = [];
   try {
@@ -51,9 +71,12 @@ export default async function InvestitureRequestsPage({
   let requests: InvestitureRequest[] = [];
   let loadError: RequestsListLoadError | null = null;
 
-  if (yearId !== null) {
+  if (yearId !== null && canViewRequests) {
     try {
-      requests = await listInvestitureRequestsForAuthorizer(yearId, { includeResolved: true });
+      requests = await listInvestitureRequestsForAuthorizer(yearId, {
+        includeResolved: true,
+        ...(localFieldId ? { localFieldId } : {}),
+      });
     } catch (error) {
       loadError = {
         status: error instanceof ApiError ? error.status : null,
@@ -70,7 +93,11 @@ export default async function InvestitureRequestsPage({
       years={years}
       loadError={loadError}
       nowIso={new Date().toISOString()}
-      isPastorOnly={isPastorOnlyUser(user)}
+      viewer={viewer}
+      canViewRequests={canViewRequests}
+      canReadWindow={canReadWindow}
+      fields={fields}
+      localFieldId={localFieldId}
     />
   );
 }

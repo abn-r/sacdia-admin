@@ -3488,74 +3488,312 @@
     "investitures": {
       "list": {
         "title": "Investitures",
-        "description": "Investiture requests from your district or Field.",
-        "finding": "{count, plural, =0 {No section is waiting for your authorization} one {# section is waiting for your authorization} other {# sections are waiting for your authorization}}",
+        "description": "Who is waiting for your decision and when their investiture is.",
+        "yearPlaceholder": "Ecclesiastical year",
+        "windowLink": "Window and pastors",
+        "lead": {
+          "waiting": "{people, plural, one {<b># person</b> from {sections, plural, one {# section} other {# sections}} is waiting for your decision.} other {<b># people</b> from {sections, plural, one {# section} other {# sections}} are waiting for your decision.}}",
+          "nobody": "<b>Nobody is waiting for your decision.</b> {presented, plural, =0 {There are no requests this year yet.} one {# section has already submitted.} other {# sections have already submitted.}}",
+          "windowOpen": "The window closes on <w>{date}</w>, {left, plural, =0 {today} =1 {tomorrow} other {in # days}}.",
+          "windowOpenNoCount": "The window closes on <w>{date}</w>.",
+          "windowClosed": "The window closed on <bad>{date}</bad>: decisions can no longer be made.",
+          "windowNotStarted": "The window opens on <w>{date}</w>: decisions cannot be made yet.",
+          "overdue": "<bad>{count, plural, one {One investiture has already passed without a decision.} other {# investitures have already passed without a decision.}}</bad>"
+        },
         "tabs": {
           "label": "Request status",
-          "pending": "To authorize",
+          "pending": "To decide",
           "resolved": "Resolved"
         },
-        "searchLabel": "Search club",
-        "searchPlaceholder": "Club, section or district",
-        "columns": {
-          "section": "Section",
+        "view": {
+          "label": "List view",
+          "agenda": "Agenda",
+          "section": "By section"
+        },
+        "filters": {
           "district": "District",
-          "toDecide": "To decide",
+          "allDistricts": "All districts",
+          "field": "Field",
+          "allFields": "All Fields",
+          "search": "Club or person",
+          "searchLabel": "Search by club, section or person"
+        },
+        "columns": {
+          "logo": "Section",
+          "where": "Club · section",
+          "district": "District · who authorizes",
+          "people": "People",
+          "presented": "Submitted by · how long ago",
           "investiture": "Investiture",
-          "submitted": "Submitted",
-          "result": "Result"
+          "result": "Result",
+          "resolved": "Resolved",
+          "action": "Action"
         },
-        "undecided": "{pending} of {total}",
-        "result": "{invested} invested · {rejected} rejected",
-        "waiting": "{days, plural, =0 {Today} one {# day ago} other {# days ago}}",
-        "review": "Review",
-        "view": "View",
+        "tableLabel": {
+          "pending": "Requests to decide",
+          "resolved": "Resolved requests"
+        },
+        "cells": {
+          "toDecide": "<b>{pending}</b> to decide of {total}",
+          "noPastor": "No pastor: the Field decides",
+          "youPastor": "You, district pastor",
+          "ago": "{days, plural, =0 {today} =1 {yesterday} other {# days ago}}",
+          "noValue": "—",
+          "decide": "Decide",
+          "view": "View",
+          "result": {
+            "invested": "{count} invested",
+            "rejected": "{count} rejected",
+            "system": "{count} no longer qualifies",
+            "removed": "{count} withdrawn",
+            "closedYear": "{count} undecided at year close"
+          },
+          "resolvedOn": "Resolved on {date}"
+        },
+        "day": {
+          "overdue": "overdue, {rel}",
+          "people": "{count, plural, one {# person} other {# people}}",
+          "afterWindow": "After the window: decide before {date}",
+          "afterWindowClosed": "After the window: decisions can no longer be made",
+          "rel": {
+            "today": "today",
+            "tomorrow": "tomorrow",
+            "yesterday": "yesterday",
+            "inDays": "in {days} days",
+            "daysAgo": "{days} days ago"
+          }
+        },
+        "authors": {
+          "noPastor": "No pastor: the Field decides",
+          "fieldAndPastors": "Authorized by: you and {pastors}",
+          "youAndField": "No pastor: you decide (Field)",
+          "otherAndPastors": "Authorized by: the Field and {pastors}"
+        },
+        "lines": {
+          "today": "Today, {date}",
+          "windowOpen": "{date}: the window closes",
+          "windowOpenNote": "After that, nobody can decide.",
+          "windowClosed": "{date}: the window closed",
+          "windowClosedNote": "Since then, nobody can decide."
+        },
+        "hint": {
+          "move": "<kbd>j</kbd> <kbd>k</kbd> move between requests",
+          "open": "<kbd>Enter</kbd> opens the request"
+        },
         "empty": {
-          "pendingTitle": "No requests to authorize",
-          "pendingDescription": "When a board submits a section for investiture, it will show up here.",
-          "resolvedTitle": "No resolved requests yet",
-          "resolvedDescription": "Requests where you have already decided on everyone are kept here."
+          "pendingTitle": "Nobody is waiting for your decision.",
+          "pendingText": "{presented, plural, =0 {There are no requests this year yet. } one {# section has already submitted. } other {# sections have already submitted. }}The others have not submitted people yet: the board does it from the app.",
+          "seeResolved": "See resolved ({count})",
+          "resolvedTitle": "There are no resolved requests yet.",
+          "resolvedText": "They will appear here once they have no people left to decide.",
+          "filteredTitle": "Nothing matches the filter.",
+          "filteredText": "Remove the filter or the search to see all requests.",
+          "clearFilters": "Clear filters"
         },
-        "noResults": {
-          "title": "No matches",
-          "description": "No request matches your search.",
-          "clear": "Clear search"
+        "error": {
+          "title": "The requests could not be loaded."
         },
-        "whoAuthorizes": {
-          "title": "This inbox is for whoever authorizes",
-          "description": "Investitures are authorized by each district's pastor and by the Field. If that is you, ask the Field to assign you to your district."
+        "access": {
+          "pastorNoDistrict": {
+            "title": "You do not have a district assigned yet.",
+            "description": "Your account is a pastor account, but no district has you assigned as an investiture pastor. Ask the director of your Field to assign one from “Window and pastors”. Once they do, you will see here who is waiting for your decision."
+          },
+          "notAuthorizer": {
+            "title": "Investitures are decided by the Field and the district pastors.",
+            "titleConfigure": "Investitures are decided by the Field and the district pastors. You configure the window.",
+            "description": "Your role does not see the inbox or decide. If you are in charge of the investiture window or of assigning pastors, do it from “Window and pastors”.",
+            "link": "Go to Window and pastors"
+          },
+          "noField": {
+            "title": "Your account has no Field assigned.",
+            "description": "Without a Field there are no requests to show. Ask whoever manages the panel to assign you the Field you lead."
+          },
+          "noYear": {
+            "title": "There is no active ecclesiastical year",
+            "description": "Pick an ecclesiastical year to see its requests."
+          }
         }
       },
       "detail": {
+        "titleFallback": "Investiture request",
         "breadcrumbList": "Investitures",
-        "facts": {
-          "investiture": "Investiture",
-          "toDecide": "To decide"
+        "backToList": "Back to the inbox",
+        "nav": {
+          "position": "{index} of {total}",
+          "keys": "<kbd>j</kbd> <kbd>k</kbd>",
+          "prev": "Previous request",
+          "next": "Next request"
         },
-        "people": "{count, plural, one {# person} other {# people}}",
-        "investAll": "Invest all undecided",
+        "noValue": "—",
+        "header": {
+          "district": "{district} district",
+          "presented": "{role, select, none {Submitted by {name}} other {Submitted by {name} ({role})}}{hasDate, select, yes { on {date}, {ago}} other {}}",
+          "people": "{count, plural, one {# person} other {# people}}",
+          "resolvedChip": "Resolved",
+          "classes": "Classes in this request",
+          "classPending": "{count} to decide",
+          "classResolved": "{count} resolved"
+        },
+        "lead": {
+          "people": "<b>{count, plural, one {# person is waiting for your decision} other {# people are waiting for your decision}}</b>",
+          "firstSoon": "the first investiture is <b>{rel}, {date}</b>",
+          "first": "the first investiture is <b>{date}</b>",
+          "firstPast": "the investiture of {date} has already passed",
+          "windowOpen": "the window stays open until {date}",
+          "windowClosing": "the window {left, plural, =0 {closes today} one {closes in # day} other {closes in # days}}",
+          "windowClosed": "the window closed on {date}",
+          "windowNotStarted": "the window opens on {date}",
+          "resolved": "<b>Resolved:</b> {summary}."
+        },
+        "rail": {
+          "label": "Request context"
+        },
+        "who": {
+          "title": "Who decides",
+          "list": "People who decide this request",
+          "you": "You · {name}",
+          "youBare": "You",
+          "field": "{name} Field",
+          "fieldBare": "Field",
+          "fieldRole": "Field director or assistant",
+          "pastorRole": "Pastor of the {district} district",
+          "noteWithPastors": "One decision per person is enough: the first one confirmed settles it.",
+          "noteAlone": "The {district} district has no pastor: only the Field decides.",
+          "settings": "Window and pastors"
+        },
+        "window": {
+          "title": "Decision window",
+          "closesIn": "{left, plural, =0 {Closes today} one {Closes in # day} other {Closes in # days}}",
+          "closedSince": "Closed since {date}",
+          "opensOn": "Opens on {date}",
+          "meter": "{elapsed} of {total, plural, one {# day} other {# days}} of the window have passed",
+          "noteOpen": "{elapsed} of {total, plural, one {# day} other {# days}} have passed. After {end} nobody can decide until the Field extends it.",
+          "noteClosed": "With the window closed, nobody can decide. The Field can extend it within the year.",
+          "noteNotStarted": "Until the window opens, nobody can decide."
+        },
+        "preview": {
+          "title": "What goes out when you confirm",
+          "empty": "Mark someone and the notices that go out when you confirm will show up here: one for each person and one for the club board.",
+          "toOne": "To {name}",
+          "toInvestedMany": "To each of the {count} invested people · this is how it reaches {name}",
+          "toRejectedMany": "To each of the {count} people not authorized",
+          "toBoard": "To the club board",
+          "rejectNote": "The reason for a rejection is not in the notice: only the board sees it in the request.",
+          "actorFallback": "your name"
+        },
+        "clubRole": {
+          "director": "director",
+          "secretary": "secretary",
+          "secretary_treasurer": "secretary-treasurer"
+        },
+        "pending": {
+          "title": "To decide",
+          "investAll": "Invest all ({count})",
+          "investAllToast": "{count, plural, one {# person marked} other {# people marked}} to invest. Nothing is decided yet: review and confirm below.",
+          "list": "People to decide",
+          "sub": {
+            "one": "Investiture {date} · {rel}",
+            "oneLate": "Investiture {date} · already passed, {rel}",
+            "many": "{count} investiture dates"
+          }
+        },
+        "person": {
+          "meta": "{class} · Investiture {date}",
+          "metaLate": "{class} · Investiture {date} (already passed)",
+          "noClass": "No class",
+          "noName": "Unnamed person"
+        },
+        "decision": {
+          "groupLabel": "Decision for {name}",
+          "invest": "Invest",
+          "reject": "Reject"
+        },
+        "comment": {
+          "add": "Add a comment",
+          "label": "Comment for {name} (optional)",
+          "placeholder": "Comment (optional)",
+          "hint": "It reaches the person and the board."
+        },
+        "reject": {
+          "label": "Reason for rejecting {name} (required)",
+          "placeholder": "Reason (required, 5 to 500 characters)",
+          "hint": "Only the board sees it.",
+          "tooShort": "Write at least 5 characters."
+        },
+        "resolved": {
+          "title": "Already resolved",
+          "list": "People already resolved",
+          "by": {
+            "you": "You decided on {date}",
+            "youNoDate": "You decided",
+            "person": "{name} decided on {date}",
+            "personNoDate": "{name} decided",
+            "somebody": "Decided by someone else",
+            "system": "Marked by the system on {date}",
+            "systemNoDate": "Marked by the system",
+            "removed": "Withdrawn by the board on {date}",
+            "removedNoDate": "Withdrawn by the board",
+            "closedYear": "The year closed without a decision on {date}",
+            "closedYearNoDate": "The year closed without a decision"
+          },
+          "notes": {
+            "system": "The system marked it when reviewing their requirements.",
+            "reason": "Reason. Only the board sees it.",
+            "comment": "Comment. It reached the person and the board."
+          },
+          "quote": "“{text}”",
+          "sharedDate": "Investiture {date}",
+          "byMany": {
+            "you": "You decided them on {date}",
+            "youNoDate": "You decided them",
+            "person": "{name} decided them on {date}",
+            "personNoDate": "{name} decided them",
+            "somebody": "Decided by someone else",
+            "system": "Marked by the system on {date}",
+            "systemNoDate": "Marked by the system",
+            "removed": "Withdrawn by the board on {date}",
+            "removedNoDate": "Withdrawn by the board",
+            "closedYear": "The year closed without a decision on {date}",
+            "closedYearNoDate": "The year closed without a decision"
+          }
+        },
         "bar": {
-          "summary": "{invest} to invest · {reject} to reject · {none} undecided",
-          "needReason": "A rejection is missing its reason.",
-          "confirm": "{count, plural, =0 {Confirm decisions} one {Confirm # decision} other {Confirm # decisions}}"
+          "region": "Confirm decisions",
+          "summary": "<b>{invest}</b> to invest · <b>{reject}</b> to reject · <b>{none}</b> undecided",
+          "confirm": "Confirm decisions ({count})",
+          "needMark": "Mark at least one person to confirm. “Invest all” only marks.",
+          "needReason": "{count, plural, one {The reason for # rejection is missing (5 to 500 characters).} other {The reason for # rejections is missing (5 to 500 characters).}}"
+        },
+        "blocked": {
+          "closed": "The window closed on {date}: decisions can no longer be made.",
+          "closedCanConfigure": "The window closed on {date}: decisions can no longer be made. You can extend it in <link>Window and pastors</link>.",
+          "closedAskField": "The window closed on {date}: decisions can no longer be made. Ask the Field to extend it.",
+          "closedNow": "The Field’s window is now closed: decisions can no longer be made.",
+          "notStarted": "The window opens on {date}: decisions cannot be made yet.",
+          "notYours": "You cannot decide on this request: the Field and the pastors of its district do.",
+          "yearClosed": "The ecclesiastical year has closed: this request accepts no changes."
         },
         "confirm": {
           "title": "{count, plural, one {Confirm # decision?} other {Confirm # decisions?}}",
-          "invest": "{count, plural, one {# person will be invested.} other {# people will be invested.}}",
-          "reject": "{count, plural, one {# person will be rejected.} other {# people will be rejected.}}",
-          "undecided": "{count, plural, one {{names} stays undecided.} other {{names} stay undecided.}}",
-          "irreversible": "Confirmed decisions cannot be undone.",
-          "action": "Confirm"
+          "invest": "Will be invested ({count})",
+          "reject": "Will be rejected ({count})",
+          "none": "Left undecided ({count})",
+          "irreversible": "<b>This cannot be undone.</b> The board and each person are notified.",
+          "action": "{count, plural, one {Confirm # decision} other {Confirm # decisions}}"
         },
-        "result": {
-          "title": "Decisions applied",
+        "after": {
+          "banner": "<b>Done: {said}.</b> {left, plural, =0 {No people are left to decide in this request.} one {# is left to decide in this request.} other {# are left to decide in this request.}}",
+          "toast": "Done: {said}. The board and each person were notified.{left, plural, =0 {} one { # is left to decide.} other { # are left to decide.}}",
           "invested": "{count} invested",
-          "rejectedByYou": "{count} rejected by you",
-          "rejectedBySystem": "{count} rejected by the system",
-          "retired": "{count} removed from the request",
-          "systemExplain": "The system rejects on its own anyone who no longer meets the requirements when progress is checked. The reason appears on each person.",
-          "bySystem": "Rejected automatically: {reason}",
-          "reason": "Reason: {reason}"
+          "rejected": "{count} rejected",
+          "system": "{count, plural, one {# no longer met the requirements} other {# no longer met the requirements}}",
+          "next": "Next to decide: {name}"
+        },
+        "unapplied": {
+          "title": "Not applied",
+          "alreadyResolved": "Had already been resolved",
+          "dismiss": "Dismiss the notice",
+          "unknownPerson": "Unnamed person"
         }
       },
       "settings": {
@@ -15262,92 +15500,12 @@
       "text_too_long": "The text exceeds the allowed limit"
     },
     "status": {
-      "pending": "Awaiting authorization",
+      "pending": "To decide",
       "invested": "Invested",
       "rejected_by_person": "Rejected",
-      "rejected_by_system": "Rejected by the system",
-      "removed": "Removed from the request",
-      "closed_year": "Year closed unresolved"
-    },
-    "list": {
-      "title": "Investiture authorizations",
-      "description": "Pending requests from your district or local field.",
-      "yearPlaceholder": "Ecclesiastical year",
-      "columns": {
-        "club": "Club",
-        "section": "Section",
-        "district": "District",
-        "pending": "Pending",
-        "nextDate": "Next date",
-        "submitted": "Submitted"
-      },
-      "emptyTitle": "There are no pending requests",
-      "emptyDescription": "When a club board submits an investiture request, it will show up here.",
-      "noYearTitle": "There is no active ecclesiastical year",
-      "noYearDescription": "Pick an ecclesiastical year to see its requests.",
-      "noDistrictsTitle": "You don't have any districts assigned yet",
-      "noDistrictsDescription": "Ask the local field to assign districts to you.",
-      "noValue": "—"
-    },
-    "detail": {
-      "titleFallback": "Investiture request",
-      "description": "{section} · {district} · {year}",
-      "noValue": "—",
-      "breadcrumbHome": "Home",
-      "breadcrumbList": "Investiture authorizations",
-      "windowClosedBanner": "The local field's window is closed. Ask the local field to extend it so you can authorize.",
-      "readOnlyNotice": "You can view this request, but you are not allowed to authorize its members.",
-      "columns": {
-        "person": "Person",
-        "class": "Class",
-        "date": "Investiture date",
-        "status": "Status",
-        "decision": "Decision"
-      },
-      "resolvedBy": "Resolved by {name}",
-      "resolvedBySystem": "Resolved by System",
-      "authorizationComment": "Comment: {comment}",
-      "systemReasonFallback": "When progress was checked, this person did not meet the minimum requirements. Review their progress evidence.",
-      "decision": {
-        "groupLabel": "Decision for {name}",
-        "none": "Undecided",
-        "invest": "Invest",
-        "reject": "Reject",
-        "commentLabel": "Comment (optional)",
-        "commentPlaceholder": "A short message for this person",
-        "commentMax": "The comment allows up to 500 characters.",
-        "reasonLabel": "Reason for rejection",
-        "reasonPlaceholder": "Say why this is not authorized",
-        "reasonRequired": "A reason is required to reject.",
-        "reasonMax": "The reason allows up to 1000 characters."
-      },
-      "actionBar": {
-        "confirm": "Confirm decisions ({count})",
-        "hint": "Choose Invest or Reject for at least one person."
-      },
-      "toasts": {
-        "resolved": "Decisions recorded."
-      }
-    },
-    "confirmDialog": {
-      "title": "Confirm the decisions?",
-      "description": "Confirmed decisions cannot be undone.",
-      "invest": "To be invested: {count}",
-      "reject": "To be rejected: {count}",
-      "cancel": "Cancel",
-      "confirm": "Confirm",
-      "confirming": "Confirming…"
-    },
-    "summary": {
-      "title": "Resolution result",
-      "dismiss": "Close the result",
-      "invested": "Invested",
-      "rejectedByPerson": "Rejected by the authorizer",
-      "rejectedBySystem": "Rejected by the system",
-      "retired": "Removed from the request",
-      "notApplied": "Not applied",
-      "alreadyResolved": "It had already been resolved",
-      "unknownPerson": "Unnamed person"
+      "rejected_by_system": "No longer qualifies",
+      "removed": "Withdrawn by the board",
+      "closed_year": "Undecided at year close"
     }
   },
   "investiture_config": {
