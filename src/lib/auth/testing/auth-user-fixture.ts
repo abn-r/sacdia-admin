@@ -170,7 +170,8 @@ export function deriveCapabilities(input: DeriveCapabilitiesInput): CapabilityKe
   grant("folders.evaluate", tIn("all", "division", "union", "local_field"));
   grant("honors.review_instructor_proposals", platform || fieldWithScope);
   grant("institutional_certificates.review", superAdmin);
-  grant("investiture.assign_district_pastors", anyOf(g, [...UNION, ...FIELD]));
+  // Backend rule: super-admin and the Field assign pastors; the union only consults.
+  grant("investiture.assign_district_pastors", superAdmin || anyOf(g, FIELD));
   grant("investiture.authorize_requests", superAdmin || anyOf(g, [...FIELD, "pastor"]));
   grant("investiture.board", a !== null && BOARD.includes(a));
   grant("investiture.configure_field_window", fieldOrPlatform);

@@ -3488,74 +3488,312 @@
     "investitures": {
       "list": {
         "title": "Investitures",
-        "description": "Demandes d'investiture de votre district ou de votre Champ.",
-        "finding": "{count, plural, =0 {Aucune section n'attend votre autorisation} one {# section attend votre autorisation} other {# sections attendent votre autorisation}}",
+        "description": "Qui attend ta décision et quand a lieu son investiture.",
+        "yearPlaceholder": "Année ecclésiastique",
+        "windowLink": "Fenêtre et pasteurs",
+        "lead": {
+          "waiting": "{people, plural, one {<b># personne</b> de {sections, plural, one {# section} other {# sections}} attend ta décision.} other {<b># personnes</b> de {sections, plural, one {# section} other {# sections}} attendent ta décision.}}",
+          "nobody": "<b>Personne n’attend ta décision.</b> {presented, plural, =0 {Il n’y a pas encore de demandes cette année.} one {# section a déjà présenté.} other {# sections ont déjà présenté.}}",
+          "windowOpen": "La fenêtre ferme le <w>{date}</w>, {left, plural, =0 {aujourd’hui} =1 {demain} other {dans # jours}}.",
+          "windowOpenNoCount": "La fenêtre ferme le <w>{date}</w>.",
+          "windowClosed": "La fenêtre a fermé le <bad>{date}</bad> : on ne peut plus décider.",
+          "windowNotStarted": "La fenêtre ouvre le <w>{date}</w> : on ne peut pas encore décider.",
+          "overdue": "<bad>{count, plural, one {Une investiture est déjà passée sans décision.} other {# investitures sont déjà passées sans décision.}}</bad>"
+        },
         "tabs": {
           "label": "État des demandes",
-          "pending": "À autoriser",
-          "resolved": "Traitées"
+          "pending": "À décider",
+          "resolved": "Résolues"
         },
-        "searchLabel": "Rechercher un club",
-        "searchPlaceholder": "Club, section ou district",
-        "columns": {
-          "section": "Section",
+        "view": {
+          "label": "Vue de la liste",
+          "agenda": "Agenda",
+          "section": "Par section"
+        },
+        "filters": {
           "district": "District",
-          "toDecide": "À décider",
+          "allDistricts": "Tous les districts",
+          "field": "Champ",
+          "allFields": "Tous les Champs",
+          "search": "Club ou personne",
+          "searchLabel": "Rechercher par club, section ou personne"
+        },
+        "columns": {
+          "logo": "Section",
+          "where": "Club · section",
+          "district": "District · qui autorise",
+          "people": "Personnes",
+          "presented": "Présenté par · il y a combien de temps",
           "investiture": "Investiture",
-          "submitted": "Présentée",
-          "result": "Résultat"
+          "result": "Résultat",
+          "resolved": "Résolue",
+          "action": "Action"
         },
-        "undecided": "{pending} sur {total}",
-        "result": "{invested} investis · {rejected} refusés",
-        "waiting": "{days, plural, =0 {Aujourd'hui} one {Il y a # jour} other {Il y a # jours}}",
-        "review": "Examiner",
-        "view": "Voir",
+        "tableLabel": {
+          "pending": "Demandes à décider",
+          "resolved": "Demandes résolues"
+        },
+        "cells": {
+          "toDecide": "<b>{pending}</b> à décider sur {total}",
+          "noPastor": "Sans pasteur : le Champ décide",
+          "youPastor": "Toi, pasteur du district",
+          "ago": "{days, plural, =0 {aujourd’hui} =1 {hier} other {il y a # jours}}",
+          "noValue": "—",
+          "decide": "Décider",
+          "view": "Voir",
+          "result": {
+            "invested": "{count, plural, one {# investi} other {# investis}}",
+            "rejected": "{count, plural, one {# refusé} other {# refusés}}",
+            "system": "{count} ne remplit plus les conditions",
+            "removed": "{count, plural, one {# retiré} other {# retirés}}",
+            "closedYear": "{count} sans décision à la clôture de l’année"
+          },
+          "resolvedOn": "Résolue le {date}"
+        },
+        "day": {
+          "overdue": "en retard, {rel}",
+          "people": "{count, plural, one {# personne} other {# personnes}}",
+          "afterWindow": "Après la fenêtre : décide avant le {date}",
+          "afterWindowClosed": "Après la fenêtre : on ne peut plus décider",
+          "rel": {
+            "today": "aujourd’hui",
+            "tomorrow": "demain",
+            "yesterday": "hier",
+            "inDays": "dans {days} jours",
+            "daysAgo": "il y a {days} jours"
+          }
+        },
+        "authors": {
+          "noPastor": "Sans pasteur : le Champ décide",
+          "fieldAndPastors": "Autorisent : toi et {pastors}",
+          "youAndField": "Sans pasteur : vous décidez (Champ)",
+          "otherAndPastors": "Autorisent : le Champ et {pastors}"
+        },
+        "lines": {
+          "today": "Aujourd’hui, {date}",
+          "windowOpen": "{date} : la fenêtre ferme",
+          "windowOpenNote": "Après, personne ne peut décider.",
+          "windowClosed": "{date} : la fenêtre a fermé",
+          "windowClosedNote": "Depuis, personne ne peut décider."
+        },
+        "hint": {
+          "move": "<kbd>j</kbd> <kbd>k</kbd> pour passer d’une demande à l’autre",
+          "open": "<kbd>Entrée</kbd> ouvre la demande"
+        },
         "empty": {
-          "pendingTitle": "Aucune demande à autoriser",
-          "pendingDescription": "Quand une direction présentera une section pour investiture, elle apparaîtra ici.",
-          "resolvedTitle": "Aucune demande traitée pour l'instant",
-          "resolvedDescription": "Les demandes où vous avez déjà décidé pour tout le monde sont conservées ici."
+          "pendingTitle": "Personne n’attend ta décision.",
+          "pendingText": "{presented, plural, =0 {Il n’y a pas encore de demandes cette année. } one {# section a déjà présenté. } other {# sections ont déjà présenté. }}Les autres n’ont pas encore présenté de personnes : la direction le fait depuis l’app.",
+          "seeResolved": "Voir les résolues ({count})",
+          "resolvedTitle": "Il n’y a pas encore de demandes résolues.",
+          "resolvedText": "Elles apparaîtront ici quand il ne leur restera plus de personnes à décider.",
+          "filteredTitle": "Rien ne correspond au filtre.",
+          "filteredText": "Retire le filtre ou la recherche pour voir toutes les demandes.",
+          "clearFilters": "Retirer les filtres"
         },
-        "noResults": {
-          "title": "Aucun résultat",
-          "description": "Aucune demande ne correspond à votre recherche.",
-          "clear": "Effacer la recherche"
+        "error": {
+          "title": "Impossible de charger les demandes."
         },
-        "whoAuthorizes": {
-          "title": "Cette boîte est destinée à qui autorise",
-          "description": "Les investitures sont autorisées par le pasteur de chaque district et par le Champ. Si c'est votre cas, demandez au Champ de vous affecter à votre district."
+        "access": {
+          "pastorNoDistrict": {
+            "title": "Aucun district ne t’est encore assigné.",
+            "description": "Ton compte est un compte de pasteur, mais aucun district ne t’a comme pasteur d’investiture. Demande au directeur de ton Champ de t’en assigner un depuis « Fenêtre et pasteurs ». Dès que ce sera fait, tu verras ici qui attend ta décision."
+          },
+          "notAuthorizer": {
+            "title": "Les investitures sont décidées par le Champ et les pasteurs de district.",
+            "titleConfigure": "Les investitures sont décidées par le Champ et les pasteurs de district. Toi, tu configures la fenêtre.",
+            "description": "Ton rôle ne voit pas la boîte et ne décide pas. Si tu dois configurer la fenêtre d’investiture ou assigner des pasteurs, fais-le depuis « Fenêtre et pasteurs ».",
+            "link": "Aller à Fenêtre et pasteurs"
+          },
+          "noField": {
+            "title": "Ton compte n’a pas de Champ assigné.",
+            "description": "Sans Champ, il n’y a pas de demandes à afficher. Demande à la personne qui administre le panneau de t’assigner le Champ que tu diriges."
+          },
+          "noYear": {
+            "title": "Il n’y a pas d’année ecclésiastique active",
+            "description": "Choisis une année ecclésiastique pour voir ses demandes."
+          }
         }
       },
       "detail": {
+        "titleFallback": "Demande d’investiture",
         "breadcrumbList": "Investitures",
-        "facts": {
-          "investiture": "Investiture",
-          "toDecide": "À décider"
+        "backToList": "Retour à la boîte",
+        "nav": {
+          "position": "{index} sur {total}",
+          "keys": "<kbd>j</kbd> <kbd>k</kbd>",
+          "prev": "Demande précédente",
+          "next": "Demande suivante"
         },
-        "people": "{count, plural, one {# personne} other {# personnes}}",
-        "investAll": "Investir toutes les personnes sans décision",
+        "noValue": "—",
+        "header": {
+          "district": "District {district}",
+          "presented": "{role, select, none {Présenté par {name}} other {Présenté par {name} ({role})}}{hasDate, select, yes { le {date}, {ago}} other {}}",
+          "people": "{count, plural, one {# personne} other {# personnes}}",
+          "resolvedChip": "Résolue",
+          "classes": "Classes de cette demande",
+          "classPending": "{count} à décider",
+          "classResolved": "{count, plural, one {# résolue} other {# résolues}}"
+        },
+        "lead": {
+          "people": "<b>{count, plural, one {# personne attend ta décision} other {# personnes attendent ta décision}}</b>",
+          "firstSoon": "la première investiture est <b>{rel}, {date}</b>",
+          "first": "la première investiture est <b>{date}</b>",
+          "firstPast": "l’investiture du {date} est déjà passée",
+          "windowOpen": "la fenêtre reste ouverte jusqu’au {date}",
+          "windowClosing": "la fenêtre {left, plural, =0 {ferme aujourd’hui} one {ferme dans # jour} other {ferme dans # jours}}",
+          "windowClosed": "la fenêtre a fermé le {date}",
+          "windowNotStarted": "la fenêtre ouvre le {date}",
+          "resolved": "<b>Résolue :</b> {summary}."
+        },
+        "rail": {
+          "label": "Contexte de la demande"
+        },
+        "who": {
+          "title": "Qui décide",
+          "list": "Personnes qui décident de cette demande",
+          "you": "Toi · {name}",
+          "youBare": "Toi",
+          "field": "Champ {name}",
+          "fieldBare": "Champ",
+          "fieldRole": "Directeur ou assistant du Champ",
+          "pastorRole": "Pasteur du district {district}",
+          "noteWithPastors": "Une décision par personne suffit : la première confirmée tranche.",
+          "noteAlone": "Le district {district} n’a pas de pasteur : seul le Champ décide.",
+          "settings": "Fenêtre et pasteurs"
+        },
+        "window": {
+          "title": "Fenêtre de décision",
+          "closesIn": "{left, plural, =0 {Ferme aujourd’hui} one {Ferme dans # jour} other {Ferme dans # jours}}",
+          "closedSince": "Fermée depuis le {date}",
+          "opensOn": "Ouvre le {date}",
+          "meter": "{elapsed} sur {total, plural, one {# jour} other {# jours}} de la fenêtre se sont écoulés",
+          "noteOpen": "{elapsed} sur {total, plural, one {# jour} other {# jours}} se sont écoulés. Après le {end}, personne ne peut décider tant que le Champ ne l’a pas prolongée.",
+          "noteClosed": "Fenêtre fermée, personne ne peut décider. Le Champ peut la prolonger dans l’année.",
+          "noteNotStarted": "Tant que la fenêtre n’est pas ouverte, personne ne peut décider."
+        },
+        "preview": {
+          "title": "Ce qui part à la confirmation",
+          "empty": "Marque quelqu’un et tu verras ici les avis qui partent à la confirmation : celui de chaque personne et celui de la direction du club.",
+          "toOne": "À {name}",
+          "toInvestedMany": "À chacune des {count} personnes investies · voici ce que reçoit {name}",
+          "toRejectedMany": "À chacune des {count} personnes refusées",
+          "toBoard": "À la direction du club",
+          "rejectNote": "Le motif du refus ne figure pas dans l’avis : seule la direction le voit dans la demande.",
+          "actorFallback": "ton nom"
+        },
+        "clubRole": {
+          "director": "directeur",
+          "secretary": "secrétaire",
+          "secretary_treasurer": "secrétaire trésorier"
+        },
+        "pending": {
+          "title": "À décider",
+          "investAll": "Investir toutes ({count})",
+          "investAllToast": "{count, plural, one {# personne marquée} other {# personnes marquées}} pour l’investiture. Rien n’est encore décidé : vérifie et confirme ci-dessous.",
+          "list": "Personnes à décider",
+          "sub": {
+            "one": "Investiture {date} · {rel}",
+            "oneLate": "Investiture {date} · déjà passée, {rel}",
+            "many": "{count} dates d’investiture"
+          }
+        },
+        "person": {
+          "meta": "{class} · Investiture {date}",
+          "metaLate": "{class} · Investiture {date} (déjà passée)",
+          "noClass": "Sans classe",
+          "noName": "Personne sans nom"
+        },
+        "decision": {
+          "groupLabel": "Décision pour {name}",
+          "invest": "Investir",
+          "reject": "Refuser"
+        },
+        "comment": {
+          "add": "Ajouter un commentaire",
+          "label": "Commentaire pour {name} (facultatif)",
+          "placeholder": "Commentaire (facultatif)",
+          "hint": "Il parvient à la personne et à la direction."
+        },
+        "reject": {
+          "label": "Motif du refus de {name} (obligatoire)",
+          "placeholder": "Motif (obligatoire, de 5 à 500 caractères)",
+          "hint": "Seule la direction le voit.",
+          "tooShort": "Écris au moins 5 caractères."
+        },
+        "resolved": {
+          "title": "Déjà résolues",
+          "list": "Personnes déjà résolues",
+          "by": {
+            "you": "Tu as décidé le {date}",
+            "youNoDate": "Tu as décidé",
+            "person": "{name} a décidé le {date}",
+            "personNoDate": "{name} a décidé",
+            "somebody": "Décidé par une autre personne",
+            "system": "Marqué par le système le {date}",
+            "systemNoDate": "Marqué par le système",
+            "removed": "Retiré par la direction le {date}",
+            "removedNoDate": "Retiré par la direction",
+            "closedYear": "L’année a été clôturée sans décision le {date}",
+            "closedYearNoDate": "L’année a été clôturée sans décision"
+          },
+          "notes": {
+            "system": "Le système l’a marqué en vérifiant ses conditions.",
+            "reason": "Motif. Seule la direction le voit.",
+            "comment": "Commentaire. Il est parvenu à la personne et à la direction."
+          },
+          "quote": "« {text} »",
+          "sharedDate": "Investiture {date}",
+          "byMany": {
+            "you": "Tu les as décidées le {date}",
+            "youNoDate": "Tu les as décidées",
+            "person": "{name} les a décidées le {date}",
+            "personNoDate": "{name} les a décidées",
+            "somebody": "Décidées par une autre personne",
+            "system": "Marquées par le système le {date}",
+            "systemNoDate": "Marquées par le système",
+            "removed": "Retirées par la direction le {date}",
+            "removedNoDate": "Retirées par la direction",
+            "closedYear": "L’année a été clôturée sans décision le {date}",
+            "closedYearNoDate": "L’année a été clôturée sans décision"
+          }
+        },
         "bar": {
-          "summary": "{invest} à investir · {reject} à refuser · {none} sans décision",
-          "needReason": "Il manque le motif d'un refus.",
-          "confirm": "{count, plural, =0 {Confirmer les décisions} one {Confirmer # décision} other {Confirmer # décisions}}"
+          "region": "Confirmer les décisions",
+          "summary": "<b>{invest}</b> à investir · <b>{reject}</b> à refuser · <b>{none}</b> sans décision",
+          "confirm": "Confirmer les décisions ({count})",
+          "needMark": "Marque au moins une personne pour confirmer. « Investir toutes » ne fait que marquer.",
+          "needReason": "{count, plural, one {Le motif de # refus manque (de 5 à 500 caractères).} other {Le motif de # refus manque (de 5 à 500 caractères).}}"
+        },
+        "blocked": {
+          "closed": "La fenêtre a fermé le {date} : on ne peut plus décider.",
+          "closedCanConfigure": "La fenêtre a fermé le {date} : on ne peut plus décider. Tu peux la prolonger dans <link>Fenêtre et pasteurs</link>.",
+          "closedAskField": "La fenêtre a fermé le {date} : on ne peut plus décider. Demande au Champ de la prolonger.",
+          "closedNow": "La fenêtre du Champ est maintenant fermée : on ne peut plus décider.",
+          "notStarted": "La fenêtre ouvre le {date} : on ne peut pas encore décider.",
+          "notYours": "Tu ne peux pas décider sur cette demande : le Champ et les pasteurs de son district s’en chargent.",
+          "yearClosed": "L’année ecclésiastique est clôturée : cette demande n’accepte plus de changements."
         },
         "confirm": {
           "title": "{count, plural, one {Confirmer # décision ?} other {Confirmer # décisions ?}}",
-          "invest": "{count, plural, one {# personne sera investie.} other {# personnes seront investies.}}",
-          "reject": "{count, plural, one {# personne sera refusée.} other {# personnes seront refusées.}}",
-          "undecided": "{count, plural, one {{names} reste sans décision.} other {{names} restent sans décision.}}",
-          "irreversible": "Les décisions confirmées ne peuvent pas être annulées.",
-          "action": "Confirmer"
+          "invest": "Seront investies ({count})",
+          "reject": "Seront refusées ({count})",
+          "none": "Restent sans décision ({count})",
+          "irreversible": "<b>Cette action est irréversible.</b> La direction et chaque personne sont averties.",
+          "action": "{count, plural, one {Confirmer # décision} other {Confirmer # décisions}}"
         },
-        "result": {
-          "title": "Décisions appliquées",
-          "invested": "{count} investis",
-          "rejectedByYou": "{count} refusés par vous",
-          "rejectedBySystem": "{count} refusés par le système",
-          "retired": "{count} retirés de la demande",
-          "systemExplain": "Le système refuse de lui-même toute personne qui ne remplit plus les conditions lors de la vérification de l'avancement. Le motif apparaît sur chaque personne.",
-          "bySystem": "Refusé automatiquement : {reason}",
-          "reason": "Motif : {reason}"
+        "after": {
+          "banner": "<b>C’est fait : {said}.</b> {left, plural, =0 {Il ne reste plus de personnes à décider dans cette demande.} one {Il en reste # sans décision dans cette demande.} other {Il en reste # sans décision dans cette demande.}}",
+          "toast": "C’est fait : {said}. La direction et chaque personne ont été averties.{left, plural, =0 {} one { Il en reste # sans décision.} other { Il en reste # sans décision.}}",
+          "invested": "{count, plural, one {# investie} other {# investies}}",
+          "rejected": "{count, plural, one {# refusée} other {# refusées}}",
+          "system": "{count, plural, one {# ne remplissait plus les conditions} other {# ne remplissaient plus les conditions}}",
+          "next": "Prochaine à décider : {name}"
+        },
+        "unapplied": {
+          "title": "Non appliqué",
+          "alreadyResolved": "Avait déjà été résolu",
+          "dismiss": "Fermer l’avis",
+          "unknownPerson": "Personne sans nom"
         }
       },
       "settings": {
@@ -15262,92 +15500,12 @@
       "text_too_long": "Le texte dépasse la limite autorisée"
     },
     "status": {
-      "pending": "En attente d'autorisation",
+      "pending": "À décider",
       "invested": "Investi",
       "rejected_by_person": "Refusé",
-      "rejected_by_system": "Refusé par le système",
-      "removed": "Retiré de la demande",
-      "closed_year": "Année clôturée sans décision"
-    },
-    "list": {
-      "title": "Autorisations d'investiture",
-      "description": "Demandes en attente de votre district ou de votre champ local.",
-      "yearPlaceholder": "Année ecclésiastique",
-      "columns": {
-        "club": "Club",
-        "section": "Section",
-        "district": "District",
-        "pending": "En attente",
-        "nextDate": "Prochaine date",
-        "submitted": "Soumise"
-      },
-      "emptyTitle": "Aucune demande en attente",
-      "emptyDescription": "Lorsqu'une direction de club soumettra une demande d'investiture, elle apparaîtra ici.",
-      "noYearTitle": "Aucune année ecclésiastique active",
-      "noYearDescription": "Choisissez une année ecclésiastique pour voir ses demandes.",
-      "noDistrictsTitle": "Vous n'avez pas encore de districts assignés",
-      "noDistrictsDescription": "Demandez au champ local de vous en assigner.",
-      "noValue": "—"
-    },
-    "detail": {
-      "titleFallback": "Demande d'investiture",
-      "description": "{section} · {district} · {year}",
-      "noValue": "—",
-      "breadcrumbHome": "Accueil",
-      "breadcrumbList": "Autorisations d'investiture",
-      "windowClosedBanner": "La fenêtre du champ local est fermée. Demandez au champ local de la prolonger pour pouvoir autoriser.",
-      "readOnlyNotice": "Vous pouvez consulter cette demande, mais vous n'avez pas le droit d'autoriser ses membres.",
-      "columns": {
-        "person": "Personne",
-        "class": "Classe",
-        "date": "Date d'investiture",
-        "status": "Statut",
-        "decision": "Décision"
-      },
-      "resolvedBy": "Résolu par {name}",
-      "resolvedBySystem": "Résolu par le Système",
-      "authorizationComment": "Commentaire : {comment}",
-      "systemReasonFallback": "Lors de la vérification de l'avancement, cette personne ne remplissait pas les exigences minimales. Examinez ses preuves d'avancement.",
-      "decision": {
-        "groupLabel": "Décision pour {name}",
-        "none": "Non décidé",
-        "invest": "Investir",
-        "reject": "Refuser",
-        "commentLabel": "Commentaire (facultatif)",
-        "commentPlaceholder": "Un court message pour cette personne",
-        "commentMax": "Le commentaire accepte jusqu'à 500 caractères.",
-        "reasonLabel": "Motif du refus",
-        "reasonPlaceholder": "Indiquez pourquoi ce n'est pas autorisé",
-        "reasonRequired": "Le motif est obligatoire pour refuser.",
-        "reasonMax": "Le motif accepte jusqu'à 1000 caractères."
-      },
-      "actionBar": {
-        "confirm": "Confirmer les décisions ({count})",
-        "hint": "Choisissez Investir ou Refuser pour au moins une personne."
-      },
-      "toasts": {
-        "resolved": "Décisions enregistrées."
-      }
-    },
-    "confirmDialog": {
-      "title": "Confirmer les décisions ?",
-      "description": "Les décisions confirmées ne peuvent pas être annulées.",
-      "invest": "Seront investies : {count}",
-      "reject": "Seront refusées : {count}",
-      "cancel": "Annuler",
-      "confirm": "Confirmer",
-      "confirming": "Confirmation…"
-    },
-    "summary": {
-      "title": "Résultat de la résolution",
-      "dismiss": "Fermer le résultat",
-      "invested": "Investies",
-      "rejectedByPerson": "Refusées par la personne qui autorise",
-      "rejectedBySystem": "Refusées par le système",
-      "retired": "Retirées de la demande",
-      "notApplied": "Non appliquées",
-      "alreadyResolved": "Elle avait déjà été résolue",
-      "unknownPerson": "Personne sans nom"
+      "rejected_by_system": "Ne remplit plus les conditions",
+      "removed": "Retiré par la direction",
+      "closed_year": "Sans décision à la clôture de l’année"
     }
   },
   "investiture_config": {

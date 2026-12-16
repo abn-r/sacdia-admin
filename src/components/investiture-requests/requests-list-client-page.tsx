@@ -1,15 +1,14 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo, useState } from "react";
-import { useLocale, useTranslations } from "next-intl";
-import { useRouter } from "next/navigation";
+import { useCallback, useMemo, useState, useSyncExternalStore, type ReactNode } from "react";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { useTranslations } from "next-intl";
 import { CalendarRange, MapPin, SearchX, ShieldCheck } from "lucide-react";
 import { EmptyState } from "@/components/shared/empty-state";
-import { DataTableShell } from "@/components/shared/data-table-shell";
 import { ErrorState } from "@/components/shared/error-state";
 import { PageHeader } from "@/components/shared/page-header";
-import { RowActions, RowActionsHead } from "@/components/shared/row-actions";
+import { Segmented } from "@/components/shared/segmented";
 import {
   EcclesiasticalYearSelect,
   type EcclesiasticalYear,
@@ -18,20 +17,28 @@ import { UrlTabs, useUrlTab } from "@/components/shared/url-tabs";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
+import { NativeSelect } from "@/components/ui/native-select";
 import type { InvestitureRequest } from "@/lib/api/investiture-requests";
-import { QueueAge } from "@/components/review-queues/queue-age";
-import { QueueFinding } from "@/components/review-queues/queue-finding";
-import { QueueSortSelect, useQueueSort } from "@/components/review-queues/queue-sort";
-import { QUEUE_SLA_DAYS, queueTiming, sortQueueRows, type QueueTiming } from "@/lib/review-queues/timing";
-import { formatCivilDate, formatInstantDate } from "./format-date";
+import { cn } from "@/lib/utils";
+import {
+  VIEW_PARAM,
+  VIEW_STORAGE_KEY,
+  buildLead,
+  matchesRequest,
+  resolveView,
+  sharedWindow,
+  splitByTab,
+  todayFromNow,
+  viewToParam,
+  windowStatus,
+  type ListView,
+  type RequestsTab,
+  type ViewerKind,
+  type WindowStatus,
+} from "./agenda-model";
+import { saveOrder } from "./request-order";
+import { RequestsBoard } from "./requests-board";
+import { useDayLabels } from "./use-day-labels";
 
 export interface RequestsListLoadError {
   status: number | null;
@@ -40,6 +47,8 @@ export interface RequestsListLoadError {
   message: string;
 }
 
+export type RequestsAccess = "ok" | "not_authorizer" | "pastor_no_district" | "no_field";
+
 export interface RequestsListClientPageProps {
   /** Pending and fully resolved requests of the year (`include_resolved`). */
   requests: InvestitureRequest[];
@@ -47,41 +56,47 @@ export interface RequestsListClientPageProps {
   yearId: number | null;
   years: EcclesiasticalYear[];
   loadError: RequestsListLoadError | null;
-  /**
-   * Server clock (ISO) used to compute the waiting time, so the server render
-   * and the hydration agree on the number of days.
-   */
+  /** Server clock (ISO): the server render and the hydration agree on «hoy». */
   nowIso: string;
-  /**
-   * True when the viewer's only admin role is pastor. A pastor with no
-   * districts is refused by the backend (403 INVESTITURE_REQUEST_FORBIDDEN);
-   * that is an expected empty state for them, not an access problem.
-   */
-  isPastorOnly?: boolean;
+  viewer: ViewerKind;
+  /** The viewer's role opens this screen at all (`investiture.authorize_requests`). */
+  canViewRequests?: boolean;
+  /** The viewer can read the window and pastors screen. */
+  canReadWindow?: boolean;
+  /** Super-admin only: the Fields to filter by. */
+  fields?: Array<{ id: number; name: string }>;
+  localFieldId?: number | null;
 }
 
 const BASE_PATH = "/dashboard/investiture-requests";
-const SLA_DAYS = QUEUE_SLA_DAYS.investitures;
-/** Clicks on these inside a row act on themselves, not on the row. */
-const ROW_IGNORE = "button, a, input, label, [role='checkbox']";
 
-type TabValue = "pending" | "resolved";
-
-function pendingOf(request: InvestitureRequest): number {
-  return request.pending_count ?? 0;
+function subscribeStorage(onChange: () => void): () => void {
+  window.addEventListener("storage", onChange);
+  return () => window.removeEventListener("storage", onChange);
 }
 
-function sortByNewest(requests: InvestitureRequest[]): InvestitureRequest[] {
-  return [...requests].sort((a, b) => (b.created_at ?? "").localeCompare(a.created_at ?? ""));
+function readStoredView(): string | null {
+  try {
+    return window.localStorage.getItem(VIEW_STORAGE_KEY);
+  } catch {
+    return null;
+  }
 }
+const SETTINGS_PATH = "/dashboard/configuration/investiture";
 
-function matchesQuery(request: InvestitureRequest, query: string): boolean {
-  if (!query) return true;
-  const haystack = [request.club_name, request.section_name, request.district_name]
-    .filter(Boolean)
-    .join(" ")
-    .toLowerCase();
-  return haystack.includes(query);
+/** Which empty state explains why there is nothing to decide here. */
+export function resolveAccess(input: {
+  canViewRequests: boolean;
+  viewer: ViewerKind;
+  loadError: RequestsListLoadError | null;
+}): RequestsAccess {
+  if (!input.canViewRequests) return "not_authorizer";
+  if (input.loadError?.status === 403) {
+    if (input.viewer === "pastor") return "pastor_no_district";
+    if (input.viewer === "field") return "no_field";
+    return "not_authorizer";
+  }
+  return "ok";
 }
 
 export function RequestsListClientPage({
@@ -90,153 +105,273 @@ export function RequestsListClientPage({
   years,
   loadError,
   nowIso,
-  isPastorOnly = false,
+  viewer,
+  canViewRequests = true,
+  canReadWindow = false,
+  fields = [],
+  localFieldId = null,
 }: RequestsListClientPageProps) {
   const t = useTranslations("queues.investitures.list");
-  const tLegacy = useTranslations("investiture_requests.list");
   const router = useRouter();
-  const activeTab: TabValue = useUrlTab("tab", "pending") === "resolved" ? "resolved" : "pending";
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
+  const tab: RequestsTab = useUrlTab("tab", "pending") === "resolved" ? "resolved" : "pending";
+  const viewParam = searchParams?.get(VIEW_PARAM) ?? null;
+
+  // The URL wins; otherwise what the person chose last time (read from the browser, never on the server).
+  const storedView = useSyncExternalStore(subscribeStorage, readStoredView, () => null);
+  const [chosen, setChosen] = useState<ListView | null>(null);
+  const view: ListView = viewParam ? resolveView(viewParam, null) : (chosen ?? resolveView(null, storedView));
   const [search, setSearch] = useState("");
-  const [sort, setSort] = useQueueSort();
+  const [district, setDistrict] = useState("");
 
-  // The server clock keeps the server render and the hydration on the same number of days.
-  const now = useMemo(() => Date.parse(nowIso), [nowIso]);
-  const timingOf = useMemo(
-    () => (request: InvestitureRequest) =>
-      queueTiming({ sentAt: request.created_at }, { slaDays: SLA_DAYS, now }),
-    [now],
-  );
+  function changeView(next: ListView) {
+    setChosen(next);
+    try {
+      window.localStorage.setItem(VIEW_STORAGE_KEY, viewToParam(next));
+    } catch {
+      // Not saved; the URL still carries it.
+    }
+    const params = new URLSearchParams(searchParams?.toString() ?? "");
+    params.set(VIEW_PARAM, viewToParam(next));
+    router.replace(`${pathname}?${params.toString()}`, { scroll: false });
+  }
 
-  const { pending, resolved } = useMemo(
-    () => ({
-      pending: sortQueueRows(
-        requests.filter((request) => pendingOf(request) > 0),
-        sort,
-        timingOf,
-      ),
-      resolved: sortByNewest(requests.filter((request) => pendingOf(request) === 0)),
-    }),
-    [requests, sort, timingOf],
-  );
-  // The finding counts people still undecided, and how many of them wait in a late request.
-  const pendingPeople = pending.reduce((total, request) => total + pendingOf(request), 0);
-  const latePeople = pending.reduce(
-    (total, request) => total + (timingOf(request).late ? pendingOf(request) : 0),
-    0,
-  );
+  const today = useMemo(() => todayFromNow(nowIso), [nowIso]);
+  const currentYear = useMemo(() => Number(today.slice(0, 4)) || null, [today]);
+  const labels = useDayLabels(currentYear);
+  const window_ = useMemo(() => windowStatus(sharedWindow(requests), today), [requests, today]);
+  const lead = useMemo(() => buildLead(requests, today), [requests, today]);
+  const { pending, resolved } = useMemo(() => splitByTab(requests), [requests]);
 
-  const query = search.trim().toLowerCase();
-  const source = activeTab === "pending" ? pending : resolved;
+  const source = tab === "pending" ? pending : resolved;
+  const districts = useMemo(() => {
+    const seen = new Map<string, string>();
+    for (const request of requests) {
+      const name = request.district_name?.trim();
+      if (!name) continue;
+      seen.set(request.district_id != null ? String(request.district_id) : name, name);
+    }
+    return [...seen.entries()]
+      .map(([value, name]) => ({ value, name }))
+      .sort((a, b) => a.name.localeCompare(b.name, "es"));
+  }, [requests]);
+
   const visible = useMemo(
-    () => source.filter((request) => matchesQuery(request, query)),
-    [source, query],
+    () =>
+      source.filter((request) => {
+        if (district) {
+          const key = request.district_id != null ? String(request.district_id) : (request.district_name ?? "");
+          if (key !== district) return false;
+        }
+        return matchesRequest(request, search);
+      }),
+    [source, district, search],
   );
+  const filtering = district !== "" || search.trim() !== "";
+
+  const access = resolveAccess({ canViewRequests, viewer, loadError });
+  const failed = loadError !== null && access === "ok";
+  const ready = access === "ok" && !loadError && yearId !== null;
 
   function handleYearChange(nextYearId: number | null) {
     if (nextYearId === null || nextYearId === yearId) return;
     router.push(`${BASE_PATH}?year=${nextYearId}`);
   }
 
-  const noDistricts =
-    isPastorOnly &&
-    loadError?.status === 403 &&
-    (loadError.code == null || loadError.code === "INVESTITURE_REQUEST_FORBIDDEN");
-  const forbidden = loadError?.status === 403 && !noDistricts;
-  const failed = loadError !== null && !noDistricts && !forbidden;
-  const ready = !loadError && yearId !== null;
+  function handleFieldChange(value: string) {
+    const params = new URLSearchParams(searchParams?.toString() ?? "");
+    if (value) params.set("local_field_id", value);
+    else params.delete("local_field_id");
+    const qs = params.toString();
+    router.replace(qs ? `${pathname}?${qs}` : pathname, { scroll: false });
+  }
+
+  const onOrder = useCallback(
+    (entries: Parameters<typeof saveOrder>[1]) => saveOrder(yearId, entries),
+    [yearId],
+  );
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-5">
       <PageHeader
         title={t("title")}
-        description={
-          ready ? (
-            <QueueFinding pending={pendingPeople} late={latePeople} slaDays={SLA_DAYS} />
-          ) : (
-            t("description")
-          )
-        }
+        description={ready ? <Lead lead={lead} window={window_} labels={labels} /> : t("description")}
         actions={
-          <div className="w-56">
-            <EcclesiasticalYearSelect
-              value={yearId}
-              onChange={handleYearChange}
-              years={years}
-              activeOnly={false}
-              placeholder={tLegacy("yearPlaceholder")}
-            />
+          <div className="flex flex-wrap items-center gap-3">
+            {canReadWindow ? (
+              <Link
+                href={SETTINGS_PATH}
+                className="text-primary text-sm underline-offset-4 hover:underline"
+              >
+                {t("windowLink")}
+              </Link>
+            ) : null}
+            <div className="w-56">
+              <EcclesiasticalYearSelect
+                value={yearId}
+                onChange={handleYearChange}
+                years={years}
+                activeOnly={false}
+                placeholder={t("yearPlaceholder")}
+              />
+            </div>
           </div>
         }
       />
 
-      {noDistricts && (
+      {access === "pastor_no_district" && (
         <EmptyState
           icon={MapPin}
-          title={tLegacy("noDistrictsTitle")}
-          description={tLegacy("noDistrictsDescription")}
+          title={t("access.pastorNoDistrict.title")}
+          description={t("access.pastorNoDistrict.description")}
         />
       )}
 
-      {forbidden && (
+      {access === "no_field" && (
+        <EmptyState
+          icon={MapPin}
+          title={t("access.noField.title")}
+          description={t("access.noField.description")}
+        />
+      )}
+
+      {access === "not_authorizer" && (
         <EmptyState
           icon={ShieldCheck}
-          title={t("whoAuthorizes.title")}
-          description={t("whoAuthorizes.description")}
-        />
+          title={canReadWindow ? t("access.notAuthorizer.titleConfigure") : t("access.notAuthorizer.title")}
+          description={t("access.notAuthorizer.description")}
+        >
+          {canReadWindow ? (
+            <Button asChild variant="outline" size="sm">
+              <Link href={SETTINGS_PATH}>{t("access.notAuthorizer.link")}</Link>
+            </Button>
+          ) : null}
+        </EmptyState>
       )}
 
-      {failed && (
+      {failed && loadError && (
         <ErrorState
           retry
+          title={t("error.title")}
           description={loadError.message}
           detail={loadError.status !== null ? { code: loadError.status } : undefined}
         />
       )}
 
-      {!loadError && yearId === null && (
+      {access === "ok" && !loadError && yearId === null && (
         <EmptyState
           icon={CalendarRange}
-          title={tLegacy("noYearTitle")}
-          description={tLegacy("noYearDescription")}
+          title={t("access.noYear.title")}
+          description={t("access.noYear.description")}
         />
       )}
 
       {ready && (
         <>
-          <UrlTabs
-            ariaLabel={t("tabs.label")}
-            defaultValue="pending"
-            tabs={[
-              { value: "pending", label: t("tabs.pending"), count: pending.length },
-              { value: "resolved", label: t("tabs.resolved"), count: resolved.length },
-            ]}
-          />
+          <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-end sm:justify-between">
+            <UrlTabs
+              className="min-w-0 flex-1"
+              ariaLabel={t("tabs.label")}
+              defaultValue="pending"
+              tabs={[
+                { value: "pending", label: t("tabs.pending"), count: pending.length },
+                { value: "resolved", label: t("tabs.resolved"), count: resolved.length },
+              ]}
+            />
+            <Segmented<ListView>
+              label={t("view.label")}
+              value={view}
+              onChange={changeView}
+              className="max-sm:w-full max-sm:[&>button]:min-h-10 max-sm:[&>button]:flex-1"
+              options={[
+                { value: "agenda", label: t("view.agenda") },
+                { value: "section", label: t("view.section") },
+              ]}
+            />
+          </div>
 
           <div className="flex flex-wrap items-end gap-3">
+            {fields.length > 0 ? (
+              <div className="flex flex-col gap-1.5">
+                <Label htmlFor="investiture-field" className="text-xs text-muted-foreground">
+                  {t("filters.field")}
+                </Label>
+                <NativeSelect
+                  id="investiture-field"
+                  value={localFieldId ? String(localFieldId) : ""}
+                  onChange={(event) => handleFieldChange(event.target.value)}
+                >
+                  <option value="">{t("filters.allFields")}</option>
+                  {fields.map((field) => (
+                    <option key={field.id} value={field.id}>
+                      {field.name}
+                    </option>
+                  ))}
+                </NativeSelect>
+              </div>
+            ) : null}
+            {viewer !== "pastor" || districts.length > 1 ? (
+              <div className="flex flex-col gap-1.5">
+                <Label htmlFor="investiture-district" className="text-xs text-muted-foreground">
+                  {t("filters.district")}
+                </Label>
+                <NativeSelect
+                  id="investiture-district"
+                  value={district}
+                  onChange={(event) => setDistrict(event.target.value)}
+                >
+                  <option value="">{t("filters.allDistricts")}</option>
+                  {districts.map((entry) => (
+                    <option key={entry.value} value={entry.value}>
+                      {entry.name}
+                    </option>
+                  ))}
+                </NativeSelect>
+              </div>
+            ) : null}
             <div className="flex w-full flex-col gap-1.5 sm:w-72">
               <Label htmlFor="investiture-search" className="text-xs text-muted-foreground">
-                {t("searchLabel")}
+                {t("filters.searchLabel")}
               </Label>
               <Input
                 id="investiture-search"
                 type="search"
                 value={search}
-                placeholder={t("searchPlaceholder")}
+                placeholder={t("filters.search")}
                 onChange={(event) => setSearch(event.target.value)}
               />
             </div>
-            {activeTab === "pending" ? <QueueSortSelect value={sort} onChange={setSort} /> : null}
           </div>
 
-          {source.length === 0 && (
+          {source.length === 0 && tab === "pending" && (
             <EmptyState
               icon={ShieldCheck}
-              title={activeTab === "pending" ? t("empty.pendingTitle") : t("empty.resolvedTitle")}
-              description={
-                activeTab === "pending"
-                  ? t("empty.pendingDescription")
-                  : t("empty.resolvedDescription")
-              }
+              title={t("empty.pendingTitle")}
+              description={t("empty.pendingText", { presented: lead.presented })}
+            >
+              {resolved.length > 0 ? (
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={() => {
+                    const params = new URLSearchParams(searchParams?.toString() ?? "");
+                    params.set("tab", "resolved");
+                    router.replace(`${pathname}?${params.toString()}`, { scroll: false });
+                  }}
+                >
+                  {t("empty.seeResolved", { count: resolved.length })}
+                </Button>
+              ) : null}
+            </EmptyState>
+          )}
+
+          {source.length === 0 && tab === "resolved" && (
+            <EmptyState
+              icon={ShieldCheck}
+              title={t("empty.resolvedTitle")}
+              description={t("empty.resolvedText")}
             />
           )}
 
@@ -244,17 +379,41 @@ export function RequestsListClientPage({
             <EmptyState
               variant="no-results"
               icon={SearchX}
-              title={t("noResults.title")}
-              description={t("noResults.description")}
+              title={t("empty.filteredTitle")}
+              description={t("empty.filteredText")}
             >
-              <Button type="button" variant="outline" size="sm" onClick={() => setSearch("")}>
-                {t("noResults.clear")}
-              </Button>
+              {filtering ? (
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={() => {
+                    setSearch("");
+                    setDistrict("");
+                  }}
+                >
+                  {t("empty.clearFilters")}
+                </Button>
+              ) : null}
             </EmptyState>
           )}
 
           {visible.length > 0 && (
-            <RequestsTable requests={visible} tab={activeTab} timingOf={timingOf} />
+            <>
+              <RequestsBoard
+                view={view}
+                tab={tab}
+                requests={visible}
+                today={today}
+                window={window_}
+                viewer={viewer}
+                currentYear={currentYear}
+                onOrder={onOrder}
+              />
+              <p className="hidden text-[13px] text-muted-foreground sm:block">
+                {t.rich("hint.move", { kbd: kbdChunk })} · {t.rich("hint.open", { kbd: kbdChunk })}
+              </p>
+            </>
           )}
         </>
       )}
@@ -262,159 +421,63 @@ export function RequestsListClientPage({
   );
 }
 
-// ─── Rows ────────────────────────────────────────────────────────────────────
-
-function hrefOf(request: InvestitureRequest): string {
-  return `${BASE_PATH}/${encodeURIComponent(request.request_id)}`;
+function kbdChunk(chunks: ReactNode) {
+  return (
+    <kbd className="rounded border bg-muted px-1.5 py-0.5 font-sans text-[11px] text-foreground">
+      {chunks}
+    </kbd>
+  );
 }
 
-function RequestsTable({
-  requests,
-  tab,
-  timingOf,
+/** One sentence, no tiles: who waits, when the window closes, what already passed. */
+function Lead({
+  lead,
+  window,
+  labels,
 }: {
-  requests: InvestitureRequest[];
-  tab: TabValue;
-  timingOf: (request: InvestitureRequest) => QueueTiming;
+  lead: ReturnType<typeof buildLead>;
+  window: WindowStatus | null;
+  labels: ReturnType<typeof useDayLabels>;
 }) {
-  const t = useTranslations("queues.investitures.list");
-  const tk = useTranslations("queues.kit");
-  const router = useRouter();
-  const noValue = useTranslations("investiture_requests.list")("noValue");
-  const locale = useLocale();
-  const isPending = tab === "pending";
+  const t = useTranslations("queues.investitures.list.lead");
+  const chunks = {
+    b: (parts: ReactNode) => <strong className="font-semibold text-foreground">{parts}</strong>,
+    w: (parts: ReactNode) => (
+      <strong
+        className={cn(
+          "font-semibold",
+          window?.kind === "closing" ? "text-warning-foreground dark:text-warning" : "text-foreground",
+        )}
+      >
+        {parts}
+      </strong>
+    ),
+    bad: (parts: ReactNode) => <strong className="font-semibold text-destructive">{parts}</strong>,
+  };
 
-  const decided = (request: InvestitureRequest) =>
-    t("result", { invested: request.invested_count ?? 0, rejected: request.rejected_count ?? 0 });
+  const end = window?.end ? labels.long(window.end) : "";
+  const start = window?.start ? labels.long(window.start) : "";
 
-  const toDecide = (request: InvestitureRequest) =>
-    request.people.length > 0
-      ? t("undecided", { pending: pendingOf(request), total: request.people.length })
-      : String(pendingOf(request));
+  let windowText: ReactNode = null;
+  if (window?.kind === "open" || window?.kind === "closing") {
+    windowText = window.end
+      ? window.left !== null
+        ? t.rich("windowOpen", { ...chunks, date: end, left: window.left })
+        : t.rich("windowOpenNoCount", { ...chunks, date: end })
+      : null;
+  } else if (window?.kind === "closed" && window.end) {
+    windowText = t.rich("windowClosed", { ...chunks, date: end });
+  } else if (window?.kind === "not_started" && start) {
+    windowText = t.rich("windowNotStarted", { ...chunks, date: start });
+  }
 
   return (
-    <>
-      <DataTableShell className="hidden md:block">
-        <Table>
-          <TableHeader>
-            <TableRow>
-              <TableHead>{t("columns.section")}</TableHead>
-              <TableHead>{t("columns.district")}</TableHead>
-              {isPending ? (
-                <>
-                  <TableHead className="text-right">{t("columns.toDecide")}</TableHead>
-                  <TableHead>{t("columns.investiture")}</TableHead>
-                </>
-              ) : (
-                <TableHead>{t("columns.result")}</TableHead>
-              )}
-              {isPending ? (
-                <TableHead className="text-right">{tk("columns.sent")}</TableHead>
-              ) : (
-                <TableHead>{t("columns.submitted")}</TableHead>
-              )}
-              <RowActionsHead className="w-28" />
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {requests.map((request) => {
-              const href = hrefOf(request);
-              const club = request.club_name ?? noValue;
-              return (
-                <TableRow
-                  key={request.request_id}
-                  className="cursor-pointer"
-                  onClick={(event) => {
-                    if ((event.target as HTMLElement).closest(ROW_IGNORE)) return;
-                    router.push(href);
-                  }}
-                >
-                  <TableCell>
-                    <Link
-                      href={href}
-                      prefetch={false}
-                      className="font-medium hover:underline focus-visible:underline"
-                    >
-                      {club}
-                    </Link>
-                    <span className="block text-[13px] text-muted-foreground">
-                      {request.section_name ?? noValue}
-                    </span>
-                  </TableCell>
-                  <TableCell>{request.district_name ?? noValue}</TableCell>
-                  {isPending ? (
-                    <>
-                      <TableCell className="text-right tabular-nums">{toDecide(request)}</TableCell>
-                      <TableCell className="whitespace-nowrap">
-                        {formatCivilDate(request.earliest_investiture_date, locale) ?? noValue}
-                      </TableCell>
-                    </>
-                  ) : (
-                    <TableCell className="text-muted-foreground">{decided(request)}</TableCell>
-                  )}
-                  {isPending ? (
-                    <TableCell className="whitespace-nowrap text-right">
-                      <QueueAge timing={timingOf(request)} />
-                    </TableCell>
-                  ) : (
-                    <TableCell className="whitespace-nowrap text-muted-foreground">
-                      {formatInstantDate(request.created_at, locale) ?? noValue}
-                    </TableCell>
-                  )}
-                  <TableCell>
-                    <RowActions
-                      label={club}
-                      actions={[]}
-                      primary={
-                        <Button asChild size="sm" variant="outline">
-                          <Link href={href} prefetch={false}>
-                            {isPending ? t("review") : t("view")}
-                          </Link>
-                        </Button>
-                      }
-                    />
-                  </TableCell>
-                </TableRow>
-              );
-            })}
-          </TableBody>
-        </Table>
-      </DataTableShell>
-
-      <ul className="divide-y rounded-xl bg-card shadow-card md:hidden">
-        {requests.map((request) => {
-          return (
-            <li key={request.request_id} className="px-4 py-3">
-              <div className="flex items-start justify-between gap-3">
-                <Link
-                  href={hrefOf(request)}
-                  prefetch={false}
-                  className="min-w-0 font-medium hover:underline focus-visible:underline"
-                >
-                  {request.club_name ?? noValue}
-                  <span className="block text-[13px] font-normal text-muted-foreground">
-                    {request.section_name ?? noValue}
-                  </span>
-                </Link>
-                {isPending && (
-                  <span className="shrink-0 text-sm tabular-nums">{toDecide(request)}</span>
-                )}
-              </div>
-              <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[13px] text-muted-foreground tabular-nums">
-                <span>{request.district_name ?? noValue}</span>
-                {isPending ? (
-                  <span>
-                    {formatCivilDate(request.earliest_investiture_date, locale) ?? noValue}
-                  </span>
-                ) : (
-                  <span>{decided(request)}</span>
-                )}
-                {isPending && <QueueAge timing={timingOf(request)} />}
-              </div>
-            </li>
-          );
-        })}
-      </ul>
-    </>
+    <span data-slot="investiture-lead">
+      {lead.people > 0
+        ? t.rich("waiting", { ...chunks, people: lead.people, sections: lead.sections })
+        : t.rich("nobody", { ...chunks, presented: lead.presented })}{" "}
+      {windowText}
+      {lead.overdue > 0 ? <> {t.rich("overdue", { ...chunks, count: lead.overdue })}</> : null}
+    </span>
   );
 }

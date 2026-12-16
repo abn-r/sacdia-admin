@@ -30,6 +30,8 @@ const ALLOWLIST: Record<string, string> = {
   "lib/admin-users/list-role-badges.ts": "badge order of club role rows",
   "lib/api/admin-users.ts": "AdminCreatableRole payload type of POST /admin/users",
   "lib/rbac/role-name.ts": "RESERVED_ROLE_NAME validation of the role form",
+  "lib/api/investiture-requests.ts": "InvestitureClubRole: club role of the request author in GET /investiture-requests",
+  "components/investiture-requests/request-header.tsx": "label of the club role of the request author",
 };
 
 /** Paths (relative to `src/`) excluded from the scan. */

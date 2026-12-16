@@ -116,7 +116,7 @@ export default async function DashboardLayout({
           <main
             id="main-content"
             tabIndex={-1}
-            className="min-h-0 min-w-0 flex-1 overflow-x-hidden p-4 outline-none has-data-[content-padding=false]:p-0 md:p-6 md:has-data-[content-padding=false]:p-0"
+            className="min-h-0 min-w-0 flex-1 overflow-x-clip p-4 outline-none has-data-[content-padding=false]:p-0 md:p-6 md:has-data-[content-padding=false]:p-0"
           >
             {territoryUnconfigured ? (
               <TerritoryUnconfigured />

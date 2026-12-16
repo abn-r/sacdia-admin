@@ -260,15 +260,23 @@ describe("investiture-settings (field window and percentage)", () => {
 });
 
 describe("investiture-settings assign_pastors verb (district pastor assignment)", () => {
-  it.each(["director-lf", "assistant-lf", "director-union", "assistant-union"])(
+  it.each(["super-admin", "director-lf", "assistant-lf"])(
     "%s can assign pastors",
     (role) => {
       expect(canCapability(buildUser([role], []), "investiture-settings", "assign_pastors")).toBe(true);
     },
   );
 
-  // The service only resolves lf and union assigners; dia gets a 403.
-  it.each(["pastor", "admin", "assistant-admin", "director-dia", "assistant-dia"])(
+  // The union only reads the window and the pastors (backend: super-admin + Field assign). Dia gets a 403.
+  it.each([
+    "pastor",
+    "admin",
+    "assistant-admin",
+    "director-union",
+    "assistant-union",
+    "director-dia",
+    "assistant-dia",
+  ])(
     "%s cannot assign pastors",
     (role) => {
       expect(canCapability(buildUser([role], []), "investiture-settings", "assign_pastors")).toBe(false);
