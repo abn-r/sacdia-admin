@@ -1667,13 +1667,6 @@ export interface IntlMessages {
   };
   people: {
     clubs: {
-      list: {
-        districtLine: string;
-        createButton: string;
-        importButton: string;
-        errorTitle: string;
-        errorDescription: string;
-      };
       form: {
         stepData: string;
         stepSections: string;
@@ -6244,25 +6237,6 @@ export interface IntlMessages {
     pages: {
       list: {
         title: string;
-        description: string;
-        createButton: string;
-        colName: string;
-        colLocalField: string;
-        colDistrict: string;
-        colChurch: string;
-        colStatus: string;
-        colActions: string;
-        statusActive: string;
-        statusInactive: string;
-        mobileListLabel: string;
-        endpointError: string;
-        cannotShow: string;
-        emptyTitle: string;
-        emptyDescription: string;
-        emptyCreateButton: string;
-        createMenuManual: string;
-        createMenuBulk: string;
-        unexpectedError: string;
       };
       import: {
         title: string;
@@ -6320,24 +6294,6 @@ export interface IntlMessages {
         title: string;
         description: string;
       };
-      v2: {
-        metadataTitle: string;
-        badge: string;
-        title: string;
-        description: string;
-        switchToV2: string;
-        switchToClassic: string;
-        filtersTitle: string;
-        filtersHint: string;
-        searchPlaceholder: string;
-        statusAll: string;
-        localFieldAll: string;
-        colSections: string;
-        emptyFilteredTitle: string;
-        emptyFilteredDescription: string;
-        actionView: string;
-        actionEdit: string;
-      };
       validations: {
         title: string;
         description: string;
@@ -6368,6 +6324,164 @@ export interface IntlMessages {
       editActionTitle: string;
       editClub: string;
       deleteActionTitle: string;
+    };
+    list: {
+      title: string;
+      tabsLabel: string;
+      tabs: {
+        all: string;
+        needs_action: string;
+        no_director: string;
+        no_director_next_year: string;
+        to_enroll: string;
+        vacancies: string;
+        late_report: string;
+      };
+      finding: {
+        noDirectorNextYear: string;
+        toEnroll: string;
+      };
+      place: {
+        clubs: string;
+        clubsAll: string;
+        sections: string;
+        members: string;
+      };
+      create: {
+        button: string;
+        menuLabel: string;
+        import: string;
+        adminOnly: string;
+      };
+      readOnly: {
+        union: string;
+        division: string;
+        coordinator: string;
+        pastor: string;
+      };
+      filters: {
+        searchLabel: string;
+        searchPlaceholder: string;
+        district: string;
+        districtAll: string;
+        field: string;
+        fieldAll: string;
+      };
+      card: {
+        title: string;
+        countActive: string;
+        count: string;
+        caption: string;
+      };
+      rowActions: {
+        view: string;
+        edit: string;
+      };
+      cols: {
+        club: string;
+        sections: string;
+        members: string;
+        next: string;
+        open: string;
+      };
+      membersUnit: string;
+      groups: {
+        needs: string;
+        ready: string;
+        inactive: string;
+        show: string;
+        hide: string;
+      };
+      chip: {
+        no_director: string;
+        no_director_next_year: string;
+        to_enroll: string;
+        to_enroll_noyear: string;
+        vacancies: string;
+        late_report: string;
+        late_report_nodays: string;
+        ready: string;
+        inactive: string;
+        noSections: string;
+        more: string;
+        sectionFallback: string;
+      };
+      sectionChip: {
+        no_director: string;
+        no_director_next_year: string;
+        to_enroll: string;
+        to_enroll_noyear: string;
+        vacancies: string;
+        late_report: string;
+        late_report_nodays: string;
+        ready: string;
+      };
+      empty: {
+        needs_action: string;
+        no_director: string;
+        no_director_next_year: string;
+        to_enroll: string;
+        vacancies: string;
+        late_report: string;
+        all: string;
+        nothingPending: string;
+        filtered: string;
+        clear: string;
+        seeAll: string;
+        late_report_nomonth: string;
+      };
+      noClubs: {
+        title: string;
+        default: string;
+        field: string;
+        coordinator: string;
+        pastor: string;
+      };
+      error: {
+        title: string;
+        description: string;
+        retry: string;
+      };
+      loading: string;
+      sheet: {
+        sections: string;
+        membersCount: string;
+        director: string;
+        vacant: string;
+        nextContinues: string;
+        nextNone: string;
+        nextDesignated: string;
+        nextBlocked: string;
+        toEnroll: string;
+        toEnrollValue: string;
+        toEnrollNone: string;
+        report: string;
+        reportSent: string;
+        reportLate: string;
+        reportPending: string;
+        reportNone: string;
+        inactiveSections: string;
+        noActiveTitle: string;
+        noActiveText: string;
+        coordinatorNote: string;
+        previous: string;
+        next: string;
+        position: string;
+        open: string;
+        actions: {
+          no_director: string;
+          no_director_next_year: string;
+          to_enroll: string;
+          vacancies: string;
+          deputy_director: string;
+          secretary: string;
+          treasurer: string;
+          post: string;
+        };
+        reportEmpty: string;
+        reportCapture: string;
+        reportClosed: string;
+      };
     };
   };
   dashboardHub: {

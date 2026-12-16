@@ -1638,13 +1638,6 @@
   },
   "people": {
     "clubs": {
-      "list": {
-        "districtLine": "District {name}",
-        "createButton": "Nouveau club",
-        "importButton": "Importer",
-        "errorTitle": "Impossible de charger les clubs",
-        "errorDescription": "Vérifiez votre connexion ou réessayez dans un instant. Vos filtres sont conservés."
-      },
       "form": {
         "stepData": "Informations",
         "stepSections": "Sections",
@@ -6213,26 +6206,7 @@
     },
     "pages": {
       "list": {
-        "title": "Clubs",
-        "description": "Gestion des clubs du système.",
-        "createButton": "Créer un club",
-        "colName": "Nom",
-        "colLocalField": "Champ local",
-        "colDistrict": "District",
-        "colChurch": "Église",
-        "colStatus": "Statut",
-        "colActions": "Actions",
-        "statusActive": "Actif",
-        "statusInactive": "Inactif",
-        "mobileListLabel": "Liste des clubs",
-        "endpointError": "Impossible de charger les clubs",
-        "cannotShow": "Impossible d’afficher les clubs",
-        "emptyTitle": "Aucun club enregistré",
-        "emptyDescription": "Créez le premier club pour commencer.",
-        "emptyCreateButton": "Créer un club",
-        "createMenuManual": "Créer manuellement",
-        "createMenuBulk": "Importer depuis Excel",
-        "unexpectedError": "Erreur inattendue"
+        "title": "Clubs"
       },
       "import": {
         "title": "Importer des clubs depuis Excel",
@@ -6290,24 +6264,6 @@
         "title": "Modifier le club",
         "description": "Mettez à jour les informations du club. Le champ local, le district et l'église ne peuvent pas être modifiés."
       },
-      "v2": {
-        "metadataTitle": "Clubs v2",
-        "badge": "Vue catalogue",
-        "title": "Clubs",
-        "description": "Recherchez et gérez les clubs de votre périmètre.",
-        "switchToV2": "Essayer la vue catalogue (v2)",
-        "switchToClassic": "Retour à la vue classique",
-        "filtersTitle": "Filtres",
-        "filtersHint": "Affinez la liste par champ",
-        "searchPlaceholder": "Rechercher par nom ou lieu…",
-        "statusAll": "Tous les statuts",
-        "localFieldAll": "Tous les champs",
-        "colSections": "Sections actives",
-        "emptyFilteredTitle": "Aucun résultat",
-        "emptyFilteredDescription": "Aucun club ne correspond aux filtres appliqués.",
-        "actionView": "Voir le détail",
-        "actionEdit": "Modifier"
-      },
       "validations": {
         "title": "Validations",
         "description": "Révision des spécialités, modules, sections de classe et chargements massifs de certificats.",
@@ -6338,6 +6294,164 @@
       "editActionTitle": "Modifier",
       "editClub": "Modifier {name}",
       "deleteActionTitle": "Supprimer"
+    },
+    "list": {
+      "title": "Clubs",
+      "tabsLabel": "Ce dont chaque club a besoin",
+      "tabs": {
+        "all": "Tous",
+        "needs_action": "À traiter",
+        "no_director": "Sans directeur",
+        "no_director_next_year": "Sans directeur pour {year}",
+        "to_enroll": "À inscrire",
+        "vacancies": "Postes vacants",
+        "late_report": "Sans rapport"
+      },
+      "finding": {
+        "noDirectorNextYear": "{count, plural, one {# section sans directeur} other {# sections sans directeur}} pour {year}",
+        "toEnroll": "{count, plural, one {# membre à inscrire} other {# membres à inscrire}}"
+      },
+      "place": {
+        "clubs": "{count, plural, one {# club actif} other {# clubs actifs}}",
+        "clubsAll": "{count, plural, one {# club} other {# clubs}}",
+        "sections": "{count, plural, one {# section active} other {# sections actives}}",
+        "members": "{count, plural, one {# membre} other {# membres}}"
+      },
+      "create": {
+        "button": "Créer un club",
+        "menuLabel": "Plus d'actions",
+        "import": "Importer des clubs",
+        "adminOnly": "C'est l'administration qui s'en charge"
+      },
+      "readOnly": {
+        "union": "Lecture seule : vous voyez les clubs de votre union.",
+        "division": "Lecture seule : vous voyez les clubs de votre division.",
+        "coordinator": "Lecture seule : vous voyez les sections que vous coordonnez.",
+        "pastor": "Lecture seule : vous voyez les clubs de votre district."
+      },
+      "filters": {
+        "searchLabel": "Rechercher un club",
+        "searchPlaceholder": "Rechercher un club, une église ou un district",
+        "district": "District",
+        "districtAll": "Tous les districts",
+        "field": "Champ",
+        "fieldAll": "Tous les champs"
+      },
+      "card": {
+        "title": "Clubs",
+        "countActive": "{count, plural, one {# club actif} other {# clubs actifs}}",
+        "count": "{count, plural, one {# club} other {# clubs}}",
+        "caption": "Clubs et leur prochaine étape"
+      },
+      "rowActions": {
+        "view": "Voir le détail",
+        "edit": "Modifier"
+      },
+      "cols": {
+        "club": "Club",
+        "sections": "Sections",
+        "members": "Membres",
+        "next": "Prochaine étape",
+        "open": "Ouvrir"
+      },
+      "membersUnit": "{count, plural, one {membre} other {membres}}",
+      "groups": {
+        "needs": "À traiter",
+        "ready": "Prêts",
+        "inactive": "Inactifs",
+        "show": "Afficher",
+        "hide": "Masquer"
+      },
+      "chip": {
+        "no_director": "{type} sans directeur",
+        "no_director_next_year": "{type} sans directeur pour {year}",
+        "to_enroll": "{type} avec {count} à inscrire en {year}",
+        "to_enroll_noyear": "{type} avec {count} à inscrire",
+        "vacancies": "{type} avec {count, plural, one {# poste vacant} other {# postes vacants}}",
+        "late_report": "{type} sans rapport de {month} · {days, plural, one {# jour} other {# jours}}",
+        "late_report_nodays": "{type} sans rapport de {month}",
+        "ready": "Tout est prêt",
+        "inactive": "Club inactif",
+        "noSections": "Aucune section active",
+        "more": "et {count} de plus",
+        "sectionFallback": "Section"
+      },
+      "sectionChip": {
+        "no_director": "Sans directeur",
+        "no_director_next_year": "Sans directeur pour {year}",
+        "to_enroll": "{count} à inscrire en {year}",
+        "to_enroll_noyear": "{count} à inscrire",
+        "vacancies": "{count, plural, one {# poste manquant} other {# postes manquants}}",
+        "late_report": "Sans rapport · {days, plural, one {# jour} other {# jours}}",
+        "late_report_nodays": "Sans rapport",
+        "ready": "Tout est prêt"
+      },
+      "empty": {
+        "needs_action": "Aucun club ne demande d'action.",
+        "no_director": "Aucun club sans directeur.",
+        "no_director_next_year": "Aucun club sans directeur pour {year}.",
+        "to_enroll": "Aucun club avec des membres à inscrire.",
+        "vacancies": "Aucun club avec des postes vacants.",
+        "late_report": "Aucun club sans rapport de {month}.",
+        "all": "Aucun club ne correspond.",
+        "nothingPending": "Rien en attente dans ce périmètre.",
+        "filtered": "Aucun résultat avec la recherche et le district actuels.",
+        "clear": "Effacer les filtres",
+        "seeAll": "Voir tous",
+        "late_report_nomonth": "Aucun club sans rapport."
+      },
+      "noClubs": {
+        "title": "Aucun club",
+        "default": "Aucun club n'est encore enregistré dans ce périmètre.",
+        "field": "{field} n'a pas encore de clubs. L'administration les crée.",
+        "coordinator": "Vous n'avez pas encore de sections assignées à coordonner.",
+        "pastor": "Votre district n'a pas encore de clubs enregistrés."
+      },
+      "error": {
+        "title": "Impossible de charger les clubs",
+        "description": "Le serveur n'a pas répondu. Cela ne veut pas dire qu'il n'y a pas de données : réessayez et, si l'échec persiste, prévenez le support.",
+        "retry": "Réessayer"
+      },
+      "loading": "Chargement des clubs",
+      "sheet": {
+        "sections": "Sections du club",
+        "membersCount": "{count, plural, one {# membre} other {# membres}}",
+        "director": "Directeur",
+        "vacant": "Vacant",
+        "nextContinues": "{year} : continue",
+        "nextNone": "{year} : non désigné",
+        "nextDesignated": "{year} : désigné, {name}",
+        "nextBlocked": "{year} : bloquée",
+        "toEnroll": "À inscrire",
+        "toEnrollValue": "{count} sur {total}",
+        "toEnrollNone": "Personne",
+        "report": "Rapport de {month}",
+        "reportSent": "Envoyé",
+        "reportLate": "Non envoyé, {days, plural, one {# jour} other {# jours}}",
+        "reportPending": "Non envoyé",
+        "reportNone": "—",
+        "inactiveSections": "{names} · inactive",
+        "noActiveTitle": "Aucune section active",
+        "noActiveText": "Le club n'a aucune section active.",
+        "coordinatorNote": "Vous ne voyez que les sections que vous coordonnez.",
+        "previous": "Club précédent (k)",
+        "next": "Club suivant (j)",
+        "position": "{index} sur {total}",
+        "open": "Ouvrir le club",
+        "actions": {
+          "no_director": "Attribuer un directeur",
+          "no_director_next_year": "Désigner le directeur pour {year}",
+          "to_enroll": "Inscrire · {count}",
+          "vacancies": "Attribuer {post}",
+          "deputy_director": "le sous-directeur",
+          "secretary": "le secrétariat",
+          "treasurer": "la trésorerie",
+          "post": "un poste"
+        },
+        "reportEmpty": "Remis sans données du club",
+        "reportCapture": "En saisie",
+        "reportClosed": "Clôturé sans remise"
+      }
     }
   },
   "dashboardHub": {
