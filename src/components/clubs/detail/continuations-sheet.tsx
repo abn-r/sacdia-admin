@@ -99,7 +99,7 @@ export function ContinuationsSheet({
             {yearLabel ? t("title", { year: yearLabel }) : t("titleNoYear")}
           </SheetTitle>
           <SheetDescription>
-            {t("description", { section: sectionName, count: items.length })}
+            {t("description", { section: sectionName, count: continuations.total })}
           </SheetDescription>
         </SheetHeader>
 

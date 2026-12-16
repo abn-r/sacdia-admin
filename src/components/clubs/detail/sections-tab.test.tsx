@@ -24,7 +24,7 @@ const listClasses = vi.fn();
 vi.mock("@/lib/api/classes", () => ({ listClasses: (...args: unknown[]) => listClasses(...args) }));
 const listContinuations = vi.fn();
 vi.mock("@/lib/api/annual-continuations", () => ({
-  listAnnualContinuationsFromClient: (...args: unknown[]) => listContinuations(...args),
+  listAllAnnualContinuationsFromClient: (...args: unknown[]) => listContinuations(...args),
   submitAnnualContinuationsFromClient: vi.fn(),
 }));
 
@@ -87,7 +87,7 @@ beforeEach(() => {
     },
   ]);
   listClasses.mockResolvedValue({ data: [{ class_id: 5, name: "Amigo" }] });
-  listContinuations.mockResolvedValue([]);
+  listContinuations.mockResolvedValue({ items: [], total: 0, toEnroll: 0 });
   getAssignable.mockResolvedValue({ guide_major_eligible: true, section_kind: "x", roles: [] });
   revokeRole.mockResolvedValue({ ok: true, success: "Rol removido." });
   toggleSection.mockResolvedValue({ ok: true, success: "Sección actualizada." });
@@ -120,7 +120,7 @@ describe("SectionsTab positions (decision A)", () => {
     renderTab();
 
     expect(await screen.findByRole("heading", { name: "Director 2027" })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: /^Inscripción anual 2027/ })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /^Inscripción anual 2026/ })).toBeInTheDocument();
   });
 
   it("shows the year, never the ecclesiastical year id", async () => {
@@ -231,7 +231,7 @@ describe("SectionsTab actions", () => {
 
 describe("SectionsTab annual enrollment", () => {
   it("lists the suggested class by name, not by number, and blocked people with the reason", async () => {
-    listContinuations.mockResolvedValue([
+    listContinuations.mockResolvedValue({ total: 2, toEnroll: 2, items: [
       {
         user_id: "u-iker",
         name: "Iker Montes",
@@ -254,15 +254,71 @@ describe("SectionsTab annual enrollment", () => {
         blocked_reason: "MR_CONSENT_NOT_VERIFIED",
         suggested_class: { status: "blocked" },
       },
-    ]);
+    ] });
     renderTab();
 
-    await userEvent.click(await screen.findByRole("button", { name: /^Inscripción anual 2027/ }));
+    await userEvent.click(await screen.findByRole("button", { name: /^Inscripción anual 2026/ }));
     const sheet = await screen.findByRole("dialog");
     expect(await within(sheet).findByText("Clase sugerida: Amigo")).toBeInTheDocument();
     expect(sheet).not.toHaveTextContent("Clase sugerida: 5");
     expect(within(sheet).getByText(/Es menor y el consentimiento del tutor/)).toBeInTheDocument();
     expect(within(sheet).getByRole("checkbox", { name: /Tomás Vega/ })).toBeDisabled();
+  });
+});
+
+describe("SectionsTab current-year gating", () => {
+  it("offers «Asignar» only when the backend allows role management, with the year known", async () => {
+    renderTab(buildClubDetail({ canManageRoles: false, currentYearId: 1 }));
+    await screen.findByText("Directiva 2026");
+    expect(within(positionsBlock()).queryByRole("button", { name: /Asignar/ })).toBeNull();
+  });
+
+  it("offers nothing to assign when the current year is unknown", async () => {
+    renderTab(buildClubDetail({ canManageRoles: true, currentYearId: null }));
+    await screen.findByRole("heading", { name: /^Directiva/ });
+    expect(within(positionsBlock()).queryByRole("button", { name: /Asignar/ })).toBeNull();
+  });
+
+  it("offers the succession only with the backend flag", async () => {
+    renderTab(buildClubDetail({ canSucceedDirector: false, canToggleSections: false, currentYearId: 1 }));
+    await screen.findByText("Directiva 2026");
+    expect(screen.queryByRole("button", { name: /^Más acciones/ })).toBeNull();
+  });
+});
+
+describe("SectionsTab enrollment count", () => {
+  it("labels the board row with the current year and counts the API total, not the first page", async () => {
+    query = "tab=sections";
+    listContinuations.mockResolvedValue({ items: [], total: 150, toEnroll: 130 });
+    renderTab();
+
+    const board = screen.getByRole("region", { name: "Directiva por sección" });
+    await waitFor(() => expect(board).toHaveTextContent("130 por inscribir 2026"));
+    expect(board).not.toHaveTextContent("por inscribir 2027");
+  });
+
+  it("shows the same total on the section button and in the sheet header", async () => {
+    const item = (n: number) => ({
+      user_id: `u-${n}`,
+      name: `Persona ${n}`,
+      base_section_id: 11,
+      ecclesiastical_year_id: 11,
+      annual_status: "not_enrolled",
+      current_role: null,
+      eligibility: "eligible",
+      blocked_reason: null,
+      suggested_class: { status: "pending" },
+    });
+    listContinuations.mockResolvedValue({ items: Array.from({ length: 3 }, (_, n) => item(n)), total: 5, toEnroll: 3 });
+    renderTab();
+
+    const button = await screen.findByRole("button", { name: /^Inscripción anual 2026/ });
+    await waitFor(() => expect(button).toHaveTextContent("· 3"));
+    await userEvent.click(button);
+    const sheet = await screen.findByRole("dialog");
+    expect(await within(sheet).findByText("Inscripción anual 2026")).toBeInTheDocument();
+    expect(sheet).toHaveTextContent("5 por inscribir");
+    expect(within(sheet).getAllByRole("checkbox")).toHaveLength(3);
   });
 });
 
