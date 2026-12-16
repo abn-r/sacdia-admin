@@ -204,7 +204,7 @@ function AllClubWorkspace({
               <BoardRow
                 key={group.sectionId}
                 group={group}
-                nextYear={yearLabels.next}
+                year={yearLabels.current}
                 countEnrollments={data.canEnrollAnnualContinuations && group.active !== false}
                 onOpen={() => onSelect(group.sectionId)}
               />
@@ -224,12 +224,12 @@ function AllClubWorkspace({
 
 function BoardRow({
   group,
-  nextYear,
+  year,
   countEnrollments,
   onOpen,
 }: {
   group: SectionMembersGroup;
-  nextYear: string | null;
+  year: string | null;
   countEnrollments: boolean;
   onOpen: () => void;
 }) {
@@ -238,7 +238,7 @@ function BoardRow({
   const director = findSectionDirectorMember(group.members);
   const toEnroll =
     countEnrollments && !continuations.loading && !continuations.failed
-      ? continuations.items.length
+      ? continuations.toEnroll
       : null;
   return (
     <li>
@@ -254,8 +254,8 @@ function BoardRow({
             {director ? director.name : t("noDirector")}
             {toEnroll != null
               ? ` · ${
-                  nextYear
-                    ? t("toEnroll", { count: toEnroll, year: nextYear })
+                  year
+                    ? t("toEnroll", { count: toEnroll, year })
                     : t("toEnrollNoYear", { count: toEnroll })
                 }`
               : null}
@@ -449,7 +449,7 @@ function SectionPanel({
 
   const canToggle = data.canToggleSections && sectionRaw?.club_section_id != null;
   const enrollCount =
-    continuations.loading || continuations.failed ? null : continuations.items.length;
+    continuations.loading || continuations.failed ? null : continuations.toEnroll;
   const hasMenu = canSucceed || canToggle;
 
   return (
@@ -475,7 +475,7 @@ function SectionPanel({
           <div className="ml-auto flex items-center gap-2">
             {data.canEnrollAnnualContinuations && active ? (
               <Button onClick={() => setSheetOpen(true)}>
-                {nextYear ? t("annualEnrollmentYear", { year: nextYear }) : t("annualEnrollment")}
+                {sectionYear ? t("annualEnrollmentYear", { year: sectionYear }) : t("annualEnrollment")}
                 {enrollCount != null ? <span className="tabular-nums opacity-80">· {enrollCount}</span> : null}
               </Button>
             ) : null}
@@ -711,7 +711,7 @@ function SectionPanel({
           onOpenChange={setSheetOpen}
           sectionId={sectionId}
           sectionName={group.sectionName}
-          yearLabel={nextYear}
+          yearLabel={sectionYear}
           continuations={continuations}
           classes={classes}
         />

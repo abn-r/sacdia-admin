@@ -27,6 +27,75 @@ export type ClubListQuery = {
   active?: boolean;
 };
 
+/**
+ * Tabs of the clubs list: one per pending the API counts. `all` is the default
+ * and `needs_action` is every club whose worst step is not `ready`.
+ */
+export const CLUB_SIGNAL_KEYS = [
+  "all",
+  "needs_action",
+  "no_director",
+  "no_director_next_year",
+  "to_enroll",
+  "vacancies",
+  "late_report",
+] as const;
+export type ClubSignalKey = (typeof CLUB_SIGNAL_KEYS)[number];
+
+export function isClubSignalKey(value: unknown): value is ClubSignalKey {
+  return typeof value === "string" && (CLUB_SIGNAL_KEYS as readonly string[]).includes(value);
+}
+
+/** Next step of a section or a club, in order of urgency (`ready` = nothing pending). */
+export const CLUB_STEPS = [
+  "no_director",
+  "no_director_next_year",
+  "to_enroll",
+  "vacancies",
+  "late_report",
+  "ready",
+] as const;
+export type ClubStep = (typeof CLUB_STEPS)[number];
+
+/** `GET /clubs?include=signals`: what the club as a whole needs next. */
+export type ClubSignals = {
+  step: ClubStep;
+  step_section: { club_section_id: number; club_type_name: string } | null;
+  /** Other sections with something pending besides the one named by `step`. */
+  more: number;
+  members: number;
+};
+
+export type ClubNextYearDirector = {
+  status: "none" | "scheduled" | "activated" | "blocked" | "unavailable";
+  user_id?: string;
+  name?: string;
+};
+
+export type ClubReportState = "delivered" | "empty" | "capture" | "late" | "closed_undelivered";
+
+export type ClubSectionReportState = {
+  year: number;
+  month: number;
+  /** `late` is the only state that counts as pending. */
+  state: ClubReportState;
+  days_late: number | null;
+};
+
+/** `GET /clubs?include=signals`: the pending items of one section. */
+export type ClubSectionSignals = {
+  members: number;
+  director: { user_id: string; name: string } | null;
+  next_year_director: ClubNextYearDirector;
+  to_enroll: number;
+  /** Missing posts: `deputy_director`, `secretary`, `treasurer`. */
+  vacancies: string[];
+  /** `null` when the actor does not see reports (coordinator) or the section has none. */
+  report: ClubSectionReportState | null;
+};
+
+export type ClubYearRef = { id: number; label: string };
+
 export type ClubPayload = {
   name: string;
   description?: string;

@@ -1,5 +1,8 @@
-import { ListPageSkeleton } from "@/components/shared/list-page-skeleton";
+import { getTranslations } from "next-intl/server";
 
-export default function Loading() {
-  return <ListPageSkeleton />;
+import { ClubsListSkeleton } from "@/components/clubs/list/list-skeleton";
+
+export default async function Loading() {
+  const t = await getTranslations("clubs.list");
+  return <ClubsListSkeleton label={t("loading")} />;
 }
