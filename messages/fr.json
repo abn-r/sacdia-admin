@@ -308,97 +308,220 @@
   "evaluation": {
     "evidence": {
       "queue": {
-        "finding": "{count, plural, =0 {Aucun dossier à évaluer} one {# dossier à évaluer} other {# dossiers à évaluer}}",
-        "templates": "Modèles",
-        "tabsLabel": "État des dossiers",
+        "finding": "{count, plural, =0 {Aucun dossier pour le moment} one {# dossier} other {# dossiers}} dans le territoire que tu vois",
+        "findingYear": "Année {year}",
+        "findingDeadline": "échéance d'envoi du club : {date}",
+        "templates": "Voir les modèles",
+        "tabsLabel": "Situation des dossiers",
         "tabs": {
-          "evaluate": "À évaluer",
-          "union": "À confirmer à l'union",
-          "evaluated": "Évalués"
+          "por_evaluar": "À évaluer",
+          "en_union": "À l'union",
+          "con_el_club": "Chez le club",
+          "lista_para_cerrar": "Prêts à clôturer",
+          "cerrada": "Clôturés"
+        },
+        "hint": {
+          "por_evaluar": "Au tour du champ : des rubriques envoyées qui attendent des points.",
+          "en_union": "Le champ a déjà validé ces rubriques et leurs points comptent déjà ; il reste à l'union de les confirmer.",
+          "en_union_union": "Le champ a déjà validé et ses points comptent déjà. Confirme ou rejette avec un motif ; si tu rejettes, ils sont retirés.",
+          "con_el_club": "Il manque des rubriques obligatoires à envoyer ou des rubriques rejetées à renvoyer. Le club les envoie depuis l'app.",
+          "lista_para_cerrar": "Il ne reste rien à évaluer ni en attente de l'union.",
+          "cerrada": "Leurs points sont figés."
         },
         "filters": {
-          "search": "Rechercher un club ou une section",
-          "searchPlaceholder": "Ex. Club Orión",
+          "search": "Rechercher un club, une section ou un champ",
+          "searchPlaceholder": "Club, section ou champ",
           "clubType": "Type de club",
-          "allClubTypes": "Tous les types de club",
-          "year": "Année",
-          "allYears": "Toutes les années",
+          "allClubTypes": "Tous les types",
           "union": "Union",
           "allUnions": "Toutes les unions",
           "localField": "Champ local",
-          "allLocalFields": "Tous les champs"
+          "allLocalFields": "Tous les champs locaux"
         },
         "columns": {
+          "section": "Section",
           "folder": "Dossier",
-          "evaluate": "Rubriques à évaluer",
-          "union": "À confirmer",
-          "evaluated": "Rubriques évaluées",
-          "evidences": "Preuves",
-          "lastSubmitted": "Dernier envoi"
+          "sections": "Rubriques",
+          "points": "Points",
+          "sent": "Envoyé",
+          "deadline": "Échéance"
         },
         "cell": {
-          "sectionsOf": "{count} sur {total}",
+          "evaluated": "<b>{done} sur {total}</b> évaluées",
+          "evaluatedShort": "{done} sur {total}",
+          "toEvaluate": "{count} à évaluer",
+          "inUnion": "{count} à l'union",
+          "nothingSent": "rien d'envoyé",
+          "missing": "{count, plural, one {# rubrique requise manquante} other {# rubriques requises manquantes}}",
           "rejected": "{count, plural, one {# rejetée} other {# rejetées}}",
+          "points": "<b>{earned}</b> sur {max}",
+          "pointsGap": "il manque {gap} pour le minimum",
+          "missedMinimum": "minimum non atteint",
+          "noSends": "Aucun envoi",
+          "today": "aujourd'hui",
+          "yesterday": "hier",
+          "daysAgo": "il y a {count} j",
+          "closed": "Clôturé",
+          "deadlineLeft": "{count} j restants",
+          "deadlineToday": "échéance aujourd'hui",
+          "deadlinePast": "dépassée",
           "noDate": "—"
         },
-        "actions": {
-          "evaluate": "Évaluer",
-          "review": "Examiner",
-          "view": "Voir",
-          "viewAsClub": "Voir comme le club"
-        },
+        "rowLabel": "{name}, {field}. {done} sur {total} rubriques évaluées. {earned} sur {max} points. Ouvrir le dossier",
         "empty": {
-          "evaluate": {
-            "title": "Rien à évaluer",
-            "description": "Quand un club envoie des rubriques, elles apparaissent ici."
+          "por_evaluar": {
+            "title": "Aucun dossier n'attend tes points.",
+            "description": "Quand un club envoie une rubrique, son dossier apparaît ici."
           },
-          "union": {
-            "title": "Rien à confirmer",
-            "description": "Les rubriques préapprouvées par le champ local attendent ici la décision de l'union."
+          "en_union": {
+            "title": "Aucun dossier n'attend l'union.",
+            "description": "Les dossiers dont le champ a déjà validé des rubriques arrivent ici en attendant la confirmation de l'union. Leurs points comptent déjà."
           },
-          "evaluated": {
-            "title": "Aucun dossier évalué pour le moment",
-            "description": "Les dossiers contenant des rubriques évaluées apparaissent ici."
+          "con_el_club": {
+            "title": "Aucun dossier n'est chez le club.",
+            "description": "Ici se trouvent les dossiers avec des rubriques obligatoires à envoyer ou des rubriques rejetées à renvoyer."
           },
-          "noResultsTitle": "Aucun résultat",
-          "noResultsDescription": "Aucun dossier ne correspond aux filtres.",
-          "clearFilters": "Effacer les filtres"
+          "lista_para_cerrar": {
+            "title": "Aucun dossier n'est prêt à clôturer.",
+            "description": "Un dossier arrive ici quand il ne reste rien à évaluer ni en attente de l'union."
+          },
+          "cerrada": {
+            "title": "Aucun dossier clôturé pour le moment.",
+            "description": "Dans les dossiers clôturés, les points sont figés."
+          },
+          "none": {
+            "title": "Aucun dossier de preuves pour le moment.",
+            "description": "Chaque dossier naît du modèle de l'année pour le type de club. Si tu t'attendais à en voir, vérifie que le modèle existe et qu'il est publié."
+          },
+          "noResultsTitle": "Aucun dossier de « {tab} » ne correspond au filtre.",
+          "noResultsDescription": "Retire le filtre ou la recherche, ou regarde les autres onglets : chaque dossier n'est que dans un seul.",
+          "clearFilters": "Retirer les filtres"
         },
+        "note": "Chaque dossier apparaît dans un seul onglet, celui de sa situation. Ici on évalue et on clôture ; les preuves sont téléversées et envoyées par le club depuis l'app.",
+        "noteReadOnly": "Ton rôle est en consultation : aucune action.",
         "error": {
           "title": "Impossible de charger les dossiers",
           "description": "La liste ne s'est pas chargée. Réessaie dans un instant."
         }
       },
       "review": {
-        "viewAsClub": "Voir comme le club",
-        "scoreFact": "Évalué",
-        "scoreValue": "{earned} sur {max} pts",
-        "localFieldFact": "Champ local",
+        "back": "Retour aux dossiers",
+        "backToList": "Retour aux rubriques",
         "listLabel": "Rubriques du dossier",
+        "listSummary": "{done} sur {total} évaluées",
+        "forbidden": {
+          "title": "Ce dossier est hors de ton territoire.",
+          "description": "Tu ne vois que les dossiers de ton territoire."
+        },
+        "empty": {
+          "title": "Ce dossier ne contient aucune rubrique.",
+          "description": "Les rubriques viennent du modèle de l'année. Vérifie que le modèle a ses rubriques définies.",
+          "viewTemplates": "Voir les modèles"
+        },
+        "ago": {
+          "today": "aujourd'hui",
+          "yesterday": "hier",
+          "daysAgo": "il y a {count} j"
+        },
+        "header": {
+          "subtitle": "{field} · Modèle {template} · Dossier : {status}",
+          "viewTemplate": "Voir le modèle"
+        },
+        "next": {
+          "porEvaluar": "{count, plural, one {1 rubrique attend} other {# rubriques attendent}} {mine, select, true {tes points} other {la validation du champ}}",
+          "enUnion": "{mine, select, true {{count, plural, one {1 rubrique attend ta confirmation} other {# rubriques attendent ta confirmation}}} other {{count, plural, one {1 rubrique attend l'union} other {# rubriques attendent l'union}}}}",
+          "since": "depuis {ago}",
+          "conElClubNothing": "Le club n'a encore rien envoyé",
+          "missing": "{count, plural, one {1 obligatoire manquante} other {# obligatoires manquantes}}",
+          "rejected": "{count, plural, one {1 rejetée à renvoyer} other {# rejetées à renvoyer}}",
+          "and": "et",
+          "ready": "Rien à évaluer. Une fois clôturé, ses points sont figés.",
+          "closed": "Clôturé le {date} avec {points} points."
+        },
+        "stats": {
+          "label": "Résumé du dossier",
+          "points": "Points",
+          "pointsOf": "sur {max}",
+          "gap": "Il manque {gap} pour le minimum",
+          "missedMinimum": "Minimum non atteint",
+          "sections": "Rubriques",
+          "evaluatedOf": "sur {total} évaluées",
+          "waitingUnion": "{count, plural, one {1 attend} other {# attendent}} l'union",
+          "minimum": "Minimum",
+          "fromTemplate": "Du modèle",
+          "deadline": "Échéance",
+          "closedOn": "Date de clôture",
+          "daysLeft": "{count} j restants · le club envoie jusque-là",
+          "dueToday": "Échéance aujourd'hui · le club envoie jusqu'à aujourd'hui",
+          "pastDue": "Dépassée · ce qui n'est pas envoyé reste à 0"
+        },
         "row": {
-          "evidencesPoints": "{count, plural, one {# fichier} other {# fichiers}} · {points} pts",
-          "pointsOf": "{earned} sur {max} pts",
+          "pointsOf": "<b>{earned}</b> sur {max}",
+          "worth": "vaut {points}",
+          "evidences": "{count, plural, one {# preuve} other {# preuves}}",
+          "evidencesWord": "preuves"
+        },
+        "state": {
           "notSent": "Non envoyée",
           "toEvaluate": "À évaluer",
-          "inUnion": "À l'union"
+          "inUnion": "À l'union",
+          "validated": "Évaluée",
+          "rejected": "Rejetée",
+          "closedYear": "Non évaluée à la clôture"
         },
         "panel": {
-          "position": "Rubrique {current} sur {total}",
-          "required": "obligatoire",
-          "worth": "vaut {points} pts",
-          "sentOn": "envoyée le {date}",
-          "files": "Fichiers",
-          "noFiles": "Cette rubrique n'a aucun fichier.",
-          "view": "Voir",
-          "fileNoName": "Fichier sans nom",
-          "uploaderUnknown": "Utilisateur indisponible",
-          "reviewerNote": "Note de révision : {note}"
+          "of": "{current} sur {total}",
+          "previous": "Rubrique précédente",
+          "next": "Rubrique suivante",
+          "subtitle": "Rubrique {current} sur {total} · {required, select, true {obligatoire} other {facultative}} · vaut {points}",
+          "sent": "Envoyée {ago}",
+          "fieldValidated": "Validée par le champ {ago}",
+          "evidenceCount": "{count, plural, one {# preuve} other {# preuves}}"
+        },
+        "evidences": {
+          "title": "Preuves",
+          "none": "Aucune preuve",
+          "noneOpen": "Le club n'a pas encore envoyé cette rubrique. Les preuves sont téléversées depuis l'app ; le panneau n'envoie rien au nom du club.",
+          "noneClosed": "Le dossier a été clôturé sans que le club envoie cette rubrique. Elle reste à 0 point."
+        },
+        "viewer": {
+          "noName": "Preuve sans nom",
+          "position": "{current} sur {total}",
+          "previous": "Preuve précédente",
+          "next": "Preuve suivante",
+          "strip": "Preuves de cette rubrique",
+          "viewOnly": "Consultation seule, sans téléchargement",
+          "kind": {
+            "image": "Image",
+            "pdf": "PDF",
+            "other": "Fichier"
+          },
+          "noPreviewTitle": "Pas d'aperçu pour ce fichier",
+          "noPreviewDescription": "Les preuves se consultent uniquement dans le panneau ; elles ne se téléchargent pas."
+        },
+        "note": {
+          "club": "Note du club",
+          "label": "Note du réviseur",
+          "add": "Ajouter une note du réviseur",
+          "edit": "Modifier",
+          "save": "Enregistrer la note",
+          "cancel": "Annuler",
+          "saved": "Note enregistrée sur la preuve.",
+          "removed": "Note retirée de la preuve.",
+          "failed": "Impossible d'enregistrer la note"
         },
         "form": {
+          "title": "Valider",
           "points": "Points",
-          "pointsHint": "Maximum {max}",
-          "notes": "Observations",
-          "notesPlaceholder": "Facultatif. Le club les verra.",
+          "of": "sur {max}",
+          "quickMax": "Maximum {max}",
+          "range": "Entre <b>0</b> et <b>{max}</b>",
+          "notes": "Note (facultative)",
+          "notesHint": "Sert à garder une trace de la raison de ces points.",
+          "saveNext": "Enregistrer et suivant",
+          "reject": "Rejeter",
+          "footUnion": "Les points comptent dès maintenant ; l'union les confirme ensuite.",
+          "footDone": "Elle sera marquée comme évaluée.",
           "errors": {
             "required": "Saisis les points.",
             "integer": "Doit être un nombre entier.",
@@ -406,49 +529,102 @@
             "max": "Ne peut pas dépasser {max} pts."
           }
         },
-        "notSent": {
-          "title": "Le club n'a pas encore envoyé cette rubrique",
-          "description": "Une fois envoyée, tu pourras l'évaluer ici."
-        },
-        "result": {
-          "pointsOf": "{earned} sur {max} pts",
-          "localField": "Champ local",
-          "union": "Union",
-          "byAt": "{name} · {date}",
-          "unionRejected": "L'union a rejeté cette rubrique et elle ne rapporte aucun point.",
-          "notes": "Observations"
+        "reject": {
+          "title": "Rejeter « {name} »",
+          "label": "Motif du rejet",
+          "hintField": "De 5 à 500 caractères. Le club le verra et pourra renvoyer depuis l'app.",
+          "hintUnion": "De 5 à 500 caractères. Ses points sont retirés et le club le verra au renvoi.",
+          "tooShort": "Le motif doit contenir au moins 5 caractères.",
+          "confirm": "Confirmer le rejet",
+          "cancel": "Annuler"
         },
         "union": {
-          "waiting": "En attente de la confirmation de l'union. Le champ local a donné {earned} sur {max} pts.",
-          "decide": "Le champ local a donné {earned} sur {max} pts. Approuve la rubrique ou rejette-la en indiquant un motif.",
-          "approve": "Approuver la rubrique",
-          "reject": "Rejeter…",
-          "approved": "Rubrique confirmée par l'union",
-          "rejected": "Rubrique rejetée par l'union",
-          "rejectTitle": "Rejeter {name}",
-          "rejectDescription": "La rubrique ne rapporte aucun point. Le club et le champ local verront le motif.",
-          "rejectLabel": "Motif",
-          "rejectPlaceholder": "Ex. Les preuves datent de 2025",
-          "rejectConfirm": "Rejeter la rubrique",
+          "title": "Décision de l'union",
+          "helpCan": "Confirme pour rendre les points définitifs, ou rejette avec un motif : ils sont retirés et le club renvoie.",
+          "helpCannot": "Les points du champ comptent déjà. La direction de l'union les confirme ou les rejette.",
+          "confirm": "Confirmer",
+          "reject": "Rejeter",
           "failed": "Impossible d'enregistrer la décision de l'union"
         },
+        "result": {
+          "validated": "Évaluée",
+          "fieldValidated": "Validée par le champ",
+          "countsAlready": "compte déjà ; si l'union rejette, c'est retiré",
+          "pointsOfMax": "sur {max}",
+          "notes": "Note",
+          "localField": "Champ local",
+          "union": "Union",
+          "rejectedLabel": "Rubrique rejetée",
+          "rejectedPoints": "sur {max} · ne compte pas",
+          "rejectedByField": "Rejetée par le champ",
+          "rejectedByUnion": "Rejetée par l'union",
+          "rejectedHint": "Le club peut la renvoyer depuis l'app ; elle repasse alors à « À évaluer ».",
+          "fieldNote": "Note du champ",
+          "notSentTitle": "Non envoyée.",
+          "notSent": "Le club n'a pas encore envoyé cette rubrique, qui {required, select, true {est obligatoire} other {est facultative}}.",
+          "notSentClosedTitle": "Non envoyée à la clôture.",
+          "notSentClosed": "Le dossier a été clôturé le {date} sans que le club envoie cette rubrique, qui {required, select, true {était obligatoire} other {était facultative}}. Elle reste à 0 point.",
+          "panelNeverSends": "Le panneau n'envoie rien au nom du club.",
+          "closedYearTitle": "Non évaluée à la clôture.",
+          "closedYear": "L'année s'est terminée avant l'évaluation de cette rubrique."
+        },
+        "history": {
+          "title": "Historique de la rubrique",
+          "anonymous": "Utilisateur indisponible",
+          "level": {
+            "club": "club",
+            "local_field": "champ local",
+            "union": "union"
+          },
+          "event": {
+            "submitted": "Envoyée par le club",
+            "validated": "Validée par <b>{name}</b> ({level}) · {points, plural, one {# point} other {# points}}",
+            "confirmed": "Confirmée par <b>{name}</b> ({level})",
+            "rejected": "Rejetée par <b>{name}</b> ({level}) · {reason}",
+            "rejectedNoReason": "Rejetée par <b>{name}</b> ({level})",
+            "reopened": "Rouverte par <b>{name}</b> ({level})"
+          }
+        },
         "reopen": {
-          "action": "Rouvrir…",
-          "title": "Rouvrir {name}",
-          "description": "L'évaluation actuelle est supprimée et la rubrique redevient à évaluer. Ses points ne comptent plus tant que tu ne l'as pas évaluée de nouveau.",
+          "action": "Rouvrir",
+          "title": "Rouvrir « {name} » ?",
+          "description": "Elle repasse à « À évaluer ». À faire en cas d'erreur ; il faudra ensuite l'évaluer de nouveau.",
+          "descriptionPoints": "Elle repasse à « À évaluer » et ses {points} points sont écartés et ne comptent plus. À faire en cas d'erreur ; il faudra ensuite l'évaluer de nouveau.",
           "confirm": "Rouvrir la rubrique",
+          "hintValidated": "Rouvrir la renvoie à « À évaluer ».",
+          "hintRejected": "Le club peut aussi la renvoyer depuis l'app.",
           "failed": "Impossible de rouvrir la rubrique"
         },
-        "toasts": {
-          "evaluated": "Rubrique évaluée",
-          "evaluatedLast": "Rubrique évaluée. Il ne reste aucune rubrique à évaluer.",
-          "saveFailed": "Impossible d'enregistrer l'évaluation"
+        "close": {
+          "action": "Clôturer le dossier",
+          "title": "Clôturer le dossier de {name} ?",
+          "description": "Il reste <b>{earned}</b> points sur {max} possibles (minimum {min}) et ces points sont figés pour le Progrès annuel.",
+          "pastDue": "L'échéance était le {date}.",
+          "lost": "Restent à 0 point : {list}.",
+          "lostRequired": "{count, plural, one {# rubrique obligatoire non envoyée} other {# rubriques obligatoires non envoyées}}",
+          "lostRejected": "{count, plural, one {# rubrique rejetée non renvoyée} other {# rubriques rejetées non renvoyées}}",
+          "lostOptional": "{count, plural, one {# rubrique facultative non envoyée} other {# rubriques facultatives non envoyées}}",
+          "irreversible": "La clôture ne s'annule pas d'ici.",
+          "notClosable": "Le dossier ne peut plus être clôturé : vérifie qu'il ne reste rien à évaluer ni en attente de l'union.",
+          "failed": "Impossible de clôturer le dossier"
         },
+        "toasts": {
+          "validated": "{points} points enregistrés. « {name} » est évaluée.",
+          "validatedUnion": "{points} points validés et déjà comptés. « {name} » attend l'union.",
+          "rejectedField": "« {name} » a été rejetée. Le club peut la renvoyer depuis l'app.",
+          "rejectedUnion": "« {name} » a été rejetée et ses points retirés. Le club peut la renvoyer depuis l'app.",
+          "confirmed": "Confirmée : « {name} » garde {points} points.",
+          "closed": "Dossier clôturé avec {points} points.",
+          "saveFailed": "Impossible d'enregistrer l'évaluation",
+          "rejectFailed": "Impossible d'enregistrer le rejet",
+          "reopened": "« {name} » est revenue à « À évaluer »."
+        },
+        "footnote": "La décision se prend par rubrique, pas par preuve. Les preuves se consultent seulement : elles ne se téléchargent pas. Le panneau ne téléverse pas de preuves et n'envoie rien au nom du club.",
+        "footnoteReadOnly": "Ton rôle est en consultation : aucune action.",
         "error": {
           "title": "Impossible de charger le dossier",
           "description": "Le dossier ne s'est pas chargé. Réessaie dans un instant."
-        },
-        "back": "Retour aux dossiers"
+        }
       },
       "templates": {
         "status": {
@@ -7697,6 +7873,7 @@
       "annual_folder_templates:update": "Modifier les modèles de dossier annuel",
       "annual_folder_templates:delete": "Supprimer des modèles de dossier annuel",
       "annual_folders:evaluate": "Évaluer les sections du dossier annuel",
+      "annual_folders:read": "Consulter les dossiers annuels (lecture seule)",
       "annual_folders:submit": "Soumettre le dossier annuel à révision",
       "investiture:read": "Voir l’historique d’investiture et les demandes en attente",
       "certifications:read": "Consulter le catalogue des certifications",
@@ -9701,8 +9878,6 @@
     "toasts": {
       "section_deleted": "Section supprimée",
       "section_evaluated": "Section évaluée",
-      "file_required": "Sélectionnez un fichier à téléverser",
-      "evidence_uploaded": "Preuve téléversée",
       "rankings_recalculated": "Progression recalculée : {count, plural, one {# club mis à jour} other {# clubs mis à jour}}",
       "rankings_recalc_queued": "Recalcul de la progression en cours. Les résultats seront mis à jour dans quelques minutes.",
       "rankings_recalc_skipped": "Le recalcul de la progression est désactivé et a été ignoré.",
@@ -9710,28 +9885,17 @@
       "section_updated": "Section mise à jour",
       "section_created": "Section créée",
       "category_deleted": "Catégorie supprimée",
-      "evidence_deleted": "Preuve supprimée",
-      "folder_submitted": "Dossier soumis pour révision",
-      "folder_closed": "Dossier clôturé",
-      "section_reopened": "Section rouverte",
       "category_updated": "Catégorie mise à jour",
       "category_created": "Catégorie créée",
       "template_updated": "Modèle mis à jour",
       "template_created": "Modèle créé",
-      "owner_catalogs_load_failed": "Impossible de charger les catalogues du propriétaire",
-      "section_submitted": "Section envoyée pour révision",
-      "folder_created": "Dossier annuel créé"
+      "owner_catalogs_load_failed": "Impossible de charger les catalogues du propriétaire"
     },
     "errors": {
       "recalculate_rankings": "Erreur lors du recalcul de la progression",
       "save_evaluation_failed": "Impossible d'enregistrer l'évaluation",
-      "upload_evidence_failed": "Erreur lors du téléversement de la preuve",
       "save_section_failed": "Erreur lors de l'enregistrement de la section",
-      "submit_folder_failed": "Impossible de soumettre le dossier",
-      "close_folder_failed": "Impossible de clôturer le dossier",
-      "save_template_failed": "Erreur lors de l'enregistrement du modèle",
-      "submit_section_failed": "Impossible d’envoyer la section",
-      "create_folder_failed": "Impossible de créer le dossier annuel"
+      "save_template_failed": "Erreur lors de l'enregistrement du modèle"
     },
     "statusBadge": {
       "open": "Ouverte",
@@ -9739,17 +9903,6 @@
       "under_evaluation": "En évaluation",
       "evaluated": "Évalué",
       "closed": "Clôturée"
-    },
-    "sectionCard": {
-      "statusPending": "En attente",
-      "statusSubmitted": "Soumis",
-      "statusPreapproved": "Préapprouvé",
-      "statusValidated": "Validé",
-      "statusRejected": "Rejeté",
-      "unionRejection": "Rejet par l'union",
-      "actorLF": "LF",
-      "actorUnion": "Union",
-      "pts": "pts"
     },
     "templates": {
       "backTitle": "Retour aux modèles",
@@ -9878,9 +10031,7 @@
       "emptyNoActiveClubTitle": "Aucun contexte de club actif",
       "emptyNoActiveClubDescription": "Cet écran n’utilise pas d’UUID saisis manuellement. Sélectionnez un contexte de club ou ouvrez l’évaluation des dossiers pour réviser par club, section ou champ.",
       "emptyContextFolderTitle": "Aucun dossier annuel pour le contexte actif",
-      "emptyContextFolderDescription": "La section active n'a pas encore de dossier annuel en cours. Si l'inscription annuelle et un modèle actif existent déjà pour son type de club, créez-le ici sans saisir d'UUID internes.",
-      "createFolder": "Créer le dossier annuel",
-      "creatingFolder": "Création..."
+      "emptyContextFolderDescription": "La section active n'a pas encore de dossier annuel en cours. Si l'inscription annuelle et un modèle actif existent déjà pour son type de club, créez-le ici sans saisir d'UUID internes."
     },
     "pageCategories": {
       "title": "Catégories de récompenses",
@@ -9899,11 +10050,7 @@
     "pageFolders": {
       "titleList": "Dossiers de preuves",
       "titleDetail": "Détail du dossier",
-      "descriptionList": "Recherchez, filtrez et consultez les dossiers par club, hiérarchie, année, statut et avancement.",
-      "descriptionDetail": "Consultez les fichiers et l'avancement complet du dossier sélectionné.",
-      "loadError": "Impossible de charger le dossier demandé.",
-      "notFoundTitle": "Dossier introuvable",
-      "notFoundDescription": "Vérifiez que le dossier existe ou retournez à la liste des dossiers."
+      "descriptionList": "Recherchez, filtrez et consultez les dossiers par club, hiérarchie, année, statut et avancement."
     },
     "awardCategoriesClient": {
       "editCategoryTitle": "Modifier la catégorie",
@@ -9960,56 +10107,6 @@
       "createButton": "Créer la catégorie",
       "savingLoading": "Enregistrement...",
       "creatingLoading": "Création..."
-    },
-    "folderClient": {
-      "viewFileTitle": "Voir le fichier",
-      "deleteEvidenceTitle": "Supprimer la preuve",
-      "submitSectionButton": "Envoyer la section",
-      "submitSectionLoading": "Envoi..."
-    },
-    "evidenceUploadDialog": {
-      "descriptionPlaceholder": "Brève description du fichier...",
-      "submitButton": "Téléverser la preuve",
-      "submitLoading": "Téléversement..."
-    },
-    "evaluateSectionDialog": {
-      "saveButton": "Enregistrer l'évaluation",
-      "saveLoading": "Enregistrement...",
-      "notesPlaceholder": "Observations..."
-    },
-    "evaluationClient": {
-      "filtersTitle": "Filtres",
-      "filtersHint": "Affinez la liste des dossiers",
-      "filterSearch": "Rechercher un dossier",
-      "filterReviewStatus": "Statut de révision",
-      "filterFolderStatus": "Statut du dossier",
-      "filterProgress": "Avancement",
-      "filterUnion": "Union",
-      "filterLocalField": "Champ local",
-      "filterClubType": "Type de club",
-      "filterYear": "Année",
-      "searchButton": "Rechercher",
-      "refreshButton": "Actualiser",
-      "loadingDetail": "Chargement du dossier...",
-      "summaryTitle": "Résumé du dossier",
-      "sectionsTitle": "Sections à réviser ({count})",
-      "noSections": "Ce dossier n'a pas de sections configurées.",
-      "labelClub": "Club",
-      "labelSection": "Section",
-      "labelTemplate": "Modèle",
-      "labelYear": "Année ecclésiastique",
-      "labelLocalField": "Champ local",
-      "labelUnion": "Union",
-      "labelScore": "Score",
-      "labelProgress": "Avancement",
-      "queueTitle": "Dossiers prêts pour révision",
-      "queueHint": "Recherchez par nom de club, section, champ, union ou modèle.",
-      "resultsCount": "{count, plural, one {# résultat visible} other {# résultats visibles}}",
-      "searchPlaceholder": "Ex. Club Bethel, Conquérants, ACV...",
-      "viewFullFolderTitle": "Voir le dossier complet avec preuves",
-      "unionNotesPlaceholder": "Commentaire optionnel pour l'audit...",
-      "reopenSectionButton": "Rouvrir la section",
-      "reopenSectionLoading": "Réouverture..."
     },
     "templatesClientPage": {
       "publishTemplateTitle": "Publier le modèle",
@@ -10085,27 +10182,6 @@
       "composite_pct_invalid": "Le pourcentage minimum doit être inférieur au maximum"
     },
     "dialogs": {
-      "deleteEvidence": {
-        "title": "Supprimer la preuve",
-        "description": "Cette action supprimera définitivement le fichier {fileName}. Impossible d'annuler.",
-        "confirm": "Supprimer",
-        "confirmLoading": "Suppression...",
-        "cancel": "Annuler"
-      },
-      "sendFolder": {
-        "title": "Soumettre le dossier",
-        "description": "Une fois soumis, vous ne pourrez pas modifier ni ajouter des preuves jusqu'à révision. Assurez-vous d'avoir tout téléchargé.",
-        "confirm": "Soumettre le dossier",
-        "confirmLoading": "Envoi...",
-        "cancel": "Annuler"
-      },
-      "closeFolder": {
-        "title": "Fermer le dossier",
-        "description": "La fermeture du dossier le marquera comme finalisé. Cette action est définitive et irréversible.",
-        "confirm": "Fermer le dossier",
-        "confirmLoading": "Fermeture...",
-        "cancel": "Annuler"
-      },
       "deleteCategory": {
         "title": "Supprimer la catégorie",
         "description": "Cette action supprimera la catégorie {name}. Les calculs de progression qui la référencent pourraient être affectés.",

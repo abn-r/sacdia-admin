@@ -339,14 +339,26 @@ describe("canAccessDashboardPath for certificate bulk imports", () => {
 });
 
 describe("canAccessDashboardPath for evidence folder templates", () => {
-  it("keeps the folder list for a coordinator but hides the templates", () => {
+  it("hides the folder list and the templates from a coordinator (D1)", () => {
     const coordinator = buildUser(["coordinator"], ["evidence_folders:read"]);
     expect(
       canAccessDashboardPath(coordinator, "/dashboard/clubs/evidence-folders"),
-    ).toBe(true);
+    ).toBe(false);
     expect(
       canAccessDashboardPath(coordinator, "/dashboard/clubs/evidence-folders/templates"),
     ).toBe(false);
+  });
+
+  it("opens the folder list with annual_folders:read or annual_folders:evaluate", () => {
+    for (const permission of ["annual_folders:read", "annual_folders:evaluate"]) {
+      expect(
+        canAccessDashboardPath(
+          buildUser(["director-dia"], [permission]),
+          "/dashboard/clubs/evidence-folders",
+        ),
+        permission,
+      ).toBe(true);
+    }
   });
 
   it("opens the templates with annual_folder_templates:read", () => {

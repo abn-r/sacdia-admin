@@ -47,6 +47,7 @@ const INLINE_KEYS = new Set([
   "dashboard:read",
   "evidence_folders:read",
   "annual_folders:evaluate",
+  "annual_folders:read",
   "annual_folder_templates:read",
   "annual_folder_templates:delete",
 ]);

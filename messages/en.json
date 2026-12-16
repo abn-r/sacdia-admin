@@ -308,147 +308,323 @@
   "evaluation": {
     "evidence": {
       "queue": {
-        "finding": "{count, plural, =0 {No folders to evaluate} one {# folder to evaluate} other {# folders to evaluate}}",
-        "templates": "Templates",
-        "tabsLabel": "Folder status",
+        "finding": "{count, plural, =0 {No folders yet} one {# folder} other {# folders}} in the territory you see",
+        "findingYear": "Year {year}",
+        "findingDeadline": "club submission deadline: {date}",
+        "templates": "View templates",
+        "tabsLabel": "Folder situation",
         "tabs": {
-          "evaluate": "To evaluate",
-          "union": "To confirm at union",
-          "evaluated": "Evaluated"
+          "por_evaluar": "To evaluate",
+          "en_union": "At union",
+          "con_el_club": "With the club",
+          "lista_para_cerrar": "Ready to close",
+          "cerrada": "Closed"
+        },
+        "hint": {
+          "por_evaluar": "The field's turn: submitted items waiting for points.",
+          "en_union": "The field already validated these items and their points already count; the union still has to confirm them.",
+          "en_union_union": "The field already validated and its points already count. Confirm or reject with a reason; if you reject, they are subtracted.",
+          "con_el_club": "Required items are still to be sent, or rejected ones to be resent. The club uploads them from the app.",
+          "lista_para_cerrar": "Nothing is left to evaluate or waiting for the union.",
+          "cerrada": "Their points are fixed."
         },
         "filters": {
-          "search": "Search club or section",
-          "searchPlaceholder": "E.g. Club Orión",
+          "search": "Search club, section or field",
+          "searchPlaceholder": "Club, section or field",
           "clubType": "Club type",
-          "allClubTypes": "All club types",
-          "year": "Year",
-          "allYears": "All years",
+          "allClubTypes": "All types",
           "union": "Union",
           "allUnions": "All unions",
           "localField": "Local field",
-          "allLocalFields": "All fields"
+          "allLocalFields": "All local fields"
         },
         "columns": {
+          "section": "Section",
           "folder": "Folder",
-          "evaluate": "Sections to evaluate",
-          "union": "To confirm",
-          "evaluated": "Evaluated sections",
-          "evidences": "Evidence",
-          "lastSubmitted": "Last submitted"
+          "sections": "Items",
+          "points": "Points",
+          "sent": "Submitted",
+          "deadline": "Deadline"
         },
         "cell": {
-          "sectionsOf": "{count} of {total}",
+          "evaluated": "<b>{done} of {total}</b> evaluated",
+          "evaluatedShort": "{done} of {total}",
+          "toEvaluate": "{count} to evaluate",
+          "inUnion": "{count} at union",
+          "nothingSent": "nothing submitted",
+          "missing": "{count, plural, one {# required item missing} other {# required items missing}}",
           "rejected": "{count, plural, one {# rejected} other {# rejected}}",
+          "points": "<b>{earned}</b> of {max}",
+          "pointsGap": "{gap} short of the minimum",
+          "missedMinimum": "missed the minimum",
+          "noSends": "Nothing submitted",
+          "today": "today",
+          "yesterday": "yesterday",
+          "daysAgo": "{count} d ago",
+          "closed": "Closed",
+          "deadlineLeft": "{count} d left",
+          "deadlineToday": "due today",
+          "deadlinePast": "overdue",
           "noDate": "—"
         },
-        "actions": {
-          "evaluate": "Evaluate",
-          "review": "Review",
-          "view": "View",
-          "viewAsClub": "View as club"
-        },
+        "rowLabel": "{name}, {field}. {done} of {total} items evaluated. {earned} of {max} points. Open folder",
         "empty": {
-          "evaluate": {
-            "title": "Nothing to evaluate",
-            "description": "When a club submits sections, they show up here."
+          "por_evaluar": {
+            "title": "No folder is waiting for your points.",
+            "description": "When a club submits an item, its folder shows up here."
           },
-          "union": {
-            "title": "Nothing to confirm",
-            "description": "Sections the local field pre-approves wait here for the union's decision."
+          "en_union": {
+            "title": "No folder is waiting for the union.",
+            "description": "Folders show up here once the field validated items and the union has yet to confirm them. Their points already count."
           },
-          "evaluated": {
-            "title": "No evaluated folders yet",
-            "description": "Folders with evaluated sections show up here."
+          "con_el_club": {
+            "title": "No folder is with the club.",
+            "description": "Folders with required items still to send, or rejected ones to resend, go here."
           },
-          "noResultsTitle": "No results",
-          "noResultsDescription": "No folder matches the filters.",
+          "lista_para_cerrar": {
+            "title": "No folder is ready to close.",
+            "description": "A folder lands here when nothing is left to evaluate or waiting for the union."
+          },
+          "cerrada": {
+            "title": "No closed folders yet.",
+            "description": "In closed folders the points are fixed."
+          },
+          "none": {
+            "title": "There are no evidence folders yet.",
+            "description": "Each folder comes from the year's template for the club type. If you expected to see them, check that the template exists and is published."
+          },
+          "noResultsTitle": "No folder in “{tab}” matches the filter.",
+          "noResultsDescription": "Clear the filter or the search, or look at the other tabs: each folder is in only one.",
           "clearFilters": "Clear filters"
         },
+        "note": "Each folder appears in a single tab, the one for its situation. Folders are evaluated and closed here; the club uploads and submits the evidence from the app.",
+        "noteReadOnly": "Your role is read-only: no actions.",
         "error": {
           "title": "We couldn't load the folders",
           "description": "The list didn't load. Try again in a moment."
         }
       },
       "review": {
-        "viewAsClub": "View as club",
-        "scoreFact": "Evaluated",
-        "scoreValue": "{earned} of {max} pts",
-        "localFieldFact": "Local field",
-        "listLabel": "Folder sections",
+        "back": "Back to the folders",
+        "backToList": "Back to the items",
+        "listLabel": "Folder items",
+        "listSummary": "{done} of {total} evaluated",
+        "forbidden": {
+          "title": "This folder is outside your territory.",
+          "description": "You only see the folders of your territory."
+        },
+        "empty": {
+          "title": "This folder has no items.",
+          "description": "Items come from the year's template. Check that the template has its items defined.",
+          "viewTemplates": "View templates"
+        },
+        "ago": {
+          "today": "today",
+          "yesterday": "yesterday",
+          "daysAgo": "{count} d ago"
+        },
+        "header": {
+          "subtitle": "{field} · Template {template} · Folder: {status}",
+          "viewTemplate": "View template"
+        },
+        "next": {
+          "porEvaluar": "{count, plural, one {1 item is waiting} other {# items are waiting}} for {mine, select, true {your points} other {the field's validation}}",
+          "enUnion": "{mine, select, true {{count, plural, one {1 item is waiting for your confirmation} other {# items are waiting for your confirmation}}} other {{count, plural, one {1 item is waiting for the union} other {# items are waiting for the union}}}}",
+          "since": "since {ago}",
+          "conElClubNothing": "The club hasn't submitted anything yet",
+          "missing": "{count, plural, one {1 required item missing} other {# required items missing}}",
+          "rejected": "{count, plural, one {1 rejected item to resend} other {# rejected items to resend}}",
+          "and": "and",
+          "ready": "Nothing left to evaluate. Once closed, its points are fixed.",
+          "closed": "Closed on {date} with {points} points."
+        },
+        "stats": {
+          "label": "Folder summary",
+          "points": "Points",
+          "pointsOf": "of {max}",
+          "gap": "{gap} short of the minimum",
+          "missedMinimum": "Missed the minimum",
+          "sections": "Items",
+          "evaluatedOf": "of {total} evaluated",
+          "waitingUnion": "{count, plural, one {1 is} other {# are}} waiting for the union",
+          "minimum": "Minimum",
+          "fromTemplate": "From the template",
+          "deadline": "Deadline",
+          "closedOn": "Closing date",
+          "daysLeft": "{count} d left · the club submits until then",
+          "dueToday": "Due today · the club submits until today",
+          "pastDue": "Overdue · anything not submitted stays at 0"
+        },
         "row": {
-          "evidencesPoints": "{count, plural, one {# file} other {# files}} · {points} pts",
-          "pointsOf": "{earned} of {max} pts",
+          "pointsOf": "<b>{earned}</b> of {max}",
+          "worth": "worth {points}",
+          "evidences": "{count, plural, one {# evidence file} other {# evidence files}}",
+          "evidencesWord": "evidence files"
+        },
+        "state": {
           "notSent": "Not submitted",
           "toEvaluate": "To evaluate",
-          "inUnion": "At union"
+          "inUnion": "At union",
+          "validated": "Evaluated",
+          "rejected": "Rejected",
+          "closedYear": "Not evaluated at close"
         },
         "panel": {
-          "position": "Section {current} of {total}",
-          "required": "required",
-          "worth": "worth {points} pts",
-          "sentOn": "submitted on {date}",
-          "files": "Files",
-          "noFiles": "This section has no files.",
-          "view": "View",
-          "fileNoName": "Unnamed file",
-          "uploaderUnknown": "User unavailable",
-          "reviewerNote": "Review note: {note}"
+          "of": "{current} of {total}",
+          "previous": "Previous item",
+          "next": "Next item",
+          "subtitle": "Item {current} of {total} · {required, select, true {required} other {optional}} · worth {points}",
+          "sent": "Submitted {ago}",
+          "fieldValidated": "Validated by the field {ago}",
+          "evidenceCount": "{count, plural, one {# evidence file} other {# evidence files}}"
+        },
+        "evidences": {
+          "title": "Evidence",
+          "none": "No evidence",
+          "noneOpen": "The club hasn't submitted this item yet. Evidence is uploaded from the app; the panel never uploads or submits on the club's behalf.",
+          "noneClosed": "The folder was closed without the club submitting this item. It stays at 0 points."
+        },
+        "viewer": {
+          "noName": "Unnamed evidence",
+          "position": "{current} of {total}",
+          "previous": "Previous evidence",
+          "next": "Next evidence",
+          "strip": "Evidence of this item",
+          "viewOnly": "View only, not downloadable",
+          "kind": {
+            "image": "Image",
+            "pdf": "PDF",
+            "other": "File"
+          },
+          "noPreviewTitle": "There is no preview for this file",
+          "noPreviewDescription": "Evidence can only be viewed in the panel; it is not downloaded."
+        },
+        "note": {
+          "club": "Club note",
+          "label": "Reviewer note",
+          "add": "Add reviewer note",
+          "edit": "Edit",
+          "save": "Save note",
+          "cancel": "Cancel",
+          "saved": "Note saved on the evidence.",
+          "removed": "Note removed from the evidence.",
+          "failed": "Couldn't save the note"
         },
         "form": {
+          "title": "Validate",
           "points": "Points",
-          "pointsHint": "Maximum {max}",
-          "notes": "Notes",
-          "notesPlaceholder": "Optional. The club will see it.",
+          "of": "of {max}",
+          "quickMax": "Maximum {max}",
+          "range": "Between <b>0</b> and <b>{max}</b>",
+          "notes": "Note (optional)",
+          "notesHint": "Use it to record why those points.",
+          "saveNext": "Save and next",
+          "reject": "Reject",
+          "footUnion": "The points count right away; the union confirms them later.",
+          "footDone": "It will be marked as evaluated.",
           "errors": {
             "required": "Enter the points.",
-            "integer": "Must be a whole number.",
-            "negative": "Can't be less than 0.",
-            "max": "Can't exceed {max} pts."
+            "integer": "It must be a whole number.",
+            "negative": "It can't be less than 0.",
+            "max": "It can't exceed {max} pts."
           }
         },
-        "notSent": {
-          "title": "The club hasn't submitted this section yet",
-          "description": "Once they submit it, you can evaluate it here."
-        },
-        "result": {
-          "pointsOf": "{earned} of {max} pts",
-          "localField": "Local field",
-          "union": "Union",
-          "byAt": "{name} · {date}",
-          "unionRejected": "The union rejected this section and it earns no points.",
-          "notes": "Notes"
+        "reject": {
+          "title": "Reject “{name}”",
+          "label": "Reason for the rejection",
+          "hintField": "5 to 500 characters. The club will see it and can resend from the app.",
+          "hintUnion": "5 to 500 characters. Its points are subtracted and the club will see it when resending.",
+          "tooShort": "The reason needs at least 5 characters.",
+          "confirm": "Confirm rejection",
+          "cancel": "Cancel"
         },
         "union": {
-          "waiting": "Waiting for the union's confirmation. The local field gave {earned} of {max} pts.",
-          "decide": "The local field gave {earned} of {max} pts. Approve the section or reject it with a reason.",
-          "approve": "Approve section",
-          "reject": "Reject…",
-          "approved": "Section confirmed by the union",
-          "rejected": "Section rejected by the union",
-          "rejectTitle": "Reject {name}",
-          "rejectDescription": "The section earns no points. The club and the local field will see the reason.",
-          "rejectLabel": "Reason",
-          "rejectPlaceholder": "E.g. The evidence is from 2025",
-          "rejectConfirm": "Reject section",
+          "title": "Union decision",
+          "helpCan": "Confirm to make the points final, or reject with a reason: they are subtracted and the club resends.",
+          "helpCannot": "The field's points already count. The union's leadership confirms or rejects them.",
+          "confirm": "Confirm",
+          "reject": "Reject",
           "failed": "Couldn't record the union's decision"
         },
+        "result": {
+          "validated": "Evaluated",
+          "fieldValidated": "Validated by the field",
+          "countsAlready": "already counts; if the union rejects, it is subtracted",
+          "pointsOfMax": "of {max}",
+          "notes": "Note",
+          "localField": "Local field",
+          "union": "Union",
+          "rejectedLabel": "Rejected item",
+          "rejectedPoints": "of {max} · doesn't count",
+          "rejectedByField": "Rejected by the field",
+          "rejectedByUnion": "Rejected by the union",
+          "rejectedHint": "The club can resend it from the app; it then goes back to “To evaluate”.",
+          "fieldNote": "Field note",
+          "notSentTitle": "Not submitted.",
+          "notSent": "The club hasn't submitted this item yet, which {required, select, true {is required} other {is optional}}.",
+          "notSentClosedTitle": "Not submitted at close.",
+          "notSentClosed": "The folder was closed on {date} without the club submitting this item, which {required, select, true {was required} other {was optional}}. It stays at 0 points.",
+          "panelNeverSends": "The panel never uploads or submits on the club's behalf.",
+          "closedYearTitle": "Not evaluated at close.",
+          "closedYear": "The year closed before this item was evaluated."
+        },
+        "history": {
+          "title": "Item history",
+          "anonymous": "User unavailable",
+          "level": {
+            "club": "club",
+            "local_field": "local field",
+            "union": "union"
+          },
+          "event": {
+            "submitted": "Submitted by the club",
+            "validated": "Validated by <b>{name}</b> ({level}) · {points, plural, one {# point} other {# points}}",
+            "confirmed": "Confirmed by <b>{name}</b> ({level})",
+            "rejected": "Rejected by <b>{name}</b> ({level}) · {reason}",
+            "rejectedNoReason": "Rejected by <b>{name}</b> ({level})",
+            "reopened": "Reopened by <b>{name}</b> ({level})"
+          }
+        },
         "reopen": {
-          "action": "Reopen…",
-          "title": "Reopen {name}",
-          "description": "The current evaluation is deleted and the section goes back to being evaluated. Its points stop counting until you evaluate it again.",
-          "confirm": "Reopen section",
-          "failed": "Couldn't reopen the section"
+          "action": "Reopen",
+          "title": "Reopen “{name}”?",
+          "description": "It goes back to “To evaluate”. Do this when there was a mistake; it then has to be evaluated again.",
+          "descriptionPoints": "It goes back to “To evaluate” and its {points} points are discarded and stop counting. Do this when there was a mistake; it then has to be evaluated again.",
+          "confirm": "Reopen item",
+          "hintValidated": "Reopening sends it back to “To evaluate”.",
+          "hintRejected": "The club can also resend it from the app.",
+          "failed": "Couldn't reopen the item"
+        },
+        "close": {
+          "action": "Close folder",
+          "title": "Close the folder of {name}?",
+          "description": "<b>{earned}</b> points out of {max} possible (minimum {min}) remain, and those points become fixed for Annual progress.",
+          "pastDue": "The deadline passed on {date}.",
+          "lost": "These stay at 0 points: {list}.",
+          "lostRequired": "{count, plural, one {# required item not submitted} other {# required items not submitted}}",
+          "lostRejected": "{count, plural, one {# rejected item not resent} other {# rejected items not resent}}",
+          "lostOptional": "{count, plural, one {# optional item not submitted} other {# optional items not submitted}}",
+          "irreversible": "Closing can't be undone from here.",
+          "notClosable": "The folder can no longer be closed: check that nothing is left to evaluate or waiting for the union.",
+          "failed": "Couldn't close the folder"
         },
         "toasts": {
-          "evaluated": "Section evaluated",
-          "evaluatedLast": "Section evaluated. No sections left to evaluate.",
-          "saveFailed": "Couldn't save the evaluation"
+          "validated": "{points} points saved. “{name}” is now evaluated.",
+          "validatedUnion": "{points} points validated and already counting. “{name}” is waiting for the union.",
+          "rejectedField": "“{name}” was rejected. The club can resend it from the app.",
+          "rejectedUnion": "“{name}” was rejected and its points were subtracted. The club can resend it from the app.",
+          "confirmed": "Confirmed: “{name}” stays at {points} points.",
+          "closed": "Folder closed with {points} points.",
+          "saveFailed": "Couldn't save the evaluation",
+          "rejectFailed": "Couldn't record the rejection",
+          "reopened": "“{name}” is back in “To evaluate”."
         },
+        "footnote": "Decisions are per item, not per evidence file. Evidence can only be viewed, not downloaded. The panel never uploads evidence or submits on the club's behalf.",
+        "footnoteReadOnly": "Your role is read-only: no actions.",
         "error": {
           "title": "We couldn't load the folder",
           "description": "The folder didn't load. Try again in a moment."
-        },
-        "back": "Back to folders"
+        }
       },
       "templates": {
         "status": {
@@ -7697,6 +7873,7 @@
       "annual_folder_templates:update": "Edit annual folder templates",
       "annual_folder_templates:delete": "Delete annual folder templates",
       "annual_folders:evaluate": "Evaluate annual folder sections",
+      "annual_folders:read": "View annual folders (read only)",
       "annual_folders:submit": "Submit annual folder for review",
       "investiture:read": "View investiture history and pending",
       "certifications:read": "Browse certifications catalog",
@@ -9701,8 +9878,6 @@
     "toasts": {
       "section_deleted": "Section deleted",
       "section_evaluated": "Section evaluated",
-      "file_required": "Select a file to upload",
-      "evidence_uploaded": "Evidence uploaded",
       "rankings_recalculated": "Progress recalculated: {count, plural, one {# club updated} other {# clubs updated}}",
       "rankings_recalc_queued": "Progress recalculation running. Results will update in a few minutes.",
       "rankings_recalc_skipped": "Progress recalculation is disabled and was skipped.",
@@ -9710,28 +9885,17 @@
       "section_updated": "Section updated",
       "section_created": "Section created",
       "category_deleted": "Category deleted",
-      "evidence_deleted": "Evidence deleted",
-      "folder_submitted": "Folder submitted for review",
-      "folder_closed": "Folder closed",
-      "section_reopened": "Section reopened",
       "category_updated": "Category updated",
       "category_created": "Category created",
       "template_updated": "Template updated",
       "template_created": "Template created",
-      "owner_catalogs_load_failed": "Could not load owner catalogs",
-      "section_submitted": "Section submitted for review",
-      "folder_created": "Annual folder created"
+      "owner_catalogs_load_failed": "Could not load owner catalogs"
     },
     "errors": {
       "recalculate_rankings": "Error recalculating progress",
       "save_evaluation_failed": "Could not save the evaluation",
-      "upload_evidence_failed": "Error uploading the evidence",
       "save_section_failed": "Error saving the section",
-      "submit_folder_failed": "Could not submit the folder",
-      "close_folder_failed": "Could not close the folder",
-      "save_template_failed": "Error saving the template",
-      "submit_section_failed": "Could not submit the section",
-      "create_folder_failed": "Could not create the annual folder"
+      "save_template_failed": "Error saving the template"
     },
     "statusBadge": {
       "open": "Open",
@@ -9739,17 +9903,6 @@
       "under_evaluation": "Under evaluation",
       "evaluated": "Evaluated",
       "closed": "Closed"
-    },
-    "sectionCard": {
-      "statusPending": "Pending",
-      "statusSubmitted": "Submitted",
-      "statusPreapproved": "Pre-approved",
-      "statusValidated": "Validated",
-      "statusRejected": "Rejected",
-      "unionRejection": "Union rejection",
-      "actorLF": "LF",
-      "actorUnion": "Union",
-      "pts": "pts"
     },
     "templates": {
       "backTitle": "Back to templates",
@@ -9878,9 +10031,7 @@
       "emptyNoActiveClubTitle": "No active club context",
       "emptyNoActiveClubDescription": "This screen does not use manual UUIDs. Select a club context or open Folder Evaluation to review folders by club, section, or field.",
       "emptyContextFolderTitle": "No annual folder for the active context",
-      "emptyContextFolderDescription": "The active section does not have a current annual folder yet. If the annual enrollment and an active template already exist for its club type, create it here without entering internal UUIDs.",
-      "createFolder": "Create annual folder",
-      "creatingFolder": "Creating..."
+      "emptyContextFolderDescription": "The active section does not have a current annual folder yet. If the annual enrollment and an active template already exist for its club type, create it here without entering internal UUIDs."
     },
     "pageCategories": {
       "title": "Award Categories",
@@ -9899,11 +10050,7 @@
     "pageFolders": {
       "titleList": "Evidence folders",
       "titleDetail": "Folder detail",
-      "descriptionList": "Search, filter, and review folders by club, hierarchy, year, status, and progress.",
-      "descriptionDetail": "Review files and full progress for the selected folder.",
-      "loadError": "Could not load the requested folder.",
-      "notFoundTitle": "Folder not found",
-      "notFoundDescription": "Verify the folder exists or return to the folder list."
+      "descriptionList": "Search, filter, and review folders by club, hierarchy, year, status, and progress."
     },
     "awardCategoriesClient": {
       "editCategoryTitle": "Edit category",
@@ -9960,56 +10107,6 @@
       "createButton": "Create category",
       "savingLoading": "Saving...",
       "creatingLoading": "Creating..."
-    },
-    "folderClient": {
-      "viewFileTitle": "View file",
-      "deleteEvidenceTitle": "Delete evidence",
-      "submitSectionButton": "Submit section",
-      "submitSectionLoading": "Submitting..."
-    },
-    "evidenceUploadDialog": {
-      "descriptionPlaceholder": "Brief file description...",
-      "submitButton": "Upload evidence",
-      "submitLoading": "Uploading..."
-    },
-    "evaluateSectionDialog": {
-      "saveButton": "Save evaluation",
-      "saveLoading": "Saving...",
-      "notesPlaceholder": "Notes..."
-    },
-    "evaluationClient": {
-      "filtersTitle": "Filters",
-      "filtersHint": "Refine the folder list",
-      "filterSearch": "Search folder",
-      "filterReviewStatus": "Review status",
-      "filterFolderStatus": "Folder status",
-      "filterProgress": "Progress",
-      "filterUnion": "Union",
-      "filterLocalField": "Local field",
-      "filterClubType": "Club type",
-      "filterYear": "Year",
-      "searchButton": "Search",
-      "refreshButton": "Refresh",
-      "loadingDetail": "Loading folder...",
-      "summaryTitle": "Folder summary",
-      "sectionsTitle": "Sections to review ({count})",
-      "noSections": "This folder has no configured sections.",
-      "labelClub": "Club",
-      "labelSection": "Section",
-      "labelTemplate": "Template",
-      "labelYear": "Ecclesiastical year",
-      "labelLocalField": "Local field",
-      "labelUnion": "Union",
-      "labelScore": "Score",
-      "labelProgress": "Progress",
-      "queueTitle": "Folders ready for review",
-      "queueHint": "Search by club name, section, field, union, or template.",
-      "resultsCount": "{count, plural, one {# visible result} other {# visible results}}",
-      "searchPlaceholder": "E.g. Bethel Club, Pathfinders, ACV...",
-      "viewFullFolderTitle": "View full folder with evidence",
-      "unionNotesPlaceholder": "Optional comment for audit trail...",
-      "reopenSectionButton": "Reopen section",
-      "reopenSectionLoading": "Reopening..."
     },
     "templatesClientPage": {
       "publishTemplateTitle": "Publish template",
@@ -10085,27 +10182,6 @@
       "composite_pct_invalid": "Minimum percentage must be less than maximum"
     },
     "dialogs": {
-      "deleteEvidence": {
-        "title": "Delete evidence",
-        "description": "This action will permanently delete the file {fileName}. This cannot be undone.",
-        "confirm": "Delete",
-        "confirmLoading": "Deleting...",
-        "cancel": "Cancel"
-      },
-      "sendFolder": {
-        "title": "Submit folder",
-        "description": "Once submitted, you will not be able to modify or add evidence until it is reviewed. Make sure you have uploaded everything required.",
-        "confirm": "Submit folder",
-        "confirmLoading": "Submitting...",
-        "cancel": "Cancel"
-      },
-      "closeFolder": {
-        "title": "Close folder",
-        "description": "Closing the folder will mark it as finalized. This action is final and cannot be reversed.",
-        "confirm": "Close folder",
-        "confirmLoading": "Closing...",
-        "cancel": "Cancel"
-      },
       "deleteCategory": {
         "title": "Delete category",
         "description": "This action will delete the category {name}. Progress calculations that reference it may be affected.",

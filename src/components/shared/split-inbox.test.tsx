@@ -75,3 +75,45 @@ describe("SplitInbox", () => {
     expect(screen.getByRole("button", { name: "Guardar y seguir" })).toBeDisabled();
   });
 });
+
+describe("SplitInbox single pane below lg", () => {
+  afterEach(cleanup);
+  const base = {
+    items,
+    getId: (i: (typeof items)[number]) => i.id,
+    renderItem: (i: (typeof items)[number]) => <span>{i.name}</span>,
+    selectedId: "a",
+    onSelect: () => {},
+    detail: <p>Detalle</p>,
+  };
+
+  it("hides the detail on narrow screens while the list is the view", () => {
+    wrap(<SplitInbox {...base} mobilePane="list" />);
+    expect(screen.getByText("Detalle").parentElement?.className).toContain("max-lg:hidden");
+    expect(screen.getByRole("listbox").className).not.toContain("max-lg:hidden");
+  });
+
+  it("hides the list on narrow screens while the detail is the view", () => {
+    wrap(<SplitInbox {...base} mobilePane="detail" />);
+    expect(screen.getByRole("listbox", { hidden: true }).className).toContain("max-lg:hidden");
+    expect(screen.getByText("Detalle").parentElement?.className).not.toContain("max-lg:hidden");
+  });
+
+  it("hides the footer on narrow screens while the list is the view, and keeps it with the detail", () => {
+    wrap(<SplitInbox {...base} mobilePane="list" footer={<span>Pie</span>} />);
+    expect(screen.getByText("Pie").parentElement?.className).toContain("max-lg:hidden");
+    cleanup();
+    wrap(<SplitInbox {...base} mobilePane="detail" footer={<span>Pie</span>} />);
+    expect(screen.getByText("Pie").parentElement?.className).not.toContain("max-lg:hidden");
+    cleanup();
+    wrap(<SplitInbox {...base} footer={<span>Pie</span>} />);
+    expect(screen.getByText("Pie").parentElement?.className).not.toContain("max-lg:hidden");
+  });
+
+  it("stacks both as before when no pane is given, and can drop the row numbers", () => {
+    wrap(<SplitInbox {...base} showIndex={false} />);
+    expect(screen.getByRole("listbox").className).not.toContain("max-lg:hidden");
+    expect(screen.getByText("Detalle").parentElement?.className).not.toContain("max-lg:hidden");
+    expect(screen.queryByText("1")).not.toBeInTheDocument();
+  });
+});

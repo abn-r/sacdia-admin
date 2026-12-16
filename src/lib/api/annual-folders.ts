@@ -17,7 +17,8 @@ export type SectionEvaluationStatus =
   | "SUBMITTED"
   | "PREAPPROVED_LF"
   | "VALIDATED"
-  | "REJECTED";
+  | "REJECTED"
+  | "CLOSED_YEAR";
 
 /** Union-level decision when both actors have acted */
 export type UnionDecision = "APPROVED" | "REJECTED_OVERRIDE" | null;
@@ -98,6 +99,9 @@ export type FolderTemplate = {
   sections?: FolderTemplateSection[];
 };
 
+/** Who wrote the reviewer note of an evidence (present when the API hydrates it). */
+export type EvidenceReviewer = { user_id?: string; name?: string | null };
+
 export type FolderEvidence = {
   evidence_id: string;
   annual_folder_id: string;
@@ -112,6 +116,7 @@ export type FolderEvidence = {
   reviewer_note?: string | null;
   reviewer_noted_by?: string | null;
   reviewer_noted_at?: string | null;
+  reviewer?: EvidenceReviewer | null;
 };
 
 export type FolderSectionSubmission = {
@@ -120,6 +125,24 @@ export type FolderSectionSubmission = {
   annual_folder_id?: string;
   submitted_at: string | null;
   submitted_by: string | null;
+};
+
+/** One decision of the apartado history (`annual_folder_section_reviews`). */
+export type SectionHistoryEventType =
+  | "submitted"
+  | "validated"
+  | "rejected"
+  | "confirmed"
+  | "reopened";
+export type SectionHistoryLevel = "club" | "local_field" | "union";
+
+export type SectionHistoryEvent = {
+  event: SectionHistoryEventType;
+  level: SectionHistoryLevel;
+  actor: { user_id: string; name: string } | null;
+  earned_points: number | null;
+  reason: string | null;
+  created_at: string;
 };
 
 export type FolderSectionWithEvidences = {
@@ -140,6 +163,8 @@ export type FolderSectionWithEvidences = {
     notes: string | null;
   } | null;
   submission?: FolderSectionSubmission | null;
+  /** Oldest first. Missing when the API predates the history table. */
+  history?: SectionHistoryEvent[];
   evidences: FolderEvidence[];
 };
 
@@ -150,6 +175,27 @@ export type SectionEvaluationEntry = {
   evaluator: string | null;
   evaluated_at: string;
 };
+
+/**
+ * ONE situation per folder, computed by the server. Precedence: cerrada >
+ * por_evaluar > en_union > con_el_club > lista_para_cerrar.
+ */
+export type AnnualFolderSituation =
+  | "por_evaluar"
+  | "en_union"
+  | "con_el_club"
+  | "lista_para_cerrar"
+  | "cerrada";
+
+export const ANNUAL_FOLDER_SITUATIONS: readonly AnnualFolderSituation[] = [
+  "por_evaluar",
+  "en_union",
+  "con_el_club",
+  "lista_para_cerrar",
+  "cerrada",
+];
+
+export type AnnualFolderSituationCounts = Record<AnnualFolderSituation, number>;
 
 export type AnnualFolder = {
   annual_folder_id: string;
@@ -167,6 +213,13 @@ export type AnnualFolder = {
   local_camporee_id: number | null;
   union_camporee_id: number | null;
   requires_union_confirmation: boolean;
+  /** Computed by the server (see AnnualFolderSituation). */
+  situation?: AnnualFolderSituation;
+  /** Server rule: nothing SUBMITTED/PREAPPROVED_LF and (lista_para_cerrar or past closing_date). */
+  closable?: boolean;
+  /** ISO date, from the template. */
+  closing_date?: string | null;
+  minimum_points?: number | null;
   template?: Pick<FolderTemplate, "template_id" | "name"> | null;
   sections?: FolderSectionWithEvidences[];
   // Human-facing enrollment context. IDs are kept for API use; UI should prefer names.
@@ -198,6 +251,7 @@ export type AnnualFolder = {
   } | null;
 };
 
+/** Legacy `status` parameter; the panel sends `situation`. */
 export type AnnualFolderEvaluationQueueStatus =
   | "needs_review"
   | "submitted"
@@ -225,6 +279,22 @@ export type AnnualFolderEvaluationQueueItem = {
   pending_section_names: string[];
   latest_submitted_at: string | null;
   created_at: string | null;
+  situation: AnnualFolderSituation;
+  closable: boolean;
+  /** ISO date or null. */
+  closing_date: string | null;
+  minimum_points: number | null;
+  total_earned_points: number;
+  total_max_points: number;
+  /** VALIDATED + PREAPPROVED_LF + REJECTED. */
+  decided_sections_count: number;
+  requires_union_confirmation: boolean;
+  /** Date of the oldest SUBMITTED or PREAPPROVED_LF apartado; null when none waits. */
+  oldest_submitted_at: string | null;
+  /** Required apartados still PENDING (never sent). */
+  missing_required_sections_count: number;
+  /** ISO date the folder was closed; null while open. */
+  closed_at: string | null;
 };
 
 export type PaginatedAnnualFolderEvaluationQueue = {
@@ -232,6 +302,8 @@ export type PaginatedAnnualFolderEvaluationQueue = {
   total: number;
   page: number;
   limit: number;
+  /** Per situation, with every filter applied except `situation`. */
+  counts: AnnualFolderSituationCounts;
 };
 
 type AnnualFolderWire = AnnualFolder & {
@@ -436,6 +508,8 @@ export async function getFolder(folderId: string): Promise<AnnualFolder> {
  */
 export async function getEvaluationQueue(params?: {
   search?: string;
+  /** Exclusive tab; the server answers `por_evaluar` when omitted. */
+  situation?: AnnualFolderSituation;
   status?: AnnualFolderEvaluationQueueStatus;
   folder_status?: FolderStatus;
   union_id?: number;
@@ -673,7 +747,8 @@ export async function submitFolder(folderId: string): Promise<AnnualFolder> {
 
 /**
  * POST /api/v1/annual-folders/:folderId/close
- * Closes the folder (field-level action).
+ * Closes the folder (field action). Answers 409 ANNUAL_FOLDER_NOT_CLOSABLE
+ * when something still waits or the folder is not ready.
  */
 export async function closeFolder(folderId: string): Promise<AnnualFolder> {
   const res = await apiRequestFromClient<
@@ -687,14 +762,25 @@ export async function closeFolder(folderId: string): Promise<AnnualFolder> {
 
 // ─── Evaluation API ───────────────────────────────────────────────────────────
 
+/** Body of the evaluate endpoint: validate (default) or reject a SUBMITTED apartado. */
+export type EvaluateSectionPayload = {
+  decision?: "APPROVED" | "REJECTED";
+  /** 0..max; required only when the decision is APPROVED. */
+  earned_points?: number;
+  notes?: string;
+  /** 5..500 characters; required when the decision is REJECTED. */
+  reason?: string;
+};
+
 /**
  * POST /api/v1/annual-folders/:folderId/sections/:sectionId/evaluate
- * Evaluates a section with earned points and optional notes.
+ * The field (or the union inside its territory) validates an apartado with
+ * points, or rejects it with a reason.
  */
 export async function evaluateSection(
   folderId: string,
   sectionId: string,
-  data: { earned_points: number; notes?: string },
+  data: EvaluateSectionPayload,
 ): Promise<unknown> {
   return apiRequestFromClient<unknown>(
     `/annual-folders/${folderId}/sections/${sectionId}/evaluate`,
@@ -729,6 +815,23 @@ export async function confirmUnionSection(
     `/annual-folders/${folderId}/sections/${sectionId}/confirm-union`,
     { method: "POST", body: data },
   );
+}
+
+/**
+ * PATCH /api/v1/annual-folders/evidences/:evidenceId/reviewer-note
+ * Writes (or clears with `null`) the reviewer note of one evidence.
+ */
+export async function setEvidenceReviewerNote(
+  evidenceId: string,
+  reviewerNote: string | null,
+): Promise<FolderEvidence> {
+  const res = await apiRequestFromClient<
+    FolderEvidenceWire | ApiEnvelope<FolderEvidenceWire>
+  >(`/annual-folders/evidences/${evidenceId}/reviewer-note`, {
+    method: "PATCH",
+    body: { reviewer_note: reviewerNote },
+  });
+  return unwrapApiData(res);
 }
 
 /**

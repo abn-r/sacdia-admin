@@ -167,7 +167,8 @@ export function deriveCapabilities(input: DeriveCapabilitiesInput): CapabilityKe
     anyOf(g, ["director-lf", "assistant-lf", "admin", "super-admin"]) && tIn("all", "local_field"),
   );
   grant("folders.confirm_union", anyOf(g, UNION));
-  grant("folders.evaluate", tIn("all", "division", "union", "local_field"));
+  grant("folders.evaluate", tIn("all", "union", "local_field"));
+  grant("folders.view", tIn("all", "division", "union", "local_field"));
   grant("honors.review_instructor_proposals", platform || fieldWithScope);
   grant("institutional_certificates.review", superAdmin);
   grant("investiture.assign_district_pastors", anyOf(g, [...UNION, ...FIELD]));

@@ -110,7 +110,7 @@ export function PdfEvidenceViewer({
     <div className="min-h-[24rem] flex-1 overflow-auto bg-muted/30 p-4">
       <object
         data-testid="pdf-evidence-viewer"
-        data={blobUrl}
+        data={`${blobUrl}#toolbar=0&navpanes=0`}
         type="application/pdf"
         title={fileName}
         className="w-full rounded-md border bg-background shadow-sm"
@@ -118,7 +118,7 @@ export function PdfEvidenceViewer({
       >
         <iframe
           title={fileName}
-          src={blobUrl}
+          src={`${blobUrl}#toolbar=0&navpanes=0`}
           className="w-full rounded-md border bg-background"
           style={{ height: viewerHeight }}
         />

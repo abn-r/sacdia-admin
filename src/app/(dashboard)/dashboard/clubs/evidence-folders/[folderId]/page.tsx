@@ -16,6 +16,7 @@ export default async function ClubsEvidenceFolderDetailPage({
   return (
     <EvidenceFolderReview
       folderId={folderId}
+      canEvaluate={hasCapability(currentUser, "folders.evaluate")}
       canConfirmUnion={hasCapability(currentUser, "folders.confirm_union")}
     />
   );

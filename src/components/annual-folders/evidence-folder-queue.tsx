@@ -3,9 +3,9 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
-import { keepPreviousData, useQueries } from "@tanstack/react-query";
+import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
-import { FolderSearch, Search } from "lucide-react";
+import { Clock, FolderSearch, Info, Search } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -19,13 +19,14 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { TooltipProvider } from "@/components/ui/tooltip";
 import { AnnualFolderSetupNotice } from "@/components/annual-folders/annual-folder-setup-notice";
+import { ClubSectionsLogos } from "@/components/finances/club-sections-logos";
 import { DataTablePagination } from "@/components/shared/data-table-pagination";
 import { DataTableShell } from "@/components/shared/data-table-shell";
 import { EmptyState } from "@/components/shared/empty-state";
 import { ErrorStateTableRow } from "@/components/shared/error-state";
 import { PageHeader } from "@/components/shared/page-header";
-import { RowActions, RowActionsHead } from "@/components/shared/row-actions";
 import { StaleDataNotice } from "@/components/shared/stale-data-notice";
 import { UrlTabs, useUrlTab } from "@/components/shared/url-tabs";
 import { getEvaluationQueue } from "@/lib/api/annual-folders";
@@ -44,32 +45,31 @@ import {
 } from "@/lib/clubs/evidence-folders-paths";
 import {
   ALL_FILTER,
-  DEFAULT_QUEUE_TAB,
   EMPTY_QUEUE_FILTERS,
   QUEUE_PAGE_SIZES,
   QUEUE_TABS,
   buildQueueParams,
+  daysSince,
+  daysUntil,
+  defaultQueueTab,
   folderPathWithFocus,
   hasActiveQueueFilters,
+  isLateInQueue,
   parseQueueTab,
+  pointsGap,
+  queueHeaderFacts,
   queueTotalPages,
-  tabSectionCounts,
+  waitingSince,
   type QueueFilters,
   type QueueTab,
 } from "@/lib/evidence-folders/queue";
-import { QueueAge } from "@/components/review-queues/queue-age";
-import { QueueFinding } from "@/components/review-queues/queue-finding";
-import { queueTiming } from "@/lib/review-queues/timing";
+import { useFormatDate, useFormatNumber } from "@/lib/format-locale";
 import { findAnnualFolderSetupGap } from "@/lib/prerequisites/annual-folder-gaps";
 
 const HEAD = "h-9 px-3 text-xs font-medium text-muted-foreground";
 const SEARCH_DEBOUNCE_MS = 300;
 /** Clicks on these inside a row act on themselves, not on the row. */
 const ROW_IGNORE = "button, a, input, label, [role='checkbox']";
-
-/** Age of the folder's latest submission; no deadline here. */
-const timingOf = (item: AnnualFolderEvaluationQueueItem) =>
-  queueTiming({ sentAt: item.latest_submitted_at });
 
 interface EvidenceFolderQueueProps {
   clubTypes: ClubType[];
@@ -78,6 +78,10 @@ interface EvidenceFolderQueueProps {
   localFields: LocalField[];
   templates: FolderTemplate[];
   rankingConfigs: AnnualRankingConfig[];
+  /** `folders.confirm_union` of the viewer: the union opens on «En unión». */
+  canConfirmUnion?: boolean;
+  /** The viewer only consults (division): the page says so, there is nothing to act on. */
+  readOnly?: boolean;
 }
 
 function FilterSelect({
@@ -124,14 +128,18 @@ export function EvidenceFolderQueue({
   localFields,
   templates,
   rankingConfigs,
+  canConfirmUnion = false,
+  readOnly = false,
 }: EvidenceFolderQueueProps) {
   const t = useTranslations("evaluation.evidence.queue");
   const tTitle = useTranslations("annual_folders.pageFolders");
   const tFolders = useTranslations("annual_folders");
-  const tk = useTranslations("queues.kit");
   const router = useRouter();
+  const formatDate = useFormatDate();
+  const formatNumber = useFormatNumber();
   const { canViewScreen } = useScreenAccess();
-  const active = parseQueueTab(useUrlTab("tab", DEFAULT_QUEUE_TAB));
+  const defaultTab = defaultQueueTab(canConfirmUnion);
+  const active = parseQueueTab(useUrlTab("tab", defaultTab), defaultTab);
 
   const [filters, setFilters] = useState<QueueFilters>(EMPTY_QUEUE_FILTERS);
   const [searchInput, setSearchInput] = useState("");
@@ -149,33 +157,25 @@ export function EvidenceFolderQueue({
   const page = paging.key === resetKey ? paging.page : 1;
   const limit = paging.limit;
 
-  // One query per tab so every tab carries its count; only the active one
-  // fetches a full page (the others ask for one row and read `total`).
-  const results = useQueries({
-    queries: QUEUE_TABS.map((tab) => {
-      const isActive = tab === active;
-      const tabPage = isActive ? page : 1;
-      const tabLimit = isActive ? limit : 1;
-      return {
-        queryKey: ["evidence-folders", "queue", tab, filters, tabPage, tabLimit],
-        queryFn: () =>
-          getEvaluationQueue(buildQueueParams(tab, filters, tabPage, tabLimit)),
-        placeholderData: keepPreviousData,
-        staleTime: 30_000,
-      };
-    }),
+  // ONE request per tab: the answer carries the rows of the tab and the
+  // counts of every tab (with the same filters), so the tabs never wait on
+  // four extra calls.
+  const query = useQuery({
+    queryKey: ["evidence-folders", "queue", active, filters, page, limit],
+    queryFn: () => getEvaluationQueue(buildQueueParams(active, filters, page, limit)),
+    placeholderData: keepPreviousData,
+    staleTime: 30_000,
   });
 
-  const query = results[QUEUE_TABS.indexOf(active)];
-  const rows: AnnualFolderEvaluationQueueItem[] = query?.data?.data ?? [];
-  const total = query?.data?.total ?? 0;
+  const rows: AnnualFolderEvaluationQueueItem[] = query.data?.data ?? [];
+  const total = query.data?.total ?? 0;
+  const counts = query.data?.counts;
   const failure =
-    query?.isError && query.data === undefined
-      ? errorStateFromError(query.error)
-      : null;
-  const stale = Boolean(query?.isError && query.data !== undefined);
-  const loading = query?.isPending ?? true;
+    query.isError && query.data === undefined ? errorStateFromError(query.error) : null;
+  const stale = query.isError && query.data !== undefined;
+  const loading = query.isPending;
   const filtered = hasActiveQueueFilters(filters);
+  const everything = counts ? QUEUE_TABS.reduce((sum, tab) => sum + (counts[tab] ?? 0), 0) : 0;
 
   const folderSetupGap = findAnnualFolderSetupGap({
     ecclesiasticalYears,
@@ -184,14 +184,11 @@ export function EvidenceFolderQueue({
     rankingConfigs,
   });
 
-  const tabs = QUEUE_TABS.map((tab) => {
-    const count = results[QUEUE_TABS.indexOf(tab)]?.data?.total;
-    return {
-      value: tab,
-      label: t(`tabs.${tab}`),
-      ...(count !== undefined ? { count } : {}),
-    };
-  });
+  const tabs = QUEUE_TABS.map((tab) => ({
+    value: tab,
+    label: t(`tabs.${tab}`),
+    ...(counts ? { count: counts[tab] } : {}),
+  }));
 
   const localFieldOptions = useMemo(
     () =>
@@ -217,56 +214,160 @@ export function EvidenceFolderQueue({
     setFilters(EMPTY_QUEUE_FILTERS);
   }
 
-  const columnTitle = t(`columns.${active}`);
-  const colSpan = 5;
+  const shortDate = (iso: string) => formatDate(iso, { day: "numeric", month: "short" });
+  const hintKey = active === "en_union" && canConfirmUnion ? "en_union_union" : active;
+  const pathOf = (item: AnnualFolderEvaluationQueueItem) =>
+    folderPathWithFocus(clubsEvidenceFolderPath(item.annual_folder_id), active);
+  const where = (item: AnnualFolderEvaluationQueueItem) =>
+    `${item.club_name} · ${item.club_section_name}`;
+
+  function agoLabel(days: number): string {
+    return days <= 0 ? t("cell.today") : days === 1 ? t("cell.yesterday") : t("cell.daysAgo", { count: days });
+  }
 
   function sectionsCell(item: AnnualFolderEvaluationQueueItem) {
-    const { count, total: all, rejected } = tabSectionCounts(item, active);
+    let sub: string | null = null;
+    if (item.situation === "por_evaluar") {
+      sub = t("cell.toEvaluate", { count: item.submitted_sections_count });
+    } else if (item.situation === "en_union") {
+      sub = t("cell.inUnion", { count: item.preapproved_sections_count });
+    } else if (item.situation === "con_el_club") {
+      const missing = item.missing_required_sections_count;
+      const nothingSent =
+        item.decided_sections_count === 0 &&
+        item.submitted_sections_count === 0 &&
+        item.preapproved_sections_count === 0;
+      sub = nothingSent
+        ? t("cell.nothingSent")
+        : [
+            missing > 0 ? t("cell.missing", { count: missing }) : null,
+            item.rejected_sections_count > 0
+              ? t("cell.rejected", { count: item.rejected_sections_count })
+              : null,
+          ]
+            .filter(Boolean)
+            .join(" · ");
+    }
     return (
-      <>
-        {t("cell.sectionsOf", { count, total: all })}
-        {rejected > 0 ? (
-          <span className="ml-2 text-muted-foreground">
-            {t("cell.rejected", { count: rejected })}
-          </span>
-        ) : null}
-      </>
+      <span className="flex min-w-0 flex-col leading-snug tabular-nums">
+        <span>
+          {t.rich("cell.evaluated", {
+            done: item.validated_sections_count,
+            total: item.total_sections,
+            b: (chunks) => <b className="font-semibold">{chunks}</b>,
+          })}
+        </span>
+        {sub ? <small className="text-xs text-muted-foreground">{sub}</small> : null}
+      </span>
     );
   }
 
-  function actionsFor(item: AnnualFolderEvaluationQueueItem) {
-    const base = clubsEvidenceFolderPath(item.annual_folder_id);
-    const label = `${item.club_name} · ${item.club_section_name}`;
+  function pointsCell(item: AnnualFolderEvaluationQueueItem) {
+    const gap = pointsGap(item);
     return (
-      <RowActions
-        label={label}
-        primary={
-          <Button asChild size="xs" variant={active === "evaluated" ? "outline" : "default"}>
-            <Link href={folderPathWithFocus(base, active)}>
-              {t(
-                active === "evaluate"
-                  ? "actions.evaluate"
-                  : active === "union"
-                    ? "actions.review"
-                    : "actions.view",
-              )}
-            </Link>
-          </Button>
-        }
-        actions={[
-          { label: t("actions.viewAsClub"), href: `${base}/view` },
-        ]}
+      <span className="flex flex-col items-end leading-snug tabular-nums">
+        <span>
+          {t.rich("cell.points", {
+            earned: formatNumber(item.total_earned_points, { maximumFractionDigits: 2 }),
+            max: formatNumber(item.total_max_points, { maximumFractionDigits: 2 }),
+            b: (chunks) => <b className="font-semibold">{chunks}</b>,
+          })}
+        </span>
+        {gap > 0 ? (
+          <small className="text-xs text-warning">
+            {item.situation === "cerrada"
+              ? t("cell.missedMinimum")
+              : t("cell.pointsGap", { gap: formatNumber(gap, { maximumFractionDigits: 2 }) })}
+          </small>
+        ) : null}
+      </span>
+    );
+  }
+
+  function sentCell(item: AnnualFolderEvaluationQueueItem) {
+    const days = daysSince(waitingSince(item));
+    if (days === null) return <span className="text-muted-foreground">{t("cell.noSends")}</span>;
+    if (isLateInQueue(item)) {
+      return (
+        <span
+          data-late="true"
+          className="inline-flex items-center gap-1 whitespace-nowrap font-medium tabular-nums text-warning"
+        >
+          <Clock className="size-3.5 shrink-0" aria-hidden="true" />
+          {agoLabel(days)}
+        </span>
+      );
+    }
+    return <span className="whitespace-nowrap tabular-nums">{agoLabel(days)}</span>;
+  }
+
+  function deadlineCell(item: AnnualFolderEvaluationQueueItem) {
+    if (item.situation === "cerrada") {
+      return (
+        <span className="flex flex-col leading-snug tabular-nums">
+          <span>{t("cell.closed")}</span>
+          <small className="text-xs text-muted-foreground">
+            {item.closed_at ? shortDate(item.closed_at) : t("cell.noDate")}
+          </small>
+        </span>
+      );
+    }
+    if (!item.closing_date) return <span className="text-muted-foreground">{t("cell.noDate")}</span>;
+    const left = daysUntil(item.closing_date);
+    const sub =
+      left === null
+        ? null
+        : left > 0
+          ? t("cell.deadlineLeft", { count: left })
+          : left === 0
+            ? t("cell.deadlineToday")
+            : t("cell.deadlinePast");
+    return (
+      <span className="flex flex-col leading-snug tabular-nums">
+        <span>{shortDate(item.closing_date)}</span>
+        {sub ? <small className="text-xs text-muted-foreground">{sub}</small> : null}
+      </span>
+    );
+  }
+
+  function logo(item: AnnualFolderEvaluationQueueItem, size: number) {
+    return (
+      <ClubSectionsLogos
+        sections={[{ club_type_name: item.club_type_name ?? item.club_section_name }]}
+        size={size}
+        fixedSlots={false}
       />
     );
   }
+
+  const facts = queueHeaderFacts(rows);
+  const finding = [
+    facts.year ? t("findingYear", { year: facts.year }) : null,
+    t("finding", { count: everything }),
+    facts.closingDate ? t("findingDeadline", { date: shortDate(facts.closingDate) }) : null,
+  ]
+    .filter(Boolean)
+    .join(" · ");
+
+  const header = (
+    <TableRow>
+      <TableHead className={`${HEAD} w-14 pr-0`}>
+        <span className="sr-only">{t("columns.section")}</span>
+      </TableHead>
+      <TableHead className={HEAD}>{t("columns.folder")}</TableHead>
+      <TableHead className={`${HEAD} w-44`}>{t("columns.sections")}</TableHead>
+      <TableHead className={`${HEAD} w-44 text-right`}>{t("columns.points")}</TableHead>
+      <TableHead className={`${HEAD} w-28`}>{t("columns.sent")}</TableHead>
+      <TableHead className={`${HEAD} w-28`}>{t("columns.deadline")}</TableHead>
+    </TableRow>
+  );
+  const colSpan = 6;
 
   return (
     <div className="space-y-4">
       <PageHeader
         title={tTitle("titleList")}
-        {...(query?.data !== undefined
-          ? { description: <QueueFinding pending={total} /> }
-          : {})}
+        {...(counts ? { description: finding } : {})}
         actions={
           canViewScreen("clubs-evidence-folders-templates") ? (
             <Button asChild variant="outline" size="sm">
@@ -278,15 +379,18 @@ export function EvidenceFolderQueue({
 
       <AnnualFolderSetupNotice gap={folderSetupGap} />
 
-      {stale && query ? (
+      {stale ? (
         <StaleDataNotice at={query.dataUpdatedAt} onRetry={() => void query.refetch()} />
       ) : null}
 
-      <UrlTabs
-        tabs={tabs}
-        defaultValue={DEFAULT_QUEUE_TAB}
-        ariaLabel={t("tabsLabel")}
-      />
+      {failure && !counts ? null : (
+        <UrlTabs
+          tabs={tabs}
+          defaultValue={defaultTab}
+          ariaLabel={t("tabsLabel")}
+          value={active}
+        />
+      )}
 
       <div className="flex flex-wrap items-end gap-3">
         <div className="flex min-w-48 flex-1 flex-col gap-1.5 sm:max-w-xs">
@@ -320,17 +424,6 @@ export function EvidenceFolderQueue({
             label: type.name,
           }))}
         />
-        <FilterSelect
-          id="evidence-queue-year"
-          label={t("filters.year")}
-          value={filters.yearId}
-          onChange={(value) => updateFilter({ yearId: value })}
-          allLabel={t("filters.allYears")}
-          options={ecclesiasticalYears.map((year) => ({
-            value: String(year.ecclesiastical_year_id),
-            label: year.name,
-          }))}
-        />
         {unions.length > 1 ? (
           <FilterSelect
             id="evidence-queue-union"
@@ -356,18 +449,12 @@ export function EvidenceFolderQueue({
         ) : null}
       </div>
 
+      {!failure ? <p className="text-[13px] text-muted-foreground">{t(`hint.${hintKey}`)}</p> : null}
+
       {failure ? (
         <DataTableShell>
           <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead className={HEAD}>{t("columns.folder")}</TableHead>
-                <TableHead className={HEAD}>{columnTitle}</TableHead>
-                <TableHead className={`${HEAD} text-right`}>{t("columns.evidences")}</TableHead>
-                <TableHead className={`${HEAD} text-right`}>{tk("columns.sent")}</TableHead>
-                <RowActionsHead />
-              </TableRow>
-            </TableHeader>
+            <TableHeader>{header}</TableHeader>
             <TableBody>
               <ErrorStateTableRow
                 colSpan={colSpan}
@@ -376,7 +463,7 @@ export function EvidenceFolderQueue({
                 title={t("error.title")}
                 description={t("error.description")}
                 {...(failure.detail ? { detail: failure.detail } : {})}
-                onRetry={() => void query?.refetch()}
+                onRetry={() => void query.refetch()}
               />
             </TableBody>
           </Table>
@@ -386,37 +473,31 @@ export function EvidenceFolderQueue({
           <EmptyState
             icon={Search}
             variant="no-results"
-            title={t("empty.noResultsTitle")}
+            title={t("empty.noResultsTitle", { tab: t(`tabs.${active}`) })}
             description={t("empty.noResultsDescription")}
           >
             <Button variant="outline" size="sm" onClick={clearFilters}>
               {t("empty.clearFilters")}
             </Button>
           </EmptyState>
+        ) : everything === 0 ? (
+          <EmptyState
+            icon={FolderSearch}
+            title={t("empty.none.title")}
+            description={folderSetupGap ? tFolders("setup.emptyHint") : t("empty.none.description")}
+          />
         ) : (
           <EmptyState
             icon={FolderSearch}
             title={t(`empty.${active}.title`)}
-            description={
-              folderSetupGap
-                ? tFolders("setup.emptyHint")
-                : t(`empty.${active}.description`)
-            }
+            description={t(`empty.${active}.description`)}
           />
         )
       ) : (
-        <>
-          <DataTableShell aria-busy={query?.isFetching} className="hidden md:block">
+        <TooltipProvider delayDuration={150}>
+          <DataTableShell aria-busy={query.isFetching} className="hidden sm:block">
             <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead className={HEAD}>{t("columns.folder")}</TableHead>
-                  <TableHead className={HEAD}>{columnTitle}</TableHead>
-                  <TableHead className={`${HEAD} text-right`}>{t("columns.evidences")}</TableHead>
-                  <TableHead className={`${HEAD} text-right`}>{tk("columns.sent")}</TableHead>
-                  <RowActionsHead className="w-32" />
-                </TableRow>
-              </TableHeader>
+              <TableHeader>{header}</TableHeader>
               <TableBody>
                 {loading
                   ? Array.from({ length: 6 }).map((_, index) => (
@@ -433,53 +514,98 @@ export function EvidenceFolderQueue({
                     className="cursor-pointer"
                     onClick={(event) => {
                       if ((event.target as HTMLElement).closest(ROW_IGNORE)) return;
-                      router.push(folderPathWithFocus(clubsEvidenceFolderPath(item.annual_folder_id), active));
+                      router.push(pathOf(item));
                     }}
                   >
-                    <TableCell className="px-3">
+                    <TableCell className="py-2 pr-0 pl-3">{logo(item, 24)}</TableCell>
+                    <TableCell className="px-3 py-2">
                       <Link
-                        href={folderPathWithFocus(clubsEvidenceFolderPath(item.annual_folder_id), active)}
+                        href={pathOf(item)}
+                        aria-label={t("rowLabel", {
+                          name: where(item),
+                          field: item.local_field_name ?? "",
+                          done: item.validated_sections_count,
+                          total: item.total_sections,
+                          earned: formatNumber(item.total_earned_points, { maximumFractionDigits: 2 }),
+                          max: formatNumber(item.total_max_points, { maximumFractionDigits: 2 }),
+                        })}
                         className="font-medium hover:underline"
                       >
-                        {item.club_name}
+                        {where(item)}
                       </Link>
-                      <p className="text-xs text-muted-foreground">
-                        {[item.club_section_name, item.local_field_name, item.year_label]
-                          .filter(Boolean)
-                          .join(" · ")}
-                      </p>
+                      {item.local_field_name ? (
+                        <p className="text-xs text-muted-foreground">{item.local_field_name}</p>
+                      ) : null}
                     </TableCell>
-                    <TableCell className="px-3 tabular-nums">{sectionsCell(item)}</TableCell>
-                    <TableCell className="px-3 text-right tabular-nums">{item.total_evidences}</TableCell>
-                    <TableCell className="px-3 text-right text-sm">
-                      <QueueAge timing={timingOf(item)} />
-                    </TableCell>
-                    <TableCell className="px-3">{actionsFor(item)}</TableCell>
+                    <TableCell className="px-3 py-2">{sectionsCell(item)}</TableCell>
+                    <TableCell className="px-3 py-2 text-right">{pointsCell(item)}</TableCell>
+                    <TableCell className="px-3 py-2 text-sm">{sentCell(item)}</TableCell>
+                    <TableCell className="px-3 py-2 text-sm">{deadlineCell(item)}</TableCell>
                   </TableRow>
                 ))}
               </TableBody>
             </Table>
           </DataTableShell>
 
-          <ul className="divide-y rounded-xl bg-card shadow-card md:hidden" aria-label={t("columns.folder")}>
-            {rows.map((item) => (
-              <li key={item.annual_folder_id} className="flex items-center gap-3 px-4 py-3">
-                <div className="min-w-0 flex-1">
-                  <Link
-                    href={folderPathWithFocus(clubsEvidenceFolderPath(item.annual_folder_id), active)}
-                    className="block truncate text-sm font-medium"
-                  >
-                    {item.club_name}
+          <ul
+            className="divide-y rounded-xl bg-card shadow-card sm:hidden"
+            aria-label={t("columns.folder")}
+            aria-busy={query.isFetching}
+          >
+            {loading
+              ? Array.from({ length: 5 }).map((_, index) => (
+                  <li key={`msk-${index}`} className="px-4 py-3">
+                    <Skeleton className="h-10 w-full" />
+                  </li>
+                ))
+              : null}
+            {rows.map((item) => {
+              const since = daysSince(waitingSince(item));
+              const gap = pointsGap(item);
+              return (
+                <li key={item.annual_folder_id} className="px-4 py-3">
+                  <Link href={pathOf(item)} className="flex items-start gap-3">
+                    <span className="pt-0.5">{logo(item, 20)}</span>
+                    <span className="min-w-0 flex-1">
+                      <span className="block text-sm font-medium break-words">{where(item)}</span>
+                      <span className="flex flex-wrap gap-x-2 text-[13px] text-muted-foreground tabular-nums">
+                        {localFields.length > 1 && item.local_field_name ? (
+                          <span>{item.local_field_name}</span>
+                        ) : null}
+                        <span>
+                          {t("cell.evaluatedShort", {
+                            done: item.validated_sections_count,
+                            total: item.total_sections,
+                          })}
+                        </span>
+                        {item.situation === "cerrada" ? (
+                          <span>
+                            {t("cell.closed")}
+                            {item.closed_at ? ` ${shortDate(item.closed_at)}` : ""}
+                          </span>
+                        ) : since !== null ? (
+                          <span data-late={isLateInQueue(item) ? "true" : undefined}>{agoLabel(since)}</span>
+                        ) : null}
+                      </span>
+                    </span>
+                    <span className="shrink-0 text-right text-sm tabular-nums">
+                      {t.rich("cell.points", {
+                        earned: formatNumber(item.total_earned_points, { maximumFractionDigits: 2 }),
+                        max: formatNumber(item.total_max_points, { maximumFractionDigits: 2 }),
+                        b: (chunks) => <b className="font-semibold">{chunks}</b>,
+                      })}
+                      {gap > 0 ? (
+                        <small className="block text-xs text-warning">
+                          {item.situation === "cerrada"
+                            ? t("cell.missedMinimum")
+                            : t("cell.pointsGap", { gap: formatNumber(gap, { maximumFractionDigits: 2 }) })}
+                        </small>
+                      ) : null}
+                    </span>
                   </Link>
-                  <p className="flex flex-wrap gap-x-3 text-[13px] text-muted-foreground tabular-nums">
-                    <span>{item.club_section_name}</span>
-                    <span>{sectionsCell(item)}</span>
-                    <QueueAge timing={timingOf(item)} />
-                  </p>
-                </div>
-                {actionsFor(item)}
-              </li>
-            ))}
+                </li>
+              );
+            })}
           </ul>
 
           <DataTablePagination
@@ -491,8 +617,15 @@ export function EvidenceFolderQueue({
             onPageChange={(next) => setPaging({ page: next, limit, key: resetKey })}
             onPageSizeChange={(next) => setPaging({ page: 1, limit: next, key: resetKey })}
           />
-        </>
+        </TooltipProvider>
       )}
+
+      {rows.length > 0 ? (
+        <p className="flex items-start gap-2 text-xs text-muted-foreground">
+          <Info className="mt-0.5 size-3.5 shrink-0" aria-hidden="true" />
+          <span>{readOnly ? `${t("note")} ${t("noteReadOnly")}` : t("note")}</span>
+        </p>
+      ) : null}
     </div>
   );
 }
