@@ -64,7 +64,7 @@ function dumpScreen(screen: ScreenDefinition): CatalogDumpScreen {
   return {
     id: screen.id,
     surfaces: [...screen.surfaces].sort(),
-    viewAny: dumpGate(screen.viewAny),
+    viewAny: dumpGate(screen.appViewAny ?? screen.viewAny),
     // Panel-only verbs (`surfaces: ["admin"]`) stay out of the app fixture.
     capabilities: screen.capabilities
       .filter((capability) => (capability.surfaces ?? screen.surfaces).includes("app"))

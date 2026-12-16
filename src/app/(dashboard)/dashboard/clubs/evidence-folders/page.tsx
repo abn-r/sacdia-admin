@@ -3,6 +3,7 @@ import { getTranslations } from "next-intl/server";
 import { ErrorState } from "@/components/shared/error-state";
 import { PageHeader } from "@/components/shared/page-header";
 import { EvidenceFolderQueue } from "@/components/annual-folders/evidence-folder-queue";
+import { hasCapability } from "@/lib/auth/permission-utils";
 import { requireAdminUser } from "@/lib/auth/session";
 import { listClubTypes, listEcclesiasticalYears } from "@/lib/api/catalogs";
 import { listTemplates, type FolderTemplate } from "@/lib/api/annual-folders";
@@ -31,6 +32,8 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function ClubsEvidenceFoldersPage() {
   const t = await getTranslations("annual_folders.pageFolders");
   const currentUser = await requireAdminUser();
+
+  const canConfirmUnion = hasCapability(currentUser, "folders.confirm_union");
 
   let clubTypes: ClubType[] = [];
   let ecclesiasticalYears: EcclesiasticalYear[] = [];
@@ -104,6 +107,8 @@ export default async function ClubsEvidenceFoldersPage() {
       localFields={localFields}
       templates={templates}
       rankingConfigs={rankingConfigs}
+      canConfirmUnion={canConfirmUnion}
+      readOnly={!canConfirmUnion && !hasCapability(currentUser, "folders.evaluate")}
     />
   );
 }

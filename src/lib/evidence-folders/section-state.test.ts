@@ -1,7 +1,9 @@
 import { describe, expect, it } from "vitest";
 import type { FolderSectionWithEvidences, SectionEvaluation } from "@/lib/api/annual-folders";
 import {
+  actionableStatesFor,
   canReopenState,
+  closeImpact,
   defaultSectionId,
   mergeSectionEvaluation,
   nextSectionId,
@@ -105,5 +107,41 @@ describe("mergeSectionEvaluation", () => {
   });
   it("is undefined when nobody has evaluated the section", () => {
     expect(mergeSectionEvaluation({ ...section, evaluation: null }, [])).toBeUndefined();
+  });
+});
+
+describe("closed-year and actionable states", () => {
+  it("maps CLOSED_YEAR to its own state, never reopenable", () => {
+    expect(resolveSectionState("CLOSED_YEAR", false)).toBe("closedYear");
+    expect(canReopenState("closedYear")).toBe(false);
+  });
+
+  it("leaves nothing to act on for a reader and only the union confirms", () => {
+    expect([...actionableStatesFor({ canEvaluate: false, canConfirmUnion: false })]).toEqual([]);
+    expect([...actionableStatesFor({ canEvaluate: true, canConfirmUnion: false })]).toEqual(["toEvaluate"]);
+    expect(actionableStatesFor({ canEvaluate: true, canConfirmUnion: true }).has("awaitingUnion")).toBe(true);
+  });
+
+  it("walks only to what waits for this reviewer", () => {
+    const union = actionableStatesFor({ canEvaluate: false, canConfirmUnion: true });
+    expect(nextSectionId(items, "a", union)).toBe("e");
+  });
+
+  it("opens a reader on the first section, not on one he cannot decide", () => {
+    expect(defaultSectionId(items, { canEvaluate: false, canConfirmUnion: false })).toBe("a");
+  });
+});
+
+describe("closeImpact", () => {
+  it("counts what closing leaves at 0 points", () => {
+    expect(
+      closeImpact([
+        { state: "notSent", required: true },
+        { state: "notSent", required: false },
+        { state: "notSent", required: false },
+        { state: "rejected", required: true },
+        { state: "validated", required: true },
+      ]),
+    ).toEqual({ missingRequired: 1, rejected: 1, missingOptional: 2 });
   });
 });

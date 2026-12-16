@@ -8,10 +8,11 @@ const ANNUAL_FOLDERS_CLIENT_NAMESPACES = [
   "annual_folders",
   "evaluation",
   "clubs",
-  "evaluation",
   "scoring_categories",
   // Review queue kit (age, finding, sort) used by the evidence folder queue.
   "queues",
+  // Section logos column (ClubSectionsLogos) of the evidence folder queue.
+  "finances.overview.list",
 ] as const;
 
 interface AnnualFoldersI18nProviderProps {

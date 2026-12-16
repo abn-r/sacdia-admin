@@ -42,7 +42,6 @@ src/app/
 │   ├── requests/, enrollments/, coordination/, notifications/, rbac/, settings/, system/, year-end/
 │   └── coming-soon/, v2/ (redirect), [...not-found]/
 ├── api/auth/{token,refresh,logout,me}    - Cookies JWT httpOnly
-├── api/annual-folders/evidence/pdf, api/evidence-review/pdf - Rutas de PDF de evidencias
 ├── layout.tsx                 - Root: preferencias + next-intl
 └── globals.css                - Tailwind v4 + tema Scout Vibrante
 

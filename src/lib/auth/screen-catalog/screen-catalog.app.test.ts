@@ -47,7 +47,7 @@ describe("supervision app screens", () => {
   const GATES: Record<string, string> = {
     "supervision-hub": "supervision.app_view",
     "supervision-enrollments": "club_enrollments.validate",
-    "supervision-folders": "folders.evaluate",
+    "supervision-folders": "folders.view",
     "supervision-requests": "requests.review_territory",
     "supervision-operations": "analytics.operations_dashboard",
     "supervision-clubs": "clubs.view_territory",

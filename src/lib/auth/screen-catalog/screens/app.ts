@@ -121,7 +121,7 @@ export const appScreens: ScreenDefinition[] = [
     // Also serves `/supervision/folders/:folderId`.
     path: "/supervision/folders",
     surfaces: ["app"],
-    viewAny: capabilityAccess("folders.evaluate"),
+    viewAny: capabilityAccess("folders.view"),
     capabilities: [],
   },
   {

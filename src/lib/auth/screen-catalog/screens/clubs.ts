@@ -41,6 +41,7 @@ import { capabilityAccess, catalogEditorAccess, viewOnlyScreen } from "./_helper
 
 const EVIDENCE_FOLDERS_READ = "evidence_folders:read";
 const ANNUAL_FOLDERS_EVALUATE = "annual_folders:evaluate";
+const ANNUAL_FOLDERS_READ = "annual_folders:read";
 const ANNUAL_FOLDER_TEMPLATES_READ = "annual_folder_templates:read";
 const ANNUAL_FOLDER_TEMPLATES_DELETE = "annual_folder_templates:delete";
 
@@ -280,30 +281,28 @@ export const clubsScreens: ScreenDefinition[] = [
       },
     ],
   },
-  viewOnlyScreen("clubs-evidence-folders-list", {
-    permissions: [EVIDENCE_FOLDERS_READ],
-  }, { surfaces: ["admin", "app"] }),
-
   {
-    id: "annual-folders-evaluate",
-    surfaces: ["admin"],
-    // Not a sidebar leaf anymore: the route redirects to the evidence folders queue.
-    path: "/dashboard/annual-folders/evaluate",
-    viewAny: { permissions: [ANNUAL_FOLDERS_EVALUATE] },
+    // The queue and the folder review. `annual_folders:evaluate` (field, union,
+    // platform admins) works them; `annual_folders:read` (division) only
+    // consults. Coordinators hold neither, so they no longer see the screen.
+    // GET /annual-folders/evaluation/queue accepts either permission.
+    // The app's screen of the same id is the club's OWN evidence folder
+    // (evidence_folders:read): `appViewAny` keeps the Flutter mirror as it was.
+    ...viewOnlyScreen(
+      "clubs-evidence-folders-list",
+      { permissions: [ANNUAL_FOLDERS_EVALUATE, ANNUAL_FOLDERS_READ] },
+      { surfaces: ["admin", "app"] },
+    ),
+    appViewAny: { permissions: [EVIDENCE_FOLDERS_READ] },
     capabilities: [
       {
-        // Hub index and deep links under /dashboard/annual-folders that are
-        // not sidebar leaves. Union of the tab viewAny keys.
-        id: "hub",
+        // The old /dashboard/annual-folders and /evaluate pages only redirect
+        // to the queue; they keep the queue's gate.
+        id: "legacy_redirect",
         kind: "route",
+        surfaces: ["admin"],
         href: "/dashboard/annual-folders",
-        gate: {
-          permissions: [
-            ANNUAL_FOLDERS_EVALUATE,
-            RANKINGS_READ,
-            ANNUAL_FOLDER_TEMPLATES_READ,
-          ],
-        },
+        gate: { permissions: [ANNUAL_FOLDERS_EVALUATE, ANNUAL_FOLDERS_READ] },
       },
     ],
   },

@@ -14,7 +14,8 @@ export type SectionState =
   | "awaitingUnion"
   | "preapproved"
   | "validated"
-  | "rejected";
+  | "rejected"
+  | "closedYear";
 
 export function resolveSectionState(
   status: SectionEvaluationStatus | undefined,
@@ -29,6 +30,8 @@ export function resolveSectionState(
       return "validated";
     case "REJECTED":
       return "rejected";
+    case "CLOSED_YEAR":
+      return "closedYear";
     case "PENDING":
     default:
       return "notSent";
@@ -39,6 +42,24 @@ export function resolveSectionState(
 export const ACTIONABLE_STATES: ReadonlySet<SectionState> = new Set([
   "toEvaluate",
 ]);
+
+/**
+ * What waits for THIS reviewer: the field (and the union inside its
+ * territory) decide the SUBMITTED ones; only the union also confirms the
+ * ones in union. A reader (division) has nothing to act on.
+ */
+export function actionableStatesFor(options: {
+  canEvaluate: boolean;
+  canConfirmUnion: boolean;
+}): ReadonlySet<SectionState> {
+  const states = new Set<SectionState>();
+  if (options.canEvaluate) states.add("toEvaluate");
+  if (options.canConfirmUnion) {
+    states.add("awaitingUnion");
+    states.add("preapproved");
+  }
+  return states;
+}
 
 /** Evaluations an already-decided section can be reopened from. */
 export function canReopenState(state: SectionState): boolean {
@@ -108,18 +129,27 @@ export function nextSectionId(
   return null;
 }
 
-/** Where the review opens: first thing to decide, else the first section. */
+/**
+ * Where the review opens: the first thing this reviewer can decide, else the
+ * first section.
+ */
 export function defaultSectionId(
   items: readonly SectionItem[],
-  options: { focusUnion?: boolean; canConfirmUnion?: boolean } = {},
+  options: {
+    focusUnion?: boolean;
+    canConfirmUnion?: boolean;
+    canEvaluate?: boolean;
+  } = {},
 ): string | null {
   const first = (state: SectionState) =>
     items.find((item) => item.state === state)?.id;
-  const picked =
-    options.focusUnion && options.canConfirmUnion !== false
-      ? (first("awaitingUnion") ?? first("toEvaluate"))
-      : (first("toEvaluate") ??
-        (options.canConfirmUnion ? first("awaitingUnion") : undefined));
+  const canEvaluate = options.canEvaluate !== false;
+  const unionFirst = () =>
+    options.canConfirmUnion ? (first("awaitingUnion") ?? first("preapproved")) : undefined;
+  const fieldFirst = () => (canEvaluate ? first("toEvaluate") : undefined);
+  const picked = options.focusUnion
+    ? (unionFirst() ?? fieldFirst())
+    : (fieldFirst() ?? unionFirst());
   return picked ?? items[0]?.id ?? null;
 }
 
@@ -150,4 +180,28 @@ export function latestEvidenceDate(
     .filter((d): d is string => Boolean(d))
     .sort();
   return dates.length > 0 ? (dates[dates.length - 1] ?? null) : null;
+}
+
+export type CloseImpact = {
+  /** Required apartados the club never sent. */
+  missingRequired: number;
+  /** Rejected apartados nobody resent. */
+  rejected: number;
+  /** Optional apartados the club never sent. */
+  missingOptional: number;
+};
+
+/** What closing the folder leaves at 0 points, for the confirmation. */
+export function closeImpact(
+  rows: ReadonlyArray<{ state: SectionState; required: boolean }>,
+): CloseImpact {
+  const impact: CloseImpact = { missingRequired: 0, rejected: 0, missingOptional: 0 };
+  for (const row of rows) {
+    if (row.state === "rejected") impact.rejected += 1;
+    else if (row.state === "notSent") {
+      if (row.required) impact.missingRequired += 1;
+      else impact.missingOptional += 1;
+    }
+  }
+  return impact;
 }

@@ -2,6 +2,8 @@ import { describe, expect, it } from "vitest";
 
 import { buildAuthUser, buildUser } from "@/lib/auth/testing/auth-user-fixture";
 
+import { canAccessDashboardPath } from "@/lib/auth/require-page-access";
+
 import { canCapability, canViewScreen } from "./index";
 
 
@@ -139,6 +141,41 @@ describe("annual continuations", () => {
   it("keeps the screen for the Field and platform admins that approve", () => {
     expect(canViewScreen(buildUser(["director-lf"], ["club_members:approve"]), "annual_continuations")).toBe(true);
     expect(canViewScreen(buildUser(["admin"], ["club_members:approve"]), "annual_continuations")).toBe(true);
+  });
+});
+
+describe("clubs-evidence-folders-list", () => {
+  const screen = "clubs-evidence-folders-list";
+
+  it.each(["director-lf", "director-union", "assistant-union"])(
+    "lets %s in with annual_folders:evaluate",
+    (role) => {
+      expect(canViewScreen(buildUser([role], ["annual_folders:evaluate"]), screen)).toBe(true);
+    },
+  );
+
+  it.each(["director-dia", "assistant-dia"])(
+    "lets %s in with annual_folders:read alone",
+    (role) => {
+      expect(canViewScreen(buildUser([role], ["annual_folders:read"]), screen)).toBe(true);
+    },
+  );
+
+  it("hides the screen from a coordinator: evidence_folders:read no longer opens it", () => {
+    const coordinator = buildUser(["coordinator-club"], ["evidence_folders:read"]);
+    expect(canViewScreen(coordinator, screen)).toBe(false);
+  });
+
+  it("keeps the old /annual-folders redirect pages behind the same gate", () => {
+    const division = buildUser(["director-dia"], ["annual_folders:read"]);
+    const coordinator = buildUser(["coordinator-club"], ["evidence_folders:read"]);
+    expect(canAccessDashboardPath(division, "/dashboard/annual-folders")).toBe(true);
+    expect(canAccessDashboardPath(division, "/dashboard/annual-folders/evaluate")).toBe(true);
+    expect(canAccessDashboardPath(coordinator, "/dashboard/annual-folders/evaluate")).toBe(false);
+  });
+
+  it("no longer has the annual-folders-evaluate screen", () => {
+    expect(canViewScreen(buildUser(["director-lf"], ["annual_folders:evaluate"]), "annual-folders-evaluate")).toBe(false);
   });
 });
 

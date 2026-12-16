@@ -338,54 +338,87 @@ export interface IntlMessages {
     evidence: {
       queue: {
         finding: string;
+        findingYear: string;
+        findingDeadline: string;
         templates: string;
         tabsLabel: string;
         tabs: {
-          evaluate: string;
-          union: string;
-          evaluated: string;
+          por_evaluar: string;
+          en_union: string;
+          con_el_club: string;
+          lista_para_cerrar: string;
+          cerrada: string;
+        };
+        hint: {
+          por_evaluar: string;
+          en_union: string;
+          en_union_union: string;
+          con_el_club: string;
+          lista_para_cerrar: string;
+          cerrada: string;
         };
         filters: {
           search: string;
           searchPlaceholder: string;
           clubType: string;
           allClubTypes: string;
-          year: string;
-          allYears: string;
           union: string;
           allUnions: string;
           localField: string;
           allLocalFields: string;
         };
         columns: {
+          section: string;
           folder: string;
-          evaluate: string;
-          union: string;
-          evaluated: string;
-          evidences: string;
-          lastSubmitted: string;
+          sections: string;
+          points: string;
+          sent: string;
+          deadline: string;
         };
         cell: {
-          sectionsOf: string;
+          evaluated: string;
+          evaluatedShort: string;
+          toEvaluate: string;
+          inUnion: string;
+          nothingSent: string;
+          missing: string;
           rejected: string;
+          points: string;
+          pointsGap: string;
+          missedMinimum: string;
+          noSends: string;
+          today: string;
+          yesterday: string;
+          daysAgo: string;
+          closed: string;
+          deadlineLeft: string;
+          deadlineToday: string;
+          deadlinePast: string;
           noDate: string;
         };
-        actions: {
-          evaluate: string;
-          review: string;
-          view: string;
-          viewAsClub: string;
-        };
+        rowLabel: string;
         empty: {
-          evaluate: {
+          por_evaluar: {
             title: string;
             description: string;
           };
-          union: {
+          en_union: {
             title: string;
             description: string;
           };
-          evaluated: {
+          con_el_club: {
+            title: string;
+            description: string;
+          };
+          lista_para_cerrar: {
+            title: string;
+            description: string;
+          };
+          cerrada: {
+            title: string;
+            description: string;
+          };
+          none: {
             title: string;
             description: string;
           };
@@ -393,41 +426,131 @@ export interface IntlMessages {
           noResultsDescription: string;
           clearFilters: string;
         };
+        note: string;
+        noteReadOnly: string;
         error: {
           title: string;
           description: string;
         };
       };
       review: {
-        viewAsClub: string;
-        scoreFact: string;
-        scoreValue: string;
-        localFieldFact: string;
+        back: string;
+        backToList: string;
         listLabel: string;
-        row: {
-          evidencesPoints: string;
+        listSummary: string;
+        forbidden: {
+          title: string;
+          description: string;
+        };
+        empty: {
+          title: string;
+          description: string;
+          viewTemplates: string;
+        };
+        ago: {
+          today: string;
+          yesterday: string;
+          daysAgo: string;
+        };
+        header: {
+          subtitle: string;
+          viewTemplate: string;
+        };
+        next: {
+          porEvaluar: string;
+          enUnion: string;
+          since: string;
+          conElClubNothing: string;
+          missing: string;
+          rejected: string;
+          and: string;
+          ready: string;
+          closed: string;
+        };
+        stats: {
+          label: string;
+          points: string;
           pointsOf: string;
+          gap: string;
+          missedMinimum: string;
+          sections: string;
+          evaluatedOf: string;
+          waitingUnion: string;
+          minimum: string;
+          fromTemplate: string;
+          deadline: string;
+          closedOn: string;
+          daysLeft: string;
+          dueToday: string;
+          pastDue: string;
+        };
+        row: {
+          pointsOf: string;
+          worth: string;
+          evidences: string;
+          evidencesWord: string;
+        };
+        state: {
           notSent: string;
           toEvaluate: string;
           inUnion: string;
+          validated: string;
+          rejected: string;
+          closedYear: string;
         };
         panel: {
+          of: string;
+          previous: string;
+          next: string;
+          subtitle: string;
+          sent: string;
+          fieldValidated: string;
+          evidenceCount: string;
+        };
+        evidences: {
+          title: string;
+          none: string;
+          noneOpen: string;
+          noneClosed: string;
+        };
+        viewer: {
+          noName: string;
           position: string;
-          required: string;
-          worth: string;
-          sentOn: string;
-          files: string;
-          noFiles: string;
-          view: string;
-          fileNoName: string;
-          uploaderUnknown: string;
-          reviewerNote: string;
+          previous: string;
+          next: string;
+          strip: string;
+          viewOnly: string;
+          kind: {
+            image: string;
+            pdf: string;
+            other: string;
+          };
+          noPreviewTitle: string;
+          noPreviewDescription: string;
+        };
+        note: {
+          club: string;
+          label: string;
+          add: string;
+          edit: string;
+          save: string;
+          cancel: string;
+          saved: string;
+          removed: string;
+          failed: string;
         };
         form: {
+          title: string;
           points: string;
-          pointsHint: string;
+          of: string;
+          quickMax: string;
+          range: string;
           notes: string;
-          notesPlaceholder: string;
+          notesHint: string;
+          saveNext: string;
+          reject: string;
+          footUnion: string;
+          footDone: string;
           errors: {
             required: string;
             integer: string;
@@ -435,49 +558,102 @@ export interface IntlMessages {
             max: string;
           };
         };
-        notSent: {
+        reject: {
           title: string;
-          description: string;
-        };
-        result: {
-          pointsOf: string;
-          localField: string;
-          union: string;
-          byAt: string;
-          unionRejected: string;
-          notes: string;
+          label: string;
+          hintField: string;
+          hintUnion: string;
+          tooShort: string;
+          confirm: string;
+          cancel: string;
         };
         union: {
-          waiting: string;
-          decide: string;
-          approve: string;
+          title: string;
+          helpCan: string;
+          helpCannot: string;
+          confirm: string;
           reject: string;
-          approved: string;
-          rejected: string;
-          rejectTitle: string;
-          rejectDescription: string;
-          rejectLabel: string;
-          rejectPlaceholder: string;
-          rejectConfirm: string;
           failed: string;
+        };
+        result: {
+          validated: string;
+          fieldValidated: string;
+          countsAlready: string;
+          pointsOfMax: string;
+          notes: string;
+          localField: string;
+          union: string;
+          rejectedLabel: string;
+          rejectedPoints: string;
+          rejectedByField: string;
+          rejectedByUnion: string;
+          rejectedHint: string;
+          fieldNote: string;
+          notSentTitle: string;
+          notSent: string;
+          notSentClosedTitle: string;
+          notSentClosed: string;
+          panelNeverSends: string;
+          closedYearTitle: string;
+          closedYear: string;
+        };
+        history: {
+          title: string;
+          anonymous: string;
+          level: {
+            club: string;
+            local_field: string;
+            union: string;
+          };
+          event: {
+            submitted: string;
+            validated: string;
+            confirmed: string;
+            rejected: string;
+            rejectedNoReason: string;
+            reopened: string;
+          };
         };
         reopen: {
           action: string;
           title: string;
           description: string;
+          descriptionPoints: string;
           confirm: string;
+          hintValidated: string;
+          hintRejected: string;
+          failed: string;
+        };
+        close: {
+          action: string;
+          title: string;
+          description: string;
+          pastDue: string;
+          lost: string;
+          lostRequired: string;
+          lostRejected: string;
+          lostOptional: string;
+          irreversible: string;
+          notClosable: string;
           failed: string;
         };
         toasts: {
-          evaluated: string;
-          evaluatedLast: string;
+          validated: string;
+          validatedUnion: string;
+          rejectedField: string;
+          rejectedUnion: string;
+          confirmed: string;
+          closed: string;
           saveFailed: string;
+          rejectFailed: string;
+          reopened: string;
         };
+        footnote: string;
+        footnoteReadOnly: string;
         error: {
           title: string;
           description: string;
         };
-        back: string;
       };
       templates: {
         status: {
@@ -7965,6 +8141,7 @@ export interface IntlMessages {
       "annual_folder_templates:update": string;
       "annual_folder_templates:delete": string;
       "annual_folders:evaluate": string;
+      "annual_folders:read": string;
       "annual_folders:submit": string;
       "investiture:read": string;
       "certifications:read": string;
@@ -9969,8 +10146,6 @@ export interface IntlMessages {
     toasts: {
       section_deleted: string;
       section_evaluated: string;
-      file_required: string;
-      evidence_uploaded: string;
       rankings_recalculated: string;
       rankings_recalc_queued: string;
       rankings_recalc_skipped: string;
@@ -9978,28 +10153,17 @@ export interface IntlMessages {
       section_updated: string;
       section_created: string;
       category_deleted: string;
-      evidence_deleted: string;
-      folder_submitted: string;
-      folder_closed: string;
-      section_reopened: string;
       category_updated: string;
       category_created: string;
       template_updated: string;
       template_created: string;
       owner_catalogs_load_failed: string;
-      section_submitted: string;
-      folder_created: string;
     };
     errors: {
       recalculate_rankings: string;
       save_evaluation_failed: string;
-      upload_evidence_failed: string;
       save_section_failed: string;
-      submit_folder_failed: string;
-      close_folder_failed: string;
       save_template_failed: string;
-      submit_section_failed: string;
-      create_folder_failed: string;
     };
     statusBadge: {
       open: string;
@@ -10007,17 +10171,6 @@ export interface IntlMessages {
       under_evaluation: string;
       evaluated: string;
       closed: string;
-    };
-    sectionCard: {
-      statusPending: string;
-      statusSubmitted: string;
-      statusPreapproved: string;
-      statusValidated: string;
-      statusRejected: string;
-      unionRejection: string;
-      actorLF: string;
-      actorUnion: string;
-      pts: string;
     };
     templates: {
       backTitle: string;
@@ -10147,8 +10300,6 @@ export interface IntlMessages {
       emptyNoActiveClubDescription: string;
       emptyContextFolderTitle: string;
       emptyContextFolderDescription: string;
-      createFolder: string;
-      creatingFolder: string;
     };
     pageCategories: {
       title: string;
@@ -10168,10 +10319,6 @@ export interface IntlMessages {
       titleList: string;
       titleDetail: string;
       descriptionList: string;
-      descriptionDetail: string;
-      loadError: string;
-      notFoundTitle: string;
-      notFoundDescription: string;
     };
     awardCategoriesClient: {
       editCategoryTitle: string;
@@ -10228,56 +10375,6 @@ export interface IntlMessages {
       createButton: string;
       savingLoading: string;
       creatingLoading: string;
-    };
-    folderClient: {
-      viewFileTitle: string;
-      deleteEvidenceTitle: string;
-      submitSectionButton: string;
-      submitSectionLoading: string;
-    };
-    evidenceUploadDialog: {
-      descriptionPlaceholder: string;
-      submitButton: string;
-      submitLoading: string;
-    };
-    evaluateSectionDialog: {
-      saveButton: string;
-      saveLoading: string;
-      notesPlaceholder: string;
-    };
-    evaluationClient: {
-      filtersTitle: string;
-      filtersHint: string;
-      filterSearch: string;
-      filterReviewStatus: string;
-      filterFolderStatus: string;
-      filterProgress: string;
-      filterUnion: string;
-      filterLocalField: string;
-      filterClubType: string;
-      filterYear: string;
-      searchButton: string;
-      refreshButton: string;
-      loadingDetail: string;
-      summaryTitle: string;
-      sectionsTitle: string;
-      noSections: string;
-      labelClub: string;
-      labelSection: string;
-      labelTemplate: string;
-      labelYear: string;
-      labelLocalField: string;
-      labelUnion: string;
-      labelScore: string;
-      labelProgress: string;
-      queueTitle: string;
-      queueHint: string;
-      resultsCount: string;
-      searchPlaceholder: string;
-      viewFullFolderTitle: string;
-      unionNotesPlaceholder: string;
-      reopenSectionButton: string;
-      reopenSectionLoading: string;
     };
     templatesClientPage: {
       publishTemplateTitle: string;
@@ -10353,27 +10450,6 @@ export interface IntlMessages {
       composite_pct_invalid: string;
     };
     dialogs: {
-      deleteEvidence: {
-        title: string;
-        description: string;
-        confirm: string;
-        confirmLoading: string;
-        cancel: string;
-      };
-      sendFolder: {
-        title: string;
-        description: string;
-        confirm: string;
-        confirmLoading: string;
-        cancel: string;
-      };
-      closeFolder: {
-        title: string;
-        description: string;
-        confirm: string;
-        confirmLoading: string;
-        cancel: string;
-      };
       deleteCategory: {
         title: string;
         description: string;

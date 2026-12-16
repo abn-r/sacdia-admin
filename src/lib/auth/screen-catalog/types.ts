@@ -71,6 +71,13 @@ export type ScreenDefinition = {
   surfaces: ScreenSurface[];
   /** Enter the screen / see it in the sidebar. Verbs never imply this. */
   viewAny: CapabilityGate;
+  /**
+   * Gate the Flutter mirror reads (`dumpAppCatalog`) when the app screen of
+   * the same id is gated differently from the panel's. The panel never reads
+   * it. Use it only for an id shared by two different screens (e.g. the
+   * club's own evidence folders in the app vs. the review queue in the panel).
+   */
+  appViewAny?: CapabilityGate;
   capabilities: ScreenCapability[];
 };
 
