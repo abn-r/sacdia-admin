@@ -1,306 +1,372 @@
 "use client";
 
-import { useEffect, useState, useTransition } from "react";
+import Link from "next/link";
+import { useState, useTransition, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
-import { useTranslations } from "next-intl";
-import {
-  ExternalLink,
-  FileText,
-  ImageIcon,
-  Info,
-} from "lucide-react";
+import { useLocale, useTranslations } from "next-intl";
+import { ArrowRight, CheckCircle2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Skeleton } from "@/components/ui/skeleton";
 import { DetailHeader } from "@/components/shared/detail-header";
-import { EmptyState } from "@/components/shared/empty-state";
-import { ErrorState } from "@/components/shared/error-state";
-import { PdfInlineViewer } from "@/components/shared/pdf-inline-viewer";
 import { InstitutionalCertificateRequestActionDialog } from "@/components/institutional-certificate-requests/institutional-certificate-request-action-dialog";
-import { useScreenAccess } from "@/lib/auth/screen-catalog/use-screen-access";
+import { InstitutionalRequestStatusBadge } from "@/components/institutional-certificate-requests/institutional-certificate-request-badges";
+import { InstitutionalRequestChecks } from "@/components/institutional-certificate-requests/institutional-request-checks";
+import { InstitutionalRequestCotejo } from "@/components/institutional-certificate-requests/institutional-request-cotejo";
+import { InstitutionalRequestHistorySheet } from "@/components/institutional-certificate-requests/institutional-request-history-sheet";
+import { InstitutionalRequestInsignia } from "@/components/institutional-certificate-requests/institutional-request-insignia";
 import {
-  getCertificateBulkImportFileDownloadUrl,
-  type FileDownloadUrl,
-} from "@/lib/api/certificate-bulk-imports";
-import { useFormatDate, useFormatDateTime } from "@/lib/format-locale";
-import type { InstitutionalCertificateRequest } from "@/lib/api/institutional-certificate-requests";
+  COTEJO_REASON_KEY,
+  applicantNameOf,
+  daysWaiting,
+  failedPoints,
+  lastEvent,
+  shortName,
+  type CotejoKey,
+  type CotejoMark,
+  type CotejoMarks,
+  type NextPendingSummary,
+} from "@/components/institutional-certificate-requests/institutional-request-model";
+import { InstitutionalRequestPreviousAttempt } from "@/components/institutional-certificate-requests/institutional-request-previous-attempt";
+import { InstitutionalRequestProof } from "@/components/institutional-certificate-requests/institutional-request-proof";
+import { useScreenAccess } from "@/lib/auth/screen-catalog/use-screen-access";
+import { formatCalendarDate, useFormatDate, useFormatDateTime } from "@/lib/format-locale";
+import type { InstitutionalCertificateRequestDetail } from "@/lib/api/institutional-certificate-requests";
 
-// ─── Helpers ─────────────────────────────────────────────────────────────────
+type DialogState = { action: "approve" | "reject"; reason: string } | null;
 
-function isImageFileName(name: string): boolean {
-  return /\.(png|jpe?g|webp|gif)$/i.test(name);
-}
-
-function isImageUrl(url: string): boolean {
-  const path = url.split("?")[0] ?? url;
-  return /\.(png|jpe?g|webp|gif)$/i.test(path);
-}
-
-function isPdfUrl(url: string): boolean {
-  return /\.pdf(\?|$)/i.test(url) || url.includes("application/pdf");
-}
-
-// ─── Signed Proof Viewer ──────────────────────────────────────────────────────
-
-/**
- * Fetches and renders a signed download URL for a private evidence file.
- * Uses the batch_id + file_id to request the signed URL.
- * Does NOT fall back to a public file_url — evidence files are private.
- */
-function SignedProofViewer({
-  batchId,
-  fileId,
-  fileName,
-}: {
-  batchId: string;
-  fileId: string;
-  fileName?: string | null;
-}) {
-  const tLabels = useTranslations("institutional_certificate_requests.labels");
-  type Loaded = { phase: "error" } | { phase: "ready"; data: FileDownloadUrl };
-  // The result is keyed by what it was fetched for: anything else reads as "loading".
-  const [result, setResult] = useState<{ key: string; state: Loaded } | null>(null);
-  const [tick, setTick] = useState(0);
-  const key = `${batchId}|${fileId}|${tick}`;
-  const state: { phase: "loading" } | Loaded = result?.key === key ? result.state : { phase: "loading" };
-
-  useEffect(() => {
-    let cancelled = false;
-    getCertificateBulkImportFileDownloadUrl(batchId, fileId)
-      .then((data) => {
-        if (!cancelled) setResult({ key, state: { phase: "ready", data } });
-      })
-      .catch(() => {
-        if (!cancelled) setResult({ key, state: { phase: "error" } });
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, [batchId, fileId, key]);
-
-  if (state.phase === "loading") {
-    return <Skeleton className="h-[70vh] w-full rounded-lg" aria-label={tLabels("proofLoading")} />;
-  }
-
-  if (state.phase === "error") {
-    return (
-      <ErrorState
-        variant="inline"
-        icon={FileText}
-        title={tLabels("proofNotAvailable")}
-        description={tLabels("proofError")}
-        onRetry={() => setTick((n) => n + 1)}
-      />
-    );
-  }
-
-  const { download_url } = state.data;
-  const name = fileName ?? tLabels("proof");
-  const isImage = isImageFileName(name) || isImageUrl(download_url);
-  const isPdf = isPdfUrl(download_url);
-
+function Group({ id, title, children }: { id: string; title: string; children: ReactNode }) {
   return (
-    <div className="flex min-w-0 flex-col gap-2">
-      <div className="flex items-center justify-between gap-3">
-        <p className="truncate font-medium text-sm">{name}</p>
-        <Button variant="outline" size="sm" asChild>
-          <a href={download_url} target="_blank" rel="noreferrer">
-            {tLabels("openProof")}
-            <ExternalLink aria-hidden="true" />
-          </a>
-        </Button>
-      </div>
-      {isImage ? (
-        // eslint-disable-next-line @next/next/no-img-element -- presigned download_url (expiring signature would defeat the optimizer cache)
-        <img
-          src={download_url}
-          alt={name}
-          className="max-h-[70vh] w-full rounded-lg border bg-background object-contain"
-        />
-      ) : isPdf ? (
-        <PdfInlineViewer
-          title={name}
-          src={download_url}
-          className="h-[70vh] w-full rounded-lg border bg-background"
-        />
-      ) : (
-        <div className="flex flex-col items-center gap-3 rounded-lg bg-muted/40 p-8 text-center text-muted-foreground">
-          <ImageIcon aria-hidden="true" />
-          <p className="text-sm">{tLabels("previewUnavailable")}</p>
-        </div>
-      )}
+    <section aria-labelledby={id} className="rounded-xl bg-card p-4 shadow-card">
+      <h2 id={id} className="font-semibold text-sm tracking-tight">
+        {title}
+      </h2>
+      <div className="mt-2 flex flex-col gap-2 text-sm">{children}</div>
+    </section>
+  );
+}
+
+function Quote({ label, text }: { label: string; text: string }) {
+  return (
+    <div className="rounded-lg bg-muted px-3 py-2.5">
+      <p className="text-muted-foreground text-xs">{label}</p>
+      <p className="mt-0.5 whitespace-pre-wrap">«{text}»</p>
     </div>
   );
 }
 
-// ─── Detail ───────────────────────────────────────────────────────────────────
-
-type DialogAction = "approve" | "reject" | null;
-
 /**
- * Detail: voucher on the left; data, the explained system block and the history
- * on the right. The decisions live in the header.
+ * Detail of one request: the document on the left; on the right the current
+ * state, the cotejo (what the person declared against the document), what
+ * SACDIA already checked, the earlier attempt, the request data and what
+ * validating does. The decisions live in the header.
  */
 export function InstitutionalCertificateRequestDetailPage({
   request,
+  next = null,
   breadcrumbs,
+  backHref = "/dashboard/institutional-certificate-requests",
 }: {
-  request: InstitutionalCertificateRequest;
+  request: InstitutionalCertificateRequestDetail;
+  /** The oldest other request waiting, for the "Abrir la siguiente" bar. */
+  next?: NextPendingSummary | null;
   breadcrumbs?: { label: string; href?: string }[];
+  backHref?: string;
 }) {
   const router = useRouter();
-  const tLabels = useTranslations("institutional_certificate_requests.labels");
-  const tDialog = useTranslations("institutional_certificate_requests.actionDialog");
+  const locale = useLocale();
+  const t = useTranslations("institutional_certificate_requests.detail");
+  const tPage = useTranslations("institutional_certificate_requests.page");
   const tStatus = useTranslations("institutional_certificate_requests.status");
-  const tGm = useTranslations("queues.certificates.gm");
-  const formatDateValue = useFormatDate();
-  const formatDateTimeValue = useFormatDateTime();
+  const formatDate = useFormatDate();
+  const formatDateTime = useFormatDateTime();
   const { canCapability } = useScreenAccess();
   const canApprove = canCapability("institutional-certificate-requests", "approve");
   const canReject = canCapability("institutional-certificate-requests", "reject");
 
-  const [dialogAction, setDialogAction] = useState<DialogAction>(null);
+  const [marks, setMarks] = useState<CotejoMarks>({});
+  const [dialog, setDialog] = useState<DialogState>(null);
+  const [historyOpen, setHistoryOpen] = useState(false);
   const [, startTransition] = useTransition();
 
+  const name = applicantNameOf(request);
   const isPending = request.status === "PENDING_REVIEW";
+  const canDecide = isPending && request.can_decide;
+  const selfReview = isPending && !request.can_decide && request.cannot_decide_reason === "SELF_REVIEW";
   const events = request.events ?? [];
+  const failed = failedPoints(marks);
+  const mismatch = canDecide && failed.length > 0;
+  const certificateDateLong = request.completed_at ? formatCalendarDate(request.completed_at, locale, "long") : "—";
+  const certificateDate = request.completed_at ? formatDate(request.completed_at) : "—";
 
-  function handleSuccess() {
-    setDialogAction(null);
+  function setMark(key: CotejoKey, mark: CotejoMark | undefined) {
+    setMarks((current) => {
+      const nextMarks = { ...current };
+      if (mark) nextMarks[key] = mark;
+      else delete nextMarks[key];
+      return nextMarks;
+    });
+  }
+
+  // Each point marked "No" writes its own sentence; together they are the rejection reason.
+  const tReasons = useTranslations("institutional_certificate_requests.reasons");
+  function cotejoReason(): string {
+    return failed
+      .map((key) => {
+        const reasonKey = COTEJO_REASON_KEY[key];
+        if (reasonKey === "otherName") return tReasons("otherName", { name });
+        if (reasonKey === "otherClass") return tReasons("otherClass", { class: request.class_name });
+        if (reasonKey === "differentDate") return tReasons("differentDate", { date: certificateDate });
+        return tReasons("signature");
+      })
+      .join(" ");
+  }
+
+  function refresh() {
     startTransition(() => router.refresh());
   }
+
+  function handleSuccess() {
+    setDialog(null);
+    setMarks({});
+    refresh();
+  }
+
+  function handleReload() {
+    setDialog(null);
+    refresh();
+  }
+
+  const decidedAction = isPending
+    ? null
+    : request.status === "APPROVED"
+      ? lastEvent(events, "REQUEST_APPROVED")
+      : lastEvent(events, "REQUEST_REJECTED");
+  const reasonText =
+    request.status === "REJECTED"
+      ? (request.decision_reason ?? decidedAction?.comment ?? null)
+      : request.status === "APPROVED"
+        ? (decidedAction?.comment ?? null)
+        : null;
+  const reviewerName = request.reviewed_by?.name ?? decidedAction?.performed_by_name ?? null;
+  const decidedOn = request.reviewed_at ?? decidedAction?.created_at ?? null;
+
+  const days = daysWaiting(request.submitted_at);
+  const whenSent =
+    days === null ? "—" : days === 0 ? t("when.today") : days === 1 ? t("when.yesterday") : t("when.daysAgo", { count: days });
+
+  const waits = (submittedAt: string) => {
+    const waited = daysWaiting(submittedAt);
+    if (waited === null || waited === 0) return tPage("waits.today");
+    return waited === 1 ? tPage("waits.one") : tPage("waits.days", { count: waited });
+  };
+
+  const subtitle = request.club?.name
+    ? t("subtitle", { class: request.class_name, club: request.club.name })
+    : request.class_name;
+
+  const actions = canDecide ? (
+    mismatch ? (
+      <>
+        {canApprove ? (
+          <Button variant="outline" onClick={() => setDialog({ action: "approve", reason: "" })}>
+            {t("approveAnyway")}
+          </Button>
+        ) : null}
+        {canReject ? (
+          <Button variant="destructive" onClick={() => setDialog({ action: "reject", reason: cotejoReason() })}>
+            {t("rejectWithReason")}
+          </Button>
+        ) : null}
+      </>
+    ) : (
+      <>
+        {canReject ? (
+          <Button variant="outline" onClick={() => setDialog({ action: "reject", reason: "" })}>
+            {t("reject")}
+          </Button>
+        ) : null}
+        {canApprove ? (
+          <Button onClick={() => setDialog({ action: "approve", reason: "" })}>
+            <CheckCircle2 aria-hidden="true" />
+            {t("approve")}
+          </Button>
+        ) : null}
+      </>
+    )
+  ) : selfReview ? (
+    <p role="note" className="max-w-sm text-muted-foreground text-sm">
+      {t("selfReview")}
+    </p>
+  ) : undefined;
+
+  const guideMajorYear = request.guide_major?.investiture_year ?? null;
+  const sentOn = formatDateTime(request.submitted_at);
 
   return (
     <div className="flex flex-col gap-6">
       <DetailHeader
         {...(breadcrumbs ? { breadcrumbs } : {})}
-        title={`${request.applicant_name} · ${request.class_name}`}
-        subtitle={tGm("detailSubtitle", {
-          code: request.asset_code,
-          date: request.completed_at ? formatDateValue(request.completed_at) : "—",
-          revision: request.revision,
-        })}
-        facts={
-          isPending
-            ? undefined
-            : [{ label: tGm("factStatus"), value: tStatus(request.status) }]
-        }
-        actions={
-          isPending && (canApprove || canReject) ? (
-            <>
-              {canReject && (
-                <Button variant="outline" onClick={() => setDialogAction("reject")}>
-                  {tGm("rejectAction")}
-                </Button>
-              )}
-              {canApprove && <Button onClick={() => setDialogAction("approve")}>{tDialog("approve")}</Button>}
-            </>
-          ) : undefined
-        }
+        media={<InstitutionalRequestInsignia assetCode={request.asset_code} label={request.class_name} size={48} />}
+        title={name}
+        subtitle={subtitle}
+        actions={actions}
       />
 
       <div className="grid gap-6 xl:grid-cols-[minmax(0,1.15fr)_minmax(360px,0.85fr)]">
-        {request.batch_id ? (
-          <SignedProofViewer batchId={request.batch_id} fileId={request.file_id} />
-        ) : (
-          <EmptyState
-            icon={FileText}
-            title={tLabels("proofNotAvailable")}
-            description={tLabels("proofNoBatch")}
-            variant="no-results"
-          />
-        )}
+        <InstitutionalRequestProof
+          batchId={request.batch_id}
+          fileId={request.file?.file_id ?? request.file_id}
+          fileName={request.file?.file_name ?? ""}
+          memberName={name}
+          fileType={request.file?.file_type ?? ""}
+          pageCount={request.file?.page_count ?? null}
+          uploadedAt={request.file?.uploaded_at ?? request.submitted_at}
+          page={request.source_page}
+          navigationKey={request.request_id}
+        />
 
-        <div className="flex min-w-0 flex-col gap-6">
-          <dl className="grid grid-cols-[140px_minmax(0,1fr)] gap-x-4 gap-y-3 text-sm">
-            <dt className="text-muted-foreground">{tLabels("applicant")}</dt>
-            <dd>{request.applicant_name}</dd>
-            <dt className="text-muted-foreground">{tLabels("class")}</dt>
-            <dd>
-              {request.class_name} ({request.asset_code})
-            </dd>
-            <dt className="text-muted-foreground">{tLabels("certificateDate")}</dt>
-            <dd className="tabular-nums">{request.completed_at ? formatDateValue(request.completed_at) : "—"}</dd>
-            {request.reviewed_at && (
-              <>
-                <dt className="text-muted-foreground">{tLabels("reviewedAt")}</dt>
-                <dd className="tabular-nums">{formatDateTimeValue(request.reviewed_at)}</dd>
-              </>
-            )}
-            <dt className="text-muted-foreground">{tLabels("enrollmentCreated")}</dt>
-            <dd>{tGm("enrollmentNone")}</dd>
-            {request.decision_reason && (
-              <>
-                <dt className="text-muted-foreground">{tLabels("decisionReason")}</dt>
-                <dd className="whitespace-pre-wrap">{request.decision_reason}</dd>
-              </>
-            )}
-          </dl>
-
-          {/* System block: informative, never red — it is not the applicant's fault. */}
-          {request.approval_blockers?.length > 0 && (
-            <div role="note" className="flex items-start gap-2 rounded-lg bg-muted px-3 py-2.5 text-sm">
-              <Info className="mt-0.5 size-4 shrink-0 text-info" aria-hidden="true" />
-              <div className="min-w-0 space-y-1">
-                <p className="font-medium">{tLabels("approvalBlockers")}</p>
-                <p className="text-muted-foreground">{tLabels("approvalBlockersNote")}</p>
-                <ul className="list-inside list-disc font-mono text-xs">
-                  {request.approval_blockers.map((blocker) => (
-                    <li key={blocker}>{blocker}</li>
-                  ))}
-                </ul>
-              </div>
+        <div className="flex min-w-0 flex-col gap-4">
+          <Group id="gm-state" title={t("state.title")}>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <span className="flex flex-wrap items-center gap-2">
+                <InstitutionalRequestStatusBadge status={request.status} />
+                <span className="text-muted-foreground">
+                  {isPending
+                    ? t("state.sent", { when: whenSent })
+                    : reviewerName
+                      ? t("state.decided", {
+                          status: tStatus(request.status),
+                          name: reviewerName,
+                          date: decidedOn ? formatDate(decidedOn) : "—",
+                        })
+                      : t("state.decidedNoName", {
+                          status: tStatus(request.status),
+                          date: decidedOn ? formatDate(decidedOn) : "—",
+                        })}
+                </span>
+              </span>
+              <Button
+                type="button"
+                variant="link"
+                className="h-auto p-0"
+                onClick={() => setHistoryOpen(true)}
+              >
+                {t("state.history", { count: events.length })}
+              </Button>
             </div>
-          )}
+            {request.status === "REJECTED" && reasonText ? (
+              <Quote label={t("state.reasonReceived")} text={reasonText} />
+            ) : null}
+            {request.status === "APPROVED" && reasonText ? (
+              <Quote label={t("state.comment")} text={reasonText} />
+            ) : null}
+          </Group>
 
-          <section className="space-y-3">
-            <h2 className="font-medium text-sm">{tLabels("events")}</h2>
-            {events.length === 0 ? (
-              <p className="text-muted-foreground text-sm">{tLabels("noEvents")}</p>
-            ) : (
-              <ol className="ml-2 flex flex-col gap-3 border-l pl-5">
-                {events.map((event) => (
-                  <li key={event.event_id} className="relative">
-                    <span aria-hidden className="absolute top-1.5 -left-[25px] size-2 rounded-full bg-border" />
-                    <p className="font-medium text-sm">
-                      {tLabels.has(`eventActions.${event.action}` as "eventActions.REQUEST_SUBMITTED")
-                        ? tLabels(`eventActions.${event.action}` as "eventActions.REQUEST_SUBMITTED")
-                        : event.action}
-                    </p>
-                    <p className="text-muted-foreground text-xs tabular-nums">
-                      {tLabels("eventMeta", {
-                        date: formatDateTimeValue(event.created_at),
-                        revision: event.revision,
-                      })}
-                    </p>
-                    {event.comment && <p className="mt-1 text-muted-foreground text-sm">{event.comment}</p>}
-                  </li>
-                ))}
-              </ol>
-            )}
-          </section>
+          {canDecide ? (
+            <InstitutionalRequestCotejo
+              values={{
+                name,
+                class: request.class_name,
+                date: certificateDateLong,
+                sign: t("cotejo.signValue"),
+              }}
+              marks={marks}
+              onMark={setMark}
+            />
+          ) : null}
+
+          <InstitutionalRequestChecks request={request} />
+
+          {request.predecessor ? (
+            <InstitutionalRequestPreviousAttempt request={request} predecessor={request.predecessor} />
+          ) : null}
+
+          <Group id="gm-request" title={t("request.title")}>
+            <dl className="grid grid-cols-[120px_minmax(0,1fr)] gap-x-4 gap-y-2.5">
+              <dt className="text-muted-foreground">{t("request.class")}</dt>
+              <dd>{request.class_name}</dd>
+              <dt className="text-muted-foreground">{t("request.certificateDate")}</dt>
+              <dd className="tabular-nums">{certificateDateLong}</dd>
+              <dt className="text-muted-foreground">{t("request.birthday")}</dt>
+              <dd className="tabular-nums">
+                {request.applicant?.birthday ? formatDate(request.applicant.birthday) : "—"}
+              </dd>
+              <dt className="text-muted-foreground">{t("request.club")}</dt>
+              <dd>
+                {request.club?.name ?? "—"}
+                {request.local_field?.name ? (
+                  <small className="block text-muted-foreground text-xs">{request.local_field.name}</small>
+                ) : null}
+              </dd>
+              <dt className="text-muted-foreground">{t("request.guideMajor")}</dt>
+              <dd>
+                {guideMajorYear !== null
+                  ? t("request.guideMajorInvested", { year: guideMajorYear })
+                  : t("request.guideMajorNone")}
+              </dd>
+              <dt className="text-muted-foreground">{t("request.source")}</dt>
+              <dd>{request.source === "OCR" ? t("request.sourceOcr") : t("request.sourceManual")}</dd>
+              <dt className="text-muted-foreground">{t("request.sent")}</dt>
+              <dd className="tabular-nums">{t("request.sentValue", { date: sentOn })}</dd>
+            </dl>
+          </Group>
+
+          {isPending ? (
+            <Group id="gm-effect" title={t("effect.title")}>
+              <p>
+                {t("effect.text", {
+                  class: request.class_name,
+                  name: shortName(name),
+                  date: certificateDate,
+                })}
+              </p>
+            </Group>
+          ) : null}
         </div>
       </div>
 
-      {dialogAction && (
+      {next ? (
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-card px-4 py-3 shadow-card">
+          <p className="min-w-0 text-sm">
+            {t(isPending ? "next.after" : "next.follows", {
+              name: shortName(next.name),
+              class: next.class_name,
+              waits: waits(next.submitted_at),
+            })}
+          </p>
+          <Button asChild variant={isPending ? "outline" : "default"}>
+            <Link href={`${backHref}/${next.request_id}`} prefetch={false}>
+              {t("next.open")}
+              <ArrowRight aria-hidden="true" />
+            </Link>
+          </Button>
+        </div>
+      ) : (
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-card px-4 py-3 shadow-card">
+          <p className="text-sm">{isPending ? t("next.only") : <b className="font-medium">{t("next.none")}</b>}</p>
+          <Button asChild variant="outline">
+            <Link href={backHref} prefetch={false}>
+              {t("next.back")}
+            </Link>
+          </Button>
+        </div>
+      )}
+
+      <InstitutionalRequestHistorySheet request={request} open={historyOpen} onOpenChange={setHistoryOpen} />
+
+      {dialog ? (
         <InstitutionalCertificateRequestActionDialog
           open
-          action={dialogAction}
-          requestId={request.request_id}
-          currentRevision={request.revision}
-          title={dialogAction === "approve" ? tDialog("approve") : tDialog("reject")}
-          description={
-            dialogAction === "approve"
-              ? tDialog("approveDescription", {
-                  applicant: request.applicant_name,
-                  class: request.class_name,
-                  code: request.asset_code,
-                })
-              : tDialog("rejectDescription", { applicant: request.applicant_name })
-          }
-          onOpenChange={(open) => !open && setDialogAction(null)}
+          action={dialog.action}
+          request={request}
+          initialReason={dialog.reason}
+          onOpenChange={(open) => {
+            if (!open) setDialog(null);
+          }}
           onSuccess={handleSuccess}
+          onReload={handleReload}
+          onRejectInstead={(reason) => setDialog({ action: "reject", reason })}
         />
-      )}
+      ) : null}
     </div>
   );
 }

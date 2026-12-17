@@ -4117,45 +4117,6 @@ export interface IntlMessages {
         };
       };
     };
-    certificates: {
-      gm: {
-        description: string;
-        finding: string;
-        tabsLabel: string;
-        tabs: {
-          pending: string;
-          approved: string;
-          rejected: string;
-          all: string;
-        };
-        searchLabel: string;
-        partialLoad: string;
-        clearSearch: string;
-        empty: {
-          pending: {
-            title: string;
-            description: string;
-          };
-          approved: {
-            title: string;
-            description: string;
-          };
-          rejected: {
-            title: string;
-            description: string;
-          };
-          all: {
-            title: string;
-            description: string;
-          };
-        };
-        approvalNote: string;
-        detailSubtitle: string;
-        factStatus: string;
-        rejectAction: string;
-        enrollmentNone: string;
-      };
-    };
     kit: {
       age: {
         today: string;
@@ -15407,92 +15368,251 @@ export interface IntlMessages {
     page: {
       title: string;
       description: string;
-      loadError: string;
-      emptyTitle: string;
-      emptyDescription: string;
-      kpiTotal: string;
-      kpiPendingHint: string;
-      kpiApprovedHint: string;
-      kpiRejectedHint: string;
-      cardDescription: string;
+      loadError: {
+        title: string;
+        description: string;
+      };
       searchPlaceholder: string;
-      filters: {
-        all: string;
+      tabsLabel: string;
+      tabs: {
         pending: string;
         approved: string;
         rejected: string;
+        all: string;
       };
-      colStatus: string;
-      colBlockers: string;
-      blockersCount: string;
-      review: string;
-      noResultsTitle: string;
-      noResultsDescription: string;
-    };
-    detailPage: {
-      title: string;
-      description: string;
-      breadcrumbList: string;
-      loadError: string;
-      emptyTitle: string;
-      emptyDescription: string;
-    };
-    actionDialog: {
-      reasonRequired: string;
-      reasonMax: string;
-      commentMax: string;
-      revisionConflict: string;
-      decisionImmutable: string;
-      birthdayRequired: string;
-      dateRequired: string;
-      classMinimumAgeRequired: string;
-      reasonLabel: string;
-      reasonPlaceholder: string;
-      commentLabel: string;
-      commentPlaceholder: string;
-      cancel: string;
-      approve: string;
-      reject: string;
-      approved: string;
-      rejected: string;
-      genericError: string;
-      approveDescription: string;
-      rejectDescription: string;
+      findingCount: string;
+      findingOldest: string;
+      findingTail: string;
+      findingNone: string;
+      waits: {
+        today: string;
+        one: string;
+        days: string;
+      };
+      searchLabel: string;
+      classLabel: string;
+      classAll: string;
+      fieldLabel: string;
+      fieldAll: string;
+      total: string;
+      tableLabel: string;
+      columns: {
+        badge: string;
+        person: string;
+        class: string;
+        certificateDate: string;
+        age: string;
+        attempt: string;
+        state: string;
+        sent: string;
+        decided: string;
+      };
+      ageWithMin: string;
+      attemptFirst: string;
+      attemptN: string;
+      mobileAge: string;
+      rowAria: string;
+      empty: {
+        all: {
+          title: string;
+          description: string;
+        };
+        pending: {
+          title: string;
+          description: string;
+        };
+        other: {
+          title: string;
+          description: string;
+        };
+      };
+      noResults: {
+        title: string;
+        description: string;
+        clear: string;
+      };
+      note: string;
     };
     status: {
       PENDING_REVIEW: string;
       APPROVED: string;
       REJECTED: string;
     };
-    labels: {
-      applicant: string;
-      class: string;
-      assetCode: string;
-      certificateDate: string;
-      reviewedAt: string;
-      ecclesiasticalYear: string;
-      decisionReason: string;
-      enrollmentCreated: string;
-      enrollmentCreatedNo: string;
-      approvalBlockers: string;
-      approvalBlockersNote: string;
-      events: string;
-      noEvents: string;
-      eventActions: {
-        REQUEST_SUBMITTED: string;
-        REQUEST_APPROVED: string;
-        REQUEST_REJECTED: string;
+    detail: {
+      title: string;
+      breadcrumbList: string;
+      subtitle: string;
+      reject: string;
+      approve: string;
+      rejectWithReason: string;
+      approveAnyway: string;
+      selfReview: string;
+      proof: {
+        unavailable: string;
+        noBatch: string;
       };
-      totalHint: string;
-      proof: string;
-      proofLoading: string;
-      proofError: string;
-      proofNotAvailable: string;
-      openProof: string;
-      requestMeta: string;
-      eventMeta: string;
-      previewUnavailable: string;
-      proofNoBatch: string;
+      state: {
+        title: string;
+        sent: string;
+        decided: string;
+        decidedNoName: string;
+        reasonReceived: string;
+        comment: string;
+        history: string;
+      };
+      when: {
+        today: string;
+        yesterday: string;
+        daysAgo: string;
+      };
+      cotejo: {
+        title: string;
+        progress: string;
+        mismatchTitle: string;
+        mismatchBody: string;
+        match: string;
+        no: string;
+        fields: {
+          name: string;
+          class: string;
+          date: string;
+          sign: string;
+        };
+        signValue: string;
+      };
+      checks: {
+        title: string;
+        birthdayOk: string;
+        birthdayOkSub: string;
+        birthdayMissing: string;
+        birthdayMissingSub: string;
+        ageOk: string;
+        ageSub: string;
+        ageUnknown: string;
+        ageUnknownSub: string;
+        ageNoMin: string;
+        ageNoMinSub: string;
+        yearOk: string;
+        yearOkSub: string;
+        yearMissing: string;
+        yearMissingSub: string;
+        gmOk: string;
+        gmOkSub: string;
+        gmNone: string;
+        gmNoneSub: string;
+      };
+      previous: {
+        title: string;
+        meta: string;
+        metaNoName: string;
+        noReason: string;
+        seeFile: string;
+        sheetContext: string;
+        sheetSub: string;
+      };
+      request: {
+        title: string;
+        class: string;
+        certificateDate: string;
+        birthday: string;
+        club: string;
+        guideMajor: string;
+        guideMajorInvested: string;
+        guideMajorNone: string;
+        source: string;
+        sourceOcr: string;
+        sourceManual: string;
+        sent: string;
+        sentValue: string;
+      };
+      effect: {
+        title: string;
+        text: string;
+      };
+      next: {
+        after: string;
+        follows: string;
+        open: string;
+        only: string;
+        none: string;
+        back: string;
+      };
+      history: {
+        context: string;
+        sub: string;
+        empty: string;
+        by: string;
+        actions: {
+          REQUEST_SUBMITTED: string;
+          REQUEST_APPROVED: string;
+          REQUEST_REJECTED: string;
+        };
+      };
+    };
+    dialog: {
+      cancel: string;
+      summary: string;
+      effect: string;
+      approve: {
+        title: string;
+        cta: string;
+        commentLabel: string;
+        optional: string;
+        hint: string;
+        counter: string;
+        tooLong: string;
+      };
+      reject: {
+        title: string;
+        cta: string;
+        reasonLabel: string;
+        quickLabel: string;
+        hint: string;
+        tooShort: string;
+        tooLong: string;
+      };
+      quick: {
+        illegible: string;
+        otherClass: string;
+        differentDate: string;
+        otherName: string;
+      };
+      approved: string;
+      rejected: string;
+      generic: string;
+    };
+    reasons: {
+      illegible: string;
+      otherClass: string;
+      differentDate: string;
+      otherName: string;
+      signature: string;
+      dateRequired: string;
+      ageBelowMinimum: string;
+    };
+    errors: {
+      actions: {
+        reload: string;
+        reject: string;
+        profile: string;
+      };
+      BIRTHDAY_REQUIRED: string;
+      DATE_REQUIRED: string;
+      CLASS_MINIMUM_AGE_REQUIRED: string;
+      AGE_BELOW_MINIMUM: string;
+      YEAR_NOT_FOUND: string;
+      YEAR_AMBIGUOUS: string;
+      AUTHORIZATION_PENDING: string;
+      REVISION_CONFLICT: string;
+      DECISION_IMMUTABLE: string;
+      INSTITUTIONAL_SELF_REVIEW: string;
+      INSTITUTIONAL_FORBIDDEN: string;
+      FILE_NOT_CONFIRMED: string;
+      STATUS_INVALID: string;
+      REQUEST_NOT_FOUND: string;
+      REJECTION_REASON_REQUIRED: string;
+      CATALOG_NOT_FOUND: string;
+      AGE_BELOW_MINIMUM_DETAIL: string;
     };
   };
   investiture_requests: {

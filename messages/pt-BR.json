@@ -4087,45 +4087,6 @@
         }
       }
     },
-    "certificates": {
-      "gm": {
-        "description": "Valida certificados de Guia Maior Avançado e Instrutor. Aprovar não inscreve na classe.",
-        "finding": "{count, plural, =0 {Sem solicitações para validar.} one {# solicitação para validar.} other {# solicitações para validar.}} Aprovar não inscreve na classe.",
-        "tabsLabel": "Estado da solicitação",
-        "tabs": {
-          "pending": "Pendentes",
-          "approved": "Aprovadas",
-          "rejected": "Rejeitadas",
-          "all": "Todas"
-        },
-        "searchLabel": "Buscar solicitante ou classe",
-        "partialLoad": "Mostrando {loaded} de {total} solicitações; a busca e as abas cobrem apenas essas.",
-        "clearSearch": "Limpar busca",
-        "empty": {
-          "pending": {
-            "title": "Sem solicitações pendentes",
-            "description": "Nenhuma validação institucional aguarda revisão."
-          },
-          "approved": {
-            "title": "Sem solicitações aprovadas",
-            "description": "As validações que você aprovar aparecerão aqui."
-          },
-          "rejected": {
-            "title": "Sem solicitações rejeitadas",
-            "description": "As solicitações que você rejeitar aparecerão aqui."
-          },
-          "all": {
-            "title": "Sem solicitações",
-            "description": "Não há solicitações de validação institucional."
-          }
-        },
-        "approvalNote": "Aprovar aqui é validação institucional, não inscrição na classe.",
-        "detailSubtitle": "{code} · certificado de {date} · revisão {revision}",
-        "factStatus": "Estado",
-        "rejectAction": "Rejeitar…",
-        "enrollmentNone": "Não é criada: é validação institucional"
-      }
-    },
     "kit": {
       "age": {
         "today": "Hoje",
@@ -15375,94 +15336,253 @@
   },
   "institutional_certificate_requests": {
     "page": {
-      "title": "Caixa institucional GM",
-      "description": "Solicitações de validação institucional para Guia Maior Avançado (GM-02) e Instrutor (GM-03).",
-      "loadError": "Não foi possível carregar as solicitações institucionais.",
-      "emptyTitle": "Nenhuma solicitação pendente",
-      "emptyDescription": "Não há solicitações de validação institucional aguardando revisão.",
-      "kpiTotal": "Total",
-      "kpiPendingHint": "Aguardando revisão",
-      "kpiApprovedHint": "Validação institucional",
-      "kpiRejectedHint": "Solicitações rejeitadas",
-      "cardDescription": "Validações institucionais de GM-02 e GM-03. A aprovação aqui é validação institucional, não inscrição em classe.",
-      "searchPlaceholder": "Buscar solicitante, classe...",
-      "filters": {
-        "all": "Todas",
-        "pending": "Pendentes",
-        "approved": "Aprovadas",
-        "rejected": "Rejeitadas"
+      "title": "Validação GM",
+      "description": "Valide certificados de Guia Maior Avançado e Instrutor. Validar não inscreve na classe.",
+      "loadError": {
+        "title": "Não foi possível carregar as solicitações",
+        "description": "O servidor não respondeu. O que você já decidiu está salvo."
       },
-      "colStatus": "Status",
-      "colBlockers": "Bloqueios",
-      "blockersCount": "{count, plural, one {# bloqueio} other {# bloqueios}}",
-      "review": "Revisar",
-      "noResultsTitle": "Sem resultados",
-      "noResultsDescription": "Nenhuma solicitação corresponde ao filtro."
-    },
-    "detailPage": {
-      "title": "Solicitação institucional",
-      "description": "Solicitação {requestId}: dados do solicitante, classe e comprovante.",
-      "breadcrumbList": "Caixa institucional GM",
-      "loadError": "Não foi possível carregar os detalhes da solicitação.",
-      "emptyTitle": "Solicitação indisponível",
-      "emptyDescription": "Não encontramos dados para esta solicitação."
-    },
-    "actionDialog": {
-      "reasonRequired": "O motivo da rejeição é obrigatório",
-      "reasonMax": "Máximo de {max} caracteres",
-      "commentMax": "Máximo de 1000 caracteres",
-      "revisionConflict": "A solicitação foi modificada por outro revisor. Recarregue a página e tente novamente.",
-      "decisionImmutable": "Esta solicitação já tem uma decisão final e não pode ser modificada.",
-      "birthdayRequired": "Falta a data de nascimento completa do membro. Adicione-a ao perfil dele antes de aprovar.",
-      "dateRequired": "A solicitação não tem data do certificado. Rejeite-a com esse motivo para que seja enviada novamente.",
-      "classMinimumAgeRequired": "A classe não tem idade mínima definida. Defina-a no catálogo de classes antes de aprovar.",
-      "reasonLabel": "Motivo da rejeição *",
-      "reasonPlaceholder": "Explique por que a validação institucional não foi aprovada...",
-      "commentLabel": "Comentário opcional",
-      "commentPlaceholder": "Adicione uma nota interna ou de auditoria...",
-      "cancel": "Cancelar",
-      "approve": "Aprovar validação",
-      "reject": "Rejeitar",
-      "approved": "Validação institucional aprovada",
-      "rejected": "Solicitação rejeitada",
-      "genericError": "Não foi possível concluir a ação",
-      "approveDescription": "Confirmar a validação institucional de {applicant} — {class} ({code}). A aprovação NÃO cria uma inscrição em classe.",
-      "rejectDescription": "Rejeitar a solicitação de validação de {applicant}."
+      "searchPlaceholder": "Buscar pessoa, clube ou Campo",
+      "tabsLabel": "Estado das solicitações",
+      "tabs": {
+        "pending": "A validar",
+        "approved": "Validadas",
+        "rejected": "Rejeitadas",
+        "all": "Todas"
+      },
+      "findingCount": "{count, plural, one {# certificado a validar.} other {# certificados a validar.}}",
+      "findingOldest": "O mais antigo, de {name}, <w>{waits}</w>.",
+      "findingTail": "Validar não inscreve na classe.",
+      "findingNone": "Nada a validar. Validar não inscreve na classe.",
+      "waits": {
+        "today": "chegou hoje",
+        "one": "espera há 1 dia",
+        "days": "espera há {count} dias"
+      },
+      "searchLabel": "Buscar",
+      "classLabel": "Classe",
+      "classAll": "As duas classes",
+      "fieldLabel": "Campo",
+      "fieldAll": "Todos os Campos",
+      "total": "{count, plural, one {# solicitação} other {# solicitações}}",
+      "tableLabel": "Solicitações",
+      "columns": {
+        "badge": "Insígnia",
+        "person": "Pessoa",
+        "class": "Classe",
+        "certificateDate": "Certificado de",
+        "age": "Idade nesse ano",
+        "attempt": "Tentativa",
+        "state": "Estado",
+        "sent": "Enviada",
+        "decided": "Decidida"
+      },
+      "ageWithMin": "{age} · mín. {min}",
+      "attemptFirst": "Primeira",
+      "attemptN": "{count}ª tentativa",
+      "mobileAge": "{age, plural, one {# ano} other {# anos}} em {year}",
+      "rowAria": "{name}, {class}",
+      "empty": {
+        "all": {
+          "title": "Nenhuma solicitação chegou ainda",
+          "description": "Elas chegam quando alguém envia seu certificado de Guia Maior Avançado ou Instrutor no envio por certificado do aplicativo."
+        },
+        "pending": {
+          "title": "Nada a validar",
+          "description": "Todas as solicitações têm decisão. As novas aparecem aqui, a mais antiga primeiro."
+        },
+        "other": {
+          "title": "Nenhuma solicitação nesta aba",
+          "description": "Elas aparecem aqui quando você decide uma solicitação a validar."
+        }
+      },
+      "noResults": {
+        "title": "Nada corresponde à busca",
+        "description": "Tente outro nome ou remova os filtros de classe e Campo.",
+        "clear": "Remover filtros"
+      },
+      "note": "Guia Maior Avançado e Instrutor não são mais cursados no SACDIA. Validar registra o certificado; não inscreve na classe nem cria uma investidura."
     },
     "status": {
-      "PENDING_REVIEW": "Pendente",
-      "APPROVED": "Validação aprovada",
-      "REJECTED": "Rejeitada"
+      "PENDING_REVIEW": "A validar",
+      "APPROVED": "Validado",
+      "REJECTED": "Rejeitado"
     },
-    "labels": {
-      "applicant": "Solicitante",
-      "class": "Classe",
-      "assetCode": "Código",
-      "certificateDate": "Data do certificado",
-      "reviewedAt": "Data da revisão",
-      "ecclesiasticalYear": "Ano eclesiástico",
-      "decisionReason": "Motivo da decisão",
-      "enrollmentCreated": "Inscrição criada",
-      "enrollmentCreatedNo": "Não — esta aprovação é uma validação institucional, não uma inscrição em classe.",
-      "approvalBlockers": "Bloqueios do sistema",
-      "approvalBlockersNote": "Estes bloqueios são problemas do sistema, não do solicitante. Não rejeite a solicitação por este motivo.",
-      "events": "Histórico de eventos",
-      "noEvents": "Nenhum evento registrado",
-      "eventActions": {
-        "REQUEST_SUBMITTED": "Solicitação enviada",
-        "REQUEST_APPROVED": "Validação aprovada",
-        "REQUEST_REJECTED": "Solicitação rejeitada"
+    "detail": {
+      "title": "Solicitação de validação",
+      "breadcrumbList": "Validação GM",
+      "subtitle": "{class} · {club}",
+      "reject": "Rejeitar…",
+      "approve": "Validar certificado",
+      "rejectWithReason": "Rejeitar com este motivo…",
+      "approveAnyway": "Validar mesmo assim",
+      "selfReview": "Você não pode decidir a sua própria solicitação. Outra pessoa com acesso à validação GM deve validá-la ou rejeitá-la.",
+      "proof": {
+        "unavailable": "Comprovante indisponível",
+        "noBatch": "O comprovante não pode ser mostrado porque a solicitação não inclui o lote de origem."
       },
-      "totalHint": "Todas as solicitações",
-      "proof": "Comprovante",
-      "proofLoading": "Carregando comprovante...",
-      "proofError": "Não foi possível carregar o comprovante. O arquivo pode ainda não estar confirmado.",
-      "proofNotAvailable": "Comprovante indisponível",
-      "openProof": "Abrir",
-      "requestMeta": "ID {id} · Rev. {revision}",
-      "eventMeta": "{date} · Rev. {revision}",
-      "previewUnavailable": "Pré-visualização indisponível para este tipo de arquivo.",
-      "proofNoBatch": "O comprovante não pode ser exibido porque a solicitação não inclui o lote de origem."
+      "state": {
+        "title": "Estado",
+        "sent": "Enviada {when}",
+        "decided": "{status} por {name} em {date}",
+        "decidedNoName": "{status} em {date}",
+        "reasonReceived": "Motivo que recebeu",
+        "comment": "Comentário",
+        "history": "Histórico ({count})"
+      },
+      "when": {
+        "today": "hoje",
+        "yesterday": "ontem",
+        "daysAgo": "há {count} dias"
+      },
+      "cotejo": {
+        "title": "Confira com o documento",
+        "progress": "{done} de {total}",
+        "mismatchTitle": "Não confere.",
+        "mismatchBody": "O motivo já está escrito; você pode ajustá-lo antes de enviar.",
+        "match": "Confere",
+        "no": "Não",
+        "fields": {
+          "name": "Nome",
+          "class": "Classe",
+          "date": "Data",
+          "sign": "Assinaturas e selo"
+        },
+        "signValue": "Do departamento de Jovens do Campo"
+      },
+      "checks": {
+        "title": "O que o SACDIA já verificou",
+        "birthdayOk": "Nasceu em {date}",
+        "birthdayOkSub": "Data de nascimento completa no perfil",
+        "birthdayMissing": "Sem data de nascimento completa",
+        "birthdayMissingSub": "Adicione-a ao perfil antes de validar",
+        "ageOk": "{age} anos no início de {year}",
+        "ageSub": "A classe pede {min} no mínimo",
+        "ageUnknown": "Não foi possível calcular a idade",
+        "ageUnknownSub": "Falta a data de nascimento ou o ano do certificado",
+        "ageNoMin": "{age} anos no início de {year}",
+        "ageNoMinSub": "A classe não tem idade mínima definida no catálogo",
+        "yearOk": "Ano eclesiástico {name} registrado",
+        "yearOkSub": "A data do certificado cai em um ano do catálogo",
+        "yearMissing": "A data cai fora dos anos do catálogo",
+        "yearMissingSub": "Revise os anos eclesiásticos do catálogo",
+        "gmOk": "Investido como Guia Maior em {year}",
+        "gmOkSub": "Registro no SACDIA",
+        "gmNone": "Sem registro de Guia Maior no SACDIA",
+        "gmNoneSub": "Não impede validar: pode ser anterior ao SACDIA"
+      },
+      "previous": {
+        "title": "Tentativa anterior",
+        "meta": "{count}ª tentativa · rejeitada em {date} por {name}",
+        "metaNoName": "{count}ª tentativa · rejeitada em {date}",
+        "noReason": "Sem motivo registrado.",
+        "seeFile": "Ver o comprovante dessa tentativa",
+        "sheetContext": "Tentativa anterior",
+        "sheetSub": "{class} · rejeitada em {date}"
+      },
+      "request": {
+        "title": "Solicitação",
+        "class": "Classe",
+        "certificateDate": "Certificado de",
+        "birthday": "Nascimento",
+        "club": "Clube",
+        "guideMajor": "Guia Maior",
+        "guideMajorInvested": "Investido em {year}",
+        "guideMajorNone": "Sem registro no SACDIA",
+        "source": "Origem",
+        "sourceOcr": "Lido do documento",
+        "sourceManual": "Digitado à mão",
+        "sent": "Enviada",
+        "sentValue": "em {date}"
+      },
+      "effect": {
+        "title": "Ao validar",
+        "text": "Fica registrado o certificado de {class} de {name}, de {date}. Não cria inscrição na classe nem investidura."
+      },
+      "next": {
+        "after": "Depois: {name} · {class} · {waits}",
+        "follows": "Segue: {name} · {class} · {waits}",
+        "open": "Abrir a próxima",
+        "only": "É a única a validar.",
+        "none": "Não resta nada a validar.",
+        "back": "Voltar à fila"
+      },
+      "history": {
+        "context": "Histórico",
+        "sub": "{class} · {count, plural, one {# movimento} other {# movimentos}}",
+        "empty": "Nenhum movimento registrado.",
+        "by": "{action} · {name}",
+        "actions": {
+          "REQUEST_SUBMITTED": "Enviou a solicitação",
+          "REQUEST_APPROVED": "Validou o certificado",
+          "REQUEST_REJECTED": "Rejeitou a solicitação"
+        }
+      }
+    },
+    "dialog": {
+      "cancel": "Cancelar",
+      "summary": "{class} · certificado de {date}",
+      "effect": "Fica registrado o certificado de {class} de {name}, de {date}. Não cria inscrição na classe nem investidura.",
+      "approve": {
+        "title": "Validar certificado",
+        "cta": "Validar certificado",
+        "commentLabel": "Comentário",
+        "optional": "(opcional)",
+        "hint": "Quem abrir o histórico o vê.",
+        "counter": "{count} / {max}",
+        "tooLong": "O comentário não pode passar de {max} caracteres."
+      },
+      "reject": {
+        "title": "Rejeitar solicitação",
+        "cta": "Rejeitar",
+        "reasonLabel": "Motivo da rejeição",
+        "quickLabel": "Motivos rápidos",
+        "hint": "{name} o recebe e pode enviar outra solicitação. Entre {min} e {max} caracteres.",
+        "tooShort": "Escreva o motivo: entre {min} e {max} caracteres. {name} vai lê-lo.",
+        "tooLong": "O motivo não pode passar de {max} caracteres. Encurte-o para enviar."
+      },
+      "quick": {
+        "illegible": "Ilegível ou cortado",
+        "otherClass": "Outra classe",
+        "differentDate": "Data diferente",
+        "otherName": "Outro nome"
+      },
+      "approved": "Certificado de {name} validado.",
+      "rejected": "Solicitação de {name} rejeitada.",
+      "generic": "Não foi possível concluir a ação. Tente novamente."
+    },
+    "reasons": {
+      "illegible": "O documento está cortado ou não dá para ler. Envie uma foto completa em que apareçam o nome, a data, as assinaturas e o selo do Campo.",
+      "otherClass": "O documento não é o certificado de {class}.",
+      "differentDate": "A data registrada ({date}) não confere com a do certificado. Corrija-a e envie de novo.",
+      "otherName": "O nome do certificado não confere com {name}.",
+      "signature": "Não aparecem as assinaturas ou o selo do Campo. Envie uma foto completa do certificado.",
+      "dateRequired": "A solicitação não traz a data do certificado. Escreva-a e envie de novo.",
+      "ageBelowMinimum": "A idade que a pessoa tinha no início desse ano não alcança o mínimo da classe."
+    },
+    "errors": {
+      "actions": {
+        "reload": "Recarregar a solicitação",
+        "reject": "Rejeitar com este motivo…",
+        "profile": "Abrir o perfil"
+      },
+      "BIRTHDAY_REQUIRED": "Falta a data de nascimento completa de {name}. Adicione-a ao perfil e valide de novo.",
+      "DATE_REQUIRED": "A solicitação não traz a data do certificado, então não pode ser validada. Rejeite-a para que {name} a envie de novo com a data.",
+      "CLASS_MINIMUM_AGE_REQUIRED": "A classe não tem idade mínima no catálogo. Defina-a no catálogo de classes e valide de novo; não é um problema de {name}.",
+      "AGE_BELOW_MINIMUM": "{name} não tinha a idade mínima da classe no início do ano deste certificado. Se o documento está correto, não pode ser validado: rejeite a solicitação com esse motivo.",
+      "YEAR_NOT_FOUND": "A data do certificado não cai em nenhum ano eclesiástico do catálogo. Revise os anos do catálogo e valide de novo; se a data estiver errada, rejeite a solicitação.",
+      "YEAR_AMBIGUOUS": "A data do certificado cai em mais de um ano eclesiástico. Corrija os anos do catálogo para que não se sobreponham e valide de novo.",
+      "AUTHORIZATION_PENDING": "{name} tem uma solicitação de investidura pendente nesse ano. Primeiro se resolve essa autorização; depois valide de novo.",
+      "REVISION_CONFLICT": "Outra pessoa alterou esta solicitação enquanto você a olhava. Recarregue para ver como ficou e decida com essa informação.",
+      "DECISION_IMMUTABLE": "Esta solicitação já tem uma decisão final e não pode ser alterada. Recarregue para ver quem a decidiu.",
+      "INSTITUTIONAL_SELF_REVIEW": "Você não pode decidir a sua própria solicitação. Peça a outra pessoa com acesso à validação GM que a valide ou rejeite.",
+      "INSTITUTIONAL_FORBIDDEN": "Sua conta não tem acesso para decidir na validação GM. Peça a quem administra os acessos que verifique.",
+      "FILE_NOT_CONFIRMED": "O arquivo desta solicitação não terminou de ser enviado, então não há comprovante a validar. Espere {name} concluir ou rejeite a solicitação.",
+      "STATUS_INVALID": "A solicitação já não está a validar. Recarregue para ver o estado atual.",
+      "REQUEST_NOT_FOUND": "A solicitação já não existe. Recarregue a fila para ver as seguintes.",
+      "REJECTION_REASON_REQUIRED": "A rejeição precisa de um motivo. Escreva-o e envie de novo.",
+      "CATALOG_NOT_FOUND": "A classe do certificado não foi encontrada no catálogo. Revise o catálogo de classes e valide de novo.",
+      "AGE_BELOW_MINIMUM_DETAIL": "{name} tinha {age} anos no início do ano deste certificado e a classe pede {min} no mínimo. Se o documento está correto, não pode ser validado: rejeite a solicitação com esse motivo."
     }
   },
   "investiture_requests": {

@@ -4087,45 +4087,6 @@
         }
       }
     },
-    "certificates": {
-      "gm": {
-        "description": "Validates Advanced Master Guide and Instructor certificates. Approving does not enroll the person in the class.",
-        "finding": "{count, plural, =0 {No requests to validate.} one {# request to validate.} other {# requests to validate.}} Approving does not enroll the person in the class.",
-        "tabsLabel": "Request state",
-        "tabs": {
-          "pending": "Pending",
-          "approved": "Approved",
-          "rejected": "Rejected",
-          "all": "All"
-        },
-        "searchLabel": "Search applicant or class",
-        "partialLoad": "Showing {loaded} of {total} requests; search and tabs only cover those.",
-        "clearSearch": "Clear search",
-        "empty": {
-          "pending": {
-            "title": "No pending requests",
-            "description": "No institutional validations are waiting for review."
-          },
-          "approved": {
-            "title": "No approved requests",
-            "description": "Validations you approve will appear here."
-          },
-          "rejected": {
-            "title": "No rejected requests",
-            "description": "Requests you reject will appear here."
-          },
-          "all": {
-            "title": "No requests",
-            "description": "There are no institutional validation requests."
-          }
-        },
-        "approvalNote": "Approving here is institutional validation, not class enrollment.",
-        "detailSubtitle": "{code} · certificate dated {date} · revision {revision}",
-        "factStatus": "Status",
-        "rejectAction": "Reject…",
-        "enrollmentNone": "Not created: this is institutional validation"
-      }
-    },
     "kit": {
       "age": {
         "today": "Today",
@@ -15375,94 +15336,253 @@
   },
   "institutional_certificate_requests": {
     "page": {
-      "title": "GM institutional inbox",
-      "description": "Institutional validation requests for Advanced Master Guide (GM-02) and Instructor (GM-03).",
-      "loadError": "Could not load the institutional requests.",
-      "emptyTitle": "No pending requests",
-      "emptyDescription": "There are no institutional validation requests waiting for review.",
-      "kpiTotal": "Total",
-      "kpiPendingHint": "Awaiting review",
-      "kpiApprovedHint": "Institutional validation",
-      "kpiRejectedHint": "Rejected requests",
-      "cardDescription": "Institutional validations for GM-02 and GM-03. Approval here is institutional validation, not class enrollment.",
-      "searchPlaceholder": "Search applicant, class...",
-      "filters": {
-        "all": "All",
-        "pending": "Pending",
-        "approved": "Approved",
-        "rejected": "Rejected"
+      "title": "GM validation",
+      "description": "Validate Advanced and Instructor Master Guide certificates. Validating does not enroll the person in the class.",
+      "loadError": {
+        "title": "The requests could not be loaded",
+        "description": "The server did not respond. What you already decided is saved."
       },
-      "colStatus": "Status",
-      "colBlockers": "Blockers",
-      "blockersCount": "{count, plural, one {# blocker} other {# blockers}}",
-      "review": "Review",
-      "noResultsTitle": "No results",
-      "noResultsDescription": "No requests match the filter."
-    },
-    "detailPage": {
-      "title": "Institutional request",
-      "description": "Request {requestId}: applicant details, class and proof.",
-      "breadcrumbList": "GM institutional inbox",
-      "loadError": "Could not load the request details.",
-      "emptyTitle": "Request not available",
-      "emptyDescription": "We found no data for this request."
-    },
-    "actionDialog": {
-      "reasonRequired": "A rejection reason is required",
-      "reasonMax": "Maximum {max} characters",
-      "commentMax": "Maximum 1000 characters",
-      "revisionConflict": "The request was modified by another reviewer. Reload the page and try again.",
-      "decisionImmutable": "This request already has a final decision and cannot be modified.",
-      "birthdayRequired": "The member's full date of birth is missing. Add it to their profile before approving.",
-      "dateRequired": "The request has no certificate date. Reject it with that reason so it can be sent again.",
-      "classMinimumAgeRequired": "The class has no minimum age set. Set it in the class catalog before approving.",
-      "reasonLabel": "Rejection reason *",
-      "reasonPlaceholder": "Explain why the institutional validation is not approved...",
-      "commentLabel": "Optional comment",
-      "commentPlaceholder": "Add an internal or audit note...",
-      "cancel": "Cancel",
-      "approve": "Approve validation",
-      "reject": "Reject",
-      "approved": "Institutional validation approved",
-      "rejected": "Request rejected",
-      "genericError": "Could not complete the action",
-      "approveDescription": "Confirm institutional validation for {applicant} — {class} ({code}). Approval does NOT create a class enrollment.",
-      "rejectDescription": "Reject the validation request from {applicant}."
+      "searchPlaceholder": "Search person, club or Field",
+      "tabsLabel": "Request status",
+      "tabs": {
+        "pending": "To validate",
+        "approved": "Validated",
+        "rejected": "Rejected",
+        "all": "All"
+      },
+      "findingCount": "{count, plural, one {# certificate to validate.} other {# certificates to validate.}}",
+      "findingOldest": "The oldest, from {name}, <w>{waits}</w>.",
+      "findingTail": "Validating does not enroll the person in the class.",
+      "findingNone": "Nothing to validate. Validating does not enroll the person in the class.",
+      "waits": {
+        "today": "arrived today",
+        "one": "has waited 1 day",
+        "days": "has waited {count} days"
+      },
+      "searchLabel": "Search",
+      "classLabel": "Class",
+      "classAll": "Both classes",
+      "fieldLabel": "Field",
+      "fieldAll": "All Fields",
+      "total": "{count, plural, one {# request} other {# requests}}",
+      "tableLabel": "Requests",
+      "columns": {
+        "badge": "Insignia",
+        "person": "Person",
+        "class": "Class",
+        "certificateDate": "Certificate dated",
+        "age": "Age that year",
+        "attempt": "Attempt",
+        "state": "Status",
+        "sent": "Sent",
+        "decided": "Decided"
+      },
+      "ageWithMin": "{age} · min. {min}",
+      "attemptFirst": "First",
+      "attemptN": "Attempt {count}",
+      "mobileAge": "{age, plural, one {# year old} other {# years old}} in {year}",
+      "rowAria": "{name}, {class}",
+      "empty": {
+        "all": {
+          "title": "No requests have arrived yet",
+          "description": "They arrive when someone uploads their Advanced or Instructor Master Guide certificate in the per-certificate upload of the app."
+        },
+        "pending": {
+          "title": "Nothing to validate",
+          "description": "Every request has a decision. New ones show up here, the oldest first."
+        },
+        "other": {
+          "title": "No requests in this tab",
+          "description": "They show up here once you decide a request waiting for validation."
+        }
+      },
+      "noResults": {
+        "title": "Nothing matches the search",
+        "description": "Try another name or remove the class and Field filters.",
+        "clear": "Clear filters"
+      },
+      "note": "Advanced and Instructor Master Guide are no longer taught in SACDIA. Validating records the certificate; it does not enroll the person in the class or create an investiture."
     },
     "status": {
-      "PENDING_REVIEW": "Pending",
-      "APPROVED": "Validation approved",
+      "PENDING_REVIEW": "To validate",
+      "APPROVED": "Validated",
       "REJECTED": "Rejected"
     },
-    "labels": {
-      "applicant": "Applicant",
-      "class": "Class",
-      "assetCode": "Code",
-      "certificateDate": "Certificate date",
-      "reviewedAt": "Review date",
-      "ecclesiasticalYear": "Ecclesiastical year",
-      "decisionReason": "Decision reason",
-      "enrollmentCreated": "Enrollment created",
-      "enrollmentCreatedNo": "No — this approval is an institutional validation, not a class enrollment.",
-      "approvalBlockers": "System blockers",
-      "approvalBlockersNote": "These blockers are system problems, not the applicant's. Do not reject the request for this reason.",
-      "events": "Event history",
-      "noEvents": "No events recorded",
-      "eventActions": {
-        "REQUEST_SUBMITTED": "Request submitted",
-        "REQUEST_APPROVED": "Validation approved",
-        "REQUEST_REJECTED": "Request rejected"
+    "detail": {
+      "title": "Validation request",
+      "breadcrumbList": "GM validation",
+      "subtitle": "{class} · {club}",
+      "reject": "Reject…",
+      "approve": "Validate certificate",
+      "rejectWithReason": "Reject with this reason…",
+      "approveAnyway": "Validate anyway",
+      "selfReview": "You cannot decide your own request. Another person with access to GM validation must validate or reject it.",
+      "proof": {
+        "unavailable": "Proof not available",
+        "noBatch": "The proof cannot be shown because the request does not include its source batch."
       },
-      "totalHint": "All requests",
-      "proof": "Proof",
-      "proofLoading": "Loading proof...",
-      "proofError": "Could not load the proof. The file may not be confirmed yet.",
-      "proofNotAvailable": "Proof not available",
-      "openProof": "Open",
-      "requestMeta": "ID {id} · Rev. {revision}",
-      "eventMeta": "{date} · Rev. {revision}",
-      "previewUnavailable": "Preview not available for this file type.",
-      "proofNoBatch": "The proof cannot be shown because the request does not include the source batch."
+      "state": {
+        "title": "Status",
+        "sent": "Sent {when}",
+        "decided": "{status} by {name} on {date}",
+        "decidedNoName": "{status} on {date}",
+        "reasonReceived": "Reason they received",
+        "comment": "Comment",
+        "history": "History ({count})"
+      },
+      "when": {
+        "today": "today",
+        "yesterday": "yesterday",
+        "daysAgo": "{count} days ago"
+      },
+      "cotejo": {
+        "title": "Check against the document",
+        "progress": "{done} of {total}",
+        "mismatchTitle": "It does not match.",
+        "mismatchBody": "The reason is already written; you can adjust it before sending.",
+        "match": "Matches",
+        "no": "No",
+        "fields": {
+          "name": "Name",
+          "class": "Class",
+          "date": "Date",
+          "sign": "Signatures and seal"
+        },
+        "signValue": "From the Field youth department"
+      },
+      "checks": {
+        "title": "What SACDIA already checked",
+        "birthdayOk": "Born on {date}",
+        "birthdayOkSub": "Complete birthday in their profile",
+        "birthdayMissing": "No complete birthday",
+        "birthdayMissingSub": "Add it to their profile before validating",
+        "ageOk": "{age} years old at the start of {year}",
+        "ageSub": "The class asks for at least {min}",
+        "ageUnknown": "The age could not be worked out",
+        "ageUnknownSub": "The birthday or the certificate year is missing",
+        "ageNoMin": "{age} years old at the start of {year}",
+        "ageNoMinSub": "The class has no minimum age in the catalog",
+        "yearOk": "Ecclesiastical year {name} on record",
+        "yearOkSub": "The certificate date falls in a catalog year",
+        "yearMissing": "The date falls outside the catalog years",
+        "yearMissingSub": "Check the ecclesiastical years in the catalog",
+        "gmOk": "Invested as Master Guide in {year}",
+        "gmOkSub": "Record in SACDIA",
+        "gmNone": "No Master Guide record in SACDIA",
+        "gmNoneSub": "It does not prevent validating: it may predate SACDIA"
+      },
+      "previous": {
+        "title": "Previous attempt",
+        "meta": "Attempt {count} · rejected on {date} by {name}",
+        "metaNoName": "Attempt {count} · rejected on {date}",
+        "noReason": "No reason on record.",
+        "seeFile": "See the proof of that attempt",
+        "sheetContext": "Previous attempt",
+        "sheetSub": "{class} · rejected on {date}"
+      },
+      "request": {
+        "title": "Request",
+        "class": "Class",
+        "certificateDate": "Certificate dated",
+        "birthday": "Birthday",
+        "club": "Club",
+        "guideMajor": "Master Guide",
+        "guideMajorInvested": "Invested in {year}",
+        "guideMajorNone": "No record in SACDIA",
+        "source": "Source",
+        "sourceOcr": "Read from the document",
+        "sourceManual": "Typed by hand",
+        "sent": "Sent",
+        "sentValue": "on {date}"
+      },
+      "effect": {
+        "title": "On validating",
+        "text": "The {class} certificate of {name}, dated {date}, is recorded. It does not create a class enrollment or an investiture."
+      },
+      "next": {
+        "after": "Next: {name} · {class} · {waits}",
+        "follows": "Next: {name} · {class} · {waits}",
+        "open": "Open the next one",
+        "only": "It is the only one to validate.",
+        "none": "Nothing left to validate.",
+        "back": "Back to the queue"
+      },
+      "history": {
+        "context": "History",
+        "sub": "{class} · {count, plural, one {# event} other {# events}}",
+        "empty": "No events on record.",
+        "by": "{action} · {name}",
+        "actions": {
+          "REQUEST_SUBMITTED": "Sent the request",
+          "REQUEST_APPROVED": "Validated the certificate",
+          "REQUEST_REJECTED": "Rejected the request"
+        }
+      }
+    },
+    "dialog": {
+      "cancel": "Cancel",
+      "summary": "{class} · certificate dated {date}",
+      "effect": "The {class} certificate of {name}, dated {date}, is recorded. It does not create a class enrollment or an investiture.",
+      "approve": {
+        "title": "Validate certificate",
+        "cta": "Validate certificate",
+        "commentLabel": "Comment",
+        "optional": "(optional)",
+        "hint": "Whoever opens the history can see it.",
+        "counter": "{count} / {max}",
+        "tooLong": "The comment cannot exceed {max} characters."
+      },
+      "reject": {
+        "title": "Reject request",
+        "cta": "Reject",
+        "reasonLabel": "Reason for rejecting",
+        "quickLabel": "Quick reasons",
+        "hint": "{name} receives it and can send another request. Between {min} and {max} characters.",
+        "tooShort": "Write the reason: between {min} and {max} characters. {name} is going to read it.",
+        "tooLong": "The reason cannot exceed {max} characters. Shorten it to send it."
+      },
+      "quick": {
+        "illegible": "Illegible or cropped",
+        "otherClass": "Other class",
+        "differentDate": "Different date",
+        "otherName": "Other name"
+      },
+      "approved": "Certificate of {name} validated.",
+      "rejected": "Request of {name} rejected.",
+      "generic": "The action could not be completed. Try again."
+    },
+    "reasons": {
+      "illegible": "The document is cropped or cannot be read. Send a full photo where the name, the date, the signatures and the Field seal are visible.",
+      "otherClass": "The document is not the {class} certificate.",
+      "differentDate": "The date on record ({date}) does not match the one on the certificate. Fix it and send it again.",
+      "otherName": "The name on the certificate does not match {name}.",
+      "signature": "The signatures or the Field seal are not visible. Send a full photo of the certificate.",
+      "dateRequired": "The request has no certificate date. Enter it and send it again.",
+      "ageBelowMinimum": "The person's age at the start of that year does not reach the class minimum."
+    },
+    "errors": {
+      "actions": {
+        "reload": "Reload the request",
+        "reject": "Reject with this reason…",
+        "profile": "Open the profile"
+      },
+      "BIRTHDAY_REQUIRED": "{name}'s complete birthday is missing. Add it to their profile and validate again.",
+      "DATE_REQUIRED": "The request has no certificate date, so it cannot be validated. Reject it so {name} sends it again with the date.",
+      "CLASS_MINIMUM_AGE_REQUIRED": "The class has no minimum age in the catalog. Set it in the class catalog and validate again; it is not a problem on {name}'s side.",
+      "AGE_BELOW_MINIMUM": "{name} did not have the class minimum age at the start of this certificate's year. If the document is correct it cannot be validated: reject the request with that reason.",
+      "YEAR_NOT_FOUND": "The certificate date falls in no ecclesiastical year of the catalog. Check the catalog years and validate again; if the date is wrong, reject the request.",
+      "YEAR_AMBIGUOUS": "The certificate date falls in more than one ecclesiastical year. Fix the catalog years so they do not overlap and validate again.",
+      "AUTHORIZATION_PENDING": "{name} has a pending investiture request in that year. That authorization is resolved first; then validate again.",
+      "REVISION_CONFLICT": "Someone else changed this request while you were looking at it. Reload to see how it stands and decide with that information.",
+      "DECISION_IMMUTABLE": "This request already has a final decision and cannot be changed. Reload to see who decided it.",
+      "INSTITUTIONAL_SELF_REVIEW": "You cannot decide your own request. Ask another person with access to GM validation to validate or reject it.",
+      "INSTITUTIONAL_FORBIDDEN": "Your account has no access to decide in GM validation. Ask whoever manages access to check it.",
+      "FILE_NOT_CONFIRMED": "The file of this request did not finish uploading, so there is no proof to validate. Wait for {name} to complete it or reject the request.",
+      "STATUS_INVALID": "The request is no longer waiting for validation. Reload to see its current status.",
+      "REQUEST_NOT_FOUND": "The request no longer exists. Reload the queue to see the ones that follow.",
+      "REJECTION_REASON_REQUIRED": "A rejection needs a reason. Write it and send again.",
+      "CATALOG_NOT_FOUND": "The certificate class was not found in the catalog. Check the class catalog and validate again.",
+      "AGE_BELOW_MINIMUM_DETAIL": "{name} was {age} years old at the start of this certificate's year and the class asks for at least {min}. If the document is correct it cannot be validated: reject the request with that reason."
     }
   },
   "investiture_requests": {
