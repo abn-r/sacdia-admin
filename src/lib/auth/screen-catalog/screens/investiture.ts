@@ -86,13 +86,14 @@ export const investitureScreens: ScreenDefinition[] = [
     viewAny: CERTIFICATE_BULK_GATE,
     capabilities: [
       // POST admin/certificate-bulk-imports/:batchId/items/:id/approve
-      // The batch approve route refuses; each row is decided alone.
+      // Each certificate is decided alone: the batch-level approve and reject
+      // routes were removed with the V2 queue (GET admin/certificate-bulk-imports).
       {
         id: "approve",
         kind: "button",
         gate: CERTIFICATE_BULK_GATE,
       },
-      // POST .../items/:id/reject. The batch reject route refuses.
+      // POST .../items/:id/reject
       {
         id: "reject",
         kind: "button",

@@ -3982,102 +3982,6 @@
       }
     },
     "certificates": {
-      "batches": {
-        "finding": "{batches, plural, one {# lote por revisar} other {# lotes por revisar}} · {rows, plural, one {# fila espera decisión} other {# filas esperan decisión}}.",
-        "kpiLabel": "Resumen de cargas",
-        "kpiBatches": "Lotes por revisar",
-        "kpiBatchesOldest": "el más antiguo del {date}",
-        "kpiRows": "Filas por decidir",
-        "kpiRowsHint": "{count, plural, one {en # lote} other {en # lotes}}",
-        "kpiPartial": "Parciales",
-        "kpiPartialHint": "con filas ya decididas",
-        "kpiCorrection": "Devueltos para corregir",
-        "kpiCorrectionHint": "esperan al miembro",
-        "tabsLabel": "Estado del lote",
-        "tabs": {
-          "pending": "Por revisar",
-          "partial": "Parciales",
-          "correction": "En corrección",
-          "all": "Todos"
-        },
-        "searchLabel": "Buscar miembro o lote",
-        "partialLoad": "Mostrando {loaded} de {total} lotes; la búsqueda y las pestañas solo cubren esos.",
-        "clearSearch": "Limpiar búsqueda",
-        "empty": {
-          "pending": {
-            "title": "Sin lotes por revisar",
-            "description": "Cuando un miembro envíe una carga por certificado, aparecerá aquí."
-          },
-          "partial": {
-            "title": "Sin lotes parciales",
-            "description": "Aquí quedan los lotes con algunas filas ya decididas."
-          },
-          "correction": {
-            "title": "Sin lotes en corrección",
-            "description": "Los lotes devueltos al miembro esperan aquí su reenvío."
-          },
-          "all": {
-            "title": "Sin cargas",
-            "description": "No hay cargas por certificado en la bandeja."
-          }
-        },
-        "progress": "{done} de {total}",
-        "progressLabel": "{done} de {total} filas decididas"
-      },
-      "batch": {
-        "subtitle": "Lote {id} · enviado el {date}",
-        "factStatus": "Estado",
-        "factProgress": "Filas decididas",
-        "progress": "{done} de {total}",
-        "tabsLabel": "Contenido del lote",
-        "tabRows": "Filas",
-        "tabAudit": "Auditoría",
-        "listLabel": "Filas del lote",
-        "noRows": "No hay resultados OCR para revisar.",
-        "noName": "Sin nombre detectado",
-        "rowTitle": "Fila {n} · {name}",
-        "rowMeta": "OCR {ocr} · pág. {page}",
-        "conflictShort": "Conflicto de instructor",
-        "investitureDate": "Fecha de investidura: {date}",
-        "certificateDate": "Fecha del certificado: {date}",
-        "ocr": "OCR {percent} · {level}",
-        "confidence": {
-          "high": "Alta",
-          "medium": "Media",
-          "low": "Baja"
-        },
-        "pageChip": "pág. {page}",
-        "gm01Notice": "Al aprobar GM-01, la inscripción actual queda reemplazada por una sola fila INVESTIDO con la fecha del certificado. No se conservan dos inscripciones.",
-        "blockersTitle": "Bloqueo del sistema",
-        "blockersNote": "No es un error del miembro: no rechaces la fila por esto.",
-        "rejectionReason": "Motivo de rechazo",
-        "next": "Siguiente: {title}",
-        "previous": "Anterior",
-        "reject": "Rechazar fila…",
-        "approveNext": "Aprobar y seguir",
-        "proof": {
-          "uploaded": "Subido {date}",
-          "open": "Abrir",
-          "loading": "Cargando comprobante…",
-          "unavailable": "Comprobante no disponible",
-          "unavailableHint": "No pudimos obtener el enlace firmado del archivo. Intenta de nuevo.",
-          "noPreview": "Vista previa no disponible para este tipo de archivo."
-        },
-        "approveDialog": {
-          "title": "Aprobar fila {n} · {name}",
-          "blocked": "{name} tiene una solicitud de investidura pendiente. Primero se resuelve la autorización; después podrás acreditar esta fila.",
-          "commentLabel": "Comentario",
-          "commentPlaceholder": "Opcional. Queda en la auditoría.",
-          "confirm": "Aprobar fila"
-        },
-        "rejectDialog": {
-          "title": "Rechazar fila {n} · {name}",
-          "description": "Solo esta fila queda marcada para corrección. {name} verá el motivo.",
-          "label": "Motivo de rechazo",
-          "placeholder": "Explica qué debe corregir el miembro",
-          "confirm": "Rechazar fila"
-        }
-      },
       "gm": {
         "description": "Valida certificados de Guía Mayor Avanzado e Instructor. Aprobar no inscribe a la clase.",
         "finding": "{count, plural, =0 {Sin solicitudes por validar.} one {# solicitud por validar.} other {# solicitudes por validar.}} Aprobar no inscribe a la clase.",
@@ -13831,151 +13735,228 @@
   "certificate_bulk_imports": {
     "page": {
       "title": "Cargas por certificado",
-      "description": "Consola admin para revisar lotes OCR enviados por certificado.",
-      "loadError": "No se pudieron cargar las cargas por certificado.",
-      "emptyTitle": "Sin cargas pendientes",
-      "emptyDescription": "No hay cargas por certificado esperando revisión."
+      "description": "Certificados que los miembros subieron desde la app."
     },
-    "list": {
-      "kpiPendingBatches": "Lotes pendientes",
-      "kpiPendingBatchesHint": "{total} en bandeja",
-      "kpiRowsToReview": "Filas por revisar",
-      "kpiRowsToReviewHint": "Listas para decisión",
-      "kpiWithCorrections": "Con correcciones",
-      "kpiWithCorrectionsHint": "Devueltas al miembro",
-      "kpiTotalLoaded": "Total cargado",
-      "kpiTotalLoadedHint": "Todos los lotes",
-      "listDescription": "Revisa OCR, comprobantes y filas detectadas.",
-      "searchPlaceholder": "Buscar miembro o lote",
-      "filterAll": "Todos",
-      "filterPending": "Pendientes",
-      "filterPartial": "Parciales",
-      "filterCorrection": "Corrección",
-      "colBatch": "Lote",
-      "colMember": "Miembro",
-      "colSubmitted": "Enviado",
-      "colStatus": "Estado",
-      "colProgress": "Progreso",
-      "noEmail": "Sin email",
-      "review": "Revisar",
-      "noResultsTitle": "Sin resultados",
-      "noResultsDescription": "No hay lotes que coincidan con el filtro actual."
+    "finding": {
+      "scopeAll": "Certificados que los miembros de todos los campos subieron desde la app.",
+      "scopeField": "Certificados que los miembros de {field} subieron desde la app.",
+      "open": "<b>{count, plural, one {# certificado espera} other {# certificados esperan}}</b> tu decisión{hasOldest, select, yes {; la carga más antigua, {age}} other {}}.",
+      "age": "{days, plural, =0 {hoy} =1 {ayer} other {hace # d}}",
+      "none": "No queda nada por decidir."
     },
-    "batchStatus": {
-      "DRAFT": "Borrador",
-      "READY_TO_SUBMIT": "Listo",
-      "SUBMITTED": "Pendiente",
-      "PARTIALLY_APPROVED": "Parcial",
-      "APPROVED": "Aprobado",
-      "REJECTED": "Rechazado",
-      "NEEDS_CORRECTION": "Corrección"
+    "tabsLabel": "Situación de las cargas",
+    "tabs": {
+      "decide": "Por decidir",
+      "member": "Con el miembro",
+      "done": "Terminadas"
     },
-    "itemStatus": {
-      "NEEDS_REVIEW": "Revisar",
-      "READY": "Listo",
-      "SUBMITTED": "Pendiente",
+    "hints": {
+      "decide": "Cargas con al menos un certificado esperando tu decisión. Se decide certificado por certificado; la carga no se aprueba entera.",
+      "member": "Devolviste al menos un certificado y no queda nada por decidir. El miembro lo corrige y lo reenvía desde la app.",
+      "done": "Todos sus certificados quedaron aprobados y ya cuentan en el perfil del miembro."
+    },
+    "empty": {
+      "decide": {
+        "title": "No hay certificados por decidir.",
+        "text": "Cuando un miembro de tu campo suba sus certificados desde la app, su carga aparece aquí."
+      },
+      "member": {
+        "title": "Ninguna carga está con el miembro.",
+        "text": "Aquí quedan las cargas con certificados devueltos, hasta que el miembro los corrija."
+      },
+      "done": {
+        "title": "Aún no hay cargas terminadas.",
+        "text": "Una carga termina cuando todos sus certificados quedan aprobados."
+      }
+    },
+    "emptyAll": {
+      "title": "Aún no hay cargas de certificados en tu campo.",
+      "text": "Los miembros suben sus certificados desde la app (Perfil › Cargar certificados). Cuando envíen una carga, aparece aquí."
+    },
+    "emptyFiltered": {
+      "title": "Ninguna carga de «{tab}» coincide con el filtro.",
+      "text": "Quita el filtro o mira las otras pestañas: cada carga está en una sola.",
+      "clear": "Quitar filtros"
+    },
+    "loadError": {
+      "title": "No se pudieron mostrar las cargas.",
+      "description": "Revisa tu conexión y vuelve a intentar."
+    },
+    "filters": {
+      "search": "Miembro, club o certificado",
+      "searchLabel": "Buscar por miembro, club o certificado",
+      "field": "Campo local",
+      "fieldAll": "Todos los campos",
+      "clubType": "Tipo de club",
+      "clubTypeAll": "Todos los tipos de club"
+    },
+    "cols": {
+      "type": "Tipo de club",
+      "memberName": "Miembro",
+      "certificates": "Certificados",
+      "decide": {
+        "progress": "Por decidir",
+        "when": "Enviada"
+      },
+      "member": {
+        "progress": "Devueltas",
+        "when": "Devuelta"
+      },
+      "done": {
+        "progress": "Resultado",
+        "when": "Terminada"
+      }
+    },
+    "row": {
+      "openOf": "<b>{open}</b> de {total}",
+      "rejectedOf": "<b>{rejected}</b> de {total}",
+      "resubmitted": "{count, plural, one {# corregida} other {# corregidas}}",
+      "approved": "{count, plural, one {# aprobada} other {# aprobadas}}",
+      "noneApproved": "ninguna aprobada",
+      "honors": "{count, plural, one {# especialidad} other {# especialidades}}",
+      "classes": "{count, plural, one {# clase} other {# clases}}",
+      "mobileDecide": "{open} de {total}",
+      "mobileMember": "{count, plural, one {# devuelta} other {# devueltas}}",
+      "label": "{name}, {club}. {content}. Abrir carga",
+      "noClub": "Sin club"
+    },
+    "detail": {
+      "crumb": "Cargas por certificado",
+      "sentOn": "Enviada el {date}",
+      "files": "{count, plural, one {# archivo} other {# archivos}}",
+      "filesAndPages": "{files}, {pages, plural, one {# página} other {# páginas}}",
+      "history": "Historial",
+      "progressOpen": "{open, plural, one {# certificado por decidir} other {# certificados por decidir}} de {total}",
+      "progressDone": "{total} de {total} decididos",
+      "unnamed": "Miembro sin nombre",
+      "loadError": "No se pudo cargar la carga.",
+      "groupOpen": "Por decidir",
+      "groupDecided": "Decididos",
+      "cardsLabel": "Certificados de la carga",
+      "proofLabel": "Comprobante de la carga"
+    },
+    "situation": {
+      "decide": "Por decidir",
+      "member": "Con el miembro",
+      "done": "Terminada"
+    },
+    "banner": {
+      "text": "<b>No queda nada por decidir en esta carga:</b> {result}. {name} ve el resultado en la app{fix, select, yes { y puede corregir lo devuelto} other {}}.",
+      "approvedCount": "{count, plural, one {# aprobado} other {# aprobados}}",
+      "rejectedCount": "{count, plural, one {# devuelto} other {# devueltos}}",
+      "next": "Siguiente carga"
+    },
+    "gm": {
+      "note": "Esta carga también trae {count, plural, one {# certificado} other {# certificados}} de Guía Mayor avanzado o instructor, que se {count, plural, one {decide} other {deciden}} en <link>Validación GM</link>."
+    },
+    "status": {
+      "SUBMITTED": "Por decidir",
+      "RESUBMITTED": "Corregida",
       "APPROVED": "Aprobada",
-      "REJECTED": "Rechazada",
-      "RESUBMITTED": "Reenviada"
+      "REJECTED": "Devuelta"
     },
-    "itemType": {
-      "HONOR": "Especialidad",
-      "CLASS": "Clase"
+    "kind": {
+      "honor": "Especialidad · {category}",
+      "honorNoCategory": "Especialidad",
+      "class": "Clase de {type} · {code}",
+      "classNoType": "Clase · {code}"
     },
-    "eventActions": {
-      "DRAFT_CREATED": "Borrador creado",
-      "ITEM_ADDED": "Fila agregada",
-      "ITEM_UPDATED": "Fila actualizada",
-      "ITEM_REMOVED": "Fila eliminada",
-      "ITEM_RESUBMITTED": "Fila reenviada",
-      "BATCH_SUBMITTED": "Lote enviado",
-      "OCR_QUEUED": "Lectura en cola",
-      "OCR_PROCESSED": "Lectura completada",
-      "OCR_FAILED": "Lectura fallida",
-      "ITEM_APPROVED": "Fila aprobada",
-      "ITEM_REJECTED": "Fila rechazada"
+    "compare": {
+      "says": "Dice el certificado",
+      "readText": "Texto leído",
+      "noText": "Sin texto",
+      "page": "Página",
+      "pageIn": "{file} · pág. {page}",
+      "match": {
+        "okHonor": "Coincide con la especialidad elegida",
+        "okClass": "Coincide con la clase elegida",
+        "similar": "Se parece: confírmalo en la página",
+        "different": "No coincide: confírmalo en la página",
+        "failed": "No se pudo leer el texto de este archivo",
+        "empty": "La página no tiene texto legible"
+      },
+      "chosenOpen": "Se registrará al aprobar",
+      "honor": "Especialidad",
+      "class": "Clase",
+      "date": "Fecha",
+      "instructor": "Instructor",
+      "noInstructor": "Sin instructor",
+      "external": "externo, no verificado",
+      "before": "(antes {value})"
     },
-    "detailPage": {
-      "title": "Revisión de carga por certificado",
-      "description": "Lote {batchId}: comprobantes, filas OCR y auditoría.",
-      "breadcrumbList": "Cargas por certificado",
-      "loadError": "No se pudo cargar el detalle de la carga.",
-      "emptyTitle": "Carga no disponible",
-      "emptyDescription": "No encontramos datos visibles para este lote."
+    "notice": {
+      "corrected": "Corregida y reenviada.",
+      "correctedBy": "{by} la devolvió el {date}: «{reason}»",
+      "correctedReason": "Estaba devuelta: «{reason}»",
+      "beforeDate": "Antes decía {date}.",
+      "cannotApprove": "No se puede aprobar.",
+      "cannotApproveYet": "No se puede aprobar todavía.",
+      "age": "Con esta fecha, {name} tenía {age} años al iniciar ese año; {class} pide {min}. Devuélvela para que revise la fecha.",
+      "ageNoNumbers": "Con esta fecha, {name} no cumplía la edad mínima de {class} al iniciar ese año. Devuélvela para que revise la fecha.",
+      "auth": "{name} tiene una investidura de {class} en trámite para {year}. Se decide cuando <link>Investiduras</link> la resuelva.",
+      "authNoYear": "{name} tiene una investidura de {class} en trámite. Se decide cuando <link>Investiduras</link> la resuelva.",
+      "year": "No hay un año eclesiástico registrado que incluya el {date}. Revisa la fecha con {name} o pide que se registre ese año en Catálogos.",
+      "other": "El sistema bloquea esta aprobación ({code}). No es un error del miembro: no la devuelvas por esto.",
+      "impossibleDate": "La lectura de la página dio {read}, una fecha imposible. {name} puso {date}: confírmala en la página.",
+      "reconcile": "Su club ya inscribió a {name} en {title}. Al aprobar, esa inscripción queda como investida con la fecha del certificado.",
+      "reconcileYear": "Su club ya inscribió a {name} en {title} {year}. Al aprobar, esa inscripción queda como investida con la fecha del certificado.",
+      "gm01": "Al aprobar, su inscripción en curso de Guía Mayor pasa a investida con la fecha del certificado.",
+      "conflictOpen": "Ya tiene {title} aprobada con otro instructor; se conservará el existente."
     },
-    "actionDialog": {
-      "reasonRequired": "El motivo de rechazo es obligatorio",
-      "reasonMax": "Máximo 1000 caracteres",
-      "commentMax": "Máximo 1000 caracteres",
-      "reasonLabel": "Motivo de rechazo *",
-      "reasonPlaceholder": "Explica qué debe corregir el miembro...",
-      "commentLabel": "Comentario opcional",
-      "commentPlaceholder": "Agrega una nota interna o visible para auditoría...",
-      "cancel": "Cancelar",
+    "decision": {
       "approve": "Aprobar",
-      "reconcileNotice": "Esta aprobación inviste la inscripción vigente. Conserva el identificador, el progreso y la fecha de alta.",
-      "reconcileApprove": "Acreditar sobre esta inscripción",
-      "reject": "Rechazar",
-      "batchApproved": "Lote aprobado",
-      "batchRejected": "Lote rechazado para corrección",
-      "itemApproved": "Fila aprobada",
-      "itemApprovedInstructorConflict": "Fila aprobada. La especialidad ya tenía otro instructor; se conservó el existente.",
-      "itemRejected": "Fila rechazada para corrección",
+      "reject": "Devolver al miembro",
+      "comment": "Comentario",
+      "commentLabel": "Comentario (opcional)",
+      "commentHelp": "Queda en el historial de la carga. Hasta {max} caracteres.",
+      "reasonLabel": "Motivo para {name}",
+      "reasonHelp": "Lo verá en la app junto al certificado. De {min} a {max} caracteres.",
+      "reasonError": "Escribe un motivo de al menos {min} caracteres: el miembro lo necesita para corregir.",
+      "quickLabel": "Motivos frecuentes",
+      "quick": {
+        "photo": "La foto está cortada o borrosa.",
+        "date": "La fecha no coincide con el certificado.",
+        "honor": "El certificado es de otra especialidad.",
+        "signature": "El certificado no tiene firma."
+      },
+      "cancel": "Cancelar",
+      "approvedToast": "Aprobada: {title}. Ya cuenta en el perfil de {name}.",
+      "approvedConflictToast": "Aprobada: {title}. Ya tenía otro instructor; se conservó el existente.",
+      "rejectedToast": "Devuelta a {name}: {title}.",
       "genericError": "No se pudo completar la acción"
     },
-    "filesPanel": {
+    "mini": {
+      "approvedBy": "{by}, {date}",
+      "keptInstructor": "Se conservó el instructor anterior."
+    },
+    "history": {
+      "title": "Historial de la carga",
+      "empty": "Todavía no hay movimientos en esta carga.",
+      "reviewer": "Un revisor",
+      "sent": "<b>{who}</b> envió la carga desde la app: {content}, {files}.",
+      "approved": "<b>{who}</b> aprobó {title}.",
+      "approvedComment": "<b>{who}</b> aprobó {title}. «{comment}»",
+      "rejected": "<b>{who}</b> devolvió {title}: «{reason}»",
+      "resent": "<b>{who}</b> corrigió y reenvió {title}."
+    },
+    "proof": {
+      "region": "Comprobante",
+      "loading": "Cargando comprobante…",
+      "unavailable": "Comprobante no disponible",
+      "unavailableHint": "No pudimos obtener el enlace firmado del archivo. Intenta de nuevo.",
+      "noPreview": "Vista previa no disponible para este tipo de archivo.",
+      "open": "Abrir en otra pestaña",
+      "zoom": "Ampliar la página",
+      "previousPage": "Página anterior",
+      "nextPage": "Página siguiente",
+      "pageOf": "pág. {page} de {total}",
+      "fileOf": "archivo {n} de {total}",
+      "filesLabel": "Archivos de la carga",
+      "fileWithPages": "{name}, {count} páginas",
+      "zoomTitlePage": "{name} · página {page} de {total}",
       "emptyTitle": "Sin comprobantes",
-      "emptyDescription": "El lote no incluye archivos visibles para revisión."
-    },
-    "auditTimeline": {
-      "emptyTitle": "Sin auditoría",
-      "emptyDescription": "Todavía no hay eventos registrados para este lote."
-    },
-    "review": {
-      "instructorLabel": "Instructor:",
-      "noInstructor": "Sin instructor",
-      "instructorUser": "Usuario del sistema",
-      "instructorExternal": "Externo, no verificado",
-      "conflictBadge": "Conflicto de instructor",
-      "conflictPending": "Ya tiene esta especialidad aprobada con otro instructor; se conservará el existente.",
-      "conflictApproved": "Ya tenía esta especialidad aprobada con otro instructor; se conservó el existente.",
-      "viewInProof": "Ver en el comprobante · pág. {page}",
-      "pageCount": "{count, plural, one {# página} other {# páginas}}",
-      "pageOf": "Abierto en la página {page} de {total}",
-      "pageOnly": "Abierto en la página {page}",
-      "ocrState": {
-        "pending": {
-          "label": "Lectura en cola",
-          "description": "La lectura automática está en cola."
-        },
-        "running": {
-          "label": "Leyendo…",
-          "description": "La lectura automática está en curso."
-        },
-        "done": {
-          "label": "Lectura completa",
-          "description": "La lectura automática terminó."
-        },
-        "empty": {
-          "label": "Sin filas detectadas",
-          "description": "La lectura automática no encontró filas; el miembro las agregó a mano."
-        },
-        "failed": {
-          "label": "Lectura fallida",
-          "description": "La lectura automática no pudo completarse."
-        }
-      },
-      "ocrErrors": {
-        "generic": "No se pudo leer el comprobante.",
-        "failed": "No se pudo leer el comprobante.",
-        "quota": "Se alcanzó el límite del servicio de lectura; conviene reintentar más tarde.",
-        "unavailable": "El servicio de lectura no estaba disponible.",
-        "fileTooLarge": "Un archivo es demasiado grande para leerse.",
-        "unsupportedType": "Un archivo tiene un formato que no se puede leer.",
-        "pdfTooManyPages": "Un PDF tiene más páginas de las permitidas.",
-        "pdfEncrypted": "Un PDF está protegido con contraseña.",
-        "pdfInvalid": "Un PDF está dañado o no es válido."
-      }
+      "emptyDescription": "La carga no incluye archivos visibles para revisión.",
+      "readingFailed": "No se pudo leer el texto de este archivo. Compara con la imagen."
     },
     "errors": {
       "authorization_pending": "La persona tiene una solicitud de investidura pendiente en este año. Primero se resuelve la autorización.",

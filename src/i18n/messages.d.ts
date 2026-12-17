@@ -4012,102 +4012,6 @@ export interface IntlMessages {
       };
     };
     certificates: {
-      batches: {
-        finding: string;
-        kpiLabel: string;
-        kpiBatches: string;
-        kpiBatchesOldest: string;
-        kpiRows: string;
-        kpiRowsHint: string;
-        kpiPartial: string;
-        kpiPartialHint: string;
-        kpiCorrection: string;
-        kpiCorrectionHint: string;
-        tabsLabel: string;
-        tabs: {
-          pending: string;
-          partial: string;
-          correction: string;
-          all: string;
-        };
-        searchLabel: string;
-        partialLoad: string;
-        clearSearch: string;
-        empty: {
-          pending: {
-            title: string;
-            description: string;
-          };
-          partial: {
-            title: string;
-            description: string;
-          };
-          correction: {
-            title: string;
-            description: string;
-          };
-          all: {
-            title: string;
-            description: string;
-          };
-        };
-        progress: string;
-        progressLabel: string;
-      };
-      batch: {
-        subtitle: string;
-        factStatus: string;
-        factProgress: string;
-        progress: string;
-        tabsLabel: string;
-        tabRows: string;
-        tabAudit: string;
-        listLabel: string;
-        noRows: string;
-        noName: string;
-        rowTitle: string;
-        rowMeta: string;
-        conflictShort: string;
-        investitureDate: string;
-        certificateDate: string;
-        ocr: string;
-        confidence: {
-          high: string;
-          medium: string;
-          low: string;
-        };
-        pageChip: string;
-        gm01Notice: string;
-        blockersTitle: string;
-        blockersNote: string;
-        rejectionReason: string;
-        next: string;
-        previous: string;
-        reject: string;
-        approveNext: string;
-        proof: {
-          uploaded: string;
-          open: string;
-          loading: string;
-          unavailable: string;
-          unavailableHint: string;
-          noPreview: string;
-        };
-        approveDialog: {
-          title: string;
-          blocked: string;
-          commentLabel: string;
-          commentPlaceholder: string;
-          confirm: string;
-        };
-        rejectDialog: {
-          title: string;
-          description: string;
-          label: string;
-          placeholder: string;
-          confirm: string;
-        };
-      };
       gm: {
         description: string;
         finding: string;
@@ -13862,150 +13766,227 @@ export interface IntlMessages {
     page: {
       title: string;
       description: string;
-      loadError: string;
-      emptyTitle: string;
-      emptyDescription: string;
     };
-    list: {
-      kpiPendingBatches: string;
-      kpiPendingBatchesHint: string;
-      kpiRowsToReview: string;
-      kpiRowsToReviewHint: string;
-      kpiWithCorrections: string;
-      kpiWithCorrectionsHint: string;
-      kpiTotalLoaded: string;
-      kpiTotalLoadedHint: string;
-      listDescription: string;
-      searchPlaceholder: string;
-      filterAll: string;
-      filterPending: string;
-      filterPartial: string;
-      filterCorrection: string;
-      colBatch: string;
-      colMember: string;
-      colSubmitted: string;
-      colStatus: string;
-      colProgress: string;
-      noEmail: string;
-      review: string;
-      noResultsTitle: string;
-      noResultsDescription: string;
+    finding: {
+      scopeAll: string;
+      scopeField: string;
+      open: string;
+      age: string;
+      none: string;
     };
-    batchStatus: {
-      DRAFT: string;
-      READY_TO_SUBMIT: string;
-      SUBMITTED: string;
-      PARTIALLY_APPROVED: string;
-      APPROVED: string;
-      REJECTED: string;
-      NEEDS_CORRECTION: string;
+    tabsLabel: string;
+    tabs: {
+      decide: string;
+      member: string;
+      done: string;
     };
-    itemStatus: {
-      NEEDS_REVIEW: string;
-      READY: string;
-      SUBMITTED: string;
-      APPROVED: string;
-      REJECTED: string;
-      RESUBMITTED: string;
+    hints: {
+      decide: string;
+      member: string;
+      done: string;
     };
-    itemType: {
-      HONOR: string;
-      CLASS: string;
+    empty: {
+      decide: {
+        title: string;
+        text: string;
+      };
+      member: {
+        title: string;
+        text: string;
+      };
+      done: {
+        title: string;
+        text: string;
+      };
     };
-    eventActions: {
-      DRAFT_CREATED: string;
-      ITEM_ADDED: string;
-      ITEM_UPDATED: string;
-      ITEM_REMOVED: string;
-      ITEM_RESUBMITTED: string;
-      BATCH_SUBMITTED: string;
-      OCR_QUEUED: string;
-      OCR_PROCESSED: string;
-      OCR_FAILED: string;
-      ITEM_APPROVED: string;
-      ITEM_REJECTED: string;
+    emptyAll: {
+      title: string;
+      text: string;
     };
-    detailPage: {
+    emptyFiltered: {
+      title: string;
+      text: string;
+      clear: string;
+    };
+    loadError: {
       title: string;
       description: string;
-      breadcrumbList: string;
-      loadError: string;
-      emptyTitle: string;
-      emptyDescription: string;
     };
-    actionDialog: {
-      reasonRequired: string;
-      reasonMax: string;
-      commentMax: string;
-      reasonLabel: string;
-      reasonPlaceholder: string;
-      commentLabel: string;
-      commentPlaceholder: string;
-      cancel: string;
+    filters: {
+      search: string;
+      searchLabel: string;
+      field: string;
+      fieldAll: string;
+      clubType: string;
+      clubTypeAll: string;
+    };
+    cols: {
+      type: string;
+      memberName: string;
+      certificates: string;
+      decide: {
+        progress: string;
+        when: string;
+      };
+      member: {
+        progress: string;
+        when: string;
+      };
+      done: {
+        progress: string;
+        when: string;
+      };
+    };
+    row: {
+      openOf: string;
+      rejectedOf: string;
+      resubmitted: string;
+      approved: string;
+      noneApproved: string;
+      honors: string;
+      classes: string;
+      mobileDecide: string;
+      mobileMember: string;
+      label: string;
+      noClub: string;
+    };
+    detail: {
+      crumb: string;
+      sentOn: string;
+      files: string;
+      filesAndPages: string;
+      history: string;
+      progressOpen: string;
+      progressDone: string;
+      unnamed: string;
+      loadError: string;
+      groupOpen: string;
+      groupDecided: string;
+      cardsLabel: string;
+      proofLabel: string;
+    };
+    situation: {
+      decide: string;
+      member: string;
+      done: string;
+    };
+    banner: {
+      text: string;
+      approvedCount: string;
+      rejectedCount: string;
+      next: string;
+    };
+    gm: {
+      note: string;
+    };
+    status: {
+      SUBMITTED: string;
+      RESUBMITTED: string;
+      APPROVED: string;
+      REJECTED: string;
+    };
+    kind: {
+      honor: string;
+      honorNoCategory: string;
+      class: string;
+      classNoType: string;
+    };
+    compare: {
+      says: string;
+      readText: string;
+      noText: string;
+      page: string;
+      pageIn: string;
+      match: {
+        okHonor: string;
+        okClass: string;
+        similar: string;
+        different: string;
+        failed: string;
+        empty: string;
+      };
+      chosenOpen: string;
+      honor: string;
+      class: string;
+      date: string;
+      instructor: string;
+      noInstructor: string;
+      external: string;
+      before: string;
+    };
+    notice: {
+      corrected: string;
+      correctedBy: string;
+      correctedReason: string;
+      beforeDate: string;
+      cannotApprove: string;
+      cannotApproveYet: string;
+      age: string;
+      ageNoNumbers: string;
+      auth: string;
+      authNoYear: string;
+      year: string;
+      other: string;
+      impossibleDate: string;
+      reconcile: string;
+      reconcileYear: string;
+      gm01: string;
+      conflictOpen: string;
+    };
+    decision: {
       approve: string;
-      reconcileNotice: string;
-      reconcileApprove: string;
       reject: string;
-      batchApproved: string;
-      batchRejected: string;
-      itemApproved: string;
-      itemApprovedInstructorConflict: string;
-      itemRejected: string;
+      comment: string;
+      commentLabel: string;
+      commentHelp: string;
+      reasonLabel: string;
+      reasonHelp: string;
+      reasonError: string;
+      quickLabel: string;
+      quick: {
+        photo: string;
+        date: string;
+        honor: string;
+        signature: string;
+      };
+      cancel: string;
+      approvedToast: string;
+      approvedConflictToast: string;
+      rejectedToast: string;
       genericError: string;
     };
-    filesPanel: {
-      emptyTitle: string;
-      emptyDescription: string;
+    mini: {
+      approvedBy: string;
+      keptInstructor: string;
     };
-    auditTimeline: {
-      emptyTitle: string;
-      emptyDescription: string;
+    history: {
+      title: string;
+      empty: string;
+      reviewer: string;
+      sent: string;
+      approved: string;
+      approvedComment: string;
+      rejected: string;
+      resent: string;
     };
-    review: {
-      instructorLabel: string;
-      noInstructor: string;
-      instructorUser: string;
-      instructorExternal: string;
-      conflictBadge: string;
-      conflictPending: string;
-      conflictApproved: string;
-      viewInProof: string;
-      pageCount: string;
+    proof: {
+      region: string;
+      loading: string;
+      unavailable: string;
+      unavailableHint: string;
+      noPreview: string;
+      open: string;
+      zoom: string;
+      previousPage: string;
+      nextPage: string;
       pageOf: string;
-      pageOnly: string;
-      ocrState: {
-        pending: {
-          label: string;
-          description: string;
-        };
-        running: {
-          label: string;
-          description: string;
-        };
-        done: {
-          label: string;
-          description: string;
-        };
-        empty: {
-          label: string;
-          description: string;
-        };
-        failed: {
-          label: string;
-          description: string;
-        };
-      };
-      ocrErrors: {
-        generic: string;
-        failed: string;
-        quota: string;
-        unavailable: string;
-        fileTooLarge: string;
-        unsupportedType: string;
-        pdfTooManyPages: string;
-        pdfEncrypted: string;
-        pdfInvalid: string;
-      };
+      fileOf: string;
+      filesLabel: string;
+      fileWithPages: string;
+      zoomTitlePage: string;
+      emptyTitle: string;
+      emptyDescription: string;
+      readingFailed: string;
     };
     errors: {
       authorization_pending: string;

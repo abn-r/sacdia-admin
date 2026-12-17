@@ -1,54 +1,77 @@
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
-import { PageHeader } from "@/components/shared/page-header";
-import { ErrorState } from "@/components/shared/error-state";
-import { EmptyState } from "@/components/shared/empty-state";
-import { CertificateBatchQueue } from "@/components/certificate-bulk-imports/certificate-batch-queue";
 import {
-  getPendingCertificateBulkImports,
+  CertificateBatchQueue,
+  type CertificateClubTypeOption,
+} from "@/components/certificate-bulk-imports/certificate-batch-queue";
+import {
+  isCertificateBulkImportTab,
+  listCertificateBulkImports,
   type PaginatedCertificateBulkImports,
 } from "@/lib/api/certificate-bulk-imports";
+import { listClubTypes } from "@/lib/api/catalogs";
 import { errorStateFromError } from "@/lib/api/error-state";
-import { QueueFinding } from "@/components/review-queues/queue-finding";
 import { requireAdminUser } from "@/lib/auth/session";
-import { FileText } from "lucide-react";
+import { resolveClubTypeLogoSrc } from "@/lib/clubs/section-logo";
+import { readParam, readPositiveNumberParam } from "@/lib/phase-e-catalogs/fetch-helpers";
+
+type SearchParams = Promise<Record<string, string | string[] | undefined>>;
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("certificate_bulk_imports.page");
   return { title: t("title") };
 }
 
-export default async function CertificateBulkImportsPage() {
-  await requireAdminUser();
-  const t = await getTranslations("certificate_bulk_imports.page");
-
-  let data: PaginatedCertificateBulkImports = { items: [], total: 0, page: 1, limit: 20 };
-  let failure: ReturnType<typeof errorStateFromError> | null = null;
-
+/** Club types the member can belong to (the three with an official logo), best effort. */
+async function loadClubTypeOptions(): Promise<CertificateClubTypeOption[]> {
   try {
-    data = await getPendingCertificateBulkImports({ page: 1, limit: 100 });
-  } catch (error) {
-    failure = errorStateFromError(error);
+    const types = await listClubTypes();
+    return types
+      .filter((type) => resolveClubTypeLogoSrc({ name: type.name }) !== null)
+      .map((type) => ({ value: type.club_type_id, label: type.name }));
+  } catch {
+    return [];
   }
+}
 
-  const toReview = data.items.filter((batch) => batch.status === "SUBMITTED").length;
+export default async function CertificateBulkImportsPage({ searchParams }: { searchParams: SearchParams }) {
+  await requireAdminUser();
+  const raw = await searchParams;
+
+  const tabParam = readParam(raw, "tab");
+  const tab = isCertificateBulkImportTab(tabParam) ? tabParam : "decide";
+  const page = readPositiveNumberParam(raw, "page") ?? 1;
+  const limit = Math.min(readPositiveNumberParam(raw, "limit") ?? 20, 100);
+  const search = readParam(raw, "q")?.trim().slice(0, 100) || undefined;
+  const localFieldId = readPositiveNumberParam(raw, "local_field_id");
+  const clubTypeId = readPositiveNumberParam(raw, "club_type_id");
+
+  let data: PaginatedCertificateBulkImports | null = null;
+  let failure: ReturnType<typeof errorStateFromError> | null = null;
+  const [result, clubTypes] = await Promise.all([
+    listCertificateBulkImports({
+      tab,
+      page,
+      limit,
+      ...(search ? { search } : {}),
+      ...(localFieldId ? { local_field_id: localFieldId } : {}),
+      ...(clubTypeId ? { club_type_id: clubTypeId } : {}),
+    }).then(
+      (value) => ({ ok: true as const, value }),
+      (error: unknown) => ({ ok: false as const, error }),
+    ),
+    loadClubTypeOptions(),
+  ]);
+  if (result.ok) data = result.value;
+  else failure = errorStateFromError(result.error);
 
   return (
-    <div className="flex flex-col gap-6">
-      <PageHeader
-        title={t("title")}
-        description={failure ? t("description") : <QueueFinding pending={toReview} />}
-      />
-
-      {failure && <ErrorState {...failure} retry />}
-
-      {!failure && data.items.length === 0 && (
-        <EmptyState icon={FileText} title={t("emptyTitle")} description={t("emptyDescription")} />
-      )}
-
-      {!failure && data.items.length > 0 && (
-        <CertificateBatchQueue batches={data.items} total={data.total} />
-      )}
-    </div>
+    <CertificateBatchQueue
+      items={data?.items ?? []}
+      meta={data?.meta ?? null}
+      tab={tab}
+      clubTypes={clubTypes}
+      {...(failure ? { loadError: failure } : {})}
+    />
   );
 }

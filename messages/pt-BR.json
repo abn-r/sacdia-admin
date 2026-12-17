@@ -3982,102 +3982,6 @@
       }
     },
     "certificates": {
-      "batches": {
-        "finding": "{batches, plural, one {# lote para revisar} other {# lotes para revisar}} · {rows, plural, one {# linha aguarda decisão} other {# linhas aguardam decisão}}.",
-        "kpiLabel": "Resumo dos envios",
-        "kpiBatches": "Lotes para revisar",
-        "kpiBatchesOldest": "o mais antigo de {date}",
-        "kpiRows": "Linhas a decidir",
-        "kpiRowsHint": "{count, plural, one {em # lote} other {em # lotes}}",
-        "kpiPartial": "Parciais",
-        "kpiPartialHint": "com linhas já decididas",
-        "kpiCorrection": "Devolvidos para correção",
-        "kpiCorrectionHint": "aguardam o membro",
-        "tabsLabel": "Estado do lote",
-        "tabs": {
-          "pending": "Para revisar",
-          "partial": "Parciais",
-          "correction": "Em correção",
-          "all": "Todos"
-        },
-        "searchLabel": "Buscar membro ou lote",
-        "partialLoad": "Mostrando {loaded} de {total} lotes; a busca e as abas cobrem apenas esses.",
-        "clearSearch": "Limpar busca",
-        "empty": {
-          "pending": {
-            "title": "Sem lotes para revisar",
-            "description": "Quando um membro enviar um certificado, ele aparecerá aqui."
-          },
-          "partial": {
-            "title": "Sem lotes parciais",
-            "description": "Os lotes com algumas linhas já decididas ficam aqui."
-          },
-          "correction": {
-            "title": "Sem lotes em correção",
-            "description": "Os lotes devolvidos ao membro aguardam aqui o reenvio."
-          },
-          "all": {
-            "title": "Sem envios",
-            "description": "Não há envios de certificados na fila."
-          }
-        },
-        "progress": "{done} de {total}",
-        "progressLabel": "{done} de {total} linhas decididas"
-      },
-      "batch": {
-        "subtitle": "Lote {id} · enviado em {date}",
-        "factStatus": "Estado",
-        "factProgress": "Linhas decididas",
-        "progress": "{done} de {total}",
-        "tabsLabel": "Conteúdo do lote",
-        "tabRows": "Linhas",
-        "tabAudit": "Auditoria",
-        "listLabel": "Linhas do lote",
-        "noRows": "Não há resultados de OCR para revisar.",
-        "noName": "Nenhum nome detectado",
-        "rowTitle": "Linha {n} · {name}",
-        "rowMeta": "OCR {ocr} · pág. {page}",
-        "conflictShort": "Conflito de instrutor",
-        "investitureDate": "Data de investidura: {date}",
-        "certificateDate": "Data do certificado: {date}",
-        "ocr": "OCR {percent} · {level}",
-        "confidence": {
-          "high": "Alta",
-          "medium": "Média",
-          "low": "Baixa"
-        },
-        "pageChip": "pág. {page}",
-        "gm01Notice": "Ao aprovar GM-01, a inscrição atual é substituída por uma única linha INVESTIDO com a data do certificado. Não se mantêm duas inscrições.",
-        "blockersTitle": "Bloqueio do sistema",
-        "blockersNote": "Não é erro do membro: não rejeite a linha por isso.",
-        "rejectionReason": "Motivo da rejeição",
-        "next": "Próxima: {title}",
-        "previous": "Anterior",
-        "reject": "Rejeitar linha…",
-        "approveNext": "Aprovar e continuar",
-        "proof": {
-          "uploaded": "Enviado em {date}",
-          "open": "Abrir",
-          "loading": "Carregando comprovante…",
-          "unavailable": "Comprovante indisponível",
-          "unavailableHint": "Não foi possível obter o link assinado do arquivo. Tente novamente.",
-          "noPreview": "Pré-visualização indisponível para este tipo de arquivo."
-        },
-        "approveDialog": {
-          "title": "Aprovar linha {n} · {name}",
-          "blocked": "{name} tem uma solicitação de investidura pendente. Primeiro a autorização deve ser resolvida; depois você poderá creditar esta linha.",
-          "commentLabel": "Comentário",
-          "commentPlaceholder": "Opcional. Fica na auditoria.",
-          "confirm": "Aprovar linha"
-        },
-        "rejectDialog": {
-          "title": "Rejeitar linha {n} · {name}",
-          "description": "Somente esta linha fica marcada para correção. {name} verá o motivo.",
-          "label": "Motivo da rejeição",
-          "placeholder": "Explique o que o membro deve corrigir",
-          "confirm": "Rejeitar linha"
-        }
-      },
       "gm": {
         "description": "Valida certificados de Guia Maior Avançado e Instrutor. Aprovar não inscreve na classe.",
         "finding": "{count, plural, =0 {Sem solicitações para validar.} one {# solicitação para validar.} other {# solicitações para validar.}} Aprovar não inscreve na classe.",
@@ -13830,156 +13734,233 @@
   },
   "certificate_bulk_imports": {
     "page": {
-      "title": "Envios por certificado",
-      "description": "Console administrativo para revisar lotes OCR enviados por certificado.",
-      "loadError": "Não foi possível carregar os envios por certificado.",
-      "emptyTitle": "Nenhum envio pendente",
-      "emptyDescription": "Nenhum envio por certificado aguarda revisão."
+      "title": "Envios de certificado",
+      "description": "Certificados que os membros enviaram pelo app."
     },
-    "list": {
-      "kpiPendingBatches": "Lotes pendentes",
-      "kpiPendingBatchesHint": "{total} na bandeja",
-      "kpiRowsToReview": "Linhas para revisar",
-      "kpiRowsToReviewHint": "Prontas para decisão",
-      "kpiWithCorrections": "Com correções",
-      "kpiWithCorrectionsHint": "Devolvidos ao membro",
-      "kpiTotalLoaded": "Total enviado",
-      "kpiTotalLoadedHint": "Todos os lotes",
-      "listDescription": "Revise OCR, comprovantes e linhas detectadas.",
-      "searchPlaceholder": "Buscar membro ou lote",
-      "filterAll": "Todos",
-      "filterPending": "Pendentes",
-      "filterPartial": "Parciais",
-      "filterCorrection": "Correção",
-      "colBatch": "Lote",
-      "colMember": "Membro",
-      "colSubmitted": "Enviado",
-      "colStatus": "Status",
-      "colProgress": "Progresso",
-      "noEmail": "Sem e-mail",
-      "review": "Revisar",
-      "noResultsTitle": "Sem resultados",
-      "noResultsDescription": "Nenhum lote corresponde ao filtro atual."
+    "finding": {
+      "scopeAll": "Certificados que os membros de todos os campos enviaram pelo app.",
+      "scopeField": "Certificados que os membros de {field} enviaram pelo app.",
+      "open": "<b>{count, plural, one {# certificado espera} other {# certificados esperam}}</b> sua decisão{hasOldest, select, yes {; o envio mais antigo, {age}} other {}}.",
+      "age": "{days, plural, =0 {hoje} =1 {ontem} other {há # d}}",
+      "none": "Não resta nada para decidir."
     },
-    "batchStatus": {
-      "DRAFT": "Rascunho",
-      "READY_TO_SUBMIT": "Pronto",
-      "SUBMITTED": "Pendente",
-      "PARTIALLY_APPROVED": "Parcial",
-      "APPROVED": "Aprovado",
-      "REJECTED": "Rejeitado",
-      "NEEDS_CORRECTION": "Correção"
+    "tabsLabel": "Situação dos envios",
+    "tabs": {
+      "decide": "Para decidir",
+      "member": "Com o membro",
+      "done": "Concluídos"
     },
-    "itemStatus": {
-      "NEEDS_REVIEW": "Revisar",
-      "READY": "Pronta",
-      "SUBMITTED": "Pendente",
-      "APPROVED": "Aprovada",
-      "REJECTED": "Rejeitada",
-      "RESUBMITTED": "Reenviada"
+    "hints": {
+      "decide": "Envios com pelo menos um certificado esperando sua decisão. Decide-se certificado por certificado; o envio não é aprovado inteiro.",
+      "member": "Você devolveu pelo menos um certificado e não resta nada para decidir. O membro corrige e reenvia pelo app.",
+      "done": "Todos os certificados foram aprovados e já contam no perfil do membro."
     },
-    "itemType": {
-      "HONOR": "Especialidade",
-      "CLASS": "Classe"
-    },
-    "eventActions": {
-      "DRAFT_CREATED": "Rascunho criado",
-      "ITEM_ADDED": "Linha adicionada",
-      "ITEM_UPDATED": "Linha atualizada",
-      "ITEM_REMOVED": "Linha removida",
-      "ITEM_RESUBMITTED": "Linha reenviada",
-      "BATCH_SUBMITTED": "Lote enviado",
-      "OCR_QUEUED": "Leitura na fila",
-      "OCR_PROCESSED": "Leitura concluída",
-      "OCR_FAILED": "Leitura com falha",
-      "ITEM_APPROVED": "Linha aprovada",
-      "ITEM_REJECTED": "Linha rejeitada"
-    },
-    "detailPage": {
-      "title": "Revisão do envio por certificado",
-      "description": "Lote {batchId}: comprovantes, linhas OCR e auditoria.",
-      "breadcrumbList": "Envios por certificado",
-      "loadError": "Não foi possível carregar os detalhes do envio.",
-      "emptyTitle": "Envio indisponível",
-      "emptyDescription": "Não encontramos dados visíveis para este lote."
-    },
-    "actionDialog": {
-      "reasonRequired": "O motivo da rejeição é obrigatório",
-      "reasonMax": "Máximo de 1000 caracteres",
-      "commentMax": "Máximo de 1000 caracteres",
-      "reasonLabel": "Motivo da rejeição *",
-      "reasonPlaceholder": "Explique o que o membro deve corrigir...",
-      "commentLabel": "Comentário opcional",
-      "commentPlaceholder": "Adicione uma nota interna ou visível para auditoria...",
-      "cancel": "Cancelar",
-      "approve": "Aprovar",
-      "reconcileNotice": "Esta aprovação investe a inscrição vigente. Conserva o identificador, o progresso e a data de inscrição.",
-      "reconcileApprove": "Acreditar nesta inscrição",
-      "reject": "Rejeitar",
-      "batchApproved": "Lote aprobado correctamente",
-      "batchRejected": "Lote rejeitado para correção",
-      "itemApproved": "Fila aprobada correctamente",
-      "itemApprovedInstructorConflict": "Linha aprovada. A especialidade já tinha outro instrutor; o existente foi mantido.",
-      "itemRejected": "Linha rejeitada para correção",
-      "genericError": "Não foi possível concluir a ação"
-    },
-    "filesPanel": {
-      "emptyTitle": "Sem comprovantes",
-      "emptyDescription": "O lote não inclui arquivos visíveis para revisão."
-    },
-    "auditTimeline": {
-      "emptyTitle": "Sem auditoria",
-      "emptyDescription": "Ainda não há eventos registrados para este lote."
-    },
-    "review": {
-      "instructorLabel": "Instrutor:",
-      "noInstructor": "Sem instrutor",
-      "instructorUser": "Usuário do sistema",
-      "instructorExternal": "Externo, não verificado",
-      "conflictBadge": "Conflito de instrutor",
-      "conflictPending": "Esta especialidade já está aprovada com outro instrutor; o existente será mantido.",
-      "conflictApproved": "Esta especialidade já estava aprovada com outro instrutor; o existente foi mantido.",
-      "viewInProof": "Ver no comprovante · pág. {page}",
-      "pageCount": "{count, plural, one {# página} other {# páginas}}",
-      "pageOf": "Aberto na página {page} de {total}",
-      "pageOnly": "Aberto na página {page}",
-      "ocrState": {
-        "pending": {
-          "label": "Leitura na fila",
-          "description": "A leitura automática está na fila."
-        },
-        "running": {
-          "label": "Lendo…",
-          "description": "A leitura automática está em andamento."
-        },
-        "done": {
-          "label": "Leitura concluída",
-          "description": "A leitura automática terminou."
-        },
-        "empty": {
-          "label": "Nenhuma linha detectada",
-          "description": "A leitura automática não encontrou linhas; o membro as adicionou manualmente."
-        },
-        "failed": {
-          "label": "Leitura com falha",
-          "description": "A leitura automática não pôde ser concluída."
-        }
+    "empty": {
+      "decide": {
+        "title": "Não há certificados para decidir.",
+        "text": "Quando um membro do seu campo enviar seus certificados pelo app, o envio aparece aqui."
       },
-      "ocrErrors": {
-        "generic": "Não foi possível ler o comprovante.",
-        "failed": "Não foi possível ler o comprovante.",
-        "quota": "O limite do serviço de leitura foi atingido; tente novamente mais tarde.",
-        "unavailable": "O serviço de leitura estava indisponível.",
-        "fileTooLarge": "Um arquivo é grande demais para ser lido.",
-        "unsupportedType": "Um arquivo tem um formato que não pode ser lido.",
-        "pdfTooManyPages": "Um PDF tem mais páginas do que o permitido.",
-        "pdfEncrypted": "Um PDF está protegido por senha.",
-        "pdfInvalid": "Um PDF está danificado ou é inválido."
+      "member": {
+        "title": "Nenhum envio está com o membro.",
+        "text": "Aqui ficam os envios com certificados devolvidos, até o membro corrigi-los."
+      },
+      "done": {
+        "title": "Ainda não há envios concluídos.",
+        "text": "Um envio é concluído quando todos os seus certificados são aprovados."
       }
     },
+    "emptyAll": {
+      "title": "Ainda não há envios de certificados no seu campo.",
+      "text": "Os membros enviam seus certificados pelo app (Perfil › Enviar certificados). Quando enviarem um lote, ele aparece aqui."
+    },
+    "emptyFiltered": {
+      "title": "Nenhum envio de «{tab}» corresponde ao filtro.",
+      "text": "Remova o filtro ou veja as outras abas: cada envio está em apenas uma.",
+      "clear": "Remover filtros"
+    },
+    "loadError": {
+      "title": "Não foi possível mostrar os envios.",
+      "description": "Verifique sua conexão e tente novamente."
+    },
+    "filters": {
+      "search": "Membro, clube ou certificado",
+      "searchLabel": "Buscar por membro, clube ou certificado",
+      "field": "Campo local",
+      "fieldAll": "Todos os campos",
+      "clubType": "Tipo de clube",
+      "clubTypeAll": "Todos os tipos de clube"
+    },
+    "cols": {
+      "type": "Tipo de clube",
+      "memberName": "Membro",
+      "certificates": "Certificados",
+      "decide": {
+        "progress": "Para decidir",
+        "when": "Enviado"
+      },
+      "member": {
+        "progress": "Devolvidos",
+        "when": "Devolvido"
+      },
+      "done": {
+        "progress": "Resultado",
+        "when": "Concluído"
+      }
+    },
+    "row": {
+      "openOf": "<b>{open}</b> de {total}",
+      "rejectedOf": "<b>{rejected}</b> de {total}",
+      "resubmitted": "{count, plural, one {# corrigido} other {# corrigidos}}",
+      "approved": "{count, plural, one {# aprovado} other {# aprovados}}",
+      "noneApproved": "nenhum aprovado",
+      "honors": "{count, plural, one {# especialidade} other {# especialidades}}",
+      "classes": "{count, plural, one {# classe} other {# classes}}",
+      "mobileDecide": "{open} de {total}",
+      "mobileMember": "{count, plural, one {# devolvido} other {# devolvidos}}",
+      "label": "{name}, {club}. {content}. Abrir envio",
+      "noClub": "Sem clube"
+    },
+    "detail": {
+      "crumb": "Envios de certificado",
+      "sentOn": "Enviado em {date}",
+      "files": "{count, plural, one {# arquivo} other {# arquivos}}",
+      "filesAndPages": "{files}, {pages, plural, one {# página} other {# páginas}}",
+      "history": "Histórico",
+      "progressOpen": "{open, plural, one {# certificado para decidir} other {# certificados para decidir}} de {total}",
+      "progressDone": "{total} de {total} decididos",
+      "unnamed": "Membro sem nome",
+      "loadError": "Não foi possível carregar o envio.",
+      "groupOpen": "Para decidir",
+      "groupDecided": "Decididos",
+      "cardsLabel": "Certificados do envio",
+      "proofLabel": "Comprovante do envio"
+    },
+    "situation": {
+      "decide": "Para decidir",
+      "member": "Com o membro",
+      "done": "Concluído"
+    },
+    "banner": {
+      "text": "<b>Não resta nada para decidir neste envio:</b> {result}. {name} vê o resultado no app{fix, select, yes { e pode corrigir o que foi devolvido} other {}}.",
+      "approvedCount": "{count, plural, one {# aprovado} other {# aprovados}}",
+      "rejectedCount": "{count, plural, one {# devolvido} other {# devolvidos}}",
+      "next": "Próximo envio"
+    },
+    "gm": {
+      "note": "Este envio também traz {count, plural, one {# certificado} other {# certificados}} de Guia Maior avançado ou instrutor, que {count, plural, one {se decide} other {se decidem}} em <link>Validação GM</link>."
+    },
+    "status": {
+      "SUBMITTED": "Para decidir",
+      "RESUBMITTED": "Corrigido",
+      "APPROVED": "Aprovado",
+      "REJECTED": "Devolvido"
+    },
+    "kind": {
+      "honor": "Especialidade · {category}",
+      "honorNoCategory": "Especialidade",
+      "class": "Classe de {type} · {code}",
+      "classNoType": "Classe · {code}"
+    },
+    "compare": {
+      "says": "O que diz o certificado",
+      "readText": "Texto lido",
+      "noText": "Sem texto",
+      "page": "Página",
+      "pageIn": "{file} · pág. {page}",
+      "match": {
+        "okHonor": "Corresponde à especialidade escolhida",
+        "okClass": "Corresponde à classe escolhida",
+        "similar": "Parece: confirme na página",
+        "different": "Não corresponde: confirme na página",
+        "failed": "Não foi possível ler o texto deste arquivo",
+        "empty": "A página não tem texto legível"
+      },
+      "chosenOpen": "Será registrado ao aprovar",
+      "honor": "Especialidade",
+      "class": "Classe",
+      "date": "Data",
+      "instructor": "Instrutor",
+      "noInstructor": "Sem instrutor",
+      "external": "externo, não verificado",
+      "before": "(antes: {value})"
+    },
+    "notice": {
+      "corrected": "Corrigido e reenviado.",
+      "correctedBy": "{by} devolveu em {date}: «{reason}»",
+      "correctedReason": "Estava devolvido: «{reason}»",
+      "beforeDate": "Antes dizia {date}.",
+      "cannotApprove": "Não é possível aprovar.",
+      "cannotApproveYet": "Ainda não é possível aprovar.",
+      "age": "Com esta data, {name} tinha {age} anos no início daquele ano; {class} exige {min}. Devolva para que revise a data.",
+      "ageNoNumbers": "Com esta data, {name} não tinha a idade mínima para {class} no início daquele ano. Devolva para que revise a data.",
+      "auth": "{name} tem uma investidura de {class} em andamento para {year}. Ela se decide quando <link>Investiduras</link> a resolver.",
+      "authNoYear": "{name} tem uma investidura de {class} em andamento. Ela se decide quando <link>Investiduras</link> a resolver.",
+      "year": "Não há um ano eclesiástico registrado que inclua {date}. Revise a data com {name} ou peça que esse ano seja registrado em Catálogos.",
+      "other": "O sistema bloqueia esta aprovação ({code}). Não é um erro do membro: não devolva por isso.",
+      "impossibleDate": "A leitura da página deu {read}, uma data impossível. {name} informou {date}: confirme na página.",
+      "reconcile": "O clube dele já inscreveu {name} em {title}. Ao aprovar, essa inscrição passa a investida com a data do certificado.",
+      "reconcileYear": "O clube dele já inscreveu {name} em {title} {year}. Ao aprovar, essa inscrição passa a investida com a data do certificado.",
+      "gm01": "Ao aprovar, a inscrição em andamento de Guia Maior passa a investida com a data do certificado.",
+      "conflictOpen": "Já tem {title} aprovada com outro instrutor; o existente será mantido."
+    },
+    "decision": {
+      "approve": "Aprovar",
+      "reject": "Devolver ao membro",
+      "comment": "Comentário",
+      "commentLabel": "Comentário (opcional)",
+      "commentHelp": "Fica no histórico do envio. Até {max} caracteres.",
+      "reasonLabel": "Motivo para {name}",
+      "reasonHelp": "Ele verá no app junto ao certificado. De {min} a {max} caracteres.",
+      "reasonError": "Escreva um motivo de pelo menos {min} caracteres: o membro precisa dele para corrigir.",
+      "quickLabel": "Motivos frequentes",
+      "quick": {
+        "photo": "A foto está cortada ou desfocada.",
+        "date": "A data não corresponde ao certificado.",
+        "honor": "O certificado é de outra especialidade.",
+        "signature": "O certificado não tem assinatura."
+      },
+      "cancel": "Cancelar",
+      "approvedToast": "Aprovado: {title}. Já conta no perfil de {name}.",
+      "approvedConflictToast": "Aprovado: {title}. Já tinha outro instrutor; o existente foi mantido.",
+      "rejectedToast": "Devolvido a {name}: {title}.",
+      "genericError": "Não foi possível concluir a ação"
+    },
+    "mini": {
+      "approvedBy": "{by}, {date}",
+      "keptInstructor": "O instrutor anterior foi mantido."
+    },
+    "history": {
+      "title": "Histórico do envio",
+      "empty": "Ainda não há movimentos neste envio.",
+      "reviewer": "Um revisor",
+      "sent": "<b>{who}</b> enviou o lote pelo app: {content}, {files}.",
+      "approved": "<b>{who}</b> aprovou {title}.",
+      "approvedComment": "<b>{who}</b> aprovou {title}. «{comment}»",
+      "rejected": "<b>{who}</b> devolveu {title}: «{reason}»",
+      "resent": "<b>{who}</b> corrigiu e reenviou {title}."
+    },
+    "proof": {
+      "region": "Comprovante",
+      "loading": "Carregando comprovante…",
+      "unavailable": "Comprovante indisponível",
+      "unavailableHint": "Não foi possível obter o link assinado do arquivo. Tente novamente.",
+      "noPreview": "Pré-visualização indisponível para este tipo de arquivo.",
+      "open": "Abrir em outra aba",
+      "zoom": "Ampliar a página",
+      "previousPage": "Página anterior",
+      "nextPage": "Próxima página",
+      "pageOf": "pág. {page} de {total}",
+      "fileOf": "arquivo {n} de {total}",
+      "filesLabel": "Arquivos do envio",
+      "fileWithPages": "{name}, {count} páginas",
+      "zoomTitlePage": "{name} · página {page} de {total}",
+      "emptyTitle": "Sem comprovantes",
+      "emptyDescription": "O envio não inclui arquivos visíveis para revisão.",
+      "readingFailed": "Não foi possível ler o texto deste arquivo. Compare com a imagem."
+    },
     "errors": {
-      "authorization_pending": "A pessoa tem uma solicitação de investidura pendente neste ano. A autorização precisa ser resolvida primeiro.",
-      "ended_year_field_forbidden": "Somente o campo local da solicitação ou a administração podem creditar este certificado."
+      "authorization_pending": "A pessoa tem uma solicitação de investidura pendente neste ano. Primeiro se resolve a autorização.",
+      "ended_year_field_forbidden": "Somente o Campo da solicitação ou a administração pode creditar este certificado."
     }
   },
   "honor_instructor_proposals": {

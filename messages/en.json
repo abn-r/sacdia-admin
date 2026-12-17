@@ -3982,102 +3982,6 @@
       }
     },
     "certificates": {
-      "batches": {
-        "finding": "{batches, plural, one {# batch to review} other {# batches to review}} · {rows, plural, one {# row awaiting a decision} other {# rows awaiting a decision}}.",
-        "kpiLabel": "Upload summary",
-        "kpiBatches": "Batches to review",
-        "kpiBatchesOldest": "oldest from {date}",
-        "kpiRows": "Rows to decide",
-        "kpiRowsHint": "{count, plural, one {in # batch} other {in # batches}}",
-        "kpiPartial": "Partial",
-        "kpiPartialHint": "with rows already decided",
-        "kpiCorrection": "Returned for correction",
-        "kpiCorrectionHint": "waiting for the member",
-        "tabsLabel": "Batch state",
-        "tabs": {
-          "pending": "To review",
-          "partial": "Partial",
-          "correction": "In correction",
-          "all": "All"
-        },
-        "searchLabel": "Search member or batch",
-        "partialLoad": "Showing {loaded} of {total} batches; search and tabs only cover those.",
-        "clearSearch": "Clear search",
-        "empty": {
-          "pending": {
-            "title": "No batches to review",
-            "description": "When a member submits a certificate upload, it will appear here."
-          },
-          "partial": {
-            "title": "No partial batches",
-            "description": "Batches with some rows already decided stay here."
-          },
-          "correction": {
-            "title": "No batches in correction",
-            "description": "Batches returned to the member wait here for resubmission."
-          },
-          "all": {
-            "title": "No uploads",
-            "description": "There are no certificate uploads in the queue."
-          }
-        },
-        "progress": "{done} of {total}",
-        "progressLabel": "{done} of {total} rows decided"
-      },
-      "batch": {
-        "subtitle": "Batch {id} · submitted on {date}",
-        "factStatus": "Status",
-        "factProgress": "Rows decided",
-        "progress": "{done} of {total}",
-        "tabsLabel": "Batch content",
-        "tabRows": "Rows",
-        "tabAudit": "Audit",
-        "listLabel": "Batch rows",
-        "noRows": "There are no OCR results to review.",
-        "noName": "No name detected",
-        "rowTitle": "Row {n} · {name}",
-        "rowMeta": "OCR {ocr} · p. {page}",
-        "conflictShort": "Instructor conflict",
-        "investitureDate": "Investiture date: {date}",
-        "certificateDate": "Certificate date: {date}",
-        "ocr": "OCR {percent} · {level}",
-        "confidence": {
-          "high": "High",
-          "medium": "Medium",
-          "low": "Low"
-        },
-        "pageChip": "p. {page}",
-        "gm01Notice": "Approving GM-01 replaces the current enrollment with a single INVESTIDO row dated from the certificate. Two enrollments are not kept.",
-        "blockersTitle": "System block",
-        "blockersNote": "This is not the member's fault: do not reject the row because of it.",
-        "rejectionReason": "Rejection reason",
-        "next": "Next: {title}",
-        "previous": "Previous",
-        "reject": "Reject row…",
-        "approveNext": "Approve and continue",
-        "proof": {
-          "uploaded": "Uploaded {date}",
-          "open": "Open",
-          "loading": "Loading voucher…",
-          "unavailable": "Voucher unavailable",
-          "unavailableHint": "We could not get the signed link for the file. Try again.",
-          "noPreview": "Preview not available for this file type."
-        },
-        "approveDialog": {
-          "title": "Approve row {n} · {name}",
-          "blocked": "{name} has a pending investiture request. The authorization must be resolved first; then you can credit this row.",
-          "commentLabel": "Comment",
-          "commentPlaceholder": "Optional. It is kept in the audit trail.",
-          "confirm": "Approve row"
-        },
-        "rejectDialog": {
-          "title": "Reject row {n} · {name}",
-          "description": "Only this row is marked for correction. {name} will see the reason.",
-          "label": "Rejection reason",
-          "placeholder": "Explain what the member must fix",
-          "confirm": "Reject row"
-        }
-      },
       "gm": {
         "description": "Validates Advanced Master Guide and Instructor certificates. Approving does not enroll the person in the class.",
         "finding": "{count, plural, =0 {No requests to validate.} one {# request to validate.} other {# requests to validate.}} Approving does not enroll the person in the class.",
@@ -13831,155 +13735,232 @@
   "certificate_bulk_imports": {
     "page": {
       "title": "Certificate uploads",
-      "description": "Admin console to review OCR batches submitted per certificate.",
-      "loadError": "Could not load the certificate uploads.",
-      "emptyTitle": "No pending uploads",
-      "emptyDescription": "No certificate uploads are waiting for review."
+      "description": "Certificates that members uploaded from the app."
     },
-    "list": {
-      "kpiPendingBatches": "Pending batches",
-      "kpiPendingBatchesHint": "{total} in the tray",
-      "kpiRowsToReview": "Rows to review",
-      "kpiRowsToReviewHint": "Ready for decision",
-      "kpiWithCorrections": "With corrections",
-      "kpiWithCorrectionsHint": "Returned to the member",
-      "kpiTotalLoaded": "Total uploaded",
-      "kpiTotalLoadedHint": "All batches",
-      "listDescription": "Review OCR, proofs and detected rows.",
-      "searchPlaceholder": "Search member or batch",
-      "filterAll": "All",
-      "filterPending": "Pending",
-      "filterPartial": "Partial",
-      "filterCorrection": "Correction",
-      "colBatch": "Batch",
-      "colMember": "Member",
-      "colSubmitted": "Submitted",
-      "colStatus": "Status",
-      "colProgress": "Progress",
-      "noEmail": "No email",
-      "review": "Review",
-      "noResultsTitle": "No results",
-      "noResultsDescription": "No batches match the current filter."
+    "finding": {
+      "scopeAll": "Certificates that members from all fields uploaded from the app.",
+      "scopeField": "Certificates that members from {field} uploaded from the app.",
+      "open": "<b>{count, plural, one {# certificate is} other {# certificates are}}</b> waiting for your decision{hasOldest, select, yes {; the oldest upload, {age}} other {}}.",
+      "age": "{days, plural, =0 {today} =1 {yesterday} other {# d ago}}",
+      "none": "Nothing is left to decide."
     },
-    "batchStatus": {
-      "DRAFT": "Draft",
-      "READY_TO_SUBMIT": "Ready",
-      "SUBMITTED": "Pending",
-      "PARTIALLY_APPROVED": "Partial",
-      "APPROVED": "Approved",
-      "REJECTED": "Rejected",
-      "NEEDS_CORRECTION": "Needs correction"
+    "tabsLabel": "Status of the uploads",
+    "tabs": {
+      "decide": "To decide",
+      "member": "With the member",
+      "done": "Finished"
     },
-    "itemStatus": {
-      "NEEDS_REVIEW": "Review",
-      "READY": "Ready",
-      "SUBMITTED": "Pending",
-      "APPROVED": "Approved",
-      "REJECTED": "Rejected",
-      "RESUBMITTED": "Resubmitted"
+    "hints": {
+      "decide": "Uploads with at least one certificate waiting for your decision. You decide certificate by certificate; the upload is not approved as a whole.",
+      "member": "You returned at least one certificate and nothing is left to decide. The member fixes it and sends it again from the app.",
+      "done": "All their certificates were approved and now count on the member's profile."
     },
-    "itemType": {
-      "HONOR": "Honor",
-      "CLASS": "Class"
-    },
-    "eventActions": {
-      "DRAFT_CREATED": "Draft created",
-      "ITEM_ADDED": "Row added",
-      "ITEM_UPDATED": "Row updated",
-      "ITEM_REMOVED": "Row removed",
-      "ITEM_RESUBMITTED": "Row resubmitted",
-      "BATCH_SUBMITTED": "Batch submitted",
-      "OCR_QUEUED": "Reading queued",
-      "OCR_PROCESSED": "Reading completed",
-      "OCR_FAILED": "Reading failed",
-      "ITEM_APPROVED": "Row approved",
-      "ITEM_REJECTED": "Row rejected"
-    },
-    "detailPage": {
-      "title": "Certificate upload review",
-      "description": "Batch {batchId}: proofs, OCR rows and audit.",
-      "breadcrumbList": "Certificate uploads",
-      "loadError": "Could not load the upload details.",
-      "emptyTitle": "Upload not available",
-      "emptyDescription": "We found no visible data for this batch."
-    },
-    "actionDialog": {
-      "reasonRequired": "A rejection reason is required",
-      "reasonMax": "Maximum 1000 characters",
-      "commentMax": "Maximum 1000 characters",
-      "reasonLabel": "Rejection reason *",
-      "reasonPlaceholder": "Explain what the member needs to fix...",
-      "commentLabel": "Optional comment",
-      "commentPlaceholder": "Add an internal note, visible for audit...",
-      "cancel": "Cancel",
-      "approve": "Approve",
-      "reconcileNotice": "This approval invests the current enrollment. It keeps the identifier, the progress, and the enrollment date.",
-      "reconcileApprove": "Accredit this enrollment",
-      "reject": "Reject",
-      "batchApproved": "Lote aprobado correctamente",
-      "batchRejected": "Batch rejected for correction",
-      "itemApproved": "Fila aprobada correctamente",
-      "itemApprovedInstructorConflict": "Row approved. The honor already had another instructor; the existing one was kept.",
-      "itemRejected": "Row rejected for correction",
-      "genericError": "Could not complete the action"
-    },
-    "filesPanel": {
-      "emptyTitle": "No receipts",
-      "emptyDescription": "This batch has no files available for review."
-    },
-    "auditTimeline": {
-      "emptyTitle": "No audit trail",
-      "emptyDescription": "No events have been recorded for this batch yet."
-    },
-    "review": {
-      "instructorLabel": "Instructor:",
-      "noInstructor": "No instructor",
-      "instructorUser": "System user",
-      "instructorExternal": "External, not verified",
-      "conflictBadge": "Instructor conflict",
-      "conflictPending": "This honor is already approved with another instructor; the existing one will be kept.",
-      "conflictApproved": "This honor was already approved with another instructor; the existing one was kept.",
-      "viewInProof": "View in the proof · p. {page}",
-      "pageCount": "{count, plural, one {# page} other {# pages}}",
-      "pageOf": "Opened at page {page} of {total}",
-      "pageOnly": "Opened at page {page}",
-      "ocrState": {
-        "pending": {
-          "label": "Reading queued",
-          "description": "Automatic reading is queued."
-        },
-        "running": {
-          "label": "Reading…",
-          "description": "Automatic reading is in progress."
-        },
-        "done": {
-          "label": "Reading complete",
-          "description": "Automatic reading finished."
-        },
-        "empty": {
-          "label": "No rows detected",
-          "description": "Automatic reading found no rows; the member added them by hand."
-        },
-        "failed": {
-          "label": "Reading failed",
-          "description": "Automatic reading could not be completed."
-        }
+    "empty": {
+      "decide": {
+        "title": "No certificates to decide.",
+        "text": "When a member of your field uploads their certificates from the app, their upload shows up here."
       },
-      "ocrErrors": {
-        "generic": "The proof could not be read.",
-        "failed": "The proof could not be read.",
-        "quota": "The reading service limit was reached; try again later.",
-        "unavailable": "The reading service was unavailable.",
-        "fileTooLarge": "A file is too large to be read.",
-        "unsupportedType": "A file has a format that cannot be read.",
-        "pdfTooManyPages": "A PDF has more pages than allowed.",
-        "pdfEncrypted": "A PDF is password protected.",
-        "pdfInvalid": "A PDF is damaged or invalid."
+      "member": {
+        "title": "No upload is with the member.",
+        "text": "Uploads with returned certificates stay here until the member fixes them."
+      },
+      "done": {
+        "title": "No finished uploads yet.",
+        "text": "An upload is finished when all its certificates are approved."
       }
     },
+    "emptyAll": {
+      "title": "There are no certificate uploads in your field yet.",
+      "text": "Members upload their certificates from the app (Profile › Upload certificates). When they send an upload, it shows up here."
+    },
+    "emptyFiltered": {
+      "title": "No upload in «{tab}» matches the filter.",
+      "text": "Remove the filter or check the other tabs: each upload is in only one.",
+      "clear": "Clear filters"
+    },
+    "loadError": {
+      "title": "The uploads could not be shown.",
+      "description": "Check your connection and try again."
+    },
+    "filters": {
+      "search": "Member, club or certificate",
+      "searchLabel": "Search by member, club or certificate",
+      "field": "Local field",
+      "fieldAll": "All fields",
+      "clubType": "Club type",
+      "clubTypeAll": "All club types"
+    },
+    "cols": {
+      "type": "Club type",
+      "memberName": "Member",
+      "certificates": "Certificates",
+      "decide": {
+        "progress": "To decide",
+        "when": "Sent"
+      },
+      "member": {
+        "progress": "Returned",
+        "when": "Returned"
+      },
+      "done": {
+        "progress": "Result",
+        "when": "Finished"
+      }
+    },
+    "row": {
+      "openOf": "<b>{open}</b> of {total}",
+      "rejectedOf": "<b>{rejected}</b> of {total}",
+      "resubmitted": "{count, plural, one {# corrected} other {# corrected}}",
+      "approved": "{count, plural, one {# approved} other {# approved}}",
+      "noneApproved": "none approved",
+      "honors": "{count, plural, one {# honor} other {# honors}}",
+      "classes": "{count, plural, one {# class} other {# classes}}",
+      "mobileDecide": "{open} of {total}",
+      "mobileMember": "{count, plural, one {# returned} other {# returned}}",
+      "label": "{name}, {club}. {content}. Open upload",
+      "noClub": "No club"
+    },
+    "detail": {
+      "crumb": "Certificate uploads",
+      "sentOn": "Sent on {date}",
+      "files": "{count, plural, one {# file} other {# files}}",
+      "filesAndPages": "{files}, {pages, plural, one {# page} other {# pages}}",
+      "history": "History",
+      "progressOpen": "{open, plural, one {# certificate to decide} other {# certificates to decide}} of {total}",
+      "progressDone": "{total} of {total} decided",
+      "unnamed": "Unnamed member",
+      "loadError": "The upload could not be loaded.",
+      "groupOpen": "To decide",
+      "groupDecided": "Decided",
+      "cardsLabel": "Certificates of the upload",
+      "proofLabel": "Proof of the upload"
+    },
+    "situation": {
+      "decide": "To decide",
+      "member": "With the member",
+      "done": "Finished"
+    },
+    "banner": {
+      "text": "<b>Nothing is left to decide in this upload:</b> {result}. {name} sees the result in the app{fix, select, yes { and can fix what was returned} other {}}.",
+      "approvedCount": "{count, plural, one {# approved} other {# approved}}",
+      "rejectedCount": "{count, plural, one {# returned} other {# returned}}",
+      "next": "Next upload"
+    },
+    "gm": {
+      "note": "This upload also has {count, plural, one {# certificate} other {# certificates}} of advanced Master Guide or instructor, which {count, plural, one {is} other {are}} decided in <link>GM validation</link>."
+    },
+    "status": {
+      "SUBMITTED": "To decide",
+      "RESUBMITTED": "Corrected",
+      "APPROVED": "Approved",
+      "REJECTED": "Returned"
+    },
+    "kind": {
+      "honor": "Honor · {category}",
+      "honorNoCategory": "Honor",
+      "class": "{type} class · {code}",
+      "classNoType": "Class · {code}"
+    },
+    "compare": {
+      "says": "What the certificate says",
+      "readText": "Text read",
+      "noText": "No text",
+      "page": "Page",
+      "pageIn": "{file} · p. {page}",
+      "match": {
+        "okHonor": "Matches the chosen honor",
+        "okClass": "Matches the chosen class",
+        "similar": "Looks similar: confirm it on the page",
+        "different": "Does not match: confirm it on the page",
+        "failed": "The text of this file could not be read",
+        "empty": "The page has no readable text"
+      },
+      "chosenOpen": "Will be recorded on approval",
+      "honor": "Honor",
+      "class": "Class",
+      "date": "Date",
+      "instructor": "Instructor",
+      "noInstructor": "No instructor",
+      "external": "external, not verified",
+      "before": "(before: {value})"
+    },
+    "notice": {
+      "corrected": "Corrected and sent again.",
+      "correctedBy": "{by} returned it on {date}: «{reason}»",
+      "correctedReason": "It was returned: «{reason}»",
+      "beforeDate": "It used to say {date}.",
+      "cannotApprove": "It cannot be approved.",
+      "cannotApproveYet": "It cannot be approved yet.",
+      "age": "With this date, {name} was {age} years old at the start of that year; {class} requires {min}. Return it so they review the date.",
+      "ageNoNumbers": "With this date, {name} did not meet the minimum age for {class} at the start of that year. Return it so they review the date.",
+      "auth": "{name} has an investiture of {class} in process for {year}. It is decided when <link>Investitures</link> resolves it.",
+      "authNoYear": "{name} has an investiture of {class} in process. It is decided when <link>Investitures</link> resolves it.",
+      "year": "There is no registered ecclesiastical year that includes {date}. Check the date with {name} or ask for that year to be registered in Catalogs.",
+      "other": "The system blocks this approval ({code}). It is not the member's mistake: do not return it for this.",
+      "impossibleDate": "Reading the page gave {read}, an impossible date. {name} entered {date}: confirm it on the page.",
+      "reconcile": "Their club already enrolled {name} in {title}. On approval, that enrollment becomes invested with the certificate date.",
+      "reconcileYear": "Their club already enrolled {name} in {title} {year}. On approval, that enrollment becomes invested with the certificate date.",
+      "gm01": "On approval, their current Master Guide enrollment becomes invested with the certificate date.",
+      "conflictOpen": "They already have {title} approved with another instructor; the existing one will be kept."
+    },
+    "decision": {
+      "approve": "Approve",
+      "reject": "Return to member",
+      "comment": "Comment",
+      "commentLabel": "Comment (optional)",
+      "commentHelp": "It stays in the upload's history. Up to {max} characters.",
+      "reasonLabel": "Reason for {name}",
+      "reasonHelp": "They will see it in the app next to the certificate. From {min} to {max} characters.",
+      "reasonError": "Write a reason of at least {min} characters: the member needs it to fix this.",
+      "quickLabel": "Common reasons",
+      "quick": {
+        "photo": "The photo is cropped or blurry.",
+        "date": "The date does not match the certificate.",
+        "honor": "The certificate is for another honor.",
+        "signature": "The certificate has no signature."
+      },
+      "cancel": "Cancel",
+      "approvedToast": "Approved: {title}. It now counts on {name}'s profile.",
+      "approvedConflictToast": "Approved: {title}. It already had another instructor; the existing one was kept.",
+      "rejectedToast": "Returned to {name}: {title}.",
+      "genericError": "The action could not be completed"
+    },
+    "mini": {
+      "approvedBy": "{by}, {date}",
+      "keptInstructor": "The previous instructor was kept."
+    },
+    "history": {
+      "title": "Upload history",
+      "empty": "Nothing has happened in this upload yet.",
+      "reviewer": "A reviewer",
+      "sent": "<b>{who}</b> sent the upload from the app: {content}, {files}.",
+      "approved": "<b>{who}</b> approved {title}.",
+      "approvedComment": "<b>{who}</b> approved {title}. «{comment}»",
+      "rejected": "<b>{who}</b> returned {title}: «{reason}»",
+      "resent": "<b>{who}</b> corrected and sent again {title}."
+    },
+    "proof": {
+      "region": "Proof",
+      "loading": "Loading proof…",
+      "unavailable": "Proof not available",
+      "unavailableHint": "We could not get the signed link of the file. Try again.",
+      "noPreview": "Preview not available for this file type.",
+      "open": "Open in a new tab",
+      "zoom": "Enlarge the page",
+      "previousPage": "Previous page",
+      "nextPage": "Next page",
+      "pageOf": "p. {page} of {total}",
+      "fileOf": "file {n} of {total}",
+      "filesLabel": "Files of the upload",
+      "fileWithPages": "{name}, {count} pages",
+      "zoomTitlePage": "{name} · page {page} of {total}",
+      "emptyTitle": "No proof",
+      "emptyDescription": "The upload has no files visible for review.",
+      "readingFailed": "The text of this file could not be read. Compare with the image."
+    },
     "errors": {
-      "authorization_pending": "This person has a pending investiture request this year. The authorization must be resolved first.",
-      "ended_year_field_forbidden": "Only the request's local field or the administration can credit this certificate."
+      "authorization_pending": "The person has a pending investiture request this year. The authorization is resolved first.",
+      "ended_year_field_forbidden": "Only the Field of the request or the administration can credit this certificate."
     }
   },
   "honor_instructor_proposals": {
