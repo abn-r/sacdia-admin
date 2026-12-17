@@ -3,10 +3,9 @@ import { apiRequestFromClient } from "@/lib/api/client";
 /**
  * Instructor proposals on already-approved honors (D11, doc §2.7 / §4.9).
  * Reviewer: Campo Local. Endpoints: `admin/honor-instructor-proposals`.
- * Shape verified against backend B9 (`feat/honor-instructor-proposals`): the
- * list answers `{ status, data: { items, total, page, limit } }` and `honor`
- * carries only `{ honor_id, name }`. `category` and the approval date are
- * optional because the API does not send them yet.
+ * The list answers `{ status, data: { items, total, page, limit } }`. `honor`
+ * carries the patch, the category and the approval date; `member` the club,
+ * club type and local field of the active assignment.
  */
 
 export type HonorInstructorProposalStatus =
@@ -37,11 +36,18 @@ export type HonorInstructorProposal = {
   honor: {
     honor_id: number;
     name: string;
-    category?: { honor_category_id?: number; name: string } | string | null;
+    honor_image?: string | null;
+    category?: { honor_category_id: number; name: string } | null;
     approved_at?: string | null;
   } | null;
-  member: { user_id: string; display_name: string } | null;
-  /** Approval date of the honor, when the API sends it at the top level. */
+  member: {
+    user_id: string;
+    display_name: string;
+    club?: { id: number; name: string } | null;
+    club_type?: { id: number; name: string } | null;
+    local_field?: { id: number; name: string } | null;
+  } | null;
+  /** Approval date of the honor, also at the top level. */
   honor_approved_at?: string | null;
   current_instructor: HonorInstructorSummary | null;
   proposed_instructor: HonorInstructorSummary;
@@ -58,6 +64,8 @@ export type PaginatedHonorInstructorProposals = {
 
 export type HonorInstructorProposalsQuery = {
   status?: HonorInstructorProposalQueueStatus;
+  /** Search by member or honor name. */
+  q?: string;
   page?: number;
   limit?: number;
 };
@@ -81,6 +89,7 @@ export async function getHonorInstructorProposals(
     {
       params: {
         status: query.status ?? "PENDING",
+        ...(query.q?.trim() ? { q: query.q.trim() } : {}),
         page: query.page ?? 1,
         limit: query.limit ?? 20,
       },

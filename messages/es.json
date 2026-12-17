@@ -3519,139 +3519,245 @@
     },
     "classes": {
       "title": "Especialidades y clases",
-      "description": "Aprueba especialidades, revisa evidencias y decide propuestas de instructor.",
-      "tabsLabel": "Decisiones de especialidades y clases",
-      "summary": {
-        "pending": "{count, plural, =0 {Sin especialidades por aprobar} one {# especialidad por aprobar} other {# especialidades por aprobar}}",
-        "evidence": "{count, plural, =0 {sin evidencias} one {# evidencia} other {# evidencias}}",
-        "instructors": "{count, plural, =0 {sin propuestas de instructor} one {# propuesta de instructor} other {# propuestas de instructor}}"
-      },
+      "tabsLabel": "Qué decidir",
       "tabs": {
-        "pending": "Por aprobar",
-        "evidence": "Evidencias",
-        "instructors": "Propuestas de instructor",
-        "history": "Historial"
+        "honors": "Especialidades",
+        "classes": "Requisitos de clase",
+        "classesShort": "Clases",
+        "instructors": "Instructores",
+        "resolved": "Resueltas"
       },
-      "age": "{days, plural, =0 {Hoy} one {# día} other {# días}}",
-      "overdue": "Atrasada",
+      "hints": {
+        "honors": "Una especialidad se decide completa: sus requisitos y sus archivos juntos. Al aprobarla, el miembro la ve como investida en la app.",
+        "classes": "Cada requisito de una clase se decide solo. Puedes aprobar varios a la vez; para rechazar, uno por uno con un motivo.",
+        "instructors": "El miembro ya tiene la especialidad aprobada y pide cambiar quién aparece como su instructor.",
+        "resolved": "Lo que se decidió en los últimos 30 días en tu territorio."
+      },
+      "empty": {
+        "honors": {
+          "title": "Ninguna especialidad espera tu decisión.",
+          "text": "Cuando un miembro envíe una especialidad desde la app, aparece aquí."
+        },
+        "classes": {
+          "title": "Ningún requisito de clase espera tu decisión.",
+          "text": "Cuando un miembro envíe un requisito con sus archivos, aparece aquí."
+        },
+        "instructors": {
+          "title": "Ningún cambio de instructor espera tu decisión.",
+          "text": "Aquí llegan las propuestas de cambio sobre especialidades ya aprobadas."
+        },
+        "resolved": {
+          "title": "Aún no hay decisiones en los últimos 30 días.",
+          "text": "Lo que apruebes o rechaces queda aquí."
+        }
+      },
+      "filteredEmpty": "Nada en «{tab}» coincide con la búsqueda o el filtro.",
+      "loadError": "No se pudieron cargar {what}.",
+      "loading": "Cargando",
+      "finding": {
+        "waiting": "{count, plural, one {# decisión espera} other {# decisiones esperan}}",
+        "in": "en {where}",
+        "everywhere": "todo SACDIA",
+        "nothing": "Nada espera tu decisión{where}.",
+        "late": "{count, plural, one {# pasó} other {# pasaron}} los {days} días",
+        "onTime": "todas dentro de los {days} días",
+        "loading": "Cargando…"
+      },
+      "start": "Empezar por la más antigua",
+      "search": {
+        "label": "Buscar por miembro, club, especialidad o clase",
+        "placeholder": "Miembro, club o especialidad"
+      },
+      "filters": {
+        "field": "Campo local",
+        "fieldAll": "Todos los campos locales",
+        "club": "Club",
+        "clubAll": "Todos los clubes",
+        "type": "Tipo de club",
+        "typeAll": "Todos los tipos",
+        "clear": "Quitar filtros"
+      },
+      "columns": {
+        "section": "Sección",
+        "honor": "Especialidad",
+        "member": "Miembro",
+        "requirements": "Requisitos",
+        "instructor": "Instructor",
+        "sent": "Enviada",
+        "class": "Clase",
+        "requirement": "Requisito",
+        "files": "Archivos",
+        "change": "Cambio",
+        "proposed": "Propuesta",
+        "what": "Qué",
+        "decision": "Decisión",
+        "who": "Quién"
+      },
+      "requirementsDone": "{done} de {total} cumplidos",
+      "requirementsMissing": "{count, plural, one {falta marcar #} other {faltan por marcar #}}",
+      "requirementsShort": "{done} de {total}",
+      "fileCount": "{count, plural, one {# archivo} other {# archivos}}",
+      "signedFormat": "formato firmado",
+      "instead": "en lugar de {name}",
+      "insteadNobody": "en lugar de nadie registrado",
+      "proposes": "propone a {name}",
+      "rowLabel": "{what}. {member}, {club}. Abrir",
+      "rowLabelResolved": "{what}, {member}. {decision} por {by}. Ver",
+      "kinds": {
+        "honor": "Especialidad",
+        "class": "Requisito de clase",
+        "proposal": "Cambio de instructor"
+      },
+      "resolved": {
+        "approved": "Aprobada",
+        "rejected": "Rechazada"
+      },
+      "instructor": {
+        "none": "Sin instructor",
+        "unnamed": "Sin nombre",
+        "external": "Externo"
+      },
+      "age": {
+        "noDeadline": "sin plazo",
+        "pastDue": "pasó el plazo",
+        "daysLeft": "{count, plural, one {queda # d} other {quedan # d}}"
+      },
+      "bulk": {
+        "selectAll": "Seleccionar todos los requisitos visibles",
+        "selectRow": "Seleccionar el requisito de {member}",
+        "region": "Selección",
+        "selected": "{count, plural, one {# requisito seleccionado} other {# requisitos seleccionados}}",
+        "clear": "Quitar selección",
+        "approve": "Aprobar {count}",
+        "confirmTitle": "¿Aprobar {count, plural, one {# requisito} other {# requisitos}} de clase?",
+        "confirmText": "{names} {count, plural, one {verá el requisito como aprobado} other {verán los requisitos como aprobados}} en la app. Los que no estén bien, recházalos uno por uno con su motivo.",
+        "done": "{count, plural, one {Aprobaste # requisito} other {Aprobaste # requisitos}} de clase.",
+        "partial": "Se aprobaron {done}; {failed} no se pudieron procesar.",
+        "allFailed": "No se pudo aprobar ningún requisito ({count}). Inténtalo de nuevo.",
+        "error": "No se pudieron aprobar los requisitos. Revisa tu conexión e inténtalo de nuevo."
+      },
+      "toast": {
+        "approved": {
+          "honor": "Aprobaste {name} de {member}.",
+          "class": "Aprobaste el requisito de {name} de {member}.",
+          "proposal": "Aprobaste el cambio de instructor de {name} de {member}."
+        },
+        "rejected": {
+          "honor": "Rechazaste {name} de {member}.",
+          "class": "Rechazaste el requisito de {name} de {member}.",
+          "proposal": "Rechazaste el cambio de instructor de {name} de {member}."
+        },
+        "nothingLeft": "No queda nada por decidir en esta lista."
+      },
+      "reject": {
+        "title": "Rechazar",
+        "label": "Motivo del rechazo",
+        "frequent": "Motivos frecuentes",
+        "reasons": {
+          "evidence": "Falta la evidencia de un requisito",
+          "photos": "Las fotos no muestran lo que pide el requisito",
+          "unreadable": "El archivo no se puede leer"
+        },
+        "placeholder": "Qué debe corregir {name}",
+        "hint": "{name} lo verá en la app.",
+        "error": "Escribe entre 5 y 500 caracteres.",
+        "cancel": "Cancelar",
+        "start": "Rechazar…",
+        "confirm": "Rechazar"
+      },
+      "approve": {
+        "andNext": "Aprobar y seguir",
+        "last": "Aprobar"
+      },
+      "viewer": {
+        "requirementCaption": "Requisito {number} · {text}",
+        "general": "Archivos generales de la especialidad",
+        "format": "Formato firmado por el instructor",
+        "backRequirements": "Requisitos",
+        "backFiles": "Archivos"
+      },
+      "files": {
+        "open": "{name}, {kind}. Abrir",
+        "image": "imagen",
+        "pdf": "PDF",
+        "file": "archivo",
+        "position": "{index} de {total}",
+        "previous": "Archivo anterior",
+        "next": "Archivo siguiente",
+        "unsupported": "Este tipo de archivo no se puede mostrar aquí.",
+        "download": "Descargar",
+        "strip": "Archivos"
+      },
+      "state": {
+        "late": "Pasó el plazo de {days} días.",
+        "sentOn": "Enviada el {date}, {ago}.",
+        "left": "{count, plural, =0 {Vence hoy.} one {Queda 1 día del plazo.} other {Quedan # días del plazo.}}",
+        "proposed": "Propuesto por {by} el {date} ({ago}). Los cambios de instructor no tienen plazo.",
+        "previouslyRejected": "Rechazada antes por {by} el {date}: «{reason}». {name} la volvió a enviar."
+      },
       "history": {
-        "note": "Aquí se consultan las propuestas de instructor ya resueltas. Las decisiones sobre especialidades y evidencias se ven desde cada elemento (historial de validación)."
+        "show": "Ver historial ({count})",
+        "submitted": "Enviada",
+        "approved": "Aprobada",
+        "rejected": "Rechazada",
+        "by": "por {name}"
       },
-      "pending": {
-        "columns": {
-          "member": "Miembro",
-          "honor": "Especialidad",
-          "submitted": "Enviada",
-          "wait": "Espera"
-        },
-        "review": "Revisar",
-        "searchLabel": "Buscar",
-        "searchPlaceholder": "Buscar miembro o especialidad",
-        "noResultsTitle": "Sin resultados",
-        "noResultsDescription": "Ninguna especialidad por aprobar coincide con la búsqueda.",
-        "clearSearch": "Limpiar búsqueda",
-        "emptyTitle": "Sin especialidades por aprobar",
-        "emptyDescription": "No hay especialidades enviadas esperando tu decisión.",
-        "loadErrorTitle": "No pudimos cargar las especialidades por aprobar",
-        "sheet": {
-          "title": "{honor} · {member}",
-          "submittedOn": "Enviada el {date}",
-          "submittedUnknown": "Fecha de envío desconocida",
-          "loading": "Cargando el progreso de la especialidad",
-          "detailError": "No pudimos cargar el progreso de la especialidad",
-          "progress": "Progreso de la especialidad · {done} de {total}",
-          "incomplete": "{missing, plural, one {Falta # requisito.} other {Faltan # requisitos.}}",
-          "noRequirements": "Esta especialidad no tiene requisitos registrados.",
-          "met": "Cumplido",
-          "notMet": "Sin cumplir",
-          "showHistory": "Ver historial de validación",
-          "hideHistory": "Ocultar historial",
-          "commentLabel": "Comentario",
-          "commentPlaceholder": "Escribe un comentario",
-          "commentHint": "Opcional al aprobar. Obligatorio al rechazar: entre {min} y {max} caracteres.",
-          "reasonRequired": "Escribe el motivo del rechazo (mínimo {min} caracteres).",
-          "approve": "Aprobar especialidad",
-          "reject": "Rechazar",
-          "approvedToast": "{honor} aprobada para {member}",
-          "rejectedToast": "{honor} rechazada",
-          "decideError": "No se pudo registrar la decisión"
-        }
+      "sheet": {
+        "decideError": "No se pudo registrar la decisión. Inténtalo de nuevo."
       },
-      "evidence": {
-        "typeFilterLabel": "Tipo",
-        "types": {
-          "all": "Todas"
-        },
-        "refresh": "Actualizar",
-        "loadErrorTitle": "No pudimos cargar las evidencias",
-        "emptyTitle": "Sin evidencias por revisar",
-        "emptyDescription": "No hay evidencias de especialidades ni de clases esperando revisión.",
-        "emptyFilteredTitle": "Sin evidencias de este tipo",
-        "emptyFilteredDescription": "No hay evidencias por revisar con este filtro.",
-        "clearFilter": "Ver todas",
-        "pageDoneTitle": "Terminaste las evidencias cargadas",
-        "pageDoneDescription": "{total, plural, =0 {No quedan evidencias.} one {Queda # evidencia por cargar.} other {Quedan # evidencias por cargar.}}",
-        "listLabel": "Evidencias por revisar",
-        "selectItem": "Seleccionar la evidencia de {name}",
-        "fileCount": "{count, plural, =0 {Sin archivos} one {# archivo} other {# archivos}}",
-        "loadMore": "Cargar más ({loaded} de {total})",
-        "next": "Siguiente: {title}",
-        "reject": "Rechazar…",
-        "approve": "Aprobar",
-        "approveNext": "Aprobar y seguir",
-        "approvedToast": "Evidencia de {name} aprobada",
-        "rejectedToast": "Evidencia de {name} rechazada",
-        "bulkApprovedToast": "{count, plural, one {# evidencia aprobada} other {# evidencias aprobadas}}",
-        "bulkRejectedToast": "{count, plural, one {# evidencia rechazada} other {# evidencias rechazadas}}",
-        "bulkPartial": "Se procesaron {done}; {failed} no se pudieron procesar",
-        "actionError": "No se pudo completar la acción",
-        "rejectDialog": {
-          "title": "Rechazar evidencia",
-          "description": "Se rechaza la evidencia de {name}. El motivo queda registrado y el miembro lo verá.",
-          "confirm": "Rechazar evidencia"
-        },
-        "bulk": {
-          "label": "Selección en lote",
-          "selected": "{count, plural, one {# seleccionada} other {# seleccionadas}}",
-          "approve": "Aprobar {count}",
-          "reject": "Rechazar {count}…",
-          "clear": "Quitar selección",
-          "mixed": "Para actuar en lote, selecciona solo evidencias del mismo tipo.",
-          "approveDialog": {
-            "title": "{count, plural, one {¿Aprobar # evidencia?} other {¿Aprobar # evidencias?}}",
-            "description": "{count, plural, one {Se aprobará # evidencia} other {Se aprobarán # evidencias}} de tipo {type}. Cada una se registra en la auditoría.",
-            "confirm": "Aprobar {count}"
-          },
-          "rejectDialog": {
-            "title": "{count, plural, one {Rechazar # evidencia} other {Rechazar # evidencias}}",
-            "description": "El mismo motivo se aplica a todas las evidencias seleccionadas ({count}).",
-            "confirm": "Rechazar {count}"
-          }
-        },
-        "preview": {
-          "unsupported": "Este tipo de archivo no tiene vista previa.",
-          "download": "Descargar",
-          "submittedOn": "enviada el {date}",
-          "requirements": "{done} de {total} requisitos",
-          "fileOf": "{current} de {total} archivos",
-          "loading": "Cargando evidencia",
-          "loadError": "No pudimos cargar los archivos",
-          "noFiles": "Esta evidencia no tiene archivos adjuntos.",
-          "files": "Archivos de la evidencia",
-          "fileN": "Archivo {n}"
-        }
+      "honorSheet": {
+        "requirements": "Requisitos",
+        "doneOf": "{done} de {total} cumplidos",
+        "files": "{count, plural, one {# archivo} other {# archivos}}",
+        "noRequirements": "Esta especialidad no tiene requisitos registrados.",
+        "missingOne": "El requisito {number} no está marcado",
+        "missingMany": "{count} requisitos no están marcados",
+        "missingHelp": "como cumplido. Puedes rechazar con un motivo o aprobar si ya lo comprobaste.",
+        "requirementSr": "Requisito {number}",
+        "srDone": ", cumplido",
+        "srNotMarked": ", sin marcar",
+        "notMarked": "{name} no lo marcó como cumplido",
+        "requirementFiles": "Archivos del requisito {number}",
+        "doneWritten": "Cumplido · respuesta escrita en la app",
+        "doneNoFile": "Cumplido · sin archivo",
+        "general": "Otros archivos",
+        "format": "Formato firmado",
+        "formatAside": "la especialidad se hizo fuera de la app",
+        "data": "Datos",
+        "how": "Cómo la hizo",
+        "howInApp": "En la app, requisito por requisito",
+        "howExternal": "Fuera de la app, con formato firmado",
+        "howUndecided": "Sin definir",
+        "instructor": "Instructor",
+        "finished": "Terminó",
+        "category": "Categoría"
       },
-      "instructors": {
-        "columns": {
-          "result": "Resultado"
-        },
-        "loadErrorTitle": "No pudimos cargar las propuestas de instructor",
-        "confirm": {
-          "title": "¿Aprobar propuesta de instructor?",
-          "replace": "{proposed} reemplaza a {current} como instructor de {honor} de {member}. La especialidad sigue aprobada.",
-          "assign": "{proposed} queda como instructor de {honor} de {member}. La especialidad sigue aprobada.",
-          "confirm": "Aprobar propuesta"
-        }
+      "classSheet": {
+        "files": "Archivos",
+        "noFiles": "Este requisito no tiene archivos.",
+        "data": "Datos",
+        "class": "Clase",
+        "module": "Módulo",
+        "club": "Club"
+      },
+      "proposalSheet": {
+        "title": "Cambio de instructor",
+        "current": "Instructor registrado",
+        "proposed": "Instructor propuesto",
+        "externalNote": "Un instructor externo no tiene cuenta en SACDIA: queda registrado solo con su nombre.",
+        "data": "Datos",
+        "approvedOn": "Especialidad aprobada",
+        "category": "Categoría"
+      },
+      "resolvedSheet": {
+        "approved": "Aprobada",
+        "rejected": "Rechazada",
+        "by": "por {name} el {date}.",
+        "reason": "Motivo: «{reason}»",
+        "requirement": "Requisito",
+        "class": "Clase",
+        "approvedNote": "Una decisión tomada no se cambia desde aquí.",
+        "rejectedNote": "{name} ve el motivo en la app y puede volver a enviarla; entonces regresa a esta pantalla."
       }
     },
     "investitures": {
@@ -6480,7 +6586,7 @@
         },
         "parts": {
           "honors": "{count, plural, one {# especialidad} other {# especialidades}}",
-          "evidence": "{count, plural, one {# evidencia de clase} other {# evidencias de clase}}",
+          "evidence": "{count, plural, one {# requisito de clase} other {# requisitos de clase}}",
           "instructor_proposals": "{count, plural, one {# propuesta de instructor} other {# propuestas de instructor}}",
           "certification_requirements": "{count, plural, one {# requisito} other {# requisitos}}",
           "certification_final": "{count, plural, one {# cierre} other {# cierres}}"
@@ -9557,116 +9663,6 @@
       }
     }
   },
-  "evidence_review": {
-    "bulk": {
-      "clearSelectionAriaLabel": "Limpiar selección",
-      "toasts": {
-        "verb_approved": "aprobados",
-        "verb_rejected": "rechazados",
-        "succeeded_count": "{count} {verb}",
-        "failed_count": "{count} fallaron"
-      },
-      "errors": {
-        "approve_failed": "Error al aprobar en bloque",
-        "reject_failed": "Error al rechazar en bloque"
-      },
-      "validation": {
-        "reason_required": "El motivo de rechazo es obligatorio",
-        "reason_max": "Máximo 1000 caracteres"
-      }
-    },
-    "toasts": {
-      "evidence_approved": "Evidencia aprobada",
-      "evidence_rejected": "Evidencia rechazada"
-    },
-    "errors": {
-      "approve": "Error al aprobar la evidencia",
-      "reject": "Error al rechazar la evidencia",
-      "load_detail_failed": "No se pudo cargar el detalle"
-    },
-    "validation": {
-      "reason_required": "El motivo de rechazo es obligatorio",
-      "reason_max": "Máximo 1000 caracteres"
-    },
-    "table": {
-      "col_member": "Miembro",
-      "col_type": "Tipo",
-      "col_entity": "Clase / Especialidad",
-      "col_section": "Sección",
-      "col_description": "Descripción",
-      "col_files": "Archivos",
-      "col_submitted": "Enviado",
-      "col_status": "Estado",
-      "col_actions": "Acciones",
-      "select_all": "Seleccionar todo",
-      "select_row": "Seleccionar {name}",
-      "action_view_files": "Ver archivos",
-      "action_view_history": "Ver historial",
-      "action_approve": "Aprobar",
-      "action_reject": "Rechazar",
-      "empty_title": "Sin evidencias pendientes",
-      "empty_description": "No hay evidencias pendientes de revisión en este estado."
-    },
-    "typeBadge": {
-      "folder": "Carpeta",
-      "class": "Clase",
-      "honor": "Especialidad"
-    },
-    "statusBadge": {
-      "no_submit": "Sin enviar",
-      "submitted": "Enviado",
-      "validated": "Validado",
-      "rejected": "Rechazado"
-    },
-    "client": {
-      "tab_all": "Todos",
-      "tab_folders": "Carpetas",
-      "tab_classes": "Clases",
-      "tab_honors": "Especialidades",
-      "btn_refresh": "Actualizar",
-      "error_refresh": "No se pudo actualizar la lista"
-    },
-    "history": {
-      "title": "Historial de validación",
-      "empty": "No hay historial de validación aún.",
-      "system": "Sistema",
-      "action_approved": "Aprobado",
-      "action_rejected": "Rechazado",
-      "action_submitted": "Enviado a revisión",
-      "error_load": "No se pudo cargar el historial"
-    },
-    "page": {
-      "title": "Revisión de Evidencias",
-      "description": "Valida las evidencias subidas por los miembros para carpetas, clases y especialidades.",
-      "errorLoad": "No se pudieron cargar las evidencias pendientes.",
-      "emptyTitle": "Sin evidencias pendientes",
-      "emptyDescription": "No hay evidencias pendientes de revisión en este momento.",
-      "allReviewed": "Todas las evidencias han sido revisadas."
-    },
-    "detail": {
-      "meta_member": "Miembro",
-      "meta_entity": "Clase / Especialidad",
-      "meta_section": "Sección",
-      "meta_module": "Módulo: {name}",
-      "meta_description": "Descripción",
-      "meta_submitted": "Enviado el",
-      "meta_instructor": "Instructor o instructora",
-      "instructor_kind_user": "Usuario del sistema",
-      "instructor_kind_external": "Externo, no verificado",
-      "instructor_none": "Sin instructor registrado",
-      "meta_completed_at": "Fecha de finalización",
-      "completed_approximate": "{date} (fecha aproximada)",
-      "completed_none": "Sin fecha"
-    },
-    "rejectDialog": {
-      "title": "Rechazar evidencia",
-      "description": "Vas a rechazar la evidencia de {memberName} para {sectionName}. El motivo es obligatorio.",
-      "reasonLabel": "Motivo de rechazo *",
-      "reasonPlaceholder": "Describe el motivo del rechazo para que el miembro pueda corregirlo...",
-      "cancel": "Cancelar",
-      "confirm": "Rechazar"
-    }
-  },
   "users": {
     "toasts": {
       "access_updated": "Acceso actualizado.",
@@ -10542,75 +10538,6 @@
       "name_min": "El nombre debe tener al menos {min} caracteres",
       "name_max": "El nombre no puede superar {max} caracteres",
       "description_max": "La descripción no puede superar {max} caracteres"
-    }
-  },
-  "validation_admin": {
-    "errors": {
-      "unexpected": "Ocurrió un error inesperado",
-      "loadHistory": "No se pudo cargar el historial",
-      "refresh": "No se pudo actualizar la lista"
-    },
-    "status": {
-      "PENDING": "Pendiente",
-      "PENDING_REVIEW": "Pendiente de revisión",
-      "IN_PROGRESS": "En progreso",
-      "SUBMITTED_FOR_VALIDATION": "Enviado a validación",
-      "APPROVED": "Aprobado",
-      "REJECTED": "Rechazado",
-      "NEEDS_REVISION": "Revisión"
-    },
-    "table": {
-      "columns": {
-        "member": "Miembro",
-        "honor": "Especialidad",
-        "section": "Sección",
-        "submitted": "Enviado",
-        "status": "Estado",
-        "actions": "Acciones"
-      },
-      "empty": {
-        "title": "Sin pendientes",
-        "description": "No hay validaciones pendientes en este momento."
-      },
-      "actions": {
-        "viewHistory": "Ver historial",
-        "approve": "Aprobar",
-        "reject": "Rechazar"
-      }
-    },
-    "history": {
-      "title": "Historial de validación",
-      "empty": "No hay historial de validación aún.",
-      "performer": {
-        "system": "Sistema"
-      },
-      "actions": {
-        "APPROVED": "Aprobado",
-        "REJECTED": "Rechazado"
-      }
-    },
-    "client": {
-      "filters": {
-        "allSections": "Todas las secciones"
-      },
-      "count": "{count, plural, one {# pendiente} other {# pendientes}}",
-      "refresh": "Actualizar",
-      "tabs": {
-        "class": "Clases",
-        "honor": "Especialidades"
-      }
-    },
-    "page": {
-      "title": "Validación",
-      "description": "Revisión y aprobación de clases y especialidades enviadas para validación.",
-      "errorLoadClasses": "No se pudieron cargar las validaciones de clases.",
-      "errorLoadHonors": "No se pudieron cargar las validaciones de especialidades.",
-      "errorLoadGeneric": "No se pudieron cargar las validaciones pendientes.",
-      "emptyTitle": "Sin validaciones pendientes",
-      "emptyDescription": "No hay clases ni especialidades pendientes de validación en este momento."
-    },
-    "validation": {
-      "comment_required": "El motivo de rechazo es obligatorio"
     }
   },
   "scoring_categories": {
@@ -13964,96 +13891,13 @@
     }
   },
   "honor_instructor_proposals": {
-    "page": {
-      "title": "Propuestas de instructor",
-      "description": "Cambios de instructor propuestos por miembros sobre especialidades ya aprobadas. Apruébalos o recházalos con un motivo."
-    },
-    "filter": {
-      "label": "Filtrar por estado",
-      "PENDING": "Pendientes",
-      "APPROVED": "Aprobadas",
-      "REJECTED": "Rechazadas"
-    },
-    "count": "{count, plural, =0 {Sin propuestas} one {# propuesta} other {# propuestas}}",
-    "refresh": "Actualizar",
-    "loading": "Cargando propuestas",
-    "loadError": {
-      "title": "No se pudo cargar la cola",
-      "description": "Ocurrió un error al consultar las propuestas de instructor.",
-      "retry": "Reintentar"
-    },
-    "empty": {
-      "PENDING": {
-        "title": "Sin propuestas pendientes",
-        "description": "No hay propuestas de instructor esperando decisión."
-      },
-      "APPROVED": {
-        "title": "Sin propuestas aprobadas",
-        "description": "Aún no se aprobó ninguna propuesta de instructor."
-      },
-      "REJECTED": {
-        "title": "Sin propuestas rechazadas",
-        "description": "Aún no se rechazó ninguna propuesta de instructor."
-      }
-    },
-    "columns": {
-      "member": "Miembro",
-      "honor": "Especialidad",
-      "current": "Instructor vigente",
-      "proposed": "Instructor propuesto",
-      "date": "Propuesta",
-      "actions": "Acciones"
-    },
-    "approvedOn": "Aprobada el {date}",
-    "instructor": {
-      "none": "Sin instructor declarado",
-      "unnamed": "Sin nombre",
-      "kindUser": "Usuario del sistema",
-      "kindExternal": "Externo, no verificado"
-    },
-    "actions": {
-      "approve": "Aprobar",
-      "reject": "Rechazar"
-    },
-    "status": {
-      "PENDING": "Pendiente",
-      "APPROVED": "Aprobada",
-      "REJECTED": "Rechazada",
-      "WITHDRAWN": "Retirada"
-    },
-    "pagination": {
-      "pageOf": "Página {page} de {totalPages}",
-      "prev": "Página anterior",
-      "next": "Página siguiente"
-    },
-    "approve": {
-      "title": "Aprobar propuesta de instructor",
-      "replace": "Reemplazar a {current} por {proposed}. El cambio se aplica a la especialidad aprobada.",
-      "assign": "Asignar a {proposed} como instructor de la especialidad aprobada.",
-      "confirm": "Aprobar"
-    },
-    "reject": {
-      "title": "Rechazar propuesta de instructor",
-      "description": "Se rechaza la propuesta de {member} ({proposed}). La especialidad no cambia y el miembro verá el motivo.",
-      "reasonLabel": "Motivo del rechazo *",
-      "reasonPlaceholder": "Explica por qué no se acepta este instructor...",
-      "reasonInvalid": "El motivo es obligatorio y debe tener entre {min} y {max} caracteres.",
-      "confirm": "Rechazar propuesta"
-    },
-    "dialog": {
-      "cancel": "Cancelar"
-    },
-    "toast": {
-      "approved": "Propuesta aprobada. El instructor quedó registrado.",
-      "rejected": "Propuesta rechazada."
-    },
     "errors": {
       "invalid": "Este instructor ya no es elegible (se desactivó o cambió de campo). Solo puedes rechazar la propuesta con un motivo.",
       "notPending": "La propuesta ya no está pendiente: alguien la resolvió o el miembro la reemplazó. Se actualizó la cola.",
       "notFound": "La propuesta ya no existe. Se actualizó la cola.",
       "notApproved": "La especialidad ya no está aprobada, por lo que no se puede cambiar su instructor.",
       "forbidden": "No tienes acceso a esta propuesta: el miembro pertenece a otro Campo Local.",
-      "reasonInvalid": "La solicitud no es válida. Revisa el motivo (entre 3 y 500 caracteres).",
+      "reasonInvalid": "La solicitud no es válida. Revisa el motivo (entre 5 y 500 caracteres).",
       "generic": "No se pudo completar la acción. Inténtalo de nuevo."
     }
   },

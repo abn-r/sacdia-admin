@@ -3519,139 +3519,245 @@
     },
     "classes": {
       "title": "Specialties and classes",
-      "description": "Approve specialties, review evidence and decide instructor proposals.",
-      "tabsLabel": "Specialty and class decisions",
-      "summary": {
-        "pending": "{count, plural, =0 {No specialties to approve} one {# specialty to approve} other {# specialties to approve}}",
-        "evidence": "{count, plural, =0 {no evidence} one {# piece of evidence} other {# pieces of evidence}}",
-        "instructors": "{count, plural, =0 {no instructor proposals} one {# instructor proposal} other {# instructor proposals}}"
-      },
+      "tabsLabel": "What to decide",
       "tabs": {
-        "pending": "To approve",
-        "evidence": "Evidence",
-        "instructors": "Instructor proposals",
-        "history": "History"
+        "honors": "Specialties",
+        "classes": "Class requirements",
+        "classesShort": "Classes",
+        "instructors": "Instructors",
+        "resolved": "Resolved"
       },
-      "age": "{days, plural, =0 {Today} one {# day} other {# days}}",
-      "overdue": "Overdue",
+      "hints": {
+        "honors": "A specialty is decided as a whole: its requirements and its files together. Once approved, the member sees it as invested in the app.",
+        "classes": "Each requirement of a class is decided on its own. You can approve several at once; to reject, go one by one with a reason.",
+        "instructors": "The member already has the specialty approved and asks to change who appears as their instructor.",
+        "resolved": "What was decided in the last 30 days in your territory."
+      },
+      "empty": {
+        "honors": {
+          "title": "No specialty is waiting for your decision.",
+          "text": "When a member sends a specialty from the app, it shows up here."
+        },
+        "classes": {
+          "title": "No class requirement is waiting for your decision.",
+          "text": "When a member sends a requirement with its files, it shows up here."
+        },
+        "instructors": {
+          "title": "No instructor change is waiting for your decision.",
+          "text": "Change proposals on specialties that are already approved arrive here."
+        },
+        "resolved": {
+          "title": "There are no decisions in the last 30 days yet.",
+          "text": "What you approve or reject stays here."
+        }
+      },
+      "filteredEmpty": "Nothing in “{tab}” matches the search or the filter.",
+      "loadError": "Could not load {what}.",
+      "loading": "Loading",
+      "finding": {
+        "waiting": "{count, plural, one {# decision is waiting} other {# decisions are waiting}}",
+        "in": "in {where}",
+        "everywhere": "all of SACDIA",
+        "nothing": "Nothing is waiting for your decision{where}.",
+        "late": "{count, plural, one {# passed} other {# passed}} the {days}-day mark",
+        "onTime": "all within {days} days",
+        "loading": "Loading…"
+      },
+      "start": "Start with the oldest",
+      "search": {
+        "label": "Search by member, club, specialty or class",
+        "placeholder": "Member, club or specialty"
+      },
+      "filters": {
+        "field": "Local field",
+        "fieldAll": "All local fields",
+        "club": "Club",
+        "clubAll": "All clubs",
+        "type": "Club type",
+        "typeAll": "All types",
+        "clear": "Clear filters"
+      },
+      "columns": {
+        "section": "Section",
+        "honor": "Specialty",
+        "member": "Member",
+        "requirements": "Requirements",
+        "instructor": "Instructor",
+        "sent": "Sent",
+        "class": "Class",
+        "requirement": "Requirement",
+        "files": "Files",
+        "change": "Change",
+        "proposed": "Proposed",
+        "what": "What",
+        "decision": "Decision",
+        "who": "Who"
+      },
+      "requirementsDone": "{done} of {total} met",
+      "requirementsMissing": "{count, plural, one {# left to mark} other {# left to mark}}",
+      "requirementsShort": "{done} of {total}",
+      "fileCount": "{count, plural, one {# file} other {# files}}",
+      "signedFormat": "signed form",
+      "instead": "instead of {name}",
+      "insteadNobody": "instead of nobody registered",
+      "proposes": "proposes {name}",
+      "rowLabel": "{what}. {member}, {club}. Open",
+      "rowLabelResolved": "{what}, {member}. {decision} by {by}. View",
+      "kinds": {
+        "honor": "Specialty",
+        "class": "Class requirement",
+        "proposal": "Instructor change"
+      },
+      "resolved": {
+        "approved": "Approved",
+        "rejected": "Rejected"
+      },
+      "instructor": {
+        "none": "No instructor",
+        "unnamed": "No name",
+        "external": "External"
+      },
+      "age": {
+        "noDeadline": "no deadline",
+        "pastDue": "past the deadline",
+        "daysLeft": "{count, plural, one {# d left} other {# d left}}"
+      },
+      "bulk": {
+        "selectAll": "Select all visible requirements",
+        "selectRow": "Select the requirement of {member}",
+        "region": "Selection",
+        "selected": "{count, plural, one {# requirement selected} other {# requirements selected}}",
+        "clear": "Clear selection",
+        "approve": "Approve {count}",
+        "confirmTitle": "Approve {count, plural, one {# class requirement} other {# class requirements}}?",
+        "confirmText": "{names} will see {count, plural, one {the requirement as approved} other {the requirements as approved}} in the app. For any that are not right, reject them one by one with a reason.",
+        "done": "{count, plural, one {You approved # class requirement.} other {You approved # class requirements.}}",
+        "partial": "{done} approved; {failed} could not be processed.",
+        "allFailed": "No requirement could be approved ({count}). Try again.",
+        "error": "The requirements could not be approved. Check your connection and try again."
+      },
+      "toast": {
+        "approved": {
+          "honor": "You approved {name} for {member}.",
+          "class": "You approved the {name} requirement for {member}.",
+          "proposal": "You approved the instructor change of {name} for {member}."
+        },
+        "rejected": {
+          "honor": "You rejected {name} for {member}.",
+          "class": "You rejected the {name} requirement for {member}.",
+          "proposal": "You rejected the instructor change of {name} for {member}."
+        },
+        "nothingLeft": "Nothing is left to decide in this list."
+      },
+      "reject": {
+        "title": "Reject",
+        "label": "Reason for rejection",
+        "frequent": "Common reasons",
+        "reasons": {
+          "evidence": "The evidence for a requirement is missing",
+          "photos": "The photos do not show what the requirement asks for",
+          "unreadable": "The file cannot be read"
+        },
+        "placeholder": "What {name} needs to fix",
+        "hint": "{name} will see it in the app.",
+        "error": "Write between 5 and 500 characters.",
+        "cancel": "Cancel",
+        "start": "Reject…",
+        "confirm": "Reject"
+      },
+      "approve": {
+        "andNext": "Approve and continue",
+        "last": "Approve"
+      },
+      "viewer": {
+        "requirementCaption": "Requirement {number} · {text}",
+        "general": "General files of the specialty",
+        "format": "Form signed by the instructor",
+        "backRequirements": "Requirements",
+        "backFiles": "Files"
+      },
+      "files": {
+        "open": "{name}, {kind}. Open",
+        "image": "image",
+        "pdf": "PDF",
+        "file": "file",
+        "position": "{index} of {total}",
+        "previous": "Previous file",
+        "next": "Next file",
+        "unsupported": "This kind of file cannot be shown here.",
+        "download": "Download",
+        "strip": "Files"
+      },
+      "state": {
+        "late": "The {days}-day deadline has passed.",
+        "sentOn": "Sent on {date}, {ago}.",
+        "left": "{count, plural, =0 {Due today.} one {1 day left of the deadline.} other {# days left of the deadline.}}",
+        "proposed": "Proposed by {by} on {date} ({ago}). Instructor changes have no deadline.",
+        "previouslyRejected": "Rejected before by {by} on {date}: “{reason}”. {name} sent it again."
+      },
       "history": {
-        "note": "Resolved instructor proposals are listed here. Decisions on specialties and evidence are viewed from each item (validation history)."
+        "show": "Show history ({count})",
+        "submitted": "Sent",
+        "approved": "Approved",
+        "rejected": "Rejected",
+        "by": "by {name}"
       },
-      "pending": {
-        "columns": {
-          "member": "Member",
-          "honor": "Specialty",
-          "submitted": "Submitted",
-          "wait": "Waiting"
-        },
-        "review": "Review",
-        "searchLabel": "Search",
-        "searchPlaceholder": "Search member or specialty",
-        "noResultsTitle": "No results",
-        "noResultsDescription": "No specialty to approve matches the search.",
-        "clearSearch": "Clear search",
-        "emptyTitle": "No specialties to approve",
-        "emptyDescription": "No submitted specialties are waiting for your decision.",
-        "loadErrorTitle": "We could not load the specialties to approve",
-        "sheet": {
-          "title": "{honor} · {member}",
-          "submittedOn": "Submitted on {date}",
-          "submittedUnknown": "Submission date unknown",
-          "loading": "Loading specialty progress",
-          "detailError": "We could not load the specialty progress",
-          "progress": "Specialty progress · {done} of {total}",
-          "incomplete": "{missing, plural, one {# requirement missing.} other {# requirements missing.}}",
-          "noRequirements": "This specialty has no requirements on record.",
-          "met": "Met",
-          "notMet": "Not met",
-          "showHistory": "View validation history",
-          "hideHistory": "Hide history",
-          "commentLabel": "Comment",
-          "commentPlaceholder": "Write a comment",
-          "commentHint": "Optional when approving. Required when rejecting: {min} to {max} characters.",
-          "reasonRequired": "Write the reason for rejecting (at least {min} characters).",
-          "approve": "Approve specialty",
-          "reject": "Reject",
-          "approvedToast": "{honor} approved for {member}",
-          "rejectedToast": "{honor} rejected",
-          "decideError": "The decision could not be saved"
-        }
+      "sheet": {
+        "decideError": "The decision could not be saved. Try again."
       },
-      "evidence": {
-        "typeFilterLabel": "Type",
-        "types": {
-          "all": "All"
-        },
-        "refresh": "Refresh",
-        "loadErrorTitle": "We could not load the evidence",
-        "emptyTitle": "No evidence to review",
-        "emptyDescription": "No specialty or class evidence is waiting for review.",
-        "emptyFilteredTitle": "No evidence of this type",
-        "emptyFilteredDescription": "There is no evidence to review with this filter.",
-        "clearFilter": "See all",
-        "pageDoneTitle": "You finished the loaded evidence",
-        "pageDoneDescription": "{total, plural, =0 {No evidence left.} one {# piece of evidence left to load.} other {# pieces of evidence left to load.}}",
-        "listLabel": "Evidence to review",
-        "selectItem": "Select the evidence from {name}",
-        "fileCount": "{count, plural, =0 {No files} one {# file} other {# files}}",
-        "loadMore": "Load more ({loaded} of {total})",
-        "next": "Next: {title}",
-        "reject": "Reject…",
-        "approve": "Approve",
-        "approveNext": "Approve and continue",
-        "approvedToast": "Evidence from {name} approved",
-        "rejectedToast": "Evidence from {name} rejected",
-        "bulkApprovedToast": "{count, plural, one {# piece of evidence approved} other {# pieces of evidence approved}}",
-        "bulkRejectedToast": "{count, plural, one {# piece of evidence rejected} other {# pieces of evidence rejected}}",
-        "bulkPartial": "{done} processed; {failed} could not be processed",
-        "actionError": "The action could not be completed",
-        "rejectDialog": {
-          "title": "Reject evidence",
-          "description": "You are rejecting the evidence from {name}. The reason is recorded and the member will see it.",
-          "confirm": "Reject evidence"
-        },
-        "bulk": {
-          "label": "Batch selection",
-          "selected": "{count, plural, one {# selected} other {# selected}}",
-          "approve": "Approve {count}",
-          "reject": "Reject {count}…",
-          "clear": "Clear selection",
-          "mixed": "To act in batch, select only evidence of the same type.",
-          "approveDialog": {
-            "title": "{count, plural, one {Approve # piece of evidence?} other {Approve # pieces of evidence?}}",
-            "description": "{count, plural, one {# piece of evidence} other {# pieces of evidence}} of type {type} will be approved. Each one is recorded in the audit log.",
-            "confirm": "Approve {count}"
-          },
-          "rejectDialog": {
-            "title": "{count, plural, one {Reject # piece of evidence} other {Reject # pieces of evidence}}",
-            "description": "The same reason applies to all selected evidence ({count}).",
-            "confirm": "Reject {count}"
-          }
-        },
-        "preview": {
-          "unsupported": "This file type has no preview.",
-          "download": "Download",
-          "submittedOn": "submitted on {date}",
-          "requirements": "{done} of {total} requirements",
-          "fileOf": "{current} of {total} files",
-          "loading": "Loading evidence",
-          "loadError": "We could not load the files",
-          "noFiles": "This evidence has no attached files.",
-          "files": "Evidence files",
-          "fileN": "File {n}"
-        }
+      "honorSheet": {
+        "requirements": "Requirements",
+        "doneOf": "{done} of {total} met",
+        "files": "{count, plural, one {# file} other {# files}}",
+        "noRequirements": "This specialty has no requirements on record.",
+        "missingOne": "Requirement {number} is not marked",
+        "missingMany": "{count} requirements are not marked",
+        "missingHelp": "as met. You can reject with a reason or approve if you have already checked it.",
+        "requirementSr": "Requirement {number}",
+        "srDone": ", met",
+        "srNotMarked": ", not marked",
+        "notMarked": "{name} did not mark it as met",
+        "requirementFiles": "Files of requirement {number}",
+        "doneWritten": "Met · written answer in the app",
+        "doneNoFile": "Met · no file",
+        "general": "Other files",
+        "format": "Signed form",
+        "formatAside": "the specialty was done outside the app",
+        "data": "Details",
+        "how": "How it was done",
+        "howInApp": "In the app, requirement by requirement",
+        "howExternal": "Outside the app, with a signed form",
+        "howUndecided": "Not set",
+        "instructor": "Instructor",
+        "finished": "Finished",
+        "category": "Category"
       },
-      "instructors": {
-        "columns": {
-          "result": "Result"
-        },
-        "loadErrorTitle": "We could not load the instructor proposals",
-        "confirm": {
-          "title": "Approve instructor proposal?",
-          "replace": "{proposed} replaces {current} as instructor of {honor} for {member}. The specialty stays approved.",
-          "assign": "{proposed} becomes the instructor of {honor} for {member}. The specialty stays approved.",
-          "confirm": "Approve proposal"
-        }
+      "classSheet": {
+        "files": "Files",
+        "noFiles": "This requirement has no files.",
+        "data": "Details",
+        "class": "Class",
+        "module": "Module",
+        "club": "Club"
+      },
+      "proposalSheet": {
+        "title": "Instructor change",
+        "current": "Registered instructor",
+        "proposed": "Proposed instructor",
+        "externalNote": "An external instructor has no SACDIA account: they are recorded by name only.",
+        "data": "Details",
+        "approvedOn": "Specialty approved",
+        "category": "Category"
+      },
+      "resolvedSheet": {
+        "approved": "Approved",
+        "rejected": "Rejected",
+        "by": "by {name} on {date}.",
+        "reason": "Reason: “{reason}”",
+        "requirement": "Requirement",
+        "class": "Class",
+        "approvedNote": "A decision that was made cannot be changed from here.",
+        "rejectedNote": "{name} sees the reason in the app and can send it again; it then returns to this screen."
       }
     },
     "investitures": {
@@ -6480,7 +6586,7 @@
         },
         "parts": {
           "honors": "{count, plural, one {# honor} other {# honors}}",
-          "evidence": "{count, plural, one {# class evidence} other {# class evidences}}",
+          "evidence": "{count, plural, one {# class requirement} other {# class requirements}}",
           "instructor_proposals": "{count, plural, one {# instructor proposal} other {# instructor proposals}}",
           "certification_requirements": "{count, plural, one {# requirement} other {# requirements}}",
           "certification_final": "{count, plural, one {# closing} other {# closings}}"
@@ -9557,116 +9663,6 @@
       }
     }
   },
-  "evidence_review": {
-    "bulk": {
-      "clearSelectionAriaLabel": "Clear selection",
-      "toasts": {
-        "verb_approved": "approved",
-        "verb_rejected": "rejected",
-        "succeeded_count": "{count} {verb}",
-        "failed_count": "{count} failed"
-      },
-      "errors": {
-        "approve_failed": "Bulk approve failed",
-        "reject_failed": "Bulk reject failed"
-      },
-      "validation": {
-        "reason_required": "The rejection reason is required",
-        "reason_max": "Maximum 1000 characters"
-      }
-    },
-    "toasts": {
-      "evidence_approved": "Evidence approved",
-      "evidence_rejected": "Evidence rejected"
-    },
-    "errors": {
-      "approve": "Error approving the evidence",
-      "reject": "Error rejecting the evidence",
-      "load_detail_failed": "Could not load the detail"
-    },
-    "validation": {
-      "reason_required": "The rejection reason is required",
-      "reason_max": "Maximum 1000 characters"
-    },
-    "table": {
-      "col_member": "Member",
-      "col_type": "Type",
-      "col_entity": "Class / Specialty",
-      "col_section": "Section",
-      "col_description": "Description",
-      "col_files": "Files",
-      "col_submitted": "Submitted",
-      "col_status": "Status",
-      "col_actions": "Actions",
-      "select_all": "Select all",
-      "select_row": "Select {name}",
-      "action_view_files": "View files",
-      "action_view_history": "View history",
-      "action_approve": "Approve",
-      "action_reject": "Reject",
-      "empty_title": "No pending evidence",
-      "empty_description": "There is no evidence pending review in this state."
-    },
-    "typeBadge": {
-      "folder": "Folder",
-      "class": "Class",
-      "honor": "Specialty"
-    },
-    "statusBadge": {
-      "no_submit": "Not submitted",
-      "submitted": "Submitted",
-      "validated": "Validated",
-      "rejected": "Rejected"
-    },
-    "client": {
-      "tab_all": "All",
-      "tab_folders": "Folders",
-      "tab_classes": "Classes",
-      "tab_honors": "Specialties",
-      "btn_refresh": "Refresh",
-      "error_refresh": "Could not refresh the list"
-    },
-    "history": {
-      "title": "Validation history",
-      "empty": "No validation history yet.",
-      "system": "System",
-      "action_approved": "Approved",
-      "action_rejected": "Rejected",
-      "action_submitted": "Submitted for review",
-      "error_load": "Could not load history"
-    },
-    "page": {
-      "title": "Evidence Review",
-      "description": "Validate evidence uploaded by members for folders, classes, and specialties.",
-      "errorLoad": "Could not load pending evidence.",
-      "emptyTitle": "No pending evidence",
-      "emptyDescription": "There is no evidence pending review at this time.",
-      "allReviewed": "All evidence has been reviewed."
-    },
-    "detail": {
-      "meta_member": "Member",
-      "meta_entity": "Class / Specialty",
-      "meta_section": "Section",
-      "meta_module": "Module: {name}",
-      "meta_description": "Description",
-      "meta_submitted": "Submitted on",
-      "meta_instructor": "Instructor",
-      "instructor_kind_user": "System user",
-      "instructor_kind_external": "External, unverified",
-      "instructor_none": "No instructor on record",
-      "meta_completed_at": "Completion date",
-      "completed_approximate": "{date} (approximate date)",
-      "completed_none": "No date"
-    },
-    "rejectDialog": {
-      "title": "Reject evidence",
-      "description": "You are about to reject the evidence from {memberName} for {sectionName}. The reason is required.",
-      "reasonLabel": "Rejection reason *",
-      "reasonPlaceholder": "Describe the reason for rejection so the member can correct it...",
-      "cancel": "Cancel",
-      "confirm": "Reject"
-    }
-  },
   "users": {
     "toasts": {
       "access_updated": "Access updated.",
@@ -10542,75 +10538,6 @@
       "name_min": "Name must be at least {min} characters",
       "name_max": "Name cannot exceed {max} characters",
       "description_max": "Description cannot exceed {max} characters"
-    }
-  },
-  "validation_admin": {
-    "errors": {
-      "unexpected": "An unexpected error occurred",
-      "loadHistory": "Could not load validation history",
-      "refresh": "Could not refresh the list"
-    },
-    "status": {
-      "PENDING": "Pending",
-      "PENDING_REVIEW": "Pending review",
-      "IN_PROGRESS": "In progress",
-      "SUBMITTED_FOR_VALIDATION": "Submitted for validation",
-      "APPROVED": "Approved",
-      "REJECTED": "Rejected",
-      "NEEDS_REVISION": "Needs Revision"
-    },
-    "table": {
-      "columns": {
-        "member": "Member",
-        "honor": "Honor",
-        "section": "Section",
-        "submitted": "Submitted",
-        "status": "Status",
-        "actions": "Actions"
-      },
-      "empty": {
-        "title": "No pending items",
-        "description": "There are no pending validations at this time."
-      },
-      "actions": {
-        "viewHistory": "View history",
-        "approve": "Approve",
-        "reject": "Reject"
-      }
-    },
-    "history": {
-      "title": "Validation history",
-      "empty": "No validation history yet.",
-      "performer": {
-        "system": "System"
-      },
-      "actions": {
-        "APPROVED": "Approved",
-        "REJECTED": "Rejected"
-      }
-    },
-    "client": {
-      "filters": {
-        "allSections": "All sections"
-      },
-      "count": "{count, plural, one {# pending item} other {# pending items}}",
-      "refresh": "Refresh",
-      "tabs": {
-        "class": "Classes",
-        "honor": "Honors"
-      }
-    },
-    "page": {
-      "title": "Validation",
-      "description": "Review and approval of classes and honors submitted for validation.",
-      "errorLoadClasses": "Could not load class validations.",
-      "errorLoadHonors": "Could not load honor validations.",
-      "errorLoadGeneric": "Could not load pending validations.",
-      "emptyTitle": "No pending validations",
-      "emptyDescription": "There are no classes or honors pending validation at this time."
-    },
-    "validation": {
-      "comment_required": "Rejection reason is required"
     }
   },
   "scoring_categories": {
@@ -13964,96 +13891,13 @@
     }
   },
   "honor_instructor_proposals": {
-    "page": {
-      "title": "Instructor proposals",
-      "description": "Instructor changes proposed by members on already-approved honors. Approve them or reject them with a reason."
-    },
-    "filter": {
-      "label": "Filter by status",
-      "PENDING": "Pending",
-      "APPROVED": "Approved",
-      "REJECTED": "Rejected"
-    },
-    "count": "{count, plural, =0 {No proposals} one {# proposal} other {# proposals}}",
-    "refresh": "Refresh",
-    "loading": "Loading proposals",
-    "loadError": {
-      "title": "The queue could not be loaded",
-      "description": "An error occurred while fetching instructor proposals.",
-      "retry": "Retry"
-    },
-    "empty": {
-      "PENDING": {
-        "title": "No pending proposals",
-        "description": "No instructor proposals are waiting for a decision."
-      },
-      "APPROVED": {
-        "title": "No approved proposals",
-        "description": "No instructor proposal has been approved yet."
-      },
-      "REJECTED": {
-        "title": "No rejected proposals",
-        "description": "No instructor proposal has been rejected yet."
-      }
-    },
-    "columns": {
-      "member": "Member",
-      "honor": "Honor",
-      "current": "Current instructor",
-      "proposed": "Proposed instructor",
-      "date": "Proposed",
-      "actions": "Actions"
-    },
-    "approvedOn": "Approved on {date}",
-    "instructor": {
-      "none": "No instructor declared",
-      "unnamed": "Unnamed",
-      "kindUser": "System user",
-      "kindExternal": "External, unverified"
-    },
-    "actions": {
-      "approve": "Approve",
-      "reject": "Reject"
-    },
-    "status": {
-      "PENDING": "Pending",
-      "APPROVED": "Approved",
-      "REJECTED": "Rejected",
-      "WITHDRAWN": "Withdrawn"
-    },
-    "pagination": {
-      "pageOf": "Page {page} of {totalPages}",
-      "prev": "Previous page",
-      "next": "Next page"
-    },
-    "approve": {
-      "title": "Approve instructor proposal",
-      "replace": "Replace {current} with {proposed}. The change is applied to the approved honor.",
-      "assign": "Set {proposed} as the instructor of the approved honor.",
-      "confirm": "Approve"
-    },
-    "reject": {
-      "title": "Reject instructor proposal",
-      "description": "You are rejecting {member}'s proposal ({proposed}). The honor does not change and the member will see the reason.",
-      "reasonLabel": "Rejection reason *",
-      "reasonPlaceholder": "Explain why this instructor is not accepted...",
-      "reasonInvalid": "The reason is required and must be between {min} and {max} characters.",
-      "confirm": "Reject proposal"
-    },
-    "dialog": {
-      "cancel": "Cancel"
-    },
-    "toast": {
-      "approved": "Proposal approved. The instructor was recorded.",
-      "rejected": "Proposal rejected."
-    },
     "errors": {
       "invalid": "This instructor is no longer eligible (deactivated or moved to another field). You can only reject the proposal with a reason.",
       "notPending": "The proposal is no longer pending: someone resolved it or the member replaced it. The queue was refreshed.",
       "notFound": "The proposal no longer exists. The queue was refreshed.",
       "notApproved": "The honor is no longer approved, so its instructor cannot be changed.",
       "forbidden": "You do not have access to this proposal: the member belongs to another Local Field.",
-      "reasonInvalid": "The request is not valid. Check the reason (3 to 500 characters).",
+      "reasonInvalid": "The request is not valid. Check the reason (5 to 500 characters).",
       "generic": "The action could not be completed. Please try again."
     }
   },

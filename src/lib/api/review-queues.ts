@@ -11,7 +11,9 @@ export type ReviewQueueCounts = {
   role_assignments: number | null;
   membership: number | null;
   club_enrollments: number | null;
+  /** Specialties waiting for a decision (tab «Especialidades»). */
   honors: number | null;
+  /** Class requirements only (tab «Requisitos de clase»); honors are never counted here too. */
   evidence: number | null;
   instructor_proposals: number | null;
   investitures: number | null;

@@ -24,7 +24,8 @@ export const SIDEBAR_QUEUES: Readonly<Record<string, readonly (keyof ReviewQueue
   "requests-assignments": ["role_assignments"],
   "requests-membership": ["membership"],
   "club-enrollments-review": ["club_enrollments"],
-  // Honors, class evidence and instructor proposals share the validations screen.
+  // Specialties (`honors`), class requirements (`evidence`, never honors) and instructor proposals
+  // are the three tabs of the validations screen; each is counted once.
   "validations-investitures": ["honors", "evidence", "instructor_proposals"],
   "investiture-requests": ["investitures"],
   "certificate-bulk-imports": ["certificate_imports"],
