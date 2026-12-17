@@ -51,13 +51,8 @@ describe("service-credentials API client", () => {
     expect(result).toEqual({ credential_id: "c1" });
   });
 
-  it("approves with and without expiry", async () => {
+  it("approves with an empty body: the backend sets the expiry from the ecclesiastical year", async () => {
     mockApiRequest.mockResolvedValue({ status: "success", data: { credential_id: "c1" } });
-    await approveServiceCredential("c1", { expires_at: "2099-01-01" });
-    expect(mockApiRequest).toHaveBeenLastCalledWith("/service-credentials/review/c1/approve", {
-      method: "POST",
-      body: { expires_at: "2099-01-01" },
-    });
     await approveServiceCredential("c1");
     expect(mockApiRequest).toHaveBeenLastCalledWith("/service-credentials/review/c1/approve", {
       method: "POST",

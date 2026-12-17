@@ -16033,16 +16033,8 @@
       "approve": {
         "action": "Aprobar",
         "actionNext": "Aprobar y seguir",
-        "expiresLabel": "Vigencia",
-        "expires": {
-          "none": "Sin vencimiento",
-          "y1": "1 año",
-          "y2": "2 años",
-          "date": "Otra fecha"
-        },
-        "until": "Vence el {date}",
-        "dateLabel": "Vence el",
-        "expiresPast": "Elige una fecha posterior a hoy, o «Sin vencimiento»."
+        "yearOpen": "Vencerá el {date}, al cerrar el año eclesiástico {year}.",
+        "yearMissing": "No hay año eclesiástico vigente."
       },
       "reject": {
         "action": "Rechazar…",

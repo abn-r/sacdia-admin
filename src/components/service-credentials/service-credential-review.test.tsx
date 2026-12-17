@@ -82,7 +82,6 @@ vi.mock("sonner", () => ({ toast: toastMock }));
 
 import { ServiceCredentialReviewQueue } from "@/components/service-credentials/service-credential-review-queue";
 import { todayIsoDate } from "@/components/service-credentials/service-credential-shared";
-import { addYears } from "@/lib/service-credentials/view";
 import { ServiceCredentialReviewSheet } from "@/components/service-credentials/service-credential-review-sheet";
 
 const m = messages.service_credentials;
@@ -147,6 +146,7 @@ function detail(overrides: Partial<ServiceCredentialReviewDetail> = {}): Service
     mime_type: "image/png",
     decision_reason: null,
     expires_at: null,
+    current_year: { name: "2099", ends_on: "2099-12-31" },
     other_credentials: [],
     ...overrides,
   };
@@ -544,7 +544,7 @@ describe("ServiceCredentialReviewQueue", () => {
 
     // More are waiting: the button says so.
     await user.click(await screen.findByRole("button", { name: m.detail.approve.actionNext }));
-    await waitFor(() => expect(mockApprove).toHaveBeenCalledWith("c1", {}));
+    await waitFor(() => expect(mockApprove).toHaveBeenCalledWith("c1"));
     await waitFor(() => expect(toastMock.success).toHaveBeenCalledWith(m.toasts.approved));
     await waitFor(() => expect(mockDetail).toHaveBeenLastCalledWith("c2"));
     expect(screen.getByRole("dialog")).toBeInTheDocument();
@@ -791,57 +791,52 @@ describe("ServiceCredentialReviewSheet", () => {
     expect(onSelect).toHaveBeenCalledWith("o2");
   });
 
-  it("approves without expiry by default, toasts, refreshes the list and closes", async () => {
+  it("approves without sending a date, toasts, refreshes the list and closes", async () => {
     const user = userEvent.setup();
     mockApprove.mockResolvedValue(detail({ status: "APPROVED" }));
     const { onOpenChange, queryClient } = renderSheet();
     const invalidate = vi.spyOn(queryClient, "invalidateQueries");
 
-    expect(await screen.findByRole("radio", { name: m.detail.approve.expires.none })).toBeChecked();
+    await screen.findByTestId("course-year-note");
+    expect(screen.queryByRole("radio")).not.toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: m.detail.approve.action }));
 
-    await waitFor(() => expect(mockApprove).toHaveBeenCalledWith("c1", {}));
+    await waitFor(() => expect(mockApprove).toHaveBeenCalledWith("c1"));
     await waitFor(() => expect(toastMock.success).toHaveBeenCalledWith(m.toasts.approved));
     expect(invalidate).toHaveBeenCalledWith({ queryKey: ["service-credentials", "review", "list"] });
     expect(onOpenChange).toHaveBeenCalledWith(false);
   });
 
-  it.each([
-    ["1", m.detail.approve.expires.y1, 1],
-    ["2", m.detail.approve.expires.y2, 2],
-  ])("a %s-year preset shows «Vence el …» and sends that date-only string", async (_key, label, years) => {
-    const user = userEvent.setup();
-    mockApprove.mockResolvedValue(detail({ status: "APPROVED" }));
+  it("the year in force says when it expires, with the year in the date", async () => {
+    mockDetail.mockResolvedValue(detail({ current_year: { name: "2099", ends_on: "2099-12-31" } }));
     renderSheet();
 
-    await user.click(await screen.findByRole("radio", { name: label }));
-    expect(screen.getByTestId("vigencia-until").textContent).toMatch(/^Vence el /);
-    await user.click(screen.getByRole("button", { name: m.detail.approve.action }));
-
-    await waitFor(() => expect(mockApprove).toHaveBeenCalledWith("c1", { expires_at: addYears(todayIsoDate(), years) }));
+    const note = await screen.findByTestId("course-year-note");
+    expect(note).toHaveTextContent("Vencerá el 31 dic 2099, al cerrar el año eclesiástico 2099.");
+    expect(note).not.toHaveClass("text-warning");
+    expect(screen.getByRole("button", { name: m.detail.approve.action })).toBeEnabled();
   });
 
-  it("«Otra fecha» asks for a date after today: an empty or past one shows the error and does not call the API", async () => {
-    const user = userEvent.setup();
-    mockApprove.mockResolvedValue(detail({ status: "APPROVED" }));
+  it("without a year in force it says so and disables approving", async () => {
+    mockDetail.mockResolvedValue(detail({ current_year: null }));
     renderSheet();
 
-    await user.click(await screen.findByRole("radio", { name: m.detail.approve.expires.date }));
-    const input = screen.getByLabelText(m.detail.approve.dateLabel);
+    const note = await screen.findByTestId("course-year-note");
+    expect(note).toHaveTextContent("No hay año eclesiástico vigente.");
+    expect(note).toHaveClass("text-warning");
+    expect(screen.getByRole("button", { name: m.detail.approve.action })).toBeDisabled();
+    expect(screen.getByRole("button", { name: m.detail.reject.action })).toBeEnabled();
+  });
 
-    await user.click(screen.getByRole("button", { name: m.detail.approve.action }));
-    expect(await screen.findByText(m.detail.approve.expiresPast)).toBeInTheDocument();
-    expect(mockApprove).not.toHaveBeenCalled();
+  it("an API without current_year shows no sentence and keeps approve enabled", async () => {
+    const withoutYear = detail();
+    delete withoutYear.current_year;
+    mockDetail.mockResolvedValue(withoutYear);
+    renderSheet();
 
-    fireEvent.change(input, { target: { value: "2020-01-01" } });
-    expect(screen.queryByText(m.detail.approve.expiresPast)).not.toBeInTheDocument();
-    await user.click(screen.getByRole("button", { name: m.detail.approve.action }));
-    expect(await screen.findByText(m.detail.approve.expiresPast)).toBeInTheDocument();
-    expect(mockApprove).not.toHaveBeenCalled();
-
-    fireEvent.change(input, { target: { value: "2099-12-31" } });
-    await user.click(screen.getByRole("button", { name: m.detail.approve.action }));
-    await waitFor(() => expect(mockApprove).toHaveBeenCalledWith("c1", { expires_at: "2099-12-31" }));
+    await screen.findByRole("button", { name: m.detail.approve.action });
+    expect(screen.queryByTestId("course-year-note")).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: m.detail.approve.action })).toBeEnabled();
   });
 
   it("rejecting takes two steps: the reason chips fill the text and the counter follows", async () => {
