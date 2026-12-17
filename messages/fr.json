@@ -15917,32 +15917,207 @@
       "description": "Examinez les attestations de conseil téléversées par les personnes ayant une fonction dans un club. Une seule approbation suffit."
     },
     "tabs": {
-      "label": "État de la révision",
-      "pending": "En attente",
+      "label": "Statut de l’examen",
+      "pending": "À examiner",
       "approved": "Approuvées",
       "rejected": "Rejetées"
     },
     "search": {
-      "label": "Rechercher",
+      "label": "Rechercher par nom ou club",
       "placeholder": "Nom ou club"
+    },
+    "field": {
+      "label": "Champ local",
+      "all": "Tous les champs locaux"
+    },
+    "validityFilter": {
+      "label": "Validité",
+      "all": "Toutes",
+      "expiring": "Expirent sous {days} jours",
+      "expired": "Expirées"
+    },
+    "finding": {
+      "none": "Rien à examiner dans votre territoire.",
+      "pending": "<b>{count, plural, one {# attend} other {# attendent}} votre examen</b> ; la plus ancienne, de {name}, depuis {days} j.",
+      "pendingOnly": "<b>{count, plural, one {# attend} other {# attendent}} votre examen</b>.",
+      "late": "{count, plural, one {Une attend} other {# attendent}} depuis plus de {days} jours.",
+      "approved": "Parmi les approuvées, <b>{expired, plural, one {# a déjà expiré} other {# ont déjà expiré}}</b> et {expiring, plural, one {# expire} other {# expirent}} dans les {days} prochains jours."
     },
     "table": {
       "person": "Personne",
+      "section": "Section",
       "club": "Club",
-      "completed": "Terminée",
-      "submitted": "Envoyée",
-      "status": "État",
-      "reviewer": "Examinée par",
+      "completed": "Fin de la formation",
+      "file": "Fichier",
+      "before": "Avant",
+      "wait": "Attente",
+      "approvedOn": "Approuvée",
+      "approvedBy": "Approuvée par",
+      "validity": "Validité",
+      "rejectedOn": "Rejetée",
+      "reason": "Motif",
+      "after": "Après",
       "actions": "Actions",
       "review": "Examiner",
-      "view": "Voir",
-      "reviewedOn": "Examinée le {date}",
-      "refresh": "Actualiser"
+      "view": "Voir"
     },
+    "file": {
+      "pdf": "PDF",
+      "image": "Image"
+    },
+    "before": {
+      "first": "Première",
+      "PENDING_REVIEW": "Autre à examiner",
+      "APPROVED": "Approuvée",
+      "REJECTED": "Rejetée",
+      "on": "le {date}"
+    },
+    "after": {
+      "none": "N’en a pas envoyé d’autre",
+      "PENDING_REVIEW": "En a envoyé une autre",
+      "APPROVED": "Autre, approuvée",
+      "REJECTED": "Autre, rejetée",
+      "on": "le {date}"
+    },
+    "wait": {
+      "days": "{count} j",
+      "since": "depuis le {date}",
+      "lateHint": "Attend depuis {count} jours."
+    },
+    "validity": {
+      "none": "Sans expiration",
+      "until": "Jusqu’au {date}",
+      "expiresIn": "{days, plural, =0 {expire aujourd’hui} other {expire dans # j}}",
+      "expiredOn": "Expirée le {date}",
+      "ago": "il y a {days} j"
+    },
+    "sections": {
+      "aventureros": "Aventuriers",
+      "conquistadores": "Éclaireurs",
+      "guias-mayores": "Guides Majeurs"
+    },
+    "scope": "Vous voyez les attestations des personnes ayant une fonction ou une adhésion cette année dans votre territoire. Les vôtres n’apparaissent pas ici.",
     "status": {
-      "PENDING_REVIEW": "En attente",
+      "PENDING_REVIEW": "À examiner",
       "APPROVED": "Approuvée",
       "REJECTED": "Rejetée"
+    },
+    "empty": {
+      "pending": {
+        "title": "Rien à examiner",
+        "description": "Quand une personne de votre territoire téléverse son attestation depuis l’application, elle apparaît ici avec son fichier."
+      },
+      "approved": {
+        "title": "Aucune attestation approuvée",
+        "description": "Les attestations approuvées restent ici, avec leur validité."
+      },
+      "rejected": {
+        "title": "Aucune attestation rejetée",
+        "description": "Les attestations rejetées restent ici, avec le motif reçu par la personne."
+      },
+      "noResultsTitle": "Aucun résultat avec ces filtres",
+      "noResultsSearch": "Personne ne correspond à « {search} » dans cet onglet.",
+      "noResultsFilters": "Essayez un autre filtre.",
+      "clearFilters": "Retirer les filtres"
+    },
+    "error": {
+      "title": "Impossible de charger les attestations.",
+      "retry": "Réessayer"
+    },
+    "detail": {
+      "title": "Attestation de conseil",
+      "loadFailed": "Impossible de charger l’attestation.",
+      "now": {
+        "pending": "<b>Attend votre examen</b> depuis {ago}.",
+        "pendingNote": "Envoyée le {date}. Une approbation suffit ; la personne reçoit un avis avec votre décision.",
+        "rejected": "<b>Rejetée</b> le {date} par {name} : « {reason} »",
+        "rejectedNoName": "<b>Rejetée</b> le {date} : « {reason} »",
+        "afterNone": "N’en a pas envoyé d’autre (rejetée {ago}).",
+        "afterPending": "En a déjà envoyé une autre le {date} : elle attend l’examen.",
+        "afterApproved": "En a envoyé une autre le {date} et elle a été approuvée.",
+        "afterRejected": "En a envoyé une autre le {date} et elle a aussi été rejetée.",
+        "approvedHead": "Approuvée le {date} par {name}",
+        "approvedHeadNoName": "Approuvée le {date}",
+        "expired": "<b>Expirée le {date}</b>, il y a {days} j : elle ne compte plus pour sa fonction.",
+        "expiredNote": "{head}. Pour compter à nouveau, la personne téléverse une nouvelle attestation depuis l’application.",
+        "expiring": "<b>Expire le {date}</b>, {days, plural, =0 {aujourd’hui} other {dans # j}}.",
+        "expiringNote": "{head}. Après cette date, elle ne compte plus pour sa fonction.",
+        "valid": "<b>{head}</b>.",
+        "validNone": "Sans expiration : elle compte pour sa fonction tant qu’elle reste approuvée.",
+        "validUntil": "Valide jusqu’au {date}.",
+        "ago": "{days, plural, =0 {aujourd’hui} =1 {hier} other {il y a # j}}"
+      },
+      "blocks": {
+        "document": "Document",
+        "data": "Détails",
+        "others": "Ses autres attestations"
+      },
+      "facts": {
+        "type": "Attestation",
+        "typeValue": "Formation de conseil",
+        "completed": "Fin de la formation",
+        "submitted": "Envoyée",
+        "role": "Fonction cette année",
+        "club": "Club · section",
+        "field": "Champ local",
+        "approvedBy": "Approuvée par",
+        "rejectedBy": "Rejetée par",
+        "decidedOn": "Date de la décision",
+        "validity": "Validité"
+      },
+      "others": {
+        "first": "C’est sa première attestation dans votre territoire.",
+        "sentOn": "Envoyée le {date}",
+        "pendingSince": "Attend l’examen depuis {ago}",
+        "approvedBy": "Approuvée le {date} par {name}",
+        "rejectedBy": "Rejetée le {date} par {name}",
+        "approvedOn": "Approuvée le {date}",
+        "rejectedOn": "Rejetée le {date}",
+        "view": "Voir cette attestation"
+      },
+      "preview": {
+        "loading": "Chargement du fichier…",
+        "failed": "Impossible d’afficher le fichier ici. Téléchargez-le pour l’ouvrir.",
+        "enlarge": "Agrandir",
+        "download": "Télécharger",
+        "imageAlt": "Attestation de {name}",
+        "pdfTitle": "Attestation de {name} (PDF)",
+        "enlargedTitle": "Attestation de {name}",
+        "linkExpires": "Le lien du fichier expire dans 15 minutes. S’il ne s’ouvre plus, fermez puis rouvrez cette attestation."
+      },
+      "approve": {
+        "action": "Approuver",
+        "actionNext": "Approuver et continuer",
+        "expiresLabel": "Validité",
+        "expires": {
+          "none": "Sans expiration",
+          "y1": "1 an",
+          "y2": "2 ans",
+          "date": "Autre date"
+        },
+        "until": "Expire le {date}",
+        "dateLabel": "Expire le",
+        "expiresPast": "Choisissez une date postérieure à aujourd’hui, ou « Sans expiration »."
+      },
+      "reject": {
+        "action": "Rejeter…",
+        "reasonLabel": "Motif du rejet",
+        "reasonNote": "(la personne le lit dans l’avis)",
+        "reasonHint": "De {min} à {max} caractères. Indiquez quoi corriger pour que la nouvelle soit acceptée.",
+        "reasonTooShort": "Écrivez au moins {min} caractères.",
+        "reasonTooLong": "Le motif ne peut pas dépasser {max} caractères.",
+        "reasonsLabel": "Motifs fréquents",
+        "counter": "{count} / {max}",
+        "cancel": "Annuler",
+        "confirm": "Rejeter l’attestation",
+        "reasons": {
+          "unreadable": "Le document n’est pas lisible.",
+          "missingSignature": "La date ou la signature manque.",
+          "nameMismatch": "Le nom ne correspond pas à son profil.",
+          "notTenHours": "Ce n’est pas la formation de 10 heures."
+        }
+      },
+      "decided": "Une décision déjà prise ne se modifie pas. En cas d’erreur, la personne téléverse une nouvelle attestation depuis l’application."
     },
     "roles": {
       "director": "Directeur",
@@ -15951,6 +16126,8 @@
       "treasurer": "Trésorier",
       "secretary-treasurer": "Secrétaire-trésorier",
       "counselor": "Conseiller",
+      "instructor": "Instructeur",
+      "member": "Membre",
       "director-lf": "Directeur du champ local",
       "assistant-lf": "Assistant du champ local",
       "coordinator": "Coordinateur",
@@ -15959,70 +16136,6 @@
       "pastor": "Pasteur",
       "admin": "Administrateur",
       "super-admin": "Super-administrateur"
-    },
-    "empty": {
-      "pending": {
-        "title": "Aucune attestation en attente",
-        "description": "Lorsque quelqu’un de votre périmètre téléversera une attestation, elle apparaîtra ici."
-      },
-      "approved": {
-        "title": "Aucune attestation approuvée",
-        "description": "Les attestations que vous approuvez apparaîtront ici."
-      },
-      "rejected": {
-        "title": "Aucune attestation rejetée",
-        "description": "Les attestations que vous rejetez apparaîtront ici."
-      },
-      "noResultsTitle": "Aucun résultat",
-      "noResultsDescription": "Aucune attestation ne correspond à « {search} ».",
-      "clearSearch": "Effacer la recherche"
-    },
-    "error": {
-      "title": "Impossible de charger la file",
-      "retry": "Réessayer"
-    },
-    "detail": {
-      "title": "Attestation de conseil",
-      "description": "{name} · {club}",
-      "close": "Fermer",
-      "loadFailed": "Impossible de charger l’attestation.",
-      "fields": {
-        "person": "Personne",
-        "club": "Club",
-        "completed": "Terminée",
-        "submitted": "Envoyée",
-        "status": "État",
-        "reviewedAt": "Date de révision",
-        "reviewer": "Examinée par",
-        "expiresAt": "Expire le",
-        "reason": "Motif du rejet"
-      },
-      "preview": {
-        "loading": "Chargement du fichier…",
-        "failed": "Impossible d’afficher le fichier ici. Ouvrez-le dans un nouvel onglet.",
-        "openInNewTab": "Ouvrir dans un nouvel onglet",
-        "imageAlt": "Attestation de {name}",
-        "pdfTitle": "Attestation de {name} (PDF)",
-        "linkExpires": "Le lien du fichier expire dans 15 minutes. S’il ne s’ouvre plus, fermez puis rouvrez cette attestation."
-      },
-      "approve": {
-        "expiresLabel": "Date d’expiration (facultatif)",
-        "expiresHint": "Sans date, l’attestation n’expire pas.",
-        "expiresPast": "La date d’expiration doit être postérieure à aujourd’hui.",
-        "action": "Approuver"
-      },
-      "reject": {
-        "action": "Rejeter…",
-        "title": "Rejeter cette attestation ?",
-        "description": "{name} verra le motif dans l’application et pourra téléverser une nouvelle attestation.",
-        "reasonLabel": "Motif du rejet",
-        "reasonHint": "Entre {min} et {max} caractères. La personne le lira tel que vous l’écrivez.",
-        "reasonTooShort": "Écrivez au moins {min} caractères.",
-        "reasonTooLong": "Le motif ne peut pas dépasser {max} caractères.",
-        "cancel": "Annuler",
-        "confirm": "Rejeter"
-      },
-      "alreadyReviewed": "Cette attestation a déjà été examinée."
     },
     "toasts": {
       "approved": "Attestation approuvée",

@@ -15918,31 +15918,206 @@
     },
     "tabs": {
       "label": "Estado de la revisión",
-      "pending": "Pendientes",
+      "pending": "Por revisar",
       "approved": "Aprobadas",
       "rejected": "Rechazadas"
     },
     "search": {
-      "label": "Buscar",
+      "label": "Buscar por nombre o club",
       "placeholder": "Nombre o club"
+    },
+    "field": {
+      "label": "Campo local",
+      "all": "Todos los campos locales"
+    },
+    "validityFilter": {
+      "label": "Vigencia",
+      "all": "Todas",
+      "expiring": "Vencen en {days} días",
+      "expired": "Vencidas"
+    },
+    "finding": {
+      "none": "Nada por revisar en tu territorio.",
+      "pending": "<b>{count, plural, one {# espera} other {# esperan}} tu revisión</b>; la más antigua, de {name}, desde hace {days} d.",
+      "pendingOnly": "<b>{count, plural, one {# espera} other {# esperan}} tu revisión</b>.",
+      "late": "{count, plural, one {Una lleva} other {# llevan}} más de {days} días.",
+      "approved": "En aprobadas, <b>{expired, plural, one {# ya venció} other {# ya vencieron}}</b> y {expiring, plural, one {# vence} other {# vencen}} en los próximos {days} días."
     },
     "table": {
       "person": "Persona",
+      "section": "Sección",
       "club": "Club",
-      "completed": "Completada",
-      "submitted": "Enviada",
-      "status": "Estado",
-      "reviewer": "Revisó",
+      "completed": "Terminó el curso",
+      "file": "Archivo",
+      "before": "Antes",
+      "wait": "Espera",
+      "approvedOn": "Aprobada",
+      "approvedBy": "Aprobó",
+      "validity": "Vigencia",
+      "rejectedOn": "Rechazada",
+      "reason": "Motivo",
+      "after": "Después",
       "actions": "Acciones",
       "review": "Revisar",
-      "view": "Ver",
-      "reviewedOn": "Revisada el {date}",
-      "refresh": "Actualizar"
+      "view": "Ver"
     },
+    "file": {
+      "pdf": "PDF",
+      "image": "Imagen"
+    },
+    "before": {
+      "first": "Primera",
+      "PENDING_REVIEW": "Otra por revisar",
+      "APPROVED": "Aprobada",
+      "REJECTED": "Rechazada",
+      "on": "el {date}"
+    },
+    "after": {
+      "none": "No ha enviado otra",
+      "PENDING_REVIEW": "Envió otra",
+      "APPROVED": "Otra, aprobada",
+      "REJECTED": "Otra, rechazada",
+      "on": "el {date}"
+    },
+    "wait": {
+      "days": "{count} d",
+      "since": "desde {date}",
+      "lateHint": "Lleva {count} días esperando."
+    },
+    "validity": {
+      "none": "Sin vencimiento",
+      "until": "Hasta {date}",
+      "expiresIn": "{days, plural, =0 {vence hoy} other {vence en # d}}",
+      "expiredOn": "Venció el {date}",
+      "ago": "hace {days} d"
+    },
+    "sections": {
+      "aventureros": "Aventureros",
+      "conquistadores": "Conquistadores",
+      "guias-mayores": "Guías Mayores"
+    },
+    "scope": "Ves las constancias de quienes tienen cargo o membresía este año en tu territorio. Las tuyas no salen aquí.",
     "status": {
-      "PENDING_REVIEW": "Pendiente",
+      "PENDING_REVIEW": "Por revisar",
       "APPROVED": "Aprobada",
       "REJECTED": "Rechazada"
+    },
+    "empty": {
+      "pending": {
+        "title": "Nada por revisar",
+        "description": "Cuando alguien de tu territorio suba su constancia desde la app, aparece aquí con su archivo."
+      },
+      "approved": {
+        "title": "Sin constancias aprobadas",
+        "description": "Aquí quedan las aprobadas, con su vigencia."
+      },
+      "rejected": {
+        "title": "Sin constancias rechazadas",
+        "description": "Aquí quedan las rechazadas, con el motivo que recibió la persona."
+      },
+      "noResultsTitle": "Sin resultados con estos filtros",
+      "noResultsSearch": "Nadie coincide con «{search}» en esta pestaña.",
+      "noResultsFilters": "Prueba con otro filtro.",
+      "clearFilters": "Quitar filtros"
+    },
+    "error": {
+      "title": "No se pudieron cargar las constancias.",
+      "retry": "Reintentar"
+    },
+    "detail": {
+      "title": "Constancia de consejería",
+      "loadFailed": "No se pudo cargar la constancia.",
+      "now": {
+        "pending": "<b>Espera tu revisión</b> desde {ago}.",
+        "pendingNote": "Enviada el {date}. Una aprobación basta; la persona recibe un aviso con tu decisión.",
+        "rejected": "<b>Rechazada</b> el {date} por {name}: «{reason}»",
+        "rejectedNoName": "<b>Rechazada</b> el {date}: «{reason}»",
+        "afterNone": "No ha enviado otra (rechazada {ago}).",
+        "afterPending": "Ya envió otra el {date}: espera revisión.",
+        "afterApproved": "Envió otra el {date} y quedó aprobada.",
+        "afterRejected": "Envió otra el {date} y también se rechazó.",
+        "approvedHead": "Aprobada el {date} por {name}",
+        "approvedHeadNoName": "Aprobada el {date}",
+        "expired": "<b>Venció el {date}</b>, hace {days} d: para su cargo ya no cuenta.",
+        "expiredNote": "{head}. Para volver a contar, la persona sube una constancia nueva desde la app.",
+        "expiring": "<b>Vence el {date}</b>, {days, plural, =0 {hoy} other {en # d}}.",
+        "expiringNote": "{head}. Después de esa fecha deja de contar para su cargo.",
+        "valid": "<b>{head}</b>.",
+        "validNone": "Sin vencimiento: cuenta para su cargo mientras siga aprobada.",
+        "validUntil": "Vigente hasta el {date}.",
+        "ago": "{days, plural, =0 {hoy} =1 {ayer} other {hace # d}}"
+      },
+      "blocks": {
+        "document": "Documento",
+        "data": "Datos",
+        "others": "Sus otras constancias"
+      },
+      "facts": {
+        "type": "Constancia",
+        "typeValue": "Curso de consejería",
+        "completed": "Terminó el curso",
+        "submitted": "Enviada",
+        "role": "Cargo este año",
+        "club": "Club · sección",
+        "field": "Campo local",
+        "approvedBy": "Aprobó",
+        "rejectedBy": "Rechazó",
+        "decidedOn": "Fecha de la decisión",
+        "validity": "Vigencia"
+      },
+      "others": {
+        "first": "Es su primera constancia en tu territorio.",
+        "sentOn": "Enviada el {date}",
+        "pendingSince": "Espera revisión desde {ago}",
+        "approvedBy": "Aprobada el {date} por {name}",
+        "rejectedBy": "Rechazada el {date} por {name}",
+        "approvedOn": "Aprobada el {date}",
+        "rejectedOn": "Rechazada el {date}",
+        "view": "Ver esa constancia"
+      },
+      "preview": {
+        "loading": "Cargando archivo…",
+        "failed": "No se pudo mostrar el archivo aquí. Descárgalo para abrirlo.",
+        "enlarge": "Ver en grande",
+        "download": "Descargar",
+        "imageAlt": "Constancia de {name}",
+        "pdfTitle": "Constancia de {name} (PDF)",
+        "enlargedTitle": "Constancia de {name}",
+        "linkExpires": "El enlace al archivo vence en 15 minutos. Si no abre, cierra y vuelve a abrir esta constancia."
+      },
+      "approve": {
+        "action": "Aprobar",
+        "actionNext": "Aprobar y seguir",
+        "expiresLabel": "Vigencia",
+        "expires": {
+          "none": "Sin vencimiento",
+          "y1": "1 año",
+          "y2": "2 años",
+          "date": "Otra fecha"
+        },
+        "until": "Vence el {date}",
+        "dateLabel": "Vence el",
+        "expiresPast": "Elige una fecha posterior a hoy, o «Sin vencimiento»."
+      },
+      "reject": {
+        "action": "Rechazar…",
+        "reasonLabel": "Motivo del rechazo",
+        "reasonNote": "(lo lee la persona en el aviso)",
+        "reasonHint": "De {min} a {max} caracteres. Dile qué corregir para que la nueva sí pase.",
+        "reasonTooShort": "Escribe al menos {min} caracteres.",
+        "reasonTooLong": "El motivo no puede pasar de {max} caracteres.",
+        "reasonsLabel": "Motivos frecuentes",
+        "counter": "{count} / {max}",
+        "cancel": "Cancelar",
+        "confirm": "Rechazar constancia",
+        "reasons": {
+          "unreadable": "No se lee el documento.",
+          "missingSignature": "Falta la fecha o la firma.",
+          "nameMismatch": "El nombre no coincide con su perfil.",
+          "notTenHours": "No es el curso de 10 horas."
+        }
+      },
+      "decided": "Una decisión ya tomada no se cambia. Si hubo un error, la persona sube una constancia nueva desde la app."
     },
     "roles": {
       "director": "Director",
@@ -15951,6 +16126,8 @@
       "treasurer": "Tesorero",
       "secretary-treasurer": "Secretario-tesorero",
       "counselor": "Consejero",
+      "instructor": "Instructor",
+      "member": "Miembro",
       "director-lf": "Director de campo local",
       "assistant-lf": "Asistente de campo local",
       "coordinator": "Coordinador",
@@ -15959,70 +16136,6 @@
       "pastor": "Pastor",
       "admin": "Administrador",
       "super-admin": "Superadministrador"
-    },
-    "empty": {
-      "pending": {
-        "title": "Sin constancias pendientes",
-        "description": "Cuando alguien suba una constancia dentro de tu alcance, aparecerá aquí."
-      },
-      "approved": {
-        "title": "Sin constancias aprobadas",
-        "description": "Las constancias que apruebes aparecerán aquí."
-      },
-      "rejected": {
-        "title": "Sin constancias rechazadas",
-        "description": "Las constancias que rechaces aparecerán aquí."
-      },
-      "noResultsTitle": "Sin resultados",
-      "noResultsDescription": "Ninguna constancia coincide con «{search}».",
-      "clearSearch": "Limpiar búsqueda"
-    },
-    "error": {
-      "title": "No se pudo cargar la bandeja",
-      "retry": "Reintentar"
-    },
-    "detail": {
-      "title": "Constancia de consejería",
-      "description": "{name} · {club}",
-      "close": "Cerrar",
-      "loadFailed": "No se pudo cargar la constancia.",
-      "fields": {
-        "person": "Persona",
-        "club": "Club",
-        "completed": "Completada",
-        "submitted": "Enviada",
-        "status": "Estado",
-        "reviewedAt": "Fecha de revisión",
-        "reviewer": "Revisó",
-        "expiresAt": "Vence",
-        "reason": "Motivo del rechazo"
-      },
-      "preview": {
-        "loading": "Cargando archivo…",
-        "failed": "No se pudo mostrar el archivo aquí. Ábrelo en una pestaña nueva.",
-        "openInNewTab": "Abrir en pestaña nueva",
-        "imageAlt": "Constancia de {name}",
-        "pdfTitle": "Constancia de {name} (PDF)",
-        "linkExpires": "El enlace al archivo vence en 15 minutos. Si no abre, cierra y vuelve a abrir esta constancia."
-      },
-      "approve": {
-        "expiresLabel": "Vencimiento (opcional)",
-        "expiresHint": "Sin fecha, la constancia no vence.",
-        "expiresPast": "La fecha de vencimiento debe ser posterior a hoy.",
-        "action": "Aprobar"
-      },
-      "reject": {
-        "action": "Rechazar…",
-        "title": "¿Rechazar esta constancia?",
-        "description": "{name} verá el motivo en la app y podrá subir una constancia nueva.",
-        "reasonLabel": "Motivo del rechazo",
-        "reasonHint": "Entre {min} y {max} caracteres. La persona lo verá tal como lo escribas.",
-        "reasonTooShort": "Escribe al menos {min} caracteres.",
-        "reasonTooLong": "El motivo no puede pasar de {max} caracteres.",
-        "cancel": "Cancelar",
-        "confirm": "Rechazar"
-      },
-      "alreadyReviewed": "Esta constancia ya fue revisada."
     },
     "toasts": {
       "approved": "Constancia aprobada",

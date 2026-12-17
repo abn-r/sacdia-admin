@@ -11,6 +11,8 @@ interface PdfInlineViewerProps {
   initialPage?: number;
   /** Change it to jump to `initialPage` again after the user scrolled away. */
   navigationKey?: number | string;
+  /** Shown instead of the raw error message when the file cannot load. */
+  errorLabel?: string;
 }
 
 /**
@@ -29,6 +31,7 @@ export function PdfInlineViewer({
   className,
   initialPage,
   navigationKey,
+  errorLabel,
 }: PdfInlineViewerProps) {
   const [blobUrl, setBlobUrl] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -117,7 +120,7 @@ export function PdfInlineViewer({
       >
         <AlertCircle className="size-8 text-destructive" />
         <p className="max-w-md text-sm text-destructive">
-          {error ?? "No se pudo cargar el PDF"}
+          {errorLabel ?? error ?? "No se pudo cargar el PDF"}
         </p>
       </div>
     );

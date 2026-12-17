@@ -15918,31 +15918,206 @@
     },
     "tabs": {
       "label": "Review status",
-      "pending": "Pending",
+      "pending": "To review",
       "approved": "Approved",
       "rejected": "Rejected"
     },
     "search": {
-      "label": "Search",
+      "label": "Search by name or club",
       "placeholder": "Name or club"
+    },
+    "field": {
+      "label": "Local field",
+      "all": "All local fields"
+    },
+    "validityFilter": {
+      "label": "Validity",
+      "all": "All",
+      "expiring": "Expire within {days} days",
+      "expired": "Expired"
+    },
+    "finding": {
+      "none": "Nothing to review in your territory.",
+      "pending": "<b>{count, plural, one {# is} other {# are}} waiting for your review</b>; the oldest, from {name}, for {days} d.",
+      "pendingOnly": "<b>{count, plural, one {# is} other {# are}} waiting for your review</b>.",
+      "late": "{count, plural, one {One has} other {# have}} waited more than {days} days.",
+      "approved": "Among approved, <b>{expired, plural, one {# has already expired} other {# have already expired}}</b> and {expiring, plural, one {# expires} other {# expire}} within the next {days} days."
     },
     "table": {
       "person": "Person",
+      "section": "Section",
       "club": "Club",
-      "completed": "Completed",
-      "submitted": "Submitted",
-      "status": "Status",
-      "reviewer": "Reviewed by",
+      "completed": "Finished the course",
+      "file": "File",
+      "before": "Before",
+      "wait": "Waiting",
+      "approvedOn": "Approved",
+      "approvedBy": "Approved by",
+      "validity": "Validity",
+      "rejectedOn": "Rejected",
+      "reason": "Reason",
+      "after": "After",
       "actions": "Actions",
       "review": "Review",
-      "view": "View",
-      "reviewedOn": "Reviewed on {date}",
-      "refresh": "Refresh"
+      "view": "View"
     },
+    "file": {
+      "pdf": "PDF",
+      "image": "Image"
+    },
+    "before": {
+      "first": "First",
+      "PENDING_REVIEW": "Another to review",
+      "APPROVED": "Approved",
+      "REJECTED": "Rejected",
+      "on": "on {date}"
+    },
+    "after": {
+      "none": "Has not sent another",
+      "PENDING_REVIEW": "Sent another",
+      "APPROVED": "Another, approved",
+      "REJECTED": "Another, rejected",
+      "on": "on {date}"
+    },
+    "wait": {
+      "days": "{count} d",
+      "since": "since {date}",
+      "lateHint": "Has been waiting {count} days."
+    },
+    "validity": {
+      "none": "No expiry",
+      "until": "Until {date}",
+      "expiresIn": "{days, plural, =0 {expires today} other {expires in # d}}",
+      "expiredOn": "Expired on {date}",
+      "ago": "{days} d ago"
+    },
+    "sections": {
+      "aventureros": "Adventurers",
+      "conquistadores": "Pathfinders",
+      "guias-mayores": "Master Guides"
+    },
+    "scope": "You see the credentials of people who hold a role or membership this year in your territory. Your own do not show here.",
     "status": {
-      "PENDING_REVIEW": "Pending",
+      "PENDING_REVIEW": "To review",
       "APPROVED": "Approved",
       "REJECTED": "Rejected"
+    },
+    "empty": {
+      "pending": {
+        "title": "Nothing to review",
+        "description": "When someone in your territory uploads their credential from the app, it shows up here with its file."
+      },
+      "approved": {
+        "title": "No approved credentials",
+        "description": "Approved credentials stay here, with their validity."
+      },
+      "rejected": {
+        "title": "No rejected credentials",
+        "description": "Rejected credentials stay here, with the reason the person received."
+      },
+      "noResultsTitle": "No results with these filters",
+      "noResultsSearch": "Nobody matches “{search}” in this tab.",
+      "noResultsFilters": "Try another filter.",
+      "clearFilters": "Clear filters"
+    },
+    "error": {
+      "title": "The credentials could not be loaded.",
+      "retry": "Retry"
+    },
+    "detail": {
+      "title": "Counselor credential",
+      "loadFailed": "The credential could not be loaded.",
+      "now": {
+        "pending": "<b>Waiting for your review</b> since {ago}.",
+        "pendingNote": "Sent on {date}. One approval is enough; the person gets a notice with your decision.",
+        "rejected": "<b>Rejected</b> on {date} by {name}: “{reason}”",
+        "rejectedNoName": "<b>Rejected</b> on {date}: “{reason}”",
+        "afterNone": "Has not sent another (rejected {ago}).",
+        "afterPending": "Already sent another on {date}: it is waiting for review.",
+        "afterApproved": "Sent another on {date} and it was approved.",
+        "afterRejected": "Sent another on {date} and it was also rejected.",
+        "approvedHead": "Approved on {date} by {name}",
+        "approvedHeadNoName": "Approved on {date}",
+        "expired": "<b>Expired on {date}</b>, {days} d ago: it no longer counts for their role.",
+        "expiredNote": "{head}. To count again, the person uploads a new credential from the app.",
+        "expiring": "<b>Expires on {date}</b>, {days, plural, =0 {today} other {in # d}}.",
+        "expiringNote": "{head}. After that date it stops counting for their role.",
+        "valid": "<b>{head}</b>.",
+        "validNone": "No expiry: it counts for their role as long as it stays approved.",
+        "validUntil": "Valid until {date}.",
+        "ago": "{days, plural, =0 {today} =1 {yesterday} other {# d ago}}"
+      },
+      "blocks": {
+        "document": "Document",
+        "data": "Details",
+        "others": "Their other credentials"
+      },
+      "facts": {
+        "type": "Credential",
+        "typeValue": "Counseling course",
+        "completed": "Finished the course",
+        "submitted": "Sent",
+        "role": "Role this year",
+        "club": "Club · section",
+        "field": "Local field",
+        "approvedBy": "Approved by",
+        "rejectedBy": "Rejected by",
+        "decidedOn": "Decision date",
+        "validity": "Validity"
+      },
+      "others": {
+        "first": "This is their first credential in your territory.",
+        "sentOn": "Sent on {date}",
+        "pendingSince": "Waiting for review since {ago}",
+        "approvedBy": "Approved on {date} by {name}",
+        "rejectedBy": "Rejected on {date} by {name}",
+        "approvedOn": "Approved on {date}",
+        "rejectedOn": "Rejected on {date}",
+        "view": "View that credential"
+      },
+      "preview": {
+        "loading": "Loading file…",
+        "failed": "The file could not be shown here. Download it to open it.",
+        "enlarge": "View larger",
+        "download": "Download",
+        "imageAlt": "Credential of {name}",
+        "pdfTitle": "Credential of {name} (PDF)",
+        "enlargedTitle": "Credential of {name}",
+        "linkExpires": "The file link expires in 15 minutes. If it stops opening, close and reopen this credential."
+      },
+      "approve": {
+        "action": "Approve",
+        "actionNext": "Approve and continue",
+        "expiresLabel": "Validity",
+        "expires": {
+          "none": "No expiry",
+          "y1": "1 year",
+          "y2": "2 years",
+          "date": "Other date"
+        },
+        "until": "Expires on {date}",
+        "dateLabel": "Expires on",
+        "expiresPast": "Pick a date after today, or “No expiry”."
+      },
+      "reject": {
+        "action": "Reject…",
+        "reasonLabel": "Rejection reason",
+        "reasonNote": "(the person reads it in the notice)",
+        "reasonHint": "{min} to {max} characters. Tell them what to fix so the new one passes.",
+        "reasonTooShort": "Write at least {min} characters.",
+        "reasonTooLong": "The reason cannot exceed {max} characters.",
+        "reasonsLabel": "Frequent reasons",
+        "counter": "{count} / {max}",
+        "cancel": "Cancel",
+        "confirm": "Reject credential",
+        "reasons": {
+          "unreadable": "The document is not legible.",
+          "missingSignature": "The date or the signature is missing.",
+          "nameMismatch": "The name does not match their profile.",
+          "notTenHours": "It is not the 10-hour course."
+        }
+      },
+      "decided": "A decision already made is not changed. If there was a mistake, the person uploads a new credential from the app."
     },
     "roles": {
       "director": "Director",
@@ -15951,6 +16126,8 @@
       "treasurer": "Treasurer",
       "secretary-treasurer": "Secretary-treasurer",
       "counselor": "Counselor",
+      "instructor": "Instructor",
+      "member": "Member",
       "director-lf": "Local field director",
       "assistant-lf": "Local field assistant",
       "coordinator": "Coordinator",
@@ -15959,70 +16136,6 @@
       "pastor": "Pastor",
       "admin": "Administrator",
       "super-admin": "Super administrator"
-    },
-    "empty": {
-      "pending": {
-        "title": "No pending credentials",
-        "description": "When someone in your scope uploads a credential, it will show up here."
-      },
-      "approved": {
-        "title": "No approved credentials",
-        "description": "Credentials you approve will show up here."
-      },
-      "rejected": {
-        "title": "No rejected credentials",
-        "description": "Credentials you reject will show up here."
-      },
-      "noResultsTitle": "No results",
-      "noResultsDescription": "No credential matches “{search}”.",
-      "clearSearch": "Clear search"
-    },
-    "error": {
-      "title": "The queue could not be loaded",
-      "retry": "Retry"
-    },
-    "detail": {
-      "title": "Counselor credential",
-      "description": "{name} · {club}",
-      "close": "Close",
-      "loadFailed": "The credential could not be loaded.",
-      "fields": {
-        "person": "Person",
-        "club": "Club",
-        "completed": "Completed",
-        "submitted": "Submitted",
-        "status": "Status",
-        "reviewedAt": "Review date",
-        "reviewer": "Reviewed by",
-        "expiresAt": "Expires",
-        "reason": "Rejection reason"
-      },
-      "preview": {
-        "loading": "Loading file…",
-        "failed": "The file could not be shown here. Open it in a new tab.",
-        "openInNewTab": "Open in new tab",
-        "imageAlt": "Credential of {name}",
-        "pdfTitle": "Credential of {name} (PDF)",
-        "linkExpires": "The file link expires in 15 minutes. If it stops opening, close and reopen this credential."
-      },
-      "approve": {
-        "expiresLabel": "Expiry date (optional)",
-        "expiresHint": "Without a date, the credential does not expire.",
-        "expiresPast": "The expiry date must be after today.",
-        "action": "Approve"
-      },
-      "reject": {
-        "action": "Reject…",
-        "title": "Reject this credential?",
-        "description": "{name} will see the reason in the app and can upload a new credential.",
-        "reasonLabel": "Rejection reason",
-        "reasonHint": "Between {min} and {max} characters. The person will read it exactly as you write it.",
-        "reasonTooShort": "Write at least {min} characters.",
-        "reasonTooLong": "The reason cannot exceed {max} characters.",
-        "cancel": "Cancel",
-        "confirm": "Reject"
-      },
-      "alreadyReviewed": "This credential has already been reviewed."
     },
     "toasts": {
       "approved": "Credential approved",
