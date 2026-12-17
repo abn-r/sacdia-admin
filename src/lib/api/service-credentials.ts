@@ -30,6 +30,9 @@ export type ServiceCredentialNeighbour = {
   reviewed_at: string | null;
 };
 
+/** Ecclesiastical year in force; its end is the approval's expiry. */
+export type ServiceCredentialCurrentYear = { name: string; ends_on: string };
+
 export type ServiceCredentialReviewItem = {
   credential_id: string;
   user: { user_id: string; name: string | null; photo_url: string | null };
@@ -107,6 +110,8 @@ export type ServiceCredentialReviewDetail = ServiceCredentialReviewItem & {
   mime_type: string | null;
   decision_reason: string | null;
   expires_at: string | null;
+  /** Year in force; null when none is. Absent in an API without the field. */
+  current_year?: ServiceCredentialCurrentYear | null;
   /** Other visible constancias of the same owner inside the scope, newest first. */
   other_credentials?: ServiceCredentialOther[];
 };
@@ -149,15 +154,11 @@ export async function getServiceCredentialReview(
   return unwrapApiData<ServiceCredentialReviewDetail>(payload);
 }
 
-export async function approveServiceCredential(
-  credentialId: string,
-  input: { expires_at?: string } = {},
-): Promise<ServiceCredentialReviewDetail> {
-  const body: { expires_at?: string } = {};
-  if (input.expires_at) body.expires_at = input.expires_at;
+/** The backend sets the expiry from the course's ecclesiastical year: no body. */
+export async function approveServiceCredential(credentialId: string): Promise<ServiceCredentialReviewDetail> {
   const payload = await apiRequest<unknown>(`${BASE}/${credentialId}/approve`, {
     method: "POST",
-    body,
+    body: {},
   });
   return unwrapApiData<ServiceCredentialReviewDetail>(payload);
 }

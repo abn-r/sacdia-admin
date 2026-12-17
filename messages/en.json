@@ -16033,16 +16033,8 @@
       "approve": {
         "action": "Approve",
         "actionNext": "Approve and continue",
-        "expiresLabel": "Validity",
-        "expires": {
-          "none": "No expiry",
-          "y1": "1 year",
-          "y2": "2 years",
-          "date": "Other date"
-        },
-        "until": "Expires on {date}",
-        "dateLabel": "Expires on",
-        "expiresPast": "Pick a date after today, or “No expiry”."
+        "yearOpen": "It will expire on {date}, when ecclesiastical year {year} closes.",
+        "yearMissing": "There is no ecclesiastical year in force."
       },
       "reject": {
         "action": "Reject…",

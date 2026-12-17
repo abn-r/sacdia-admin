@@ -12,6 +12,7 @@ import {
   FileSearch,
   Info,
   Lock,
+  AlertTriangle,
   XCircle,
   type LucideIcon,
 } from "lucide-react";
@@ -19,7 +20,6 @@ import {
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Field, FieldDescription, FieldError, FieldLabel } from "@/components/ui/field";
-import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
@@ -31,7 +31,6 @@ import {
   SheetTitle,
 } from "@/components/ui/sheet";
 import { ErrorState } from "@/components/shared/error-state";
-import { Segmented } from "@/components/shared/segmented";
 import { QueueSheetNav } from "@/components/review-queues/queue-sheet-nav";
 import type { QueueNavigation } from "@/components/review-queues/use-queue-navigation";
 import { errorStateFromError } from "@/lib/api/error-state";
@@ -60,13 +59,10 @@ import {
 import { useScreenAccess } from "@/lib/auth/screen-catalog/use-screen-access";
 import { useFormatDate } from "@/lib/format-locale";
 import {
-  dayAfter,
+  currentYearState,
   daysAgo,
   validityOf,
-  vigenciaDate,
   waitingDays,
-  addYears,
-  type VigenciaChoice,
 } from "@/lib/service-credentials/view";
 import { cn } from "@/lib/utils";
 
@@ -99,7 +95,6 @@ const bold = (chunks: ReactNode) => <b className="font-medium text-foreground">{
  */
 export function ServiceCredentialReviewSheet({ credentialId, open, onOpenChange, navigation, showField = false, onSelect }: Props) {
   const t = useTranslations("service_credentials");
-  const shortDate = useShortDate();
   const roleLabel = useRoleLabel();
   const sectionName = useSectionName();
   const errorMessage = useServiceCredentialErrorMessage();
@@ -109,9 +104,6 @@ export function ServiceCredentialReviewSheet({ credentialId, open, onOpenChange,
   const canApprove = canCapability(SCREEN_ID, "approve");
   const canReject = canCapability(SCREEN_ID, "reject");
 
-  const [vigencia, setVigencia] = useState<VigenciaChoice>("none");
-  const [customDate, setCustomDate] = useState("");
-  const [expiresError, setExpiresError] = useState<string | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
   // Reject happens inside the sheet: the reason is required and replaces the footer actions.
   const [rejecting, setRejecting] = useState(false);
@@ -139,9 +131,6 @@ export function ServiceCredentialReviewSheet({ credentialId, open, onOpenChange,
   const detail = query.data;
 
   function resetLocalState() {
-    setVigencia("none");
-    setCustomDate("");
-    setExpiresError(null);
     setActionError(null);
     setRejecting(false);
     setReason("");
@@ -186,8 +175,7 @@ export function ServiceCredentialReviewSheet({ credentialId, open, onOpenChange,
   }
 
   const approve = useMutation({
-    mutationFn: (input: { id: string; expires_at?: string }) =>
-      approveServiceCredential(input.id, input.expires_at ? { expires_at: input.expires_at } : {}),
+    mutationFn: (input: { id: string }) => approveServiceCredential(input.id),
     onSuccess: () => {
       toast.success(t("toasts.approved"));
       refreshList();
@@ -216,15 +204,12 @@ export function ServiceCredentialReviewSheet({ credentialId, open, onOpenChange,
   function handleApprove() {
     if (!detail) return;
     setActionError(null);
-    if (vigencia === "date" && (!customDate || customDate <= today)) {
-      setExpiresError(t("detail.approve.expiresPast"));
-      return;
-    }
-    setExpiresError(null);
-    const expires = vigenciaDate(vigencia, customDate, today);
-    approve.mutate({ id: detail.credential_id, ...(expires ? { expires_at: expires } : {}) });
+    approve.mutate({ id: detail.credential_id });
   }
 
+  // `undefined` is an API without the field (not deployed yet): no note, no block.
+  const yearState = detail && detail.current_year !== undefined ? currentYearState(detail.current_year) : null;
+  const formatDate = useFormatDate();
   const pending = detail?.status === "PENDING_REVIEW";
   const trimmedReason = reason.trim();
   const reasonInvalid =
@@ -416,53 +401,28 @@ export function ServiceCredentialReviewSheet({ credentialId, open, onOpenChange,
               </>
             ) : (
               <>
-                {canApprove ? (
-                  <Field data-invalid={expiresError ? true : undefined}>
-                    <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-                      <span id="service-credential-vigencia-label" className="font-medium text-sm">
-                        {t("detail.approve.expiresLabel")}
-                      </span>
-                      <Segmented<VigenciaChoice>
-                        size="sm"
-                        labelledBy="service-credential-vigencia-label"
-                        value={vigencia}
-                        disabled={busy}
-                        onChange={(next) => {
-                          setVigencia(next);
-                          setExpiresError(null);
-                        }}
-                        options={[
-                          { value: "none", label: t("detail.approve.expires.none") },
-                          { value: "1", label: t("detail.approve.expires.y1") },
-                          { value: "2", label: t("detail.approve.expires.y2") },
-                          { value: "date", label: t("detail.approve.expires.date") },
-                        ]}
-                      />
-                      {vigencia === "1" || vigencia === "2" ? (
-                        <span className="text-muted-foreground text-xs" data-testid="vigencia-until">
-                          {t("detail.approve.until", { date: shortDate(addYears(today, Number(vigencia))) })}
-                        </span>
-                      ) : null}
-                      {vigencia === "date" ? (
-                        <Input
-                          id="service-credential-expires-at"
-                          type="date"
-                          aria-label={t("detail.approve.dateLabel")}
-                          value={customDate}
-                          min={dayAfter(today)}
-                          aria-invalid={expiresError ? true : undefined}
-                          aria-describedby={expiresError ? "service-credential-expires-error" : undefined}
-                          onChange={(event) => {
-                            setCustomDate(event.target.value);
-                            setExpiresError(null);
-                          }}
-                          disabled={busy}
-                          className="h-8 w-auto"
-                        />
-                      ) : null}
-                    </div>
-                    {expiresError ? <FieldError id="service-credential-expires-error">{expiresError}</FieldError> : null}
-                  </Field>
+                {canApprove && yearState ? (
+                  <p
+                    data-testid="course-year-note"
+                    className={cn(
+                      "flex items-start gap-2 text-sm",
+                      yearState.kind === "open" ? "text-muted-foreground" : "text-warning",
+                    )}
+                  >
+                    {yearState.kind === "open" ? (
+                      <Info aria-hidden className="mt-0.5 size-3.5 shrink-0" />
+                    ) : (
+                      <AlertTriangle aria-hidden className="mt-0.5 size-3.5 shrink-0" />
+                    )}
+                    <span>
+                      {yearState.kind === "missing"
+                        ? t("detail.approve.yearMissing")
+                        : t("detail.approve.yearOpen", {
+                            date: formatDate(yearState.endsOn, { day: "numeric", month: "short", year: "numeric" }),
+                            year: yearState.name,
+                          })}
+                    </span>
+                  </p>
                 ) : null}
                 <div className="flex items-center justify-between gap-2">
                   {canReject ? (
@@ -473,7 +433,7 @@ export function ServiceCredentialReviewSheet({ credentialId, open, onOpenChange,
                     <span />
                   )}
                   {canApprove ? (
-                    <Button type="button" loading={approve.isPending} disabled={busy} onClick={handleApprove}>
+                    <Button type="button" loading={approve.isPending} disabled={busy || yearState?.kind === "missing"} onClick={handleApprove}>
                       <CheckCircle2 aria-hidden />
                       {more ? t("detail.approve.actionNext") : t("detail.approve.action")}
                     </Button>

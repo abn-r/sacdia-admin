@@ -1,11 +1,12 @@
 /**
  * Pure rules of the «Constancias de consejería» screen: waiting days, validity
- * of an approval and the dates of a vigencia preset. Calendar dates travel as
+ * of an approval and the ecclesiastical year in force. Calendar dates travel as
  * `YYYY-MM-DD` and are compared as such, so the local offset never moves a day.
  */
 import {
   SERVICE_CREDENTIAL_EXPIRING_DAYS,
   SERVICE_CREDENTIAL_LATE_DAYS,
+  type ServiceCredentialCurrentYear,
   type ServiceCredentialReviewItem,
   type ServiceCredentialValidity,
 } from "@/lib/api/service-credentials";
@@ -60,28 +61,12 @@ export function validityOf(item: Pick<ServiceCredentialReviewItem, "status" | "v
   return { kind, days: kind === "expired" ? Math.abs(left) : Math.max(0, left), expiresAt };
 }
 
-function pad(n: number): string {
-  return String(n).padStart(2, "0");
-}
+export type CurrentYearState =
+  | { kind: "missing" }
+  | { kind: "open"; name: string; endsOn: string };
 
-/** `today` plus whole years, as a calendar date (29 Feb lands on 28 Feb). */
-export function addYears(today: string, years: number): string {
-  const [y = 0, m = 1, d = 1] = today.slice(0, 10).split("-").map(Number);
-  const target = y + years;
-  const last = new Date(Date.UTC(target, m, 0)).getUTCDate();
-  return `${target}-${pad(m)}-${pad(Math.min(d, last))}`;
-}
-
-/** The calendar day after `today`: the first date a vigencia may have. */
-export function dayAfter(today: string): string {
-  return new Date(calendarMs(today) + DAY_MS).toISOString().slice(0, 10);
-}
-
-export type VigenciaChoice = "none" | "1" | "2" | "date";
-
-/** `expires_at` to send: a date-only string, or undefined for «Sin vencimiento». */
-export function vigenciaDate(choice: VigenciaChoice, custom: string, today: string): string | undefined {
-  if (choice === "1" || choice === "2") return addYears(today, Number(choice));
-  if (choice === "date") return custom || undefined;
-  return undefined;
+/** Ecclesiastical year in force (detail only): its end is the approval's expiry. */
+export function currentYearState(currentYear: ServiceCredentialCurrentYear | null): CurrentYearState {
+  if (!currentYear) return { kind: "missing" };
+  return { kind: "open", name: currentYear.name, endsOn: currentYear.ends_on.slice(0, 10) };
 }

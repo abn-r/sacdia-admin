@@ -1,13 +1,11 @@
 import { describe, expect, it } from "vitest";
 
 import {
-  addYears,
-  dayAfter,
+  currentYearState,
   daysAgo,
   daysUntil,
   isLateWait,
   validityOf,
-  vigenciaDate,
   waitingDays,
 } from "@/lib/service-credentials/view";
 
@@ -53,19 +51,12 @@ describe("validityOf", () => {
   });
 });
 
-describe("vigencia presets", () => {
-  it("adds whole years and keeps 29 Feb on a real day", () => {
-    expect(addYears("2026-12-17", 1)).toBe("2027-12-17");
-    expect(addYears("2026-12-17", 2)).toBe("2028-12-17");
-    expect(addYears("2028-02-29", 1)).toBe("2029-02-28");
+describe("currentYearState", () => {
+  it("is open with the year's name and end date", () => {
+    expect(currentYearState({ name: "2026", ends_on: "2026-12-31" })).toEqual({ kind: "open", name: "2026", endsOn: "2026-12-31" });
+    expect(currentYearState({ name: "2025-2026", ends_on: "2026-06-30" }).kind).toBe("open");
   });
-  it("the first allowed date is the day after today", () => {
-    expect(dayAfter("2026-12-31")).toBe("2027-01-01");
-  });
-  it("sends a date-only string, or nothing for «Sin vencimiento»", () => {
-    expect(vigenciaDate("none", "", "2026-12-17")).toBeUndefined();
-    expect(vigenciaDate("1", "", "2026-12-17")).toBe("2027-12-17");
-    expect(vigenciaDate("date", "2027-05-01", "2026-12-17")).toBe("2027-05-01");
-    expect(vigenciaDate("date", "", "2026-12-17")).toBeUndefined();
+  it("is missing without a year", () => {
+    expect(currentYearState(null)).toEqual({ kind: "missing" });
   });
 });

@@ -16063,16 +16063,8 @@ export interface IntlMessages {
       approve: {
         action: string;
         actionNext: string;
-        expiresLabel: string;
-        expires: {
-          none: string;
-          y1: string;
-          y2: string;
-          date: string;
-        };
-        until: string;
-        dateLabel: string;
-        expiresPast: string;
+        yearOpen: string;
+        yearMissing: string;
       };
       reject: {
         action: string;
