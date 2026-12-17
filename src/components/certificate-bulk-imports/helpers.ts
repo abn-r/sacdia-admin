@@ -1,86 +1,26 @@
 import type {
-  CertificateBulkImportBatch,
   CertificateBulkImportFile,
   CertificateBulkImportItem,
   CertificateBulkImportUser,
 } from "@/lib/api/certificate-bulk-imports";
 
-export function formatUserName(user?: CertificateBulkImportUser | null): string {
-  if (!user) return "Miembro sin nombre";
+/** Full name of the member; `fallback` (translated by the caller) when the API sent none. */
+export function formatUserName(user?: CertificateBulkImportUser | null, fallback = "—"): string {
+  if (!user) return fallback;
   const parts = [user.name, user.paternal_last_name, user.maternal_last_name]
     .map((part) => part?.trim())
     .filter(Boolean);
-  return parts.length > 0 ? parts.join(" ") : user.email ?? "Miembro sin nombre";
+  return parts.length > 0 ? parts.join(" ") : (user.email ?? fallback);
 }
 
-export function formatShortId(id: string): string {
-  return id.length <= 8 ? id : id.slice(0, 8).toUpperCase();
-}
-
-export function formatCivilDate(value?: string | null): string {
-  if (!value) return "—";
-  const civil = /^(\d{4})-(\d{2})-(\d{2})/.exec(value);
-  const date = civil
-    ? new Date(Number(civil[1]), Number(civil[2]) - 1, Number(civil[3]))
-    : new Date(value);
-  if (Number.isNaN(date.getTime())) return value;
-  return new Intl.DateTimeFormat("es-MX", {
-    day: "2-digit",
-    month: "short",
-    year: "numeric",
-  }).format(date);
-}
-
-export function formatDateTime(value?: string | null): string {
-  if (!value) return "—";
-  const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return value;
-  return new Intl.DateTimeFormat("es-MX", {
-    day: "2-digit",
-    month: "short",
-    year: "numeric",
-    hour: "2-digit",
-    minute: "2-digit",
-    hour12: false,
-  }).format(date);
-}
-
-export function itemCatalogName(item: CertificateBulkImportItem): string {
-  return item.honor?.name ?? item.class?.name ?? "Sin match";
-}
-
-/** "Categoría · Especialidad" or "Tipo de club · Clase"; just the name when the parent is missing. */
-export function itemCatalogLabel(item: CertificateBulkImportItem): string {
-  const name = itemCatalogName(item);
-  const parent = item.honor ? item.honor.category?.name : item.class?.club_type?.name;
-  return parent ? `${parent} · ${name}` : name;
-}
-
-export function getBatchCounts(batch: CertificateBulkImportBatch) {
-  const items = batch.items ?? [];
-  return {
-    total: items.length,
-    approved: items.filter((item) => item.status === "APPROVED").length,
-    rejected: items.filter((item) => item.status === "REJECTED").length,
-    pending: items.filter((item) => item.status === "SUBMITTED" || item.status === "RESUBMITTED").length,
-    needsReview: items.filter((item) => item.status === "NEEDS_REVIEW" || item.status === "READY").length,
-  };
+/** First given name, for sentences that talk to the reviewer about the member. */
+export function firstName(user?: CertificateBulkImportUser | null, fallback = "—"): string {
+  const first = user?.name?.trim().split(/\s+/)[0];
+  return first || fallback;
 }
 
 export function isReviewableItem(item: CertificateBulkImportItem): boolean {
   return item.status === "SUBMITTED" || item.status === "RESUBMITTED";
-}
-
-export function confidenceLabel(value?: number | null): string {
-  if (typeof value !== "number") return "—";
-  if (value >= 0.85) return "Alta";
-  if (value >= 0.65) return "Media";
-  return "Baja";
-}
-
-export function confidencePercent(value?: number | null): string {
-  if (typeof value !== "number") return "—";
-  return `${Math.round(value * 100)}%`;
 }
 
 export type ProofTarget = { fileId: string; page: number };
@@ -117,7 +57,9 @@ export function resolveProofTarget(
 
 /** What a reviewer decision changes on a row, taken from the API response. */
 export type ItemDecision = Pick<CertificateBulkImportItem, "status"> &
-  Partial<Pick<CertificateBulkImportItem, "rejection_reason" | "reviewed_at" | "instructor_conflict">>;
+  Partial<
+    Pick<CertificateBulkImportItem, "rejection_reason" | "reviewed_at" | "instructor_conflict" | "approval_comment" | "reviewed_by">
+  >;
 
 /**
  * Builds the local copy of a decision from the item the API returned. Only the
@@ -136,6 +78,8 @@ export function buildItemDecision(
   if (decided?.rejection_reason !== undefined) decision.rejection_reason = decided.rejection_reason;
   if (decided?.reviewed_at !== undefined) decision.reviewed_at = decided.reviewed_at;
   if (decided?.instructor_conflict !== undefined) decision.instructor_conflict = decided.instructor_conflict;
+  if (decided?.approval_comment !== undefined) decision.approval_comment = decided.approval_comment;
+  if (decided?.reviewed_by !== undefined) decision.reviewed_by = decided.reviewed_by;
   return decision;
 }
 

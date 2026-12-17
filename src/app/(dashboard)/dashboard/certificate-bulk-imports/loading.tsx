@@ -1,5 +1,7 @@
-import { ListPageSkeleton } from "@/components/shared/list-page-skeleton";
+import { getTranslations } from "next-intl/server";
+import { CertificateBatchQueueSkeleton } from "@/components/certificate-bulk-imports/certificate-batch-skeleton";
 
-export default function Loading() {
-  return <ListPageSkeleton filters={1} />;
+export default async function Loading() {
+  const t = await getTranslations("shared.pageSkeleton");
+  return <CertificateBatchQueueSkeleton label={t("loading")} />;
 }
