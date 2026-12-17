@@ -54,7 +54,14 @@ export function RailLayout({ groups, children, ariaLabel, className }: RailLayou
         </Select>
       </div>
 
-      <nav aria-label={ariaLabel} className="hidden space-y-4 md:sticky md:top-4 md:block">
+      <nav
+        aria-label={ariaLabel}
+        className={cn(
+          "hidden space-y-4 md:sticky md:top-4 md:block",
+          // The dashboard header is sticky by default: keep the rail below it.
+          "md:[html[data-navbar-style=sticky]_&]:top-[calc(var(--dashboard-header-height)+--spacing(4))]",
+        )}
+      >
         {groups.map((group) => (
           <div key={group.label} className="space-y-1">
             <h6 className="px-2.5 font-medium text-muted-foreground text-xs">{group.label}</h6>

@@ -27,6 +27,9 @@ describe("RailLayout", () => {
     );
     const nav = screen.getByRole("navigation", { name: "Catálogos" });
     expect(nav).toBeInTheDocument();
+    expect(nav.className).toContain(
+      "md:[html[data-navbar-style=sticky]_&]:top-[calc(var(--dashboard-header-height)+--spacing(4))]",
+    );
     expect(screen.getByText("Geografía")).toBeInTheDocument();
     expect(screen.getByText("12")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Roles" })).toHaveAttribute("aria-current", "page");
