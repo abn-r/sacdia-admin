@@ -10,6 +10,26 @@ import { unwrapApiData } from "@/lib/api/unwrap";
 
 export type ServiceCredentialReviewStatus = "PENDING_REVIEW" | "APPROVED" | "REJECTED";
 
+/** Days a pending constancia waits before it counts as late (backend LATE = 10, as Bandejas and Carpetas). */
+export const SERVICE_CREDENTIAL_LATE_DAYS = 10;
+/** Window of the «vencen en 60 días» filter. */
+export const SERVICE_CREDENTIAL_EXPIRING_DAYS = 60;
+
+/** Validity of an approval, computed by the backend by date (there is no «expired» state). */
+export type ServiceCredentialValidity = "none" | "valid" | "expiring" | "expired";
+/** `validity` query: only applies with `status=APPROVED`. */
+export type ServiceCredentialValidityFilter = "all" | "expiring" | "expired";
+export type ServiceCredentialFileKind = "pdf" | "image";
+/** Section type of the club that shows (slug for the logo). */
+export type ServiceCredentialClubType = "aventureros" | "conquistadores" | "guias-mayores";
+
+/** The previous («Antes») or next («Después») constancia of the same person. */
+export type ServiceCredentialNeighbour = {
+  status: ServiceCredentialReviewStatus;
+  submitted_at: string;
+  reviewed_at: string | null;
+};
+
 export type ServiceCredentialReviewItem = {
   credential_id: string;
   user: { user_id: string; name: string | null; photo_url: string | null };
@@ -21,13 +41,34 @@ export type ServiceCredentialReviewItem = {
   created_at: string;
   reviewed_at: string | null;
   reviewer_role: string | null;
+  /** Visible name of `reviewed_by`. */
+  reviewer_name?: string | null;
+  /** Club role slugs of the person this year, inside the reviewer's scope. */
+  owner_roles?: string[];
+  club_type?: ServiceCredentialClubType | string | null;
+  local_field_name?: string | null;
+  file_kind?: ServiceCredentialFileKind | null;
+  /** APPROVED only; null otherwise. */
+  validity?: ServiceCredentialValidity | null;
+  previous?: ServiceCredentialNeighbour | null;
+  next?: ServiceCredentialNeighbour | null;
+  /** Calendar date YYYY-MM-DD of the approval's end; the Vigencia column reads it. */
+  expires_at?: string | null;
+  /** Reason of a rejection; the Motivo column reads it. */
+  decision_reason?: string | null;
 };
 
 export type ServiceCredentialReviewCounts = {
   pending: number;
   approved: number;
   rejected: number;
+  /** APPROVED that expire within 60 days. */
+  approved_expiring?: number;
+  /** APPROVED already expired. */
+  approved_expired?: number;
 };
+
+export type ServiceCredentialLocalField = { id: number; name: string };
 
 export type ServiceCredentialReviewPage = {
   items: ServiceCredentialReviewItem[];
@@ -35,9 +76,28 @@ export type ServiceCredentialReviewPage = {
     page: number;
     limit: number;
     total: number;
-    /** Whole scope, regardless of the status filter. */
+    /** Whole scope, regardless of the status filter; follows `search` and `local_field_id`. */
     counts: ServiceCredentialReviewCounts;
+    /** PENDING_REVIEW waiting 10 days or more; ignores search and field filter. */
+    pending_late?: number;
+    /** Longest-waiting pending one; ignores search and field filter. */
+    oldest_pending?: { name: string; submitted_at: string } | null;
+    /** Local fields of the reviewer's scope, by name; the selector shows with 2 or more. */
+    local_fields?: ServiceCredentialLocalField[];
   };
+};
+
+/** One of the person's other visible constancias (detail only). */
+export type ServiceCredentialOther = {
+  credential_id: string;
+  status: ServiceCredentialReviewStatus;
+  completed_at: string;
+  submitted_at: string;
+  reviewed_at: string | null;
+  reviewer_name: string | null;
+  reviewer_role: string | null;
+  decision_reason: string | null;
+  expires_at: string | null;
 };
 
 export type ServiceCredentialReviewDetail = ServiceCredentialReviewItem & {
@@ -47,11 +107,17 @@ export type ServiceCredentialReviewDetail = ServiceCredentialReviewItem & {
   mime_type: string | null;
   decision_reason: string | null;
   expires_at: string | null;
+  /** Other visible constancias of the same owner inside the scope, newest first. */
+  other_credentials?: ServiceCredentialOther[];
 };
 
 export type ServiceCredentialReviewListParams = {
   status?: ServiceCredentialReviewStatus;
+  /** Name of the person or of the club. */
   search?: string;
+  /** APPROVED only. */
+  validity?: ServiceCredentialValidityFilter;
+  local_field_id?: number;
   page?: number;
   limit?: number;
 };
@@ -68,6 +134,8 @@ export async function listServiceCredentialReviews(
   if (params.status) query.status = params.status;
   const search = params.search?.trim();
   if (search) query.search = search;
+  if (params.validity && params.validity !== "all") query.validity = params.validity;
+  if (params.local_field_id) query.local_field_id = params.local_field_id;
   if (params.page) query.page = params.page;
   if (params.limit) query.limit = params.limit;
   const payload = await apiRequest<unknown>(BASE, { params: query });

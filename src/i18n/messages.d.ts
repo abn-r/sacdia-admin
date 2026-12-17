@@ -15956,39 +15956,81 @@ export interface IntlMessages {
       label: string;
       placeholder: string;
     };
+    field: {
+      label: string;
+      all: string;
+    };
+    validityFilter: {
+      label: string;
+      all: string;
+      expiring: string;
+      expired: string;
+    };
+    finding: {
+      none: string;
+      pending: string;
+      pendingOnly: string;
+      late: string;
+      approved: string;
+    };
     table: {
       person: string;
+      section: string;
       club: string;
       completed: string;
-      submitted: string;
-      status: string;
-      reviewer: string;
+      file: string;
+      before: string;
+      wait: string;
+      approvedOn: string;
+      approvedBy: string;
+      validity: string;
+      rejectedOn: string;
+      reason: string;
+      after: string;
       actions: string;
       review: string;
       view: string;
-      reviewedOn: string;
-      refresh: string;
     };
+    file: {
+      pdf: string;
+      image: string;
+    };
+    before: {
+      first: string;
+      PENDING_REVIEW: string;
+      APPROVED: string;
+      REJECTED: string;
+      on: string;
+    };
+    after: {
+      none: string;
+      PENDING_REVIEW: string;
+      APPROVED: string;
+      REJECTED: string;
+      on: string;
+    };
+    wait: {
+      days: string;
+      since: string;
+      lateHint: string;
+    };
+    validity: {
+      none: string;
+      until: string;
+      expiresIn: string;
+      expiredOn: string;
+      ago: string;
+    };
+    sections: {
+      aventureros: string;
+      conquistadores: string;
+      "guias-mayores": string;
+    };
+    scope: string;
     status: {
       PENDING_REVIEW: string;
       APPROVED: string;
       REJECTED: string;
-    };
-    roles: {
-      director: string;
-      "deputy-director": string;
-      secretary: string;
-      treasurer: string;
-      "secretary-treasurer": string;
-      counselor: string;
-      "director-lf": string;
-      "assistant-lf": string;
-      coordinator: string;
-      "zone-coordinator": string;
-      "general-coordinator": string;
-      pastor: string;
-      admin: string;
-      "super-admin": string;
     };
     empty: {
       pending: {
@@ -16004,8 +16046,9 @@ export interface IntlMessages {
         description: string;
       };
       noResultsTitle: string;
-      noResultsDescription: string;
-      clearSearch: string;
+      noResultsSearch: string;
+      noResultsFilters: string;
+      clearFilters: string;
     };
     error: {
       title: string;
@@ -16013,46 +16056,116 @@ export interface IntlMessages {
     };
     detail: {
       title: string;
-      description: string;
-      close: string;
       loadFailed: string;
-      fields: {
-        person: string;
-        club: string;
+      now: {
+        pending: string;
+        pendingNote: string;
+        rejected: string;
+        rejectedNoName: string;
+        afterNone: string;
+        afterPending: string;
+        afterApproved: string;
+        afterRejected: string;
+        approvedHead: string;
+        approvedHeadNoName: string;
+        expired: string;
+        expiredNote: string;
+        expiring: string;
+        expiringNote: string;
+        valid: string;
+        validNone: string;
+        validUntil: string;
+        ago: string;
+      };
+      blocks: {
+        document: string;
+        data: string;
+        others: string;
+      };
+      facts: {
+        type: string;
+        typeValue: string;
         completed: string;
         submitted: string;
-        status: string;
-        reviewedAt: string;
-        reviewer: string;
-        expiresAt: string;
-        reason: string;
+        role: string;
+        club: string;
+        field: string;
+        approvedBy: string;
+        rejectedBy: string;
+        decidedOn: string;
+        validity: string;
+      };
+      others: {
+        first: string;
+        sentOn: string;
+        pendingSince: string;
+        approvedBy: string;
+        rejectedBy: string;
+        approvedOn: string;
+        rejectedOn: string;
+        view: string;
       };
       preview: {
         loading: string;
         failed: string;
-        openInNewTab: string;
+        enlarge: string;
+        download: string;
         imageAlt: string;
         pdfTitle: string;
+        enlargedTitle: string;
         linkExpires: string;
       };
       approve: {
-        expiresLabel: string;
-        expiresHint: string;
-        expiresPast: string;
         action: string;
+        actionNext: string;
+        expiresLabel: string;
+        expires: {
+          none: string;
+          y1: string;
+          y2: string;
+          date: string;
+        };
+        until: string;
+        dateLabel: string;
+        expiresPast: string;
       };
       reject: {
         action: string;
-        title: string;
-        description: string;
         reasonLabel: string;
+        reasonNote: string;
         reasonHint: string;
         reasonTooShort: string;
         reasonTooLong: string;
+        reasonsLabel: string;
+        counter: string;
         cancel: string;
         confirm: string;
+        reasons: {
+          unreadable: string;
+          missingSignature: string;
+          nameMismatch: string;
+          notTenHours: string;
+        };
       };
-      alreadyReviewed: string;
+      decided: string;
+    };
+    roles: {
+      director: string;
+      "deputy-director": string;
+      secretary: string;
+      treasurer: string;
+      "secretary-treasurer": string;
+      counselor: string;
+      instructor: string;
+      member: string;
+      "director-lf": string;
+      "assistant-lf": string;
+      coordinator: string;
+      "zone-coordinator": string;
+      "general-coordinator": string;
+      pastor: string;
+      admin: string;
+      "super-admin": string;
     };
     toasts: {
       approved: string;

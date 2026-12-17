@@ -15918,31 +15918,206 @@
     },
     "tabs": {
       "label": "Status da revisão",
-      "pending": "Pendentes",
+      "pending": "Para revisar",
       "approved": "Aprovados",
       "rejected": "Rejeitados"
     },
     "search": {
-      "label": "Buscar",
+      "label": "Buscar por nome ou clube",
       "placeholder": "Nome ou clube"
+    },
+    "field": {
+      "label": "Campo local",
+      "all": "Todos os campos locais"
+    },
+    "validityFilter": {
+      "label": "Validade",
+      "all": "Todos",
+      "expiring": "Vencem em {days} dias",
+      "expired": "Vencidos"
+    },
+    "finding": {
+      "none": "Nada para revisar no seu território.",
+      "pending": "<b>{count, plural, one {# espera} other {# esperam}} a sua revisão</b>; o mais antigo, de {name}, há {days} d.",
+      "pendingOnly": "<b>{count, plural, one {# espera} other {# esperam}} a sua revisão</b>.",
+      "late": "{count, plural, one {Um espera} other {# esperam}} há mais de {days} dias.",
+      "approved": "Entre os aprovados, <b>{expired, plural, one {# já venceu} other {# já venceram}}</b> e {expiring, plural, one {# vence} other {# vencem}} nos próximos {days} dias."
     },
     "table": {
       "person": "Pessoa",
+      "section": "Seção",
       "club": "Clube",
-      "completed": "Concluído em",
-      "submitted": "Enviado em",
-      "status": "Status",
-      "reviewer": "Revisado por",
+      "completed": "Concluiu o curso",
+      "file": "Arquivo",
+      "before": "Antes",
+      "wait": "Espera",
+      "approvedOn": "Aprovado",
+      "approvedBy": "Aprovado por",
+      "validity": "Validade",
+      "rejectedOn": "Rejeitado",
+      "reason": "Motivo",
+      "after": "Depois",
       "actions": "Ações",
       "review": "Revisar",
-      "view": "Ver",
-      "reviewedOn": "Revisado em {date}",
-      "refresh": "Atualizar"
+      "view": "Ver"
     },
+    "file": {
+      "pdf": "PDF",
+      "image": "Imagem"
+    },
+    "before": {
+      "first": "Primeiro",
+      "PENDING_REVIEW": "Outro para revisar",
+      "APPROVED": "Aprovado",
+      "REJECTED": "Rejeitado",
+      "on": "em {date}"
+    },
+    "after": {
+      "none": "Não enviou outro",
+      "PENDING_REVIEW": "Enviou outro",
+      "APPROVED": "Outro, aprovado",
+      "REJECTED": "Outro, rejeitado",
+      "on": "em {date}"
+    },
+    "wait": {
+      "days": "{count} d",
+      "since": "desde {date}",
+      "lateHint": "Espera há {count} dias."
+    },
+    "validity": {
+      "none": "Sem vencimento",
+      "until": "Até {date}",
+      "expiresIn": "{days, plural, =0 {vence hoje} other {vence em # d}}",
+      "expiredOn": "Venceu em {date}",
+      "ago": "há {days} d"
+    },
+    "sections": {
+      "aventureros": "Aventureiros",
+      "conquistadores": "Desbravadores",
+      "guias-mayores": "Líderes Master"
+    },
+    "scope": "Você vê os comprovantes de quem tem cargo ou filiação este ano no seu território. Os seus não aparecem aqui.",
     "status": {
-      "PENDING_REVIEW": "Pendente",
+      "PENDING_REVIEW": "Para revisar",
       "APPROVED": "Aprovado",
       "REJECTED": "Rejeitado"
+    },
+    "empty": {
+      "pending": {
+        "title": "Nada para revisar",
+        "description": "Quando alguém do seu território enviar o comprovante pelo app, ele aparece aqui com o arquivo."
+      },
+      "approved": {
+        "title": "Nenhum comprovante aprovado",
+        "description": "Os aprovados ficam aqui, com a validade."
+      },
+      "rejected": {
+        "title": "Nenhum comprovante rejeitado",
+        "description": "Os rejeitados ficam aqui, com o motivo que a pessoa recebeu."
+      },
+      "noResultsTitle": "Sem resultados com estes filtros",
+      "noResultsSearch": "Ninguém corresponde a “{search}” nesta aba.",
+      "noResultsFilters": "Tente outro filtro.",
+      "clearFilters": "Remover filtros"
+    },
+    "error": {
+      "title": "Não foi possível carregar os comprovantes.",
+      "retry": "Tentar novamente"
+    },
+    "detail": {
+      "title": "Comprovante de aconselhamento",
+      "loadFailed": "Não foi possível carregar o comprovante.",
+      "now": {
+        "pending": "<b>Espera a sua revisão</b> {ago}.",
+        "pendingNote": "Enviado em {date}. Uma aprovação basta; a pessoa recebe um aviso com a sua decisão.",
+        "rejected": "<b>Rejeitado</b> em {date} por {name}: “{reason}”",
+        "rejectedNoName": "<b>Rejeitado</b> em {date}: “{reason}”",
+        "afterNone": "Não enviou outro (rejeitado {ago}).",
+        "afterPending": "Já enviou outro em {date}: espera revisão.",
+        "afterApproved": "Enviou outro em {date} e foi aprovado.",
+        "afterRejected": "Enviou outro em {date} e também foi rejeitado.",
+        "approvedHead": "Aprovado em {date} por {name}",
+        "approvedHeadNoName": "Aprovado em {date}",
+        "expired": "<b>Venceu em {date}</b>, há {days} d: para o cargo, já não conta.",
+        "expiredNote": "{head}. Para voltar a contar, a pessoa envia um novo comprovante pelo app.",
+        "expiring": "<b>Vence em {date}</b>, {days, plural, =0 {hoje} other {em # d}}.",
+        "expiringNote": "{head}. Depois dessa data deixa de contar para o cargo.",
+        "valid": "<b>{head}</b>.",
+        "validNone": "Sem vencimento: conta para o cargo enquanto continuar aprovado.",
+        "validUntil": "Válido até {date}.",
+        "ago": "{days, plural, =0 {hoje} =1 {ontem} other {há # d}}"
+      },
+      "blocks": {
+        "document": "Documento",
+        "data": "Dados",
+        "others": "Seus outros comprovantes"
+      },
+      "facts": {
+        "type": "Comprovante",
+        "typeValue": "Curso de aconselhamento",
+        "completed": "Concluiu o curso",
+        "submitted": "Enviado",
+        "role": "Cargo este ano",
+        "club": "Clube · seção",
+        "field": "Campo local",
+        "approvedBy": "Aprovado por",
+        "rejectedBy": "Rejeitado por",
+        "decidedOn": "Data da decisão",
+        "validity": "Validade"
+      },
+      "others": {
+        "first": "É o primeiro comprovante da pessoa no seu território.",
+        "sentOn": "Enviado em {date}",
+        "pendingSince": "Espera revisão {ago}",
+        "approvedBy": "Aprovado em {date} por {name}",
+        "rejectedBy": "Rejeitado em {date} por {name}",
+        "approvedOn": "Aprovado em {date}",
+        "rejectedOn": "Rejeitado em {date}",
+        "view": "Ver esse comprovante"
+      },
+      "preview": {
+        "loading": "Carregando arquivo…",
+        "failed": "Não foi possível exibir o arquivo aqui. Baixe-o para abrir.",
+        "enlarge": "Ver em tamanho maior",
+        "download": "Baixar",
+        "imageAlt": "Comprovante de {name}",
+        "pdfTitle": "Comprovante de {name} (PDF)",
+        "enlargedTitle": "Comprovante de {name}",
+        "linkExpires": "O link do arquivo expira em 15 minutos. Se parar de abrir, feche e abra este comprovante novamente."
+      },
+      "approve": {
+        "action": "Aprovar",
+        "actionNext": "Aprovar e seguir",
+        "expiresLabel": "Validade",
+        "expires": {
+          "none": "Sem vencimento",
+          "y1": "1 ano",
+          "y2": "2 anos",
+          "date": "Outra data"
+        },
+        "until": "Vence em {date}",
+        "dateLabel": "Vence em",
+        "expiresPast": "Escolha uma data posterior a hoje, ou “Sem vencimento”."
+      },
+      "reject": {
+        "action": "Rejeitar…",
+        "reasonLabel": "Motivo da rejeição",
+        "reasonNote": "(a pessoa lê no aviso)",
+        "reasonHint": "De {min} a {max} caracteres. Diga o que corrigir para que o novo seja aceito.",
+        "reasonTooShort": "Escreva pelo menos {min} caracteres.",
+        "reasonTooLong": "O motivo não pode passar de {max} caracteres.",
+        "reasonsLabel": "Motivos frequentes",
+        "counter": "{count} / {max}",
+        "cancel": "Cancelar",
+        "confirm": "Rejeitar comprovante",
+        "reasons": {
+          "unreadable": "O documento não está legível.",
+          "missingSignature": "Falta a data ou a assinatura.",
+          "nameMismatch": "O nome não coincide com o perfil.",
+          "notTenHours": "Não é o curso de 10 horas."
+        }
+      },
+      "decided": "Uma decisão já tomada não se altera. Se houve um erro, a pessoa envia um novo comprovante pelo app."
     },
     "roles": {
       "director": "Diretor",
@@ -15951,6 +16126,8 @@
       "treasurer": "Tesoureiro",
       "secretary-treasurer": "Secretário-tesoureiro",
       "counselor": "Conselheiro",
+      "instructor": "Instrutor",
+      "member": "Membro",
       "director-lf": "Diretor do campo local",
       "assistant-lf": "Assistente do campo local",
       "coordinator": "Coordenador",
@@ -15959,70 +16136,6 @@
       "pastor": "Pastor",
       "admin": "Administrador",
       "super-admin": "Superadministrador"
-    },
-    "empty": {
-      "pending": {
-        "title": "Nenhum comprovante pendente",
-        "description": "Quando alguém do seu escopo enviar um comprovante, ele aparecerá aqui."
-      },
-      "approved": {
-        "title": "Nenhum comprovante aprovado",
-        "description": "Os comprovantes que você aprovar aparecerão aqui."
-      },
-      "rejected": {
-        "title": "Nenhum comprovante rejeitado",
-        "description": "Os comprovantes que você rejeitar aparecerão aqui."
-      },
-      "noResultsTitle": "Sem resultados",
-      "noResultsDescription": "Nenhum comprovante corresponde a “{search}”.",
-      "clearSearch": "Limpar busca"
-    },
-    "error": {
-      "title": "Não foi possível carregar a fila",
-      "retry": "Tentar novamente"
-    },
-    "detail": {
-      "title": "Comprovante de aconselhamento",
-      "description": "{name} · {club}",
-      "close": "Fechar",
-      "loadFailed": "Não foi possível carregar o comprovante.",
-      "fields": {
-        "person": "Pessoa",
-        "club": "Clube",
-        "completed": "Concluído em",
-        "submitted": "Enviado em",
-        "status": "Status",
-        "reviewedAt": "Data da revisão",
-        "reviewer": "Revisado por",
-        "expiresAt": "Vence em",
-        "reason": "Motivo da rejeição"
-      },
-      "preview": {
-        "loading": "Carregando arquivo…",
-        "failed": "Não foi possível exibir o arquivo aqui. Abra-o em uma nova aba.",
-        "openInNewTab": "Abrir em nova aba",
-        "imageAlt": "Comprovante de {name}",
-        "pdfTitle": "Comprovante de {name} (PDF)",
-        "linkExpires": "O link do arquivo expira em 15 minutos. Se parar de abrir, feche e abra este comprovante novamente."
-      },
-      "approve": {
-        "expiresLabel": "Vencimento (opcional)",
-        "expiresHint": "Sem data, o comprovante não vence.",
-        "expiresPast": "A data de vencimento deve ser posterior a hoje.",
-        "action": "Aprovar"
-      },
-      "reject": {
-        "action": "Rejeitar…",
-        "title": "Rejeitar este comprovante?",
-        "description": "{name} verá o motivo no app e poderá enviar um novo comprovante.",
-        "reasonLabel": "Motivo da rejeição",
-        "reasonHint": "Entre {min} e {max} caracteres. A pessoa lerá exatamente o que você escrever.",
-        "reasonTooShort": "Escreva pelo menos {min} caracteres.",
-        "reasonTooLong": "O motivo não pode passar de {max} caracteres.",
-        "cancel": "Cancelar",
-        "confirm": "Rejeitar"
-      },
-      "alreadyReviewed": "Este comprovante já foi revisado."
     },
     "toasts": {
       "approved": "Comprovante aprovado",
