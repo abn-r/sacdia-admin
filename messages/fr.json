@@ -3519,139 +3519,245 @@
     },
     "classes": {
       "title": "Spécialités et classes",
-      "description": "Approuvez les spécialités, examinez les preuves et décidez des propositions d'instructeur.",
-      "tabsLabel": "Décisions sur les spécialités et les classes",
-      "summary": {
-        "pending": "{count, plural, =0 {Aucune spécialité à approuver} one {# spécialité à approuver} other {# spécialités à approuver}}",
-        "evidence": "{count, plural, =0 {aucune preuve} one {# preuve} other {# preuves}}",
-        "instructors": "{count, plural, =0 {aucune proposition d'instructeur} one {# proposition d'instructeur} other {# propositions d'instructeur}}"
-      },
+      "tabsLabel": "Que décider",
       "tabs": {
-        "pending": "À approuver",
-        "evidence": "Preuves",
-        "instructors": "Propositions d'instructeur",
-        "history": "Historique"
+        "honors": "Spécialités",
+        "classes": "Exigences de classe",
+        "classesShort": "Classes",
+        "instructors": "Instructeurs",
+        "resolved": "Traitées"
       },
-      "age": "{days, plural, =0 {Aujourd'hui} one {# jour} other {# jours}}",
-      "overdue": "En retard",
+      "hints": {
+        "honors": "Une spécialité se décide en entier : ses exigences et ses fichiers ensemble. Une fois approuvée, le membre la voit comme investie dans l'application.",
+        "classes": "Chaque exigence d'une classe se décide séparément. Vous pouvez en approuver plusieurs à la fois ; pour refuser, une par une avec un motif.",
+        "instructors": "Le membre a déjà la spécialité approuvée et demande de changer la personne qui apparaît comme son instructeur.",
+        "resolved": "Ce qui a été décidé ces 30 derniers jours sur votre territoire."
+      },
+      "empty": {
+        "honors": {
+          "title": "Aucune spécialité n'attend votre décision.",
+          "text": "Quand un membre envoie une spécialité depuis l'application, elle apparaît ici."
+        },
+        "classes": {
+          "title": "Aucune exigence de classe n'attend votre décision.",
+          "text": "Quand un membre envoie une exigence avec ses fichiers, elle apparaît ici."
+        },
+        "instructors": {
+          "title": "Aucun changement d'instructeur n'attend votre décision.",
+          "text": "Les propositions de changement sur des spécialités déjà approuvées arrivent ici."
+        },
+        "resolved": {
+          "title": "Il n'y a pas encore de décisions ces 30 derniers jours.",
+          "text": "Ce que vous approuvez ou refusez reste ici."
+        }
+      },
+      "filteredEmpty": "Rien dans « {tab} » ne correspond à la recherche ou au filtre.",
+      "loadError": "Impossible de charger {what}.",
+      "loading": "Chargement",
+      "finding": {
+        "waiting": "{count, plural, one {# décision attend} other {# décisions attendent}}",
+        "in": "dans {where}",
+        "everywhere": "tout SACDIA",
+        "nothing": "Rien n'attend votre décision{where}.",
+        "late": "{count, plural, one {# a dépassé} other {# ont dépassé}} les {days} jours",
+        "onTime": "toutes dans les {days} jours",
+        "loading": "Chargement…"
+      },
+      "start": "Commencer par la plus ancienne",
+      "search": {
+        "label": "Rechercher par membre, club, spécialité ou classe",
+        "placeholder": "Membre, club ou spécialité"
+      },
+      "filters": {
+        "field": "Champ local",
+        "fieldAll": "Tous les champs locaux",
+        "club": "Club",
+        "clubAll": "Tous les clubs",
+        "type": "Type de club",
+        "typeAll": "Tous les types",
+        "clear": "Effacer les filtres"
+      },
+      "columns": {
+        "section": "Section",
+        "honor": "Spécialité",
+        "member": "Membre",
+        "requirements": "Exigences",
+        "instructor": "Instructeur",
+        "sent": "Envoyée",
+        "class": "Classe",
+        "requirement": "Exigence",
+        "files": "Fichiers",
+        "change": "Changement",
+        "proposed": "Proposition",
+        "what": "Quoi",
+        "decision": "Décision",
+        "who": "Qui"
+      },
+      "requirementsDone": "{done} sur {total} remplies",
+      "requirementsMissing": "{count, plural, one {# à cocher} other {# à cocher}}",
+      "requirementsShort": "{done} sur {total}",
+      "fileCount": "{count, plural, one {# fichier} other {# fichiers}}",
+      "signedFormat": "formulaire signé",
+      "instead": "à la place de {name}",
+      "insteadNobody": "à la place de personne",
+      "proposes": "propose {name}",
+      "rowLabel": "{what}. {member}, {club}. Ouvrir",
+      "rowLabelResolved": "{what}, {member}. {decision} par {by}. Voir",
+      "kinds": {
+        "honor": "Spécialité",
+        "class": "Exigence de classe",
+        "proposal": "Changement d'instructeur"
+      },
+      "resolved": {
+        "approved": "Approuvée",
+        "rejected": "Refusée"
+      },
+      "instructor": {
+        "none": "Sans instructeur",
+        "unnamed": "Sans nom",
+        "external": "Externe"
+      },
+      "age": {
+        "noDeadline": "sans délai",
+        "pastDue": "délai dépassé",
+        "daysLeft": "{count, plural, one {# j restant} other {# j restants}}"
+      },
+      "bulk": {
+        "selectAll": "Sélectionner toutes les exigences visibles",
+        "selectRow": "Sélectionner l'exigence de {member}",
+        "region": "Sélection",
+        "selected": "{count, plural, one {# exigence sélectionnée} other {# exigences sélectionnées}}",
+        "clear": "Désélectionner",
+        "approve": "Approuver {count}",
+        "confirmTitle": "Approuver {count, plural, one {# exigence} other {# exigences}} de classe ?",
+        "confirmText": "{names} {count, plural, one {verra l'exigence comme approuvée} other {verront les exigences comme approuvées}} dans l'application. Pour celles qui ne conviennent pas, refusez-les une par une avec un motif.",
+        "done": "{count, plural, one {Vous avez approuvé # exigence} other {Vous avez approuvé # exigences}} de classe.",
+        "partial": "{done} approuvées ; {failed} n'ont pas pu être traitées.",
+        "allFailed": "Aucune exigence n'a pu être approuvée ({count}). Réessayez.",
+        "error": "Les exigences n'ont pas pu être approuvées. Vérifiez votre connexion et réessayez."
+      },
+      "toast": {
+        "approved": {
+          "honor": "Vous avez approuvé {name} de {member}.",
+          "class": "Vous avez approuvé l'exigence de {name} de {member}.",
+          "proposal": "Vous avez approuvé le changement d'instructeur de {name} de {member}."
+        },
+        "rejected": {
+          "honor": "Vous avez refusé {name} de {member}.",
+          "class": "Vous avez refusé l'exigence de {name} de {member}.",
+          "proposal": "Vous avez refusé le changement d'instructeur de {name} de {member}."
+        },
+        "nothingLeft": "Il ne reste rien à décider dans cette liste."
+      },
+      "reject": {
+        "title": "Refuser",
+        "label": "Motif du refus",
+        "frequent": "Motifs fréquents",
+        "reasons": {
+          "evidence": "La preuve d'une exigence est manquante",
+          "photos": "Les photos ne montrent pas ce que demande l'exigence",
+          "unreadable": "Le fichier est illisible"
+        },
+        "placeholder": "Ce que {name} doit corriger",
+        "hint": "{name} le verra dans l'application.",
+        "error": "Saisissez entre 5 et 500 caractères.",
+        "cancel": "Annuler",
+        "start": "Refuser…",
+        "confirm": "Refuser"
+      },
+      "approve": {
+        "andNext": "Approuver et continuer",
+        "last": "Approuver"
+      },
+      "viewer": {
+        "requirementCaption": "Exigence {number} · {text}",
+        "general": "Fichiers généraux de la spécialité",
+        "format": "Formulaire signé par l'instructeur",
+        "backRequirements": "Exigences",
+        "backFiles": "Fichiers"
+      },
+      "files": {
+        "open": "{name}, {kind}. Ouvrir",
+        "image": "image",
+        "pdf": "PDF",
+        "file": "fichier",
+        "position": "{index} sur {total}",
+        "previous": "Fichier précédent",
+        "next": "Fichier suivant",
+        "unsupported": "Ce type de fichier ne peut pas être affiché ici.",
+        "download": "Télécharger",
+        "strip": "Fichiers"
+      },
+      "state": {
+        "late": "Le délai de {days} jours est dépassé.",
+        "sentOn": "Envoyée le {date}, {ago}.",
+        "left": "{count, plural, =0 {Échéance aujourd'hui.} one {Il reste 1 jour de délai.} other {Il reste # jours de délai.}}",
+        "proposed": "Proposé par {by} le {date} ({ago}). Les changements d'instructeur n'ont pas de délai.",
+        "previouslyRejected": "Refusée auparavant par {by} le {date} : « {reason} ». {name} l'a renvoyée."
+      },
       "history": {
-        "note": "Les propositions d'instructeur déjà traitées sont listées ici. Les décisions sur les spécialités et les preuves se consultent depuis chaque élément (historique de validation)."
+        "show": "Voir l'historique ({count})",
+        "submitted": "Envoyée",
+        "approved": "Approuvée",
+        "rejected": "Refusée",
+        "by": "par {name}"
       },
-      "pending": {
-        "columns": {
-          "member": "Membre",
-          "honor": "Spécialité",
-          "submitted": "Envoyée",
-          "wait": "Attente"
-        },
-        "review": "Examiner",
-        "searchLabel": "Rechercher",
-        "searchPlaceholder": "Rechercher un membre ou une spécialité",
-        "noResultsTitle": "Aucun résultat",
-        "noResultsDescription": "Aucune spécialité à approuver ne correspond à la recherche.",
-        "clearSearch": "Effacer la recherche",
-        "emptyTitle": "Aucune spécialité à approuver",
-        "emptyDescription": "Aucune spécialité envoyée n'attend votre décision.",
-        "loadErrorTitle": "Impossible de charger les spécialités à approuver",
-        "sheet": {
-          "title": "{honor} · {member}",
-          "submittedOn": "Envoyée le {date}",
-          "submittedUnknown": "Date d'envoi inconnue",
-          "loading": "Chargement de la progression de la spécialité",
-          "detailError": "Impossible de charger la progression de la spécialité",
-          "progress": "Progression de la spécialité · {done} sur {total}",
-          "incomplete": "{missing, plural, one {Il manque # exigence.} other {Il manque # exigences.}}",
-          "noRequirements": "Cette spécialité n'a aucune exigence enregistrée.",
-          "met": "Remplie",
-          "notMet": "Non remplie",
-          "showHistory": "Voir l'historique de validation",
-          "hideHistory": "Masquer l'historique",
-          "commentLabel": "Commentaire",
-          "commentPlaceholder": "Écrivez un commentaire",
-          "commentHint": "Facultatif à l'approbation. Obligatoire au rejet : de {min} à {max} caractères.",
-          "reasonRequired": "Écrivez le motif du rejet (au moins {min} caractères).",
-          "approve": "Approuver la spécialité",
-          "reject": "Rejeter",
-          "approvedToast": "{honor} approuvée pour {member}",
-          "rejectedToast": "{honor} rejetée",
-          "decideError": "La décision n'a pas pu être enregistrée"
-        }
+      "sheet": {
+        "decideError": "La décision n'a pas pu être enregistrée. Réessayez."
       },
-      "evidence": {
-        "typeFilterLabel": "Type",
-        "types": {
-          "all": "Tous"
-        },
-        "refresh": "Actualiser",
-        "loadErrorTitle": "Impossible de charger les preuves",
-        "emptyTitle": "Aucune preuve à examiner",
-        "emptyDescription": "Aucune preuve de spécialité ou de classe n'attend d'examen.",
-        "emptyFilteredTitle": "Aucune preuve de ce type",
-        "emptyFilteredDescription": "Aucune preuve à examiner avec ce filtre.",
-        "clearFilter": "Tout voir",
-        "pageDoneTitle": "Vous avez terminé les preuves chargées",
-        "pageDoneDescription": "{total, plural, =0 {Il ne reste aucune preuve.} one {Il reste # preuve à charger.} other {Il reste # preuves à charger.}}",
-        "listLabel": "Preuves à examiner",
-        "selectItem": "Sélectionner la preuve de {name}",
-        "fileCount": "{count, plural, =0 {Aucun fichier} one {# fichier} other {# fichiers}}",
-        "loadMore": "Charger plus ({loaded} sur {total})",
-        "next": "Suivant : {title}",
-        "reject": "Rejeter…",
-        "approve": "Approuver",
-        "approveNext": "Approuver et continuer",
-        "approvedToast": "Preuve de {name} approuvée",
-        "rejectedToast": "Preuve de {name} rejetée",
-        "bulkApprovedToast": "{count, plural, one {# preuve approuvée} other {# preuves approuvées}}",
-        "bulkRejectedToast": "{count, plural, one {# preuve rejetée} other {# preuves rejetées}}",
-        "bulkPartial": "{done} traitées ; {failed} n'ont pas pu l'être",
-        "actionError": "L'action n'a pas pu être menée à bien",
-        "rejectDialog": {
-          "title": "Rejeter la preuve",
-          "description": "Vous rejetez la preuve de {name}. Le motif est enregistré et le membre le verra.",
-          "confirm": "Rejeter la preuve"
-        },
-        "bulk": {
-          "label": "Sélection groupée",
-          "selected": "{count, plural, one {# sélectionnée} other {# sélectionnées}}",
-          "approve": "Approuver {count}",
-          "reject": "Rejeter {count}…",
-          "clear": "Effacer la sélection",
-          "mixed": "Pour agir en lot, sélectionnez uniquement des preuves du même type.",
-          "approveDialog": {
-            "title": "{count, plural, one {Approuver # preuve ?} other {Approuver # preuves ?}}",
-            "description": "{count, plural, one {# preuve} other {# preuves}} de type {type} seront approuvées. Chacune est consignée dans l'audit.",
-            "confirm": "Approuver {count}"
-          },
-          "rejectDialog": {
-            "title": "{count, plural, one {Rejeter # preuve} other {Rejeter # preuves}}",
-            "description": "Le même motif s'applique à toutes les preuves sélectionnées ({count}).",
-            "confirm": "Rejeter {count}"
-          }
-        },
-        "preview": {
-          "unsupported": "Ce type de fichier n'a pas d'aperçu.",
-          "download": "Télécharger",
-          "submittedOn": "envoyée le {date}",
-          "requirements": "{done} sur {total} exigences",
-          "fileOf": "{current} sur {total} fichiers",
-          "loading": "Chargement de la preuve",
-          "loadError": "Impossible de charger les fichiers",
-          "noFiles": "Cette preuve n'a aucun fichier joint.",
-          "files": "Fichiers de la preuve",
-          "fileN": "Fichier {n}"
-        }
+      "honorSheet": {
+        "requirements": "Exigences",
+        "doneOf": "{done} sur {total} remplies",
+        "files": "{count, plural, one {# fichier} other {# fichiers}}",
+        "noRequirements": "Cette spécialité n'a aucune exigence enregistrée.",
+        "missingOne": "L'exigence {number} n'est pas cochée",
+        "missingMany": "{count} exigences ne sont pas cochées",
+        "missingHelp": "comme remplie. Vous pouvez refuser avec un motif ou approuver si vous l'avez déjà vérifiée.",
+        "requirementSr": "Exigence {number}",
+        "srDone": ", remplie",
+        "srNotMarked": ", non cochée",
+        "notMarked": "{name} ne l'a pas cochée comme remplie",
+        "requirementFiles": "Fichiers de l'exigence {number}",
+        "doneWritten": "Remplie · réponse écrite dans l'application",
+        "doneNoFile": "Remplie · sans fichier",
+        "general": "Autres fichiers",
+        "format": "Formulaire signé",
+        "formatAside": "la spécialité a été faite hors de l'application",
+        "data": "Données",
+        "how": "Comment elle a été faite",
+        "howInApp": "Dans l'application, exigence par exigence",
+        "howExternal": "Hors de l'application, avec un formulaire signé",
+        "howUndecided": "Non défini",
+        "instructor": "Instructeur",
+        "finished": "Terminée le",
+        "category": "Catégorie"
       },
-      "instructors": {
-        "columns": {
-          "result": "Résultat"
-        },
-        "loadErrorTitle": "Impossible de charger les propositions d'instructeur",
-        "confirm": {
-          "title": "Approuver la proposition d'instructeur ?",
-          "replace": "{proposed} remplace {current} comme instructeur de {honor} de {member}. La spécialité reste approuvée.",
-          "assign": "{proposed} devient instructeur de {honor} de {member}. La spécialité reste approuvée.",
-          "confirm": "Approuver la proposition"
-        }
+      "classSheet": {
+        "files": "Fichiers",
+        "noFiles": "Cette exigence n'a aucun fichier.",
+        "data": "Données",
+        "class": "Classe",
+        "module": "Module",
+        "club": "Club"
+      },
+      "proposalSheet": {
+        "title": "Changement d'instructeur",
+        "current": "Instructeur enregistré",
+        "proposed": "Instructeur proposé",
+        "externalNote": "Un instructeur externe n'a pas de compte SACDIA : il est enregistré uniquement avec son nom.",
+        "data": "Données",
+        "approvedOn": "Spécialité approuvée",
+        "category": "Catégorie"
+      },
+      "resolvedSheet": {
+        "approved": "Approuvée",
+        "rejected": "Refusée",
+        "by": "par {name} le {date}.",
+        "reason": "Motif : « {reason} »",
+        "requirement": "Exigence",
+        "class": "Classe",
+        "approvedNote": "Une décision prise ne se modifie pas d'ici.",
+        "rejectedNote": "{name} voit le motif dans l'application et peut la renvoyer ; elle revient alors sur cet écran."
       }
     },
     "investitures": {
@@ -6576,7 +6682,7 @@
         },
         "parts": {
           "honors": "{count, plural, one {# spécialité} other {# spécialités}}",
-          "evidence": "{count, plural, one {# preuve de classe} other {# preuves de classe}}",
+          "evidence": "{count, plural, one {# exigence de classe} other {# exigences de classe}}",
           "instructor_proposals": "{count, plural, one {# proposition d'instructeur} other {# propositions d'instructeur}}",
           "certification_requirements": "{count, plural, one {# exigence} other {# exigences}}",
           "certification_final": "{count, plural, one {# clôture} other {# clôtures}}"
@@ -9653,116 +9759,6 @@
       }
     }
   },
-  "evidence_review": {
-    "bulk": {
-      "clearSelectionAriaLabel": "Effacer la sélection",
-      "toasts": {
-        "verb_approved": "approuvées",
-        "verb_rejected": "rejetées",
-        "succeeded_count": "{count} {verb}",
-        "failed_count": "{count} ont échoué"
-      },
-      "errors": {
-        "approve_failed": "Échec de l'approbation en lot",
-        "reject_failed": "Échec du rejet en lot"
-      },
-      "validation": {
-        "reason_required": "Le motif de rejet est obligatoire",
-        "reason_max": "Maximum 1000 caractères"
-      }
-    },
-    "toasts": {
-      "evidence_approved": "Preuve approuvée",
-      "evidence_rejected": "Preuve rejetée"
-    },
-    "errors": {
-      "approve": "Erreur lors de l'approbation de la preuve",
-      "reject": "Erreur lors du rejet de la preuve",
-      "load_detail_failed": "Impossible de charger le détail"
-    },
-    "validation": {
-      "reason_required": "Le motif de rejet est obligatoire",
-      "reason_max": "Maximum 1000 caractères"
-    },
-    "table": {
-      "col_member": "Membre",
-      "col_type": "Type",
-      "col_entity": "Classe / Spécialité",
-      "col_section": "Section",
-      "col_description": "Description",
-      "col_files": "Fichiers",
-      "col_submitted": "Envoyé",
-      "col_status": "Statut",
-      "col_actions": "Actions",
-      "select_all": "Tout sélectionner",
-      "select_row": "Sélectionner {name}",
-      "action_view_files": "Voir les fichiers",
-      "action_view_history": "Voir l'historique",
-      "action_approve": "Approuver",
-      "action_reject": "Rejeter",
-      "empty_title": "Aucune preuve en attente",
-      "empty_description": "Il n'y a aucune preuve en attente de révision dans cet état."
-    },
-    "typeBadge": {
-      "folder": "Dossier",
-      "class": "Classe",
-      "honor": "Spécialité"
-    },
-    "statusBadge": {
-      "no_submit": "Non envoyé",
-      "submitted": "Envoyé",
-      "validated": "Validé",
-      "rejected": "Rejeté"
-    },
-    "client": {
-      "tab_all": "Tous",
-      "tab_folders": "Dossiers",
-      "tab_classes": "Classes",
-      "tab_honors": "Spécialités",
-      "btn_refresh": "Actualiser",
-      "error_refresh": "Impossible de mettre à jour la liste"
-    },
-    "history": {
-      "title": "Historique de validation",
-      "empty": "Il n'y a pas encore d'historique de validation.",
-      "system": "Système",
-      "action_approved": "Approuvé",
-      "action_rejected": "Rejeté",
-      "action_submitted": "Envoyé en révision",
-      "error_load": "Impossible de charger l'historique"
-    },
-    "page": {
-      "title": "Révision des preuves",
-      "description": "Validez les preuves soumises par les membres pour les dossiers, classes et spécialités.",
-      "errorLoad": "Impossible de charger les preuves en attente.",
-      "emptyTitle": "Aucune preuve en attente",
-      "emptyDescription": "Il n'y a aucune preuve en attente de révision pour le moment.",
-      "allReviewed": "Toutes les preuves ont été révisées."
-    },
-    "detail": {
-      "meta_member": "Membre",
-      "meta_entity": "Classe / Spécialité",
-      "meta_section": "Section",
-      "meta_module": "Module : {name}",
-      "meta_description": "Description",
-      "meta_submitted": "Envoyé le",
-      "meta_instructor": "Instructeur ou instructrice",
-      "instructor_kind_user": "Utilisateur du système",
-      "instructor_kind_external": "Externe, non vérifié",
-      "instructor_none": "Aucun instructeur enregistré",
-      "meta_completed_at": "Date d'achèvement",
-      "completed_approximate": "{date} (date approximative)",
-      "completed_none": "Aucune date"
-    },
-    "rejectDialog": {
-      "title": "Rejeter la preuve",
-      "description": "Vous allez rejeter la preuve de {memberName} pour {sectionName}. Le motif est obligatoire.",
-      "reasonLabel": "Motif de rejet *",
-      "reasonPlaceholder": "Décrivez le motif du rejet pour que le membre puisse le corriger...",
-      "cancel": "Annuler",
-      "confirm": "Rejeter"
-    }
-  },
   "users": {
     "toasts": {
       "access_updated": "Accès mis à jour.",
@@ -10638,75 +10634,6 @@
       "name_min": "Le nom doit contenir au moins {min} caractères",
       "name_max": "Le nom ne peut pas dépasser {max} caractères",
       "description_max": "La description ne peut pas dépasser {max} caractères"
-    }
-  },
-  "validation_admin": {
-    "errors": {
-      "unexpected": "Une erreur inattendue s'est produite",
-      "loadHistory": "Impossible de charger l'historique de validation",
-      "refresh": "Impossible de rafraîchir la liste"
-    },
-    "status": {
-      "PENDING": "En attente",
-      "PENDING_REVIEW": "En attente de révision",
-      "IN_PROGRESS": "En cours",
-      "SUBMITTED_FOR_VALIDATION": "Soumis pour validation",
-      "APPROVED": "Approuvé",
-      "REJECTED": "Rejeté",
-      "NEEDS_REVISION": "À réviser"
-    },
-    "table": {
-      "columns": {
-        "member": "Membre",
-        "honor": "Spécialité",
-        "section": "Section",
-        "submitted": "Soumis",
-        "status": "Statut",
-        "actions": "Actions"
-      },
-      "empty": {
-        "title": "Aucun élément en attente",
-        "description": "Il n'y a aucune validation en attente pour le moment."
-      },
-      "actions": {
-        "viewHistory": "Voir l'historique",
-        "approve": "Approuver",
-        "reject": "Rejeter"
-      }
-    },
-    "history": {
-      "title": "Historique de validation",
-      "empty": "Aucun historique de validation pour le moment.",
-      "performer": {
-        "system": "Système"
-      },
-      "actions": {
-        "APPROVED": "Approuvé",
-        "REJECTED": "Rejeté"
-      }
-    },
-    "client": {
-      "filters": {
-        "allSections": "Toutes les sections"
-      },
-      "count": "{count, plural, one {# élément en attente} other {# éléments en attente}}",
-      "refresh": "Actualiser",
-      "tabs": {
-        "class": "Classes",
-        "honor": "Spécialités"
-      }
-    },
-    "page": {
-      "title": "Validation",
-      "description": "Révision et approbation des classes et spécialités soumises pour validation.",
-      "errorLoadClasses": "Impossible de charger les validations de classes.",
-      "errorLoadHonors": "Impossible de charger les validations de spécialités.",
-      "errorLoadGeneric": "Impossible de charger les validations en attente.",
-      "emptyTitle": "Aucune validation en attente",
-      "emptyDescription": "Il n'y a aucune classe ni spécialité en attente de validation pour le moment."
-    },
-    "validation": {
-      "comment_required": "Le motif de rejet est obligatoire"
     }
   },
   "scoring_categories": {
@@ -13983,96 +13910,13 @@
     }
   },
   "honor_instructor_proposals": {
-    "page": {
-      "title": "Propositions d'instructeur",
-      "description": "Changements d'instructeur proposés par les membres sur des spécialités déjà approuvées. Approuvez-les ou rejetez-les avec un motif."
-    },
-    "filter": {
-      "label": "Filtrer par statut",
-      "PENDING": "En attente",
-      "APPROVED": "Approuvées",
-      "REJECTED": "Rejetées"
-    },
-    "count": "{count, plural, =0 {Aucune proposition} one {# proposition} other {# propositions}}",
-    "refresh": "Actualiser",
-    "loading": "Chargement des propositions",
-    "loadError": {
-      "title": "Impossible de charger la file",
-      "description": "Une erreur s'est produite lors de la consultation des propositions d'instructeur.",
-      "retry": "Réessayer"
-    },
-    "empty": {
-      "PENDING": {
-        "title": "Aucune proposition en attente",
-        "description": "Aucune proposition d'instructeur n'attend de décision."
-      },
-      "APPROVED": {
-        "title": "Aucune proposition approuvée",
-        "description": "Aucune proposition d'instructeur n'a encore été approuvée."
-      },
-      "REJECTED": {
-        "title": "Aucune proposition rejetée",
-        "description": "Aucune proposition d'instructeur n'a encore été rejetée."
-      }
-    },
-    "columns": {
-      "member": "Membre",
-      "honor": "Spécialité",
-      "current": "Instructeur actuel",
-      "proposed": "Instructeur proposé",
-      "date": "Proposée",
-      "actions": "Actions"
-    },
-    "approvedOn": "Approuvée le {date}",
-    "instructor": {
-      "none": "Aucun instructeur déclaré",
-      "unnamed": "Sans nom",
-      "kindUser": "Utilisateur du système",
-      "kindExternal": "Externe, non vérifié"
-    },
-    "actions": {
-      "approve": "Approuver",
-      "reject": "Rejeter"
-    },
-    "status": {
-      "PENDING": "En attente",
-      "APPROVED": "Approuvée",
-      "REJECTED": "Rejetée",
-      "WITHDRAWN": "Retirée"
-    },
-    "pagination": {
-      "pageOf": "Page {page} sur {totalPages}",
-      "prev": "Page précédente",
-      "next": "Page suivante"
-    },
-    "approve": {
-      "title": "Approuver la proposition d'instructeur",
-      "replace": "Remplacer {current} par {proposed}. Le changement s'applique à la spécialité approuvée.",
-      "assign": "Définir {proposed} comme instructeur de la spécialité approuvée.",
-      "confirm": "Approuver"
-    },
-    "reject": {
-      "title": "Rejeter la proposition d'instructeur",
-      "description": "Vous rejetez la proposition de {member} ({proposed}). La spécialité ne change pas et le membre verra le motif.",
-      "reasonLabel": "Motif du rejet *",
-      "reasonPlaceholder": "Expliquez pourquoi cet instructeur n'est pas accepté...",
-      "reasonInvalid": "Le motif est obligatoire et doit comporter entre {min} et {max} caractères.",
-      "confirm": "Rejeter la proposition"
-    },
-    "dialog": {
-      "cancel": "Annuler"
-    },
-    "toast": {
-      "approved": "Proposition approuvée. L'instructeur a été enregistré.",
-      "rejected": "Proposition rejetée."
-    },
     "errors": {
       "invalid": "Cet instructeur n'est plus éligible (désactivé ou changé de champ). Vous pouvez seulement rejeter la proposition avec un motif.",
       "notPending": "La proposition n'est plus en attente : quelqu'un l'a traitée ou le membre l'a remplacée. La file a été actualisée.",
       "notFound": "La proposition n'existe plus. La file a été actualisée.",
       "notApproved": "La spécialité n'est plus approuvée, son instructeur ne peut donc pas être modifié.",
       "forbidden": "Vous n'avez pas accès à cette proposition : le membre appartient à un autre Champ Local.",
-      "reasonInvalid": "La demande n'est pas valide. Vérifiez le motif (de 3 à 500 caractères).",
+      "reasonInvalid": "La demande n'est pas valide. Vérifiez le motif (de 5 à 500 caractères).",
       "generic": "L'action n'a pas pu être effectuée. Veuillez réessayer."
     }
   },

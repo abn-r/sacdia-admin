@@ -255,9 +255,14 @@ export const clubsScreens: ScreenDefinition[] = [
     ],
   },
 
-  viewOnlyScreen("validations-investitures", {
-    permissions: [VALIDATION_READ],
-  }),
+  // Especialidades y clases: GET /evidence-review/* is guarded by
+  // `validation:review` and the same set of roles that holds
+  // `coordination.hub_view` (admins, coordinators and the local field). Union
+  // and division hold the permission but never reach the queue.
+  viewOnlyScreen(
+    "validations-investitures",
+    capabilityAccess("coordination.hub_view", [VALIDATION_READ]),
+  ),
 
   {
     id: "clubs-evidence-folders-templates",

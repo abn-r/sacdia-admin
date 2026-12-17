@@ -228,3 +228,37 @@ describe("clubs reports tab (reports.view_club_periodic)", () => {
     expect(canCapability(buildUser(["pastor"], ["clubs:read"]), "clubs", "reports")).toBe(false);
   });
 });
+
+describe("validations-investitures (Especialidades y clases)", () => {
+  const VALIDATION_PERMISSIONS = ["validation:read", "validation:review"];
+
+  it.each([
+    "super-admin",
+    "admin",
+    "assistant-admin",
+    "coordinator",
+    "zone-coordinator",
+    "general-coordinator",
+    "director-lf",
+    "assistant-lf",
+  ])("opens for %s through coordination.hub_view", (role) => {
+    expect(canViewScreen(buildUser([role], VALIDATION_PERMISSIONS), "validations-investitures")).toBe(true);
+  });
+
+  it.each(["director-union", "assistant-union", "director-dia", "assistant-dia"])(
+    "stays closed for %s even though it holds the permission",
+    (role) => {
+      expect(canViewScreen(buildUser([role], VALIDATION_PERMISSIONS), "validations-investitures")).toBe(false);
+      expect(canAccessDashboardPath(buildUser([role], VALIDATION_PERMISSIONS), "/dashboard/clubs/validations")).toBe(false);
+    },
+  );
+
+  it("still needs the permission next to the capability", () => {
+    expect(canViewScreen(buildUser(["coordinator"], []), "validations-investitures")).toBe(false);
+  });
+
+  it("keeps the Instructores tab on its own capability", () => {
+    expect(canViewScreen(buildUser(["coordinator"], VALIDATION_PERMISSIONS), "honor-instructor-proposals")).toBe(false);
+    expect(canViewScreen(buildUser(["director-lf"], VALIDATION_PERMISSIONS), "honor-instructor-proposals")).toBe(true);
+  });
+});

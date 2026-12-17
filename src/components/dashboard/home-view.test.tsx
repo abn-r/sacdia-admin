@@ -234,7 +234,7 @@ describe("HomeView, dispatch (campo local)", () => {
     const groups = within(board).getAllByRole("region").map((group) => group.getAttribute("aria-label"));
     expect(groups).toEqual(["Solicitudes", "Validaciones", "Certificados", "Carpetas"]);
     const classes = within(board).getByRole("link", { name: /Especialidades y clases/ });
-    expect(classes).toHaveTextContent("5 especialidades · 3 evidencias de clase · 1 propuesta de instructor");
+    expect(classes).toHaveTextContent("5 especialidades · 3 requisitos de clase · 1 propuesta de instructor");
     expect(classes).toHaveTextContent("Atrasado, 7 días");
     // Registros anuales waited 12 days with no deadline: age only, no chip.
     const enrollments = within(board).getByRole("link", { name: /Registros anuales/ });

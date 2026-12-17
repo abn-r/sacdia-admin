@@ -3549,139 +3549,245 @@ export interface IntlMessages {
     };
     classes: {
       title: string;
-      description: string;
       tabsLabel: string;
-      summary: {
-        pending: string;
-        evidence: string;
-        instructors: string;
-      };
       tabs: {
-        pending: string;
-        evidence: string;
+        honors: string;
+        classes: string;
+        classesShort: string;
         instructors: string;
-        history: string;
+        resolved: string;
       };
-      age: string;
-      overdue: string;
-      history: {
-        note: string;
+      hints: {
+        honors: string;
+        classes: string;
+        instructors: string;
+        resolved: string;
       };
-      pending: {
-        columns: {
-          member: string;
-          honor: string;
-          submitted: string;
-          wait: string;
-        };
-        review: string;
-        searchLabel: string;
-        searchPlaceholder: string;
-        noResultsTitle: string;
-        noResultsDescription: string;
-        clearSearch: string;
-        emptyTitle: string;
-        emptyDescription: string;
-        loadErrorTitle: string;
-        sheet: {
+      empty: {
+        honors: {
           title: string;
-          submittedOn: string;
-          submittedUnknown: string;
-          loading: string;
-          detailError: string;
-          progress: string;
-          incomplete: string;
-          noRequirements: string;
-          met: string;
-          notMet: string;
-          showHistory: string;
-          hideHistory: string;
-          commentLabel: string;
-          commentPlaceholder: string;
-          commentHint: string;
-          reasonRequired: string;
-          approve: string;
-          reject: string;
-          approvedToast: string;
-          rejectedToast: string;
-          decideError: string;
+          text: string;
+        };
+        classes: {
+          title: string;
+          text: string;
+        };
+        instructors: {
+          title: string;
+          text: string;
+        };
+        resolved: {
+          title: string;
+          text: string;
         };
       };
-      evidence: {
-        typeFilterLabel: string;
-        types: {
-          all: string;
-        };
-        refresh: string;
-        loadErrorTitle: string;
-        emptyTitle: string;
-        emptyDescription: string;
-        emptyFilteredTitle: string;
-        emptyFilteredDescription: string;
-        clearFilter: string;
-        pageDoneTitle: string;
-        pageDoneDescription: string;
-        listLabel: string;
-        selectItem: string;
-        fileCount: string;
-        loadMore: string;
-        next: string;
-        reject: string;
+      filteredEmpty: string;
+      loadError: string;
+      loading: string;
+      finding: {
+        waiting: string;
+        in: string;
+        everywhere: string;
+        nothing: string;
+        late: string;
+        onTime: string;
+        loading: string;
+      };
+      start: string;
+      search: {
+        label: string;
+        placeholder: string;
+      };
+      filters: {
+        field: string;
+        fieldAll: string;
+        club: string;
+        clubAll: string;
+        type: string;
+        typeAll: string;
+        clear: string;
+      };
+      columns: {
+        section: string;
+        honor: string;
+        member: string;
+        requirements: string;
+        instructor: string;
+        sent: string;
+        class: string;
+        requirement: string;
+        files: string;
+        change: string;
+        proposed: string;
+        what: string;
+        decision: string;
+        who: string;
+      };
+      requirementsDone: string;
+      requirementsMissing: string;
+      requirementsShort: string;
+      fileCount: string;
+      signedFormat: string;
+      instead: string;
+      insteadNobody: string;
+      proposes: string;
+      rowLabel: string;
+      rowLabelResolved: string;
+      kinds: {
+        honor: string;
+        class: string;
+        proposal: string;
+      };
+      resolved: {
+        approved: string;
+        rejected: string;
+      };
+      instructor: {
+        none: string;
+        unnamed: string;
+        external: string;
+      };
+      age: {
+        noDeadline: string;
+        pastDue: string;
+        daysLeft: string;
+      };
+      bulk: {
+        selectAll: string;
+        selectRow: string;
+        region: string;
+        selected: string;
+        clear: string;
         approve: string;
-        approveNext: string;
-        approvedToast: string;
-        rejectedToast: string;
-        bulkApprovedToast: string;
-        bulkRejectedToast: string;
-        bulkPartial: string;
-        actionError: string;
-        rejectDialog: {
-          title: string;
-          description: string;
-          confirm: string;
-        };
-        bulk: {
-          label: string;
-          selected: string;
-          approve: string;
-          reject: string;
-          clear: string;
-          mixed: string;
-          approveDialog: {
-            title: string;
-            description: string;
-            confirm: string;
-          };
-          rejectDialog: {
-            title: string;
-            description: string;
-            confirm: string;
-          };
-        };
-        preview: {
-          unsupported: string;
-          download: string;
-          submittedOn: string;
-          requirements: string;
-          fileOf: string;
-          loading: string;
-          loadError: string;
-          noFiles: string;
-          files: string;
-          fileN: string;
-        };
+        confirmTitle: string;
+        confirmText: string;
+        done: string;
+        partial: string;
+        allFailed: string;
+        error: string;
       };
-      instructors: {
-        columns: {
-          result: string;
+      toast: {
+        approved: {
+          honor: string;
+          class: string;
+          proposal: string;
         };
-        loadErrorTitle: string;
-        confirm: {
-          title: string;
-          replace: string;
-          assign: string;
-          confirm: string;
+        rejected: {
+          honor: string;
+          class: string;
+          proposal: string;
         };
+        nothingLeft: string;
+      };
+      reject: {
+        title: string;
+        label: string;
+        frequent: string;
+        reasons: {
+          evidence: string;
+          photos: string;
+          unreadable: string;
+        };
+        placeholder: string;
+        hint: string;
+        error: string;
+        cancel: string;
+        start: string;
+        confirm: string;
+      };
+      approve: {
+        andNext: string;
+        last: string;
+      };
+      viewer: {
+        requirementCaption: string;
+        general: string;
+        format: string;
+        backRequirements: string;
+        backFiles: string;
+      };
+      files: {
+        open: string;
+        image: string;
+        pdf: string;
+        file: string;
+        position: string;
+        previous: string;
+        next: string;
+        unsupported: string;
+        download: string;
+        strip: string;
+      };
+      state: {
+        late: string;
+        sentOn: string;
+        left: string;
+        proposed: string;
+        previouslyRejected: string;
+      };
+      history: {
+        show: string;
+        submitted: string;
+        approved: string;
+        rejected: string;
+        by: string;
+      };
+      sheet: {
+        decideError: string;
+      };
+      honorSheet: {
+        requirements: string;
+        doneOf: string;
+        files: string;
+        noRequirements: string;
+        missingOne: string;
+        missingMany: string;
+        missingHelp: string;
+        requirementSr: string;
+        srDone: string;
+        srNotMarked: string;
+        notMarked: string;
+        requirementFiles: string;
+        doneWritten: string;
+        doneNoFile: string;
+        general: string;
+        format: string;
+        formatAside: string;
+        data: string;
+        how: string;
+        howInApp: string;
+        howExternal: string;
+        howUndecided: string;
+        instructor: string;
+        finished: string;
+        category: string;
+      };
+      classSheet: {
+        files: string;
+        noFiles: string;
+        data: string;
+        class: string;
+        module: string;
+        club: string;
+      };
+      proposalSheet: {
+        title: string;
+        current: string;
+        proposed: string;
+        externalNote: string;
+        data: string;
+        approvedOn: string;
+        category: string;
+      };
+      resolvedSheet: {
+        approved: string;
+        rejected: string;
+        by: string;
+        reason: string;
+        requirement: string;
+        class: string;
+        approvedNote: string;
+        rejectedNote: string;
       };
     };
     investitures: {
@@ -9683,116 +9789,6 @@ export interface IntlMessages {
       };
     };
   };
-  evidence_review: {
-    bulk: {
-      clearSelectionAriaLabel: string;
-      toasts: {
-        verb_approved: string;
-        verb_rejected: string;
-        succeeded_count: string;
-        failed_count: string;
-      };
-      errors: {
-        approve_failed: string;
-        reject_failed: string;
-      };
-      validation: {
-        reason_required: string;
-        reason_max: string;
-      };
-    };
-    toasts: {
-      evidence_approved: string;
-      evidence_rejected: string;
-    };
-    errors: {
-      approve: string;
-      reject: string;
-      load_detail_failed: string;
-    };
-    validation: {
-      reason_required: string;
-      reason_max: string;
-    };
-    table: {
-      col_member: string;
-      col_type: string;
-      col_entity: string;
-      col_section: string;
-      col_description: string;
-      col_files: string;
-      col_submitted: string;
-      col_status: string;
-      col_actions: string;
-      select_all: string;
-      select_row: string;
-      action_view_files: string;
-      action_view_history: string;
-      action_approve: string;
-      action_reject: string;
-      empty_title: string;
-      empty_description: string;
-    };
-    typeBadge: {
-      folder: string;
-      class: string;
-      honor: string;
-    };
-    statusBadge: {
-      no_submit: string;
-      submitted: string;
-      validated: string;
-      rejected: string;
-    };
-    client: {
-      tab_all: string;
-      tab_folders: string;
-      tab_classes: string;
-      tab_honors: string;
-      btn_refresh: string;
-      error_refresh: string;
-    };
-    history: {
-      title: string;
-      empty: string;
-      system: string;
-      action_approved: string;
-      action_rejected: string;
-      action_submitted: string;
-      error_load: string;
-    };
-    page: {
-      title: string;
-      description: string;
-      errorLoad: string;
-      emptyTitle: string;
-      emptyDescription: string;
-      allReviewed: string;
-    };
-    detail: {
-      meta_member: string;
-      meta_entity: string;
-      meta_section: string;
-      meta_module: string;
-      meta_description: string;
-      meta_submitted: string;
-      meta_instructor: string;
-      instructor_kind_user: string;
-      instructor_kind_external: string;
-      instructor_none: string;
-      meta_completed_at: string;
-      completed_approximate: string;
-      completed_none: string;
-    };
-    rejectDialog: {
-      title: string;
-      description: string;
-      reasonLabel: string;
-      reasonPlaceholder: string;
-      cancel: string;
-      confirm: string;
-    };
-  };
   users: {
     toasts: {
       access_updated: string;
@@ -10668,75 +10664,6 @@ export interface IntlMessages {
       name_min: string;
       name_max: string;
       description_max: string;
-    };
-  };
-  validation_admin: {
-    errors: {
-      unexpected: string;
-      loadHistory: string;
-      refresh: string;
-    };
-    status: {
-      PENDING: string;
-      PENDING_REVIEW: string;
-      IN_PROGRESS: string;
-      SUBMITTED_FOR_VALIDATION: string;
-      APPROVED: string;
-      REJECTED: string;
-      NEEDS_REVISION: string;
-    };
-    table: {
-      columns: {
-        member: string;
-        honor: string;
-        section: string;
-        submitted: string;
-        status: string;
-        actions: string;
-      };
-      empty: {
-        title: string;
-        description: string;
-      };
-      actions: {
-        viewHistory: string;
-        approve: string;
-        reject: string;
-      };
-    };
-    history: {
-      title: string;
-      empty: string;
-      performer: {
-        system: string;
-      };
-      actions: {
-        APPROVED: string;
-        REJECTED: string;
-      };
-    };
-    client: {
-      filters: {
-        allSections: string;
-      };
-      count: string;
-      refresh: string;
-      tabs: {
-        class: string;
-        honor: string;
-      };
-    };
-    page: {
-      title: string;
-      description: string;
-      errorLoadClasses: string;
-      errorLoadHonors: string;
-      errorLoadGeneric: string;
-      emptyTitle: string;
-      emptyDescription: string;
-    };
-    validation: {
-      comment_required: string;
     };
   };
   scoring_categories: {
@@ -14013,89 +13940,6 @@ export interface IntlMessages {
     };
   };
   honor_instructor_proposals: {
-    page: {
-      title: string;
-      description: string;
-    };
-    filter: {
-      label: string;
-      PENDING: string;
-      APPROVED: string;
-      REJECTED: string;
-    };
-    count: string;
-    refresh: string;
-    loading: string;
-    loadError: {
-      title: string;
-      description: string;
-      retry: string;
-    };
-    empty: {
-      PENDING: {
-        title: string;
-        description: string;
-      };
-      APPROVED: {
-        title: string;
-        description: string;
-      };
-      REJECTED: {
-        title: string;
-        description: string;
-      };
-    };
-    columns: {
-      member: string;
-      honor: string;
-      current: string;
-      proposed: string;
-      date: string;
-      actions: string;
-    };
-    approvedOn: string;
-    instructor: {
-      none: string;
-      unnamed: string;
-      kindUser: string;
-      kindExternal: string;
-    };
-    actions: {
-      approve: string;
-      reject: string;
-    };
-    status: {
-      PENDING: string;
-      APPROVED: string;
-      REJECTED: string;
-      WITHDRAWN: string;
-    };
-    pagination: {
-      pageOf: string;
-      prev: string;
-      next: string;
-    };
-    approve: {
-      title: string;
-      replace: string;
-      assign: string;
-      confirm: string;
-    };
-    reject: {
-      title: string;
-      description: string;
-      reasonLabel: string;
-      reasonPlaceholder: string;
-      reasonInvalid: string;
-      confirm: string;
-    };
-    dialog: {
-      cancel: string;
-    };
-    toast: {
-      approved: string;
-      rejected: string;
-    };
     errors: {
       invalid: string;
       notPending: string;
