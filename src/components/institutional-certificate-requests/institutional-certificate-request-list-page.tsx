@@ -1,127 +1,193 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { useMemo, useState } from "react";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
 import { useTranslations } from "next-intl";
-import { ArrowRight, GraduationCap, Info, Search } from "lucide-react";
+import { CheckCircle2, GraduationCap, Info, Search } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { StatusBadge } from "@/components/ui/status-badge";
+import { NativeSelect } from "@/components/ui/native-select";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { DataTableShell } from "@/components/shared/data-table-shell";
+import { DataTablePagination } from "@/components/shared/data-table-pagination";
 import { EmptyState } from "@/components/shared/empty-state";
-import { ExceptionStatus } from "@/components/shared/exception-status";
-import { RowActions, RowActionsHead } from "@/components/shared/row-actions";
-import { UrlTabs, useUrlTab } from "@/components/shared/url-tabs";
+import { UrlTabs } from "@/components/shared/url-tabs";
 import { QueueAge } from "@/components/review-queues/queue-age";
-import { QueueSortSelect, useQueueSort } from "@/components/review-queues/queue-sort";
-import { queueTiming, sortQueueRows } from "@/lib/review-queues/timing";
+import { QueueSortSelect } from "@/components/review-queues/queue-sort";
+import { InstitutionalRequestStatusBadge } from "@/components/institutional-certificate-requests/institutional-certificate-request-badges";
+import { InstitutionalRequestInsignia } from "@/components/institutional-certificate-requests/institutional-request-insignia";
+import {
+  INSTITUTIONAL_LIST_TABS,
+  applicantNameOf,
+  isOldRequest,
+  placeOf,
+  timingOf,
+  yearOf,
+  type InstitutionalListTab,
+} from "@/components/institutional-certificate-requests/institutional-request-model";
+import { isQueueSort, type QueueSort } from "@/lib/review-queues/timing";
 import { useFormatDate } from "@/lib/format-locale";
+import { cn } from "@/lib/utils";
 import type {
   InstitutionalCertificateRequest,
-  InstitutionalCertificateRequestStatus,
+  InstitutionalCertificateRequestCounts,
 } from "@/lib/api/institutional-certificate-requests";
 
-type Tab = "pending" | "approved" | "rejected" | "all";
-
-const TABS: readonly Tab[] = ["pending", "approved", "rejected", "all"];
-const TAB_STATUS: Record<Exclude<Tab, "all">, InstitutionalCertificateRequestStatus> = {
-  pending: "PENDING_REVIEW",
-  approved: "APPROVED",
-  rejected: "REJECTED",
+const TAB_COUNT_KEY: Record<InstitutionalListTab, (counts: InstitutionalCertificateRequestCounts) => number> = {
+  pending: (counts) => counts.PENDING_REVIEW,
+  approved: (counts) => counts.APPROVED,
+  rejected: (counts) => counts.REJECTED,
+  all: (counts) => counts.PENDING_REVIEW + counts.APPROVED + counts.REJECTED,
 };
 
-/**
- * When the request was sent: its first "submitted" event (the list answers the
- * events oldest first), else its first event of any kind.
- */
-function sentAtOf(request: InstitutionalCertificateRequest): string | null {
-  const events = request.events ?? [];
-  return (events.find((event) => event.action === "REQUEST_SUBMITTED") ?? events[0])?.created_at ?? null;
+const SEARCH_DEBOUNCE_MS = 300;
+
+export interface InstitutionalListFilters {
+  q: string;
+  classId: number | null;
+  fieldId: number | null;
 }
 
-/** No deadline for these requests: age only. */
-const timingOf = (request: InstitutionalCertificateRequest) => queueTiming({ sentAt: sentAtOf(request) });
-/** Clicks on these inside a row act on themselves, not on the row. */
-const ROW_IGNORE = "button, a, input, label, [role='checkbox']";
-
-interface InstitutionalCertificateRequestListPageProps {
+export interface InstitutionalCertificateRequestListPageProps {
   requests: InstitutionalCertificateRequest[];
-  /** Total reported by the API; may be larger than what was loaded. */
+  /** Matches of the current tab and filters. */
   total: number;
+  page: number;
+  limit: number;
+  counts: InstitutionalCertificateRequestCounts;
+  /** Active tab, decided by the server from `?tab=`. */
+  tab: InstitutionalListTab;
+  filters: InstitutionalListFilters;
+  classOptions: { id: number; name: string }[];
+  fieldOptions: { id: number; name: string }[];
   detailBasePath?: string;
 }
 
-/** Queue A: the tab says the state, so there are no KPIs or filter buttons repeating it. */
+/**
+ * Queue "Validación GM": one tab per state with its count, a toolbar (search,
+ * class, Field, order, total) and one row per request. Opening a row goes to
+ * the page of the request. Filters live in the URL; the server filters.
+ */
 export function InstitutionalCertificateRequestListPage({
   requests,
   total,
+  page,
+  limit,
+  counts,
+  tab,
+  filters,
+  classOptions,
+  fieldOptions,
   detailBasePath = "/dashboard/institutional-certificate-requests",
 }: InstitutionalCertificateRequestListPageProps) {
   const t = useTranslations("institutional_certificate_requests.page");
-  const tLabels = useTranslations("institutional_certificate_requests.labels");
-  const tStatus = useTranslations("institutional_certificate_requests.status");
-  const tGm = useTranslations("queues.certificates.gm");
-  const tk = useTranslations("queues.kit");
   const router = useRouter();
-  const formatDateValue = useFormatDate();
-  const rawTab = useUrlTab("tab", "pending");
-  const tab: Tab = (TABS as readonly string[]).includes(rawTab) ? (rawTab as Tab) : "pending";
-  const [query, setQuery] = useState("");
-  const [sort, setSort] = useQueueSort();
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
+  const formatDate = useFormatDate();
+  const searchId = useId();
+  const classId = useId();
+  const fieldId = useId();
 
-  const counts = useMemo<Record<Tab, number>>(
-    () => ({
-      pending: requests.filter((r) => r.status === "PENDING_REVIEW").length,
-      approved: requests.filter((r) => r.status === "APPROVED").length,
-      rejected: requests.filter((r) => r.status === "REJECTED").length,
-      all: requests.length,
-    }),
-    [requests],
-  );
+  const rawSort = searchParams?.get("sort");
+  const sort: QueueSort = isQueueSort(rawSort) && rawSort !== "due" ? rawSort : "old";
+  const [query, setQuery] = useState(filters.q);
+  const lastApplied = useRef(filters.q);
 
-  const filtered = useMemo(() => {
-    const normalized = query.trim().toLowerCase();
-    const matching = requests.filter((req) => {
-      if (tab !== "all" && req.status !== TAB_STATUS[tab]) return false;
-      if (!normalized) return true;
-      return [req.applicant_name, req.class_name, req.asset_code, req.request_id]
-        .filter(Boolean)
-        .some((v) => String(v).toLowerCase().includes(normalized));
-    });
-    return sortQueueRows(matching, sort, timingOf);
-  }, [requests, query, tab, sort]);
+  function hrefWith(changes: Record<string, string | null>, resetPage = true): string {
+    const params = new URLSearchParams(searchParams?.toString() ?? "");
+    for (const [key, value] of Object.entries(changes)) {
+      if (value === null || value === "") params.delete(key);
+      else params.set(key, value);
+    }
+    if (resetPage) params.delete("page");
+    const qs = params.toString();
+    return qs ? `${pathname}?${qs}` : pathname;
+  }
 
-  const isFiltered = query.trim().length > 0;
+  function update(changes: Record<string, string | null>) {
+    router.replace(hrefWith(changes), { scroll: false });
+  }
 
-  const blockerMark = (req: InstitutionalCertificateRequest) =>
-    req.approval_blockers?.length > 0 ? (
-      <StatusBadge intent="info" size="sm" label={t("blockersCount", { count: req.approval_blockers.length })} />
-    ) : null;
+  // The search box writes to the URL after a pause; the server then filters.
+  useEffect(() => {
+    const next = query.trim();
+    if (next === lastApplied.current) return;
+    const timer = setTimeout(() => {
+      lastApplied.current = next;
+      const params = new URLSearchParams(searchParams?.toString() ?? "");
+      if (next) params.set("q", next);
+      else params.delete("q");
+      params.delete("page");
+      const qs = params.toString();
+      router.replace(qs ? `${pathname}?${qs}` : pathname, { scroll: false });
+    }, SEARCH_DEBOUNCE_MS);
+    return () => clearTimeout(timer);
+  }, [query, pathname, router, searchParams]);
 
-  const statusMark = (req: InstitutionalCertificateRequest) => (
-    <ExceptionStatus
-      value={req.status}
-      normal={["PENDING_REVIEW"]}
-      labels={{ PENDING_REVIEW: tStatus("PENDING_REVIEW"), APPROVED: tStatus("APPROVED"), REJECTED: tStatus("REJECTED") }}
-      intents={{ APPROVED: "success", REJECTED: "neutral" }}
-    />
-  );
+  const isFiltered = filters.q.trim() !== "" || filters.classId !== null || filters.fieldId !== null;
+  const nothingAtAll = !isFiltered && TAB_COUNT_KEY.all(counts) === 0;
+  const showState = tab === "all";
+  const resolvedTab = tab === "approved" || tab === "rejected";
+  const totalPages = Math.max(1, Math.ceil(total / limit));
+
+  function clearFilters() {
+    setQuery("");
+    lastApplied.current = "";
+    update({ q: null, class: null, field: null });
+  }
+
+  function open(requestId: string) {
+    router.push(`${detailBasePath}/${requestId}`);
+  }
+
+  function onRowKeyDown(event: KeyboardEvent<HTMLTableRowElement>, requestId: string) {
+    if (event.target !== event.currentTarget) return;
+    if (event.key === "Enter" || event.key === " ") {
+      event.preventDefault();
+      open(requestId);
+    }
+  }
+
+  const ageText = (request: InstitutionalCertificateRequest) => {
+    if (request.age_at_year_start === null || request.age_at_year_start === undefined) return "—";
+    return request.minimum_age === null || request.minimum_age === undefined
+      ? String(request.age_at_year_start)
+      : t("ageWithMin", { age: request.age_at_year_start, min: request.minimum_age });
+  };
+
+  const attemptText = (request: InstitutionalCertificateRequest) =>
+    request.attempt > 1 ? t("attemptN", { count: request.attempt }) : t("attemptFirst");
+
+  const whenCell = (request: InstitutionalCertificateRequest) =>
+    request.status === "PENDING_REVIEW" || !request.reviewed_at ? (
+      <QueueAge timing={timingOf(request)} className={cn(isOldRequest(request) && "text-warning")} />
+    ) : (
+      <span className="text-muted-foreground">{formatDate(request.reviewed_at)}</span>
+    );
+
+  const emptyKey = tab === "pending" ? "pending" : "other";
 
   return (
     <div className="flex flex-col gap-4">
       <UrlTabs
-        ariaLabel={tGm("tabsLabel")}
+        ariaLabel={t("tabsLabel")}
         defaultValue="pending"
-        tabs={TABS.map((value) => ({ value, label: tGm(`tabs.${value}`), count: counts[value] }))}
+        value={tab}
+        tabs={INSTITUTIONAL_LIST_TABS.map((value) => ({
+          value,
+          label: t(`tabs.${value}`),
+          count: TAB_COUNT_KEY[value](counts),
+          href: hrefWith({ tab: value === "pending" ? null : value }),
+        }))}
       />
 
       <div className="flex flex-wrap items-end gap-3">
         <div className="flex w-full flex-col gap-1.5 sm:w-72">
-          <Label htmlFor="gm-search" className="text-muted-foreground text-xs">
-            {tGm("searchLabel")}
+          <Label htmlFor={searchId} className="text-muted-foreground text-xs">
+            {t("searchLabel")}
           </Label>
           <div className="relative">
             <Search
@@ -129,134 +195,201 @@ export function InstitutionalCertificateRequestListPage({
               aria-hidden="true"
             />
             <Input
-              id="gm-search"
+              id={searchId}
               type="search"
               value={query}
-              onChange={(e) => setQuery(e.target.value)}
+              onChange={(event) => setQuery(event.target.value)}
               placeholder={t("searchPlaceholder")}
               className="pl-8"
             />
           </div>
         </div>
-        <QueueSortSelect value={sort} onChange={setSort} withDeadline={false} />
-        {total > requests.length ? (
-          <p className="pb-2 text-muted-foreground text-xs">{tGm("partialLoad", { loaded: requests.length, total })}</p>
+        <div className="flex w-full flex-col gap-1.5 sm:w-48">
+          <Label htmlFor={classId} className="text-muted-foreground text-xs">
+            {t("classLabel")}
+          </Label>
+          <NativeSelect
+            id={classId}
+            className="w-full"
+            value={filters.classId === null ? "" : String(filters.classId)}
+            onChange={(event) => update({ class: event.target.value || null })}
+          >
+            <option value="">{t("classAll")}</option>
+            {classOptions.map((option) => (
+              <option key={option.id} value={option.id}>
+                {option.name}
+              </option>
+            ))}
+          </NativeSelect>
+        </div>
+        <div className="flex w-full flex-col gap-1.5 sm:w-52">
+          <Label htmlFor={fieldId} className="text-muted-foreground text-xs">
+            {t("fieldLabel")}
+          </Label>
+          <NativeSelect
+            id={fieldId}
+            className="w-full"
+            value={filters.fieldId === null ? "" : String(filters.fieldId)}
+            onChange={(event) => update({ field: event.target.value || null })}
+          >
+            <option value="">{t("fieldAll")}</option>
+            {fieldOptions.map((option) => (
+              <option key={option.id} value={option.id}>
+                {option.name}
+              </option>
+            ))}
+          </NativeSelect>
+        </div>
+        <QueueSortSelect
+          value={sort}
+          onChange={(next) => update({ sort: next === "old" ? null : next })}
+          withDeadline={false}
+        />
+        {requests.length > 0 ? (
+          <p className="pb-2 text-muted-foreground text-sm tabular-nums">{t("total", { count: total })}</p>
         ) : null}
       </div>
 
-      {filtered.length === 0 ? (
+      {requests.length === 0 ? (
         isFiltered ? (
-          <EmptyState icon={Search} variant="no-results" title={t("noResultsTitle")} description={t("noResultsDescription")}>
-            <Button type="button" variant="outline" size="sm" onClick={() => setQuery("")}>
-              {tGm("clearSearch")}
+          <EmptyState
+            icon={Search}
+            variant="no-results"
+            title={t("noResults.title")}
+            description={t("noResults.description")}
+          >
+            <Button type="button" variant="outline" size="sm" onClick={clearFilters}>
+              {t("noResults.clear")}
             </Button>
           </EmptyState>
+        ) : nothingAtAll ? (
+          <EmptyState icon={GraduationCap} title={t("empty.all.title")} description={t("empty.all.description")} />
         ) : (
-          <EmptyState icon={GraduationCap} title={tGm(`empty.${tab}.title`)} description={tGm(`empty.${tab}.description`)} />
+          <EmptyState
+            icon={tab === "pending" ? CheckCircle2 : GraduationCap}
+            title={t(`empty.${emptyKey}.title`)}
+            description={t(`empty.${emptyKey}.description`)}
+          />
         )
       ) : (
         <>
           <DataTableShell className="max-md:hidden">
-            <Table>
+            <Table aria-label={t("tableLabel")}>
               <TableHeader>
                 <TableRow>
-                  <TableHead>{tLabels("applicant")}</TableHead>
-                  <TableHead>{tLabels("class")}</TableHead>
-                  <TableHead>{tLabels("certificateDate")}</TableHead>
-                  <TableHead>
-                    <span className="sr-only">{t("colStatus")}</span>
+                  <TableHead className="w-12">
+                    <span className="sr-only">{t("columns.badge")}</span>
                   </TableHead>
-                  <TableHead className="text-right">{tk("columns.sent")}</TableHead>
-                  <RowActionsHead className="w-32" />
+                  <TableHead>{t("columns.person")}</TableHead>
+                  <TableHead>{t("columns.class")}</TableHead>
+                  <TableHead>{t("columns.certificateDate")}</TableHead>
+                  <TableHead>{t("columns.age")}</TableHead>
+                  <TableHead>{t("columns.attempt")}</TableHead>
+                  {showState ? <TableHead>{t("columns.state")}</TableHead> : null}
+                  <TableHead className="text-right">
+                    {resolvedTab ? t("columns.decided") : t("columns.sent")}
+                  </TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {filtered.map((req) => (
-                  <TableRow
-                    key={req.request_id}
-                    className="cursor-pointer"
-                    onClick={(event) => {
-                      if ((event.target as HTMLElement).closest(ROW_IGNORE)) return;
-                      router.push(`${detailBasePath}/${req.request_id}`);
-                    }}
-                  >
-                    <TableCell className="min-w-36 whitespace-normal">
-                      <Link
-                        href={`${detailBasePath}/${req.request_id}`}
-                        prefetch={false}
-                        className="font-medium hover:underline"
-                      >
-                        {req.applicant_name}
-                      </Link>
-                    </TableCell>
-                    <TableCell className="min-w-36 whitespace-normal">
-                      <div>{req.class_name}</div>
-                      <div className="font-mono text-muted-foreground text-xs">{req.asset_code}</div>
-                    </TableCell>
-                    <TableCell className="whitespace-nowrap text-muted-foreground text-sm tabular-nums">
-                      {req.completed_at ? formatDateValue(req.completed_at) : "—"}
-                    </TableCell>
-                    <TableCell>
-                      <div className="flex flex-wrap gap-1.5">
-                        {statusMark(req)}
-                        {blockerMark(req)}
-                      </div>
-                    </TableCell>
-                    <TableCell className="whitespace-nowrap text-right text-sm">
-                      <QueueAge timing={timingOf(req)} />
-                    </TableCell>
-                    <TableCell>
-                      <RowActions
-                        label={req.applicant_name}
-                        actions={[]}
-                        primary={
-                          <Button size="sm" asChild>
-                            <Link href={`${detailBasePath}/${req.request_id}`} prefetch={false}>
-                              {t("review")}
-                              <ArrowRight aria-hidden="true" />
-                            </Link>
-                          </Button>
-                        }
-                      />
-                    </TableCell>
-                  </TableRow>
-                ))}
+                {requests.map((request) => {
+                  const name = applicantNameOf(request);
+                  return (
+                    <TableRow
+                      key={request.request_id}
+                      tabIndex={0}
+                      aria-label={t("rowAria", { name, class: request.class_name })}
+                      className="cursor-pointer focus-visible:bg-muted/50 focus-visible:outline-none"
+                      onClick={(event) => {
+                        if ((event.target as HTMLElement).closest("a, button")) return;
+                        open(request.request_id);
+                      }}
+                      onKeyDown={(event) => onRowKeyDown(event, request.request_id)}
+                    >
+                      <TableCell>
+                        <InstitutionalRequestInsignia
+                          assetCode={request.asset_code}
+                          label={request.class_name}
+                          size={28}
+                        />
+                      </TableCell>
+                      <TableCell className="min-w-44 whitespace-normal">
+                        <Link
+                          href={`${detailBasePath}/${request.request_id}`}
+                          prefetch={false}
+                          className="font-medium hover:underline"
+                        >
+                          {name}
+                        </Link>
+                        <div className="text-muted-foreground text-xs">{placeOf(request) || "—"}</div>
+                      </TableCell>
+                      <TableCell>{request.class_name}</TableCell>
+                      <TableCell className="whitespace-nowrap tabular-nums">
+                        {request.completed_at ? formatDate(request.completed_at) : "—"}
+                      </TableCell>
+                      <TableCell className="whitespace-nowrap tabular-nums">{ageText(request)}</TableCell>
+                      <TableCell className="whitespace-nowrap text-muted-foreground">{attemptText(request)}</TableCell>
+                      {showState ? (
+                        <TableCell>
+                          <InstitutionalRequestStatusBadge status={request.status} />
+                        </TableCell>
+                      ) : null}
+                      <TableCell className="whitespace-nowrap text-right text-sm">{whenCell(request)}</TableCell>
+                    </TableRow>
+                  );
+                })}
               </TableBody>
             </Table>
           </DataTableShell>
 
-          <ul className="overflow-hidden rounded-xl bg-card shadow-card md:hidden">
-            {filtered.map((req) => (
-              <li key={req.request_id} className="border-b py-3 pr-3 pl-4 last:border-b-0">
-                <div className="flex items-center justify-between gap-3">
+          <ul aria-label={t("tableLabel")} className="overflow-hidden rounded-xl bg-card shadow-card md:hidden">
+            {requests.map((request) => {
+              const name = applicantNameOf(request);
+              const year = yearOf(request.year?.start_date);
+              return (
+                <li key={request.request_id} className="border-b last:border-b-0">
                   <Link
-                    href={`${detailBasePath}/${req.request_id}`}
+                    href={`${detailBasePath}/${request.request_id}`}
                     prefetch={false}
-                    className="min-w-0 truncate font-medium text-sm hover:underline"
+                    className="grid grid-cols-[minmax(0,1fr)_auto] gap-x-3 gap-y-1 py-3 pr-3 pl-4"
                   >
-                    {req.applicant_name}
+                    <span className="flex min-w-0 items-center gap-2 font-medium text-sm">
+                      <InstitutionalRequestInsignia
+                        assetCode={request.asset_code}
+                        label={request.class_name}
+                        size={20}
+                      />
+                      <span className="truncate">{name}</span>
+                    </span>
+                    <span className="text-right text-sm">{request.class_name}</span>
+                    <span className="min-w-0 text-[13px] text-muted-foreground tabular-nums">
+                      {[
+                        request.club?.name,
+                        request.age_at_year_start !== null && year !== null
+                          ? t("mobileAge", { age: request.age_at_year_start, year })
+                          : null,
+                        request.attempt > 1 ? attemptText(request) : null,
+                      ]
+                        .filter(Boolean)
+                        .join(" · ")}
+                    </span>
+                    <span className="text-right text-[13px]">{whenCell(request)}</span>
                   </Link>
-                  <div className="flex shrink-0 gap-1.5">
-                    {statusMark(req)}
-                    {blockerMark(req)}
-                  </div>
-                </div>
-                <div className="mt-1 flex flex-wrap gap-x-3 text-[13px] text-muted-foreground tabular-nums">
-                  <span>
-                    {req.class_name} · {req.asset_code}
-                  </span>
-                  <span>{req.completed_at ? formatDateValue(req.completed_at) : "—"}</span>
-                  <QueueAge timing={timingOf(req)} />
-                </div>
-              </li>
-            ))}
+                </li>
+              );
+            })}
           </ul>
-          <p className="flex items-center gap-1.5 text-muted-foreground text-xs">
-            <Info className="size-3.5" aria-hidden="true" />
-            {tGm("approvalNote")}
-          </p>
+
+          {total > limit ? (
+            <DataTablePagination page={page} totalPages={totalPages} total={total} limit={limit} limitOptions={[limit]} />
+          ) : null}
         </>
       )}
+
+      <p className="flex items-start gap-1.5 text-muted-foreground text-xs">
+        <Info className="mt-0.5 size-3.5 shrink-0" aria-hidden="true" />
+        <span>{t("note")}</span>
+      </p>
     </div>
   );
 }
