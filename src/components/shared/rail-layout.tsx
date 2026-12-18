@@ -11,6 +11,8 @@ export interface RailItem {
   href: string;
   label: string;
   count?: number;
+  /** The count is something to look at (not a total): drawn in the warning colour. */
+  warn?: boolean;
 }
 
 export interface RailGroup {
@@ -30,12 +32,19 @@ function isActive(pathname: string | null, href: string) {
   return pathname === href || pathname.startsWith(`${href}/`);
 }
 
+/** The item whose href is the longest match, so an index item (`/x`) does not light up on `/x/y`. */
+function currentHref(pathname: string | null, items: RailItem[]): string | undefined {
+  return items
+    .filter((item) => isActive(pathname, item.href.split("#")[0] ?? item.href))
+    .sort((a, b) => b.href.length - a.href.length)[0]?.href;
+}
+
 export function RailLayout({ groups, children, ariaLabel, className }: RailLayoutProps) {
   const t = useTranslations("shared.kit.rail");
   const pathname = usePathname();
   const router = useRouter();
   const all = groups.flatMap((g) => g.items);
-  const current = all.find((i) => isActive(pathname, i.href))?.href;
+  const current = currentHref(pathname, all);
 
   return (
     <div className={cn("grid gap-6 md:grid-cols-[220px_minmax(0,1fr)] md:items-start", className)}>
@@ -63,8 +72,10 @@ export function RailLayout({ groups, children, ariaLabel, className }: RailLayou
         )}
       >
         {groups.map((group) => (
-          <div key={group.label} className="space-y-1">
-            <h6 className="px-2.5 font-medium text-muted-foreground text-xs">{group.label}</h6>
+          <div key={group.label || "untitled"} className="space-y-1">
+            {group.label ? (
+              <h6 className="px-2.5 font-medium text-muted-foreground text-xs">{group.label}</h6>
+            ) : null}
             <ul className="space-y-0.5">
               {group.items.map((item) => {
                 const active = item.href === current;
@@ -82,7 +93,14 @@ export function RailLayout({ groups, children, ariaLabel, className }: RailLayou
                     >
                       <span className="truncate">{item.label}</span>
                       {item.count !== undefined && (
-                        <span className="text-muted-foreground text-xs tabular-nums">{item.count}</span>
+                        <span
+                          className={cn(
+                            "text-xs tabular-nums",
+                            item.warn ? "font-medium text-warning" : "text-muted-foreground",
+                          )}
+                        >
+                          {item.count}
+                        </span>
                       )}
                     </Link>
                   </li>
