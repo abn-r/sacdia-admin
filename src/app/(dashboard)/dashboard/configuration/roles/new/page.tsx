@@ -21,7 +21,7 @@ export default async function ConfigurationNewRolePage() {
       <RouteFormModal
         title={t("title")}
         description={t("description")}
-        className="sm:max-w-3xl"
+        className="sm:max-w-xl"
         dismissHref={ROLES_LIST_HREF}
       >
         {data.loadError ? (
@@ -29,7 +29,7 @@ export default async function ConfigurationNewRolePage() {
             <EndpointErrorBanner state="missing" detail={data.loadError} />
           </div>
         ) : null}
-        <CreateRoleForm allPermissions={data.allPermissions} />
+        <CreateRoleForm roles={data.roles} />
       </RouteFormModal>
     </>
   );

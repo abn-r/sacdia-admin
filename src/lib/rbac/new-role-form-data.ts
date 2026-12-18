@@ -2,14 +2,15 @@ import { redirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import type { AuthUser } from "@/lib/auth/types";
 import { canCapability } from "@/lib/auth/screen-catalog";
-import { listPermissions } from "@/lib/rbac/service";
+import { listRoles } from "@/lib/rbac/service";
 import { ApiError } from "@/lib/api/client";
-import type { Permission } from "@/lib/rbac/types";
+import type { Role } from "@/lib/rbac/types";
 
 export const ROLES_LIST_HREF = "/dashboard/configuration/roles";
 
 export type NewRoleFormData = {
-  allPermissions: Permission[];
+  /** Roles the new one can copy its starting permissions from. */
+  roles: Role[];
   loadError: string | null;
 };
 
@@ -23,13 +24,13 @@ export async function loadNewRoleFormData(user: AuthUser): Promise<NewRoleFormDa
     redirect(ROLES_LIST_HREF);
   }
 
-  let allPermissions: Permission[] = [];
+  let roles: Role[] = [];
   let loadError: string | null = null;
   try {
-    allPermissions = await listPermissions();
+    roles = await listRoles("true");
   } catch (error) {
     loadError = error instanceof ApiError ? error.message : t("loadError");
   }
 
-  return { allPermissions, loadError };
+  return { roles, loadError };
 }

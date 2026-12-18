@@ -67,11 +67,11 @@ export const adminSystemScreens: ScreenDefinition[] = [
   {
     id: "admin-system-roles",
     surfaces: ["admin"],
-    // One entry with tabs (Roles, Por rol, Catálogo, Permisos directos): the page
+    // One entry with tabs (Roles, Permisos sueltos, Catálogo): the page
     // opens with either read permission and each tab checks its own.
     viewAny: { permissions: [ROLES_READ, PERMISSIONS_READ] },
     capabilities: [
-      // POST/PATCH/DELETE roles, POST/PUT/DELETE roles/:id/permissions
+      // POST/PATCH/DELETE roles, PUT roles/:id/permissions
       { id: "manage", kind: "button", gate: RBAC_WRITE },
     ],
   },
@@ -82,7 +82,7 @@ export const adminSystemScreens: ScreenDefinition[] = [
     path: "/dashboard/configuration/permissions",
     viewAny: { permissions: [PERMISSIONS_READ] },
     capabilities: [
-      // POST/PATCH/DELETE permissions
+      // POST/DELETE users/:userId/permissions (the catalog itself is read-only)
       { id: "manage", kind: "button", gate: RBAC_WRITE },
       {
         // POST/DELETE users/:userId/permissions (direct grants)
@@ -96,7 +96,7 @@ export const adminSystemScreens: ScreenDefinition[] = [
   {
     id: "admin-system-matrix",
     surfaces: ["admin"],
-    // "Por rol" tab of Roles y permisos now; the old route keeps its own gate and redirects.
+    // Roles are edited inside Roles y permisos now; the old route keeps its own gate and redirects.
     path: "/dashboard/configuration/matrix",
     viewAny: {
       permissions: [ROLES_READ, PERMISSIONS_READ],

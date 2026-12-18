@@ -1,10 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import type { Role } from "./types";
-import {
-  activePermissionIds,
-  validateCopyRolePermissions,
-} from "./copy-role-permissions";
+import { activePermissionIds, isProtectedRole } from "./copy-role-permissions";
 
 function buildRole(
   overrides: Partial<Role> & Pick<Role, "role_id" | "role_name">,
@@ -17,26 +14,6 @@ function buildRole(
     ...overrides,
   };
 }
-
-describe("validateCopyRolePermissions", () => {
-  it("rejects copying onto the same role", () => {
-    const role = buildRole({ role_id: "a", role_name: "admin" });
-    expect(validateCopyRolePermissions(role, role)).toBe("same_role");
-  });
-
-  it("rejects copying from or onto super-admin", () => {
-    const source = buildRole({ role_id: "src", role_name: "super-admin" });
-    const target = buildRole({ role_id: "dst", role_name: "admin" });
-    expect(validateCopyRolePermissions(source, target)).toBe("source_protected");
-    expect(validateCopyRolePermissions(target, source)).toBe("target_protected");
-  });
-
-  it("allows copying between editable roles", () => {
-    const source = buildRole({ role_id: "src", role_name: "director-lf" });
-    const target = buildRole({ role_id: "dst", role_name: "assistant-lf" });
-    expect(validateCopyRolePermissions(source, target)).toBeNull();
-  });
-});
 
 describe("activePermissionIds", () => {
   it("keeps only active assignments", () => {
@@ -70,5 +47,13 @@ describe("activePermissionIds", () => {
     });
 
     expect(activePermissionIds(role)).toEqual(["p-active"]);
+  });
+});
+
+describe("isProtectedRole", () => {
+  it("recognises the protected role by the role data", () => {
+    expect(isProtectedRole(buildRole({ role_id: "a", role_name: "super-admin" }))).toBe(true);
+    expect(isProtectedRole(buildRole({ role_id: "b", role_name: "admin" }))).toBe(false);
+    expect(isProtectedRole(null)).toBe(false);
   });
 });
