@@ -97,8 +97,8 @@ describe("InvestitureSettingsPage (window and pastors)", () => {
     listFieldsMock.mockReset().mockResolvedValue(fields);
   });
 
-  it("titles the screen Investiduras", async () => {
-    expect((await generateMetadata()).title).toBe("Investiduras");
+  it("titles the screen Ventana y pastores", async () => {
+    expect((await generateMetadata()).title).toBe("Ventana y pastores");
   });
 
   it("loads window, quota and the active districts (sorted) with their pastors in one screen", async () => {

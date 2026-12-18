@@ -28,6 +28,9 @@ export type DistrictPastorList = {
   slots: number;
   can_assign: boolean;
   pastors: DistrictPastor[];
+  /** Optional: clubs of the district and requests waiting on a pastor (shown when removing one). */
+  clubs_count?: number;
+  waiting_requests?: number;
 };
 
 export type PastorCandidate = {
