@@ -1,12 +1,17 @@
 /**
- * URL contract of Roles y permisos: one entry, tab in `?tab=`, selected role of
- * "Por rol" in `?role=`. Pure helpers so the server page, the client pieces and
+ * URL contract of Roles y permisos: one entry, tab in `?tab=`, selected role in
+ * `?role=<id>`, role pane in `?pane=perms|people|history` and the role to compare
+ * with in `?compare=<id>`. Pure helpers so the server page, the client pieces and
  * the legacy redirects (`/matrix`, `/permissions`, `/rbac/user-permissions`) agree.
  */
 
-export const ROLES_TABS = ["roles", "by-role", "catalog", "direct"] as const;
+export const ROLES_TABS = ["roles", "direct", "catalog"] as const;
 export type RolesTab = (typeof ROLES_TABS)[number];
 export const DEFAULT_ROLES_TAB: RolesTab = "roles";
+
+export const ROLE_PANES = ["perms", "people", "history"] as const;
+export type RolePane = (typeof ROLE_PANES)[number];
+export const DEFAULT_ROLE_PANE: RolePane = "perms";
 
 export const ROLES_BASE_PATH = "/dashboard/configuration/roles";
 
@@ -28,12 +33,17 @@ export function resolveRolesTab(
   return visible[0] ?? null;
 }
 
+export function resolveRolePane(requested: string | string[] | undefined): RolePane {
+  const v = first(requested);
+  return v && (ROLE_PANES as readonly string[]).includes(v) ? (v as RolePane) : DEFAULT_ROLE_PANE;
+}
+
 export type RolesHrefOptions = {
-  /** Selected role of the "Por rol" tab. */
+  /** Selected role of the Roles tab. */
   role?: string;
-  /** Catalog pagination. */
-  page?: number;
-  limit?: number;
+  pane?: RolePane;
+  /** Role the selected one is compared with. */
+  compare?: string;
 };
 
 /** The first visible tab is the default of the page, so it carries no `?tab=`. */
@@ -45,18 +55,13 @@ export function buildRolesHref(
 ): string {
   const qs = new URLSearchParams();
   if (tab !== defaultTab) qs.set("tab", tab);
-  if (tab === "by-role" && options.role) qs.set("role", options.role);
-  if (tab === "catalog") {
-    if (options.page && options.page > 1) qs.set("page", String(options.page));
-    if (options.limit && options.limit !== 20) qs.set("limit", String(options.limit));
+  if (tab === "roles") {
+    if (options.role) qs.set("role", options.role);
+    if (options.role && options.pane && options.pane !== DEFAULT_ROLE_PANE) qs.set("pane", options.pane);
+    if (options.role && options.compare) qs.set("compare", options.compare);
   }
   const s = qs.toString();
   return s ? `${ROLES_BASE_PATH}?${s}` : ROLES_BASE_PATH;
-}
-
-function positiveInt(value: string | string[] | undefined): number | undefined {
-  const n = Number.parseInt(first(value) ?? "", 10);
-  return Number.isFinite(n) && n >= 1 ? n : undefined;
 }
 
 /**
@@ -67,20 +72,20 @@ function explicit(tab: RolesTab, options: RolesHrefOptions = {}): string {
   return buildRolesHref(tab, options, null);
 }
 
-/** `/dashboard/configuration/matrix[?role=<id>]` -> "Por rol" tab. */
+/** `/dashboard/configuration/roles/<id>` (old editor page) -> that role on the Roles tab. */
+export function legacyRoleHref(roleId: string): string {
+  return buildRolesHref("roles", { role: roleId });
+}
+
+/** `/dashboard/configuration/matrix[?role=<id>]` -> the role on the Roles tab. */
 export function legacyMatrixHref(params: RawParams): string {
   const role = first(params.role) ?? first(params.roleId);
-  return explicit("by-role", role ? { role } : {});
+  return explicit("roles", role ? { role } : {});
 }
 
 /** `/dashboard/configuration/permissions[?page=&limit=]` -> catalog tab. */
-export function legacyPermissionsHref(params: RawParams): string {
-  const page = positiveInt(params.page);
-  const limit = positiveInt(params.limit);
-  return explicit("catalog", {
-    ...(page ? { page } : {}),
-    ...(limit ? { limit } : {}),
-  });
+export function legacyPermissionsHref(): string {
+  return explicit("catalog");
 }
 
 /** `/dashboard/rbac/user-permissions` -> direct permissions tab. */

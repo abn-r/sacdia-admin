@@ -1,4 +1,4 @@
-import { isDestructivePermission } from "@/lib/rbac/permission-picker-groups";
+import { isDestructivePermission } from "@/lib/rbac/permission-areas";
 import type { Role } from "@/lib/rbac/types";
 
 /** Active permissions of a role as `permission_id -> permission_name`. */

@@ -1,6 +1,16 @@
 import { apiRequest, ApiError } from "@/lib/api/client";
-import { isUsageEndpointMissing, parseRoleUsage, type RoleUsage } from "@/lib/rbac/role-usage";
-import type { Permission, Role, UserPermission, UserRole, CreateRoleInput, UpdateRoleInput } from "@/lib/rbac/types";
+import type {
+  CreateRoleInput,
+  DirectGrant,
+  Paginated,
+  Permission,
+  Role,
+  RoleHistoryEntry,
+  RoleHolder,
+  UpdateRoleInput,
+  UserPermission,
+  UserRole,
+} from "@/lib/rbac/types";
 
 type ApiResponse<T> = { status: string; data: T };
 
@@ -35,29 +45,6 @@ export async function getPermissionById(id: string): Promise<Permission | null> 
     }
     throw error;
   }
-}
-
-export async function createPermission(data: { permission_name: string; description?: string }) {
-  return apiRequest<ApiResponse<Permission>>("/admin/rbac/permissions", {
-    method: "POST",
-    body: data,
-  });
-}
-
-export async function updatePermission(
-  id: string,
-  data: { permission_name?: string; description?: string; active?: boolean },
-) {
-  return apiRequest<ApiResponse<Permission>>(`/admin/rbac/permissions/${id}`, {
-    method: "PATCH",
-    body: data,
-  });
-}
-
-export async function deletePermission(id: string) {
-  return apiRequest<{ success: boolean }>(`/admin/rbac/permissions/${id}`, {
-    method: "DELETE",
-  });
 }
 
 // ─── Roles ──────────────────────────────────────────────────
@@ -204,21 +191,43 @@ export async function removeRoleFromUser(userId: string, roleId: string) {
   );
 }
 
-// ─── Uso de un rol ──────────────────────────────────────────
+// ─── Lectura por rol (V2) ───────────────────────────────────
 
-/**
- * How many people hold the role (`GET /admin/rbac/roles/:id/usage`, backend B3).
- * While the endpoint is missing this answers `{ available: false }` so callers
- * fall back to trying the deactivation and reading the API error.
- */
-export async function getRoleUsage(id: string): Promise<RoleUsage> {
-  try {
-    const response = await apiRequest<unknown>(`/admin/rbac/roles/${id}/usage`);
-    return parseRoleUsage(response);
-  } catch (error) {
-    if (error instanceof ApiError && isUsageEndpointMissing(error.status)) {
-      return { available: false };
-    }
-    throw error;
-  }
+export type PageQuery = { q?: string; page?: number; limit?: number };
+
+function pageParams(query: PageQuery): Record<string, string> {
+  const params: Record<string, string> = {};
+  if (query.q?.trim()) params.q = query.q.trim();
+  params.page = String(query.page ?? 1);
+  params.limit = String(query.limit ?? 20);
+  return params;
+}
+
+/** People holding the role (`GET /admin/rbac/roles/:id/holders`). */
+export async function listRoleHolders(roleId: string, query: PageQuery = {}): Promise<Paginated<RoleHolder>> {
+  const response = await apiRequest<ApiResponse<Paginated<RoleHolder>>>(
+    `/admin/rbac/roles/${encodeURIComponent(roleId)}/holders`,
+    { params: pageParams(query) },
+  );
+  return unwrap(response);
+}
+
+/** Permission and description changes of the role (`GET /admin/rbac/roles/:id/history`). */
+export async function listRoleHistory(
+  roleId: string,
+  query: Pick<PageQuery, "page" | "limit"> = {},
+): Promise<Paginated<RoleHistoryEntry>> {
+  const response = await apiRequest<ApiResponse<Paginated<RoleHistoryEntry>>>(
+    `/admin/rbac/roles/${encodeURIComponent(roleId)}/history`,
+    { params: pageParams(query) },
+  );
+  return unwrap(response);
+}
+
+/** Every active direct grant (`GET /admin/rbac/user-permissions`). */
+export async function listDirectGrants(query: PageQuery = {}): Promise<Paginated<DirectGrant>> {
+  const response = await apiRequest<ApiResponse<Paginated<DirectGrant>>>("/admin/rbac/user-permissions", {
+    params: pageParams(query),
+  });
+  return unwrap(response);
 }

@@ -14,20 +14,20 @@ export default async function ConfigurationNewRoleModal() {
   // Same gate as the full page and `loadNewRoleFormData` (`admin-system-roles.manage`).
   if (!canCapability(user, "admin-system-roles", "manage")) {
     return (
-      <FormModalForbidden title={t("title")} description={t("description")} className="sm:max-w-3xl" />
+      <FormModalForbidden title={t("title")} description={t("description")} className="sm:max-w-xl" />
     );
   }
 
   const data = await loadNewRoleFormData(user);
 
   return (
-    <RouteFormModal title={t("title")} description={t("description")} className="sm:max-w-3xl">
+    <RouteFormModal title={t("title")} description={t("description")} className="sm:max-w-xl">
       {data.loadError ? (
         <div className="px-6 pb-4">
           <EndpointErrorBanner state="missing" detail={data.loadError} />
         </div>
       ) : null}
-      <CreateRoleForm allPermissions={data.allPermissions} />
+      <CreateRoleForm roles={data.roles} />
     </RouteFormModal>
   );
 }
