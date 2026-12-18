@@ -947,6 +947,10 @@
           "label": "Dependent profiles purge",
           "description": "Permanently deletes the dependent profiles whose deletion period has run out."
         },
+        "auditLogsRetention": {
+          "label": "Audit retention",
+          "description": "Archives to R2, then deletes the normal audit events older than 24 months; critical events are kept."
+        },
         "pendingTeenGuardian": {
           "label": "Teens without a guardian",
           "description": "Notifies again the teens who still have no confirmed guardian."

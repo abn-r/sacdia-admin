@@ -975,6 +975,10 @@ export interface IntlMessages {
           label: string;
           description: string;
         };
+        auditLogsRetention: {
+          label: string;
+          description: string;
+        };
         pendingTeenGuardian: {
           label: string;
           description: string;

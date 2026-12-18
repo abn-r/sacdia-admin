@@ -947,6 +947,10 @@
           "label": "Purge des profils de personnes à charge",
           "description": "Supprime définitivement les profils de personnes à charge dont le délai de suppression est écoulé."
         },
+        "auditLogsRetention": {
+          "label": "Rétention de l’audit",
+          "description": "Archive dans R2, puis supprime les événements d’audit normaux de plus de 24 mois ; les événements critiques sont conservés."
+        },
         "pendingTeenGuardian": {
           "label": "Adolescents sans tuteur",
           "description": "Prévient de nouveau les adolescents qui n’ont pas encore de tuteur confirmé."
