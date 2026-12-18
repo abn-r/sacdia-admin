@@ -1,7 +1,7 @@
 import { redirect } from "next/navigation";
 import { legacyHistoryHref } from "@/lib/system/system-view";
 
-/** Old history route (email links, bookmarks): now the History tab of Sistema. */
+/** Old history route (email links, bookmarks): now the History block of Sistema. */
 export default async function LegacyCronHistoryPage({
   searchParams,
 }: {

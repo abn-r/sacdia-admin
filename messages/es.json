@@ -170,60 +170,499 @@
     },
     "system": {
       "title": "Sistema",
-      "description": "Colas de trabajo y tareas programadas.",
       "refresh": "Actualizar",
       "refreshing": "Actualizando…",
-      "tabs": {
-        "queues": "Colas",
-        "cron": "Tareas programadas",
-        "history": "Historial"
+      "updatedAt": "Actualizado a las {time}",
+      "finding": {
+        "calmLead": "Todo corre bien.",
+        "calmRest": "Ninguna tarea falló en su última ejecución y no hay trabajos fallidos en las colas.",
+        "tasks": "{count, plural, one {# tarea programada falla} other {# tareas programadas fallan}}",
+        "jobs": "{count, plural, one {# trabajo fallido} other {# trabajos fallidos}} en {queues, plural, one {# cola} other {# colas}}",
+        "alerts": "{count, plural, one {# aviso abierto} other {# avisos abiertos}}",
+        "tailStreak": "«{task}» lleva {count} fallos seguidos; la última vez, {when}.",
+        "tailOnce": "«{task}» falló; la última vez, {when}."
       },
-      "status": {
-        "never": "Sin ejecuciones",
-        "completed": "Completada",
+      "blocks": {
+        "attention": "No se pudieron cargar las tareas y las colas.",
+        "tasks": "No se pudieron cargar las tareas programadas.",
+        "queues": "No se pudieron cargar las colas.",
+        "history": "No se pudo cargar el historial.",
+        "hint": "Si el servidor no responde, revisa Render; si responde y esto falla, revisa Redis."
+      },
+      "attention": {
+        "title": "Necesita atención",
+        "calmTitle": "Nada necesita atención.",
+        "calmBody": "Ninguna tarea falló en su última corrida, no hay avisos abiertos y las colas no tienen trabajos fallidos.",
+        "calmCheck": "La revisión de tareas que fallan corrió {when}.",
+        "taskOnce": "<b>{task}</b> falló {when}",
+        "taskStreak": "<b>{task}</b> falla: {count} veces seguidas, la última {when}",
+        "alertSent": "Aviso por correo a los super admins {when}.",
+        "next": "Próxima, {when}.",
+        "alertDuration": "<b>{task}</b> tardó de más",
+        "alertConsecutive": "<b>{task}</b> tuvo fallos seguidos",
+        "alertRate": "<b>{task}</b> falló en más de la mitad de sus corridas del último día",
+        "alertUnknown": "<b>{task}</b> tiene un aviso abierto",
+        "alertConsecutiveDetail": "{count, plural, one {# fallo seguido} other {# fallos seguidos}}",
+        "alertConsecutiveDetailNoCount": "Falló varias veces seguidas",
+        "alertDurationDetail": "Tardó {took}; el límite es {limit}",
+        "alertDurationDetailNoCount": "Tardó más de lo normal",
+        "alertRateDetail": "{failed} de {total, plural, one {# corrida} other {# corridas}} {failed, plural, one {falló} other {fallaron}}",
+        "alertRateDetailNoCount": "Más de la mitad de las corridas fallaron",
+        "alertUnknownDetail": "Revisa la tarea",
+        "recovered": "Después corrió bien {when}.",
+        "jobOne": "<b>{name}</b> no salió",
+        "jobMany": "<b>{what}</b> no salieron",
+        "inQueue": "· cola {queue}",
+        "noReason": "Sin motivo registrado.",
+        "lastOne": "El último, {when}.",
+        "lastAt": "{when}.",
+        "seeTask": "Ver tarea",
+        "resolve": "Marcar como atendida",
+        "seeJob": "Ver",
+        "seeRetryJob": "Ver y reintentar",
+        "seeJobs": "Ver los {count}",
+        "resolveAll": "Marcar los {count} como atendidos",
+        "alertCount": "{count, plural, one {# aviso} other {# avisos}} {recent, select, true {desde {first}} other {desde el {first}}}"
+      },
+      "tasks": {
+        "title": "Tareas programadas",
+        "filterLabel": "Filtrar tareas",
+        "filters": {
+          "all": "Todas",
+          "failing": "Con fallos",
+          "notifies": "Envían avisos",
+          "deletes": "Borran datos"
+        },
+        "columns": {
+          "task": "Tarea",
+          "last": "Última",
+          "next": "Próxima",
+          "failures": "Fallos 7 días"
+        },
+        "groups": {
+          "frequent": "Varias veces al día",
+          "daily": "Una vez al día",
+          "weekly": "Semanales",
+          "monthly": "Mensuales",
+          "yearly": "Anuales",
+          "other": "Otros horarios"
+        },
+        "emptyFailing": "Ninguna tarea con fallos esta semana",
+        "emptyFilter": "Ninguna tarea coincide con este filtro",
+        "showAll": "Ver todas",
+        "noCatalog": "No se pudo cargar el calendario de las tareas: se muestran sin horario ni próxima corrida.",
+        "noRecord": "Sin registro",
+        "neverRan": "Aún no corre",
         "failed": "Falló",
-        "running": "Ejecutando",
-        "skipped": "Omitida"
+        "running": "Corriendo",
+        "skipped": "Omitida",
+        "manual": "manual",
+        "noRuns": "No corre",
+        "ofTotal": "de {total}",
+        "nextShort": "próxima {when}",
+        "rowLabel": "{task}, abrir detalle",
+        "noRunLog": "No registra corridas"
+      },
+      "schedule": {
+        "everyMinutes": "Cada {minutes} min",
+        "everyHour": "Cada hora",
+        "everyHours": "Cada {hours} horas",
+        "daily": "Diario, {time}",
+        "weekly": "{days}, {time}",
+        "monthly": "{count, plural, one {Día {days}} other {Días {days}}}, {time}",
+        "yearly": "Cada {date}, {time}",
+        "custom": "Horario especial",
+        "range": "{from} a {to}",
+        "weekdays": {
+          "0": "Domingos",
+          "1": "Lunes",
+          "2": "Martes",
+          "3": "Miércoles",
+          "4": "Jueves",
+          "5": "Viernes",
+          "6": "Sábados"
+        },
+        "zone": "hora de Ciudad de México"
       },
       "queues": {
-        "colQueue": "Cola",
-        "colWaiting": "En espera",
-        "colActive": "Activas",
-        "colCompleted": "Completadas",
-        "colFailed": "Fallidas",
-        "colWhen": "Cuándo",
-        "noFailures": "Sin fallos recientes."
+        "title": "Colas",
+        "counts": "{waiting} en espera · {active, plural, one {# activa} other {# activas}}",
+        "delayed": "{delayed, plural, one {# retrasada} other {# retrasadas}}",
+        "failedState": "{count, plural, one {# fallida} other {# fallidas}}",
+        "activeState": "{count, plural, one {# activa} other {# activas}}",
+        "waitingState": "{count} en espera",
+        "calm": "Al día",
+        "openFailed": "Ver los fallidos de {queue}",
+        "notifications": {
+          "label": "Avisos",
+          "what": "Avisos push y bandeja de la app",
+          "keep": "los últimos 100",
+          "noun": "{count, plural, one {# aviso push} other {# avisos push}}",
+          "hint": "Reintentar no sirve si el dispositivo ya no existe; la limpieza de tokens los quita."
+        },
+        "emails": {
+          "label": "Correos",
+          "what": "Correos transaccionales, tope de 90 al día",
+          "keep": "los últimos 100",
+          "noun": "{count, plural, one {# correo} other {# correos}}"
+        },
+        "achievements": {
+          "label": "Logros",
+          "what": "Evaluación de logros de los miembros",
+          "keep": "los últimos 200",
+          "noun": "{count, plural, one {# logro} other {# logros}}"
+        },
+        "backgroundJobs": {
+          "label": "Tareas en segundo plano",
+          "what": "Informes, finanzas, Progreso anual, exportaciones",
+          "keep": "7 días",
+          "noun": "{count, plural, one {# tarea} other {# tareas}}"
+        },
+        "masterHonors": {
+          "label": "Especialidades maestras",
+          "what": "Recálculo de especialidades maestras",
+          "keep": "los últimos 200",
+          "noun": "{count, plural, one {# recálculo} other {# recálculos}}"
+        },
+        "certificateOcr": {
+          "label": "Lectura de certificados",
+          "what": "OCR de los PDF de cargas por certificado",
+          "keep": "hasta que terminan",
+          "noun": "{count, plural, one {# lectura de certificado} other {# lecturas de certificado}}"
+        }
       },
-      "cron": {
-        "colTask": "Tarea",
-        "colFailures7d": "Fallos en 7 días",
-        "runAndNotify": "Ejecutar y avisar"
+      "health": {
+        "title": "Servicios",
+        "up": "encendido hace {duration}",
+        "uptimeDays": "{days} d {hours} h",
+        "uptimeHours": "{hours} h {minutes} min",
+        "uptimeMinutes": "{minutes} min",
+        "ok": "Bien",
+        "bad": "Con problema",
+        "database": "Base de datos",
+        "cache": "Caché y colas",
+        "fcm": "Avisos push",
+        "sentry": "Registro de errores",
+        "lineOk": "Responde",
+        "lineDown": "No responde",
+        "lineConfigured": "Configurado",
+        "lineNotConfigured": "Sin configurar",
+        "lineNotStarted": "No se inició",
+        "error": "No se pudo revisar el servicio."
       },
       "history": {
-        "technicalData": "Ver datos técnicos"
+        "title": "Historial",
+        "count": "{count, plural, one {# ejecución} other {# ejecuciones}}",
+        "filterTask": "Tarea",
+        "filterStatus": "Resultado",
+        "allTasks": "Todas las tareas",
+        "allStatuses": "Todos los resultados",
+        "statuses": {
+          "failed": "Falló",
+          "completed": "Completada",
+          "running": "Corriendo",
+          "skipped": "Omitida"
+        },
+        "columns": {
+          "start": "Inicio",
+          "task": "Tarea",
+          "result": "Resultado",
+          "detail": "Detalle",
+          "duration": "Duración"
+        },
+        "items": "{count, plural, one {# elemento} other {# elementos}}",
+        "emptyTitle": "Sin ejecuciones con estos filtros",
+        "emptyHint": "Prueba con otra tarea o con otro resultado.",
+        "clear": "Quitar filtros",
+        "range": "{from}–{to} de {total}",
+        "prev": "Anterior",
+        "next": "Siguiente",
+        "rowLabel": "{task}, {when}"
       },
-      "runDescriptions": {
-        "monthlyReports": "Genera los informes mensuales que falten y los deja disponibles en cada club.",
-        "annualProgress": "Vuelve a calcular el Progreso anual de los clubes con los datos de hoy.",
-        "dataExportCleanup": "Borra los archivos de exportación que ya vencieron.",
-        "memberOfMonth": "Vuelve a calcular los ganadores de {month} y avisa otra vez a cada ganador y a su director.",
-        "financePeriod": "Cierra el periodo financiero que corresponde a la fecha de hoy.",
-        "activitiesReminder": "Envía de nuevo los recordatorios de las actividades próximas a quienes deben asistir.",
-        "membershipExpiry": "Marca como vencidas las solicitudes de membresía que llevan demasiado tiempo sin respuesta.",
-        "cleanupExpired": "Borra las sesiones y los tokens que ya vencieron.",
-        "fcmCleanup": "Borra los tokens de notificaciones que ya no pertenecen a ningún dispositivo.",
-        "annualReports": "Congela los informes anuales del periodo que terminó.",
-        "quarterlyReports": "Congela los informes trimestrales del periodo que terminó.",
-        "monthlyReportsReminders": "Envía otra vez el aviso para entregar el informe mensual a quienes aún no lo entregan.",
-        "cronAlertCheck": "Revisa si alguna tarea programada falló o no corrió, y avisa a los administradores.",
-        "fcmStaleCleanup": "Borra los tokens de notificaciones de dispositivos que llevan tiempo sin conectarse.",
-        "dependentProfilesPurge": "Elimina de forma definitiva los perfiles de dependientes que ya cumplieron su plazo.",
-        "familyAgeTransitions": "Revisa las edades de los dependientes y avisa a las familias de quienes cambian de etapa.",
-        "familyMajorityRelease": "Libera a los dependientes que alcanzaron la mayoría de edad y avisa a su familia.",
-        "pendingTeenGuardian": "Avisa de nuevo a los adolescentes que aún no tienen tutor confirmado.",
-        "investitureAchievementIntent": "Registra la intención de logro de las investiduras pendientes.",
-        "investitureAuthReminders": "Envía otra vez los recordatorios de autorización de las investiduras próximas.",
-        "ecclesiasticalYearCut": "Hace el corte del año eclesiástico y avisa a las personas involucradas.",
+      "status": {
+        "completed": "Completada",
+        "failed": "Falló",
+        "running": "Corriendo",
+        "skipped": "Omitida",
+        "manual": "manual"
+      },
+      "sheet": {
+        "lockRetry": "Solo un super admin puede reintentar. Tú ves lo mismo para darle seguimiento.",
+        "lockRun": "Solo un super admin puede ejecutar tareas a mano. Tú ves lo mismo para darle seguimiento.",
+        "technical": "Ver datos técnicos",
+        "facts": "Datos",
+        "reason": "Motivo",
+        "task": {
+          "context": "Tarea programada",
+          "notifies": "envía avisos",
+          "deletes": "borra datos",
+          "whatItDoes": "Qué hace",
+          "recent": "Últimas ejecuciones",
+          "recentLoading": "Cargando las ejecuciones…",
+          "recentError": "No se pudieron cargar las ejecuciones.",
+          "recentEmpty": "Sin ejecuciones registradas.",
+          "viewAll": "Ver todas sus ejecuciones",
+          "run": "Ejecutar ahora",
+          "running": "Está corriendo; espera a que termine.",
+          "nowNever": "Aún no ha corrido.",
+          "nowRunning": "<b>Corriendo</b> desde las {time}{manual, select, true {; se lanzó a mano} other {}}.",
+          "nowRunningQueued": "Se termina en la cola de tareas en segundo plano.",
+          "nowFailed": "<b>Falló {when}</b>{streak, plural, =0 {} =1 {} other {, # veces seguidas}}.",
+          "nowFailedLastOk": "Salió bien por última vez {when}.",
+          "nowSkipped": "<b>Se omitió {when}.</b>",
+          "nowCompleted": "<b>Corrió bien {when}</b>.",
+          "nowCompletedItems": "<b>Corrió bien {when}</b>: {items, plural, one {# elemento} other {# elementos}}.",
+          "nextRun": "La próxima, {when}.",
+          "when": "Cuándo corre",
+          "expression": "Expresión",
+          "next": "Próxima",
+          "lastSuccess": "Último éxito",
+          "lastFailure": "Último fallo",
+          "failures7d": "Fallos en 7 días",
+          "noneRecorded": "Ninguno registrado",
+          "noneThisWeek": "Ninguno esta semana",
+          "alertCond": {
+            "consecutive_failures": "Fallos seguidos",
+            "duration": "Tardó de más",
+            "failure_rate": "Fallas frecuentes",
+            "unknown": "Aviso abierto"
+          },
+          "nowNoLog": "No registra corridas.",
+          "noLogNote": "Esta tarea no guarda sus corridas en el historial."
+        },
+        "confirmRun": {
+          "title": "¿Ejecutar «{task}» ahora?",
+          "body": "Corre igual que a su hora programada; si ya está corriendo, se omite. Queda en el historial como ejecución manual a tu nombre.",
+          "warnDeletes": "Borra datos para siempre. No se puede deshacer.",
+          "warnNotifies": "Envía avisos o correos reales a las personas.",
+          "warnMemberOfMonth": "Vuelve a calcular los ganadores de {month} y avisa otra vez a cada ganador y a su director.",
+          "cancel": "Cancelar",
+          "confirm": "Ejecutar",
+          "confirmNotifies": "Ejecutar y avisar",
+          "confirmDeletes": "Ejecutar y borrar"
+        },
+        "runResult": {
+          "completed": "«{task}» terminó bien: {count, plural, one {# elemento} other {# elementos}}.",
+          "completedNoCount": "«{task}» terminó bien.",
+          "skipped": "«{task}» se omitió: ya estaba corriendo.",
+          "failed": "«{task}» falló.",
+          "enqueued": "«{task}» quedó en la cola; termina en segundo plano.",
+          "detached": "La ejecución sigue en el servidor; revisa el historial en unos minutos."
+        },
+        "runError": {
+          "notFound": "Esta tarea no existe o no se puede ejecutar a mano.",
+          "forbidden": "Solo un super admin puede ejecutar tareas.",
+          "conflict": "La tarea ya está corriendo.",
+          "rateLimited": "Hay demasiadas solicitudes; espera unos segundos.",
+          "generic": "No se pudo ejecutar la tarea."
+        },
+        "job": {
+          "context": "Trabajo fallido",
+          "sub": "Cola {queue} · {when}",
+          "now": "<b>Falló {when}</b> tras {attempts, plural, one {# intento} other {# intentos}}.",
+          "nowHint": "Ya no se reintenta sola. Queda aquí hasta que alguien la reintente o Redis la retire ({keep}).",
+          "queue": "Cola",
+          "job": "Trabajo",
+          "attempts": "Intentos",
+          "failedAt": "Falló",
+          "id": "Identificador",
+          "sameReason": "Mismo motivo en esta cola",
+          "seeThatJob": "Ver ese trabajo",
+          "privacy": "Los datos del trabajo (destinatario, contenido) no se muestran: pueden traer datos personales.",
+          "retry": "Reintentar",
+          "noReason": "Sin motivo registrado.",
+          "notRetryable": "Este trabajo no tiene identificador y no se puede reintentar desde aquí."
+        },
+        "jobs": {
+          "context": "Trabajos fallidos",
+          "titleGroup": "{count, plural, one {# trabajo fallido} other {# trabajos fallidos}} en {queue}",
+          "subGroup": "Mismo motivo",
+          "titleQueue": "Fallidos en {queue}",
+          "subQueue": "{count, plural, one {# trabajo} other {# trabajos}}",
+          "list": "Trabajos",
+          "attempts": "{attempts, plural, one {# intento} other {# intentos}}",
+          "view": "Ver detalle",
+          "retry": "Reintentar",
+          "note": "Cola {queue}: {what}. Redis conserva los fallidos {keep}.",
+          "partial": "{shown, plural, one {Se muestra el más reciente} other {Se muestran los # más recientes}} de {total}.",
+          "empty": "Ya no hay trabajos fallidos aquí."
+        },
+        "confirmRetry": {
+          "title": "¿Reintentar «{job}»?",
+          "body": "Vuelve a la cola {queue} y se intenta una vez más.",
+          "stillFails": "Si el motivo sigue igual ({reason}), volverá a fallar.",
+          "warnEmails": "Si ahora sale, la persona recibe el correo con retraso.",
+          "warnNotifications": "Si ahora sale, la persona recibe el aviso con retraso.",
+          "cancel": "Cancelar",
+          "confirm": "Reintentar"
+        },
+        "retryResult": {
+          "ok": "«{job}» volvió a la cola {queue}."
+        },
+        "retryError": {
+          "notFound": "El trabajo ya no está en la cola.",
+          "forbidden": "Solo un super admin puede reintentar trabajos.",
+          "conflict": "El trabajo ya no está fallido.",
+          "rateLimited": "Hay demasiadas solicitudes; espera unos segundos.",
+          "generic": "No se pudo reintentar el trabajo."
+        },
+        "run": {
+          "context": "Ejecución",
+          "failed": "<b>Falló</b> tras {duration}.",
+          "running": "<b>Corriendo</b> desde las {time}.",
+          "skipped": "<b>Se omitió.</b>",
+          "completed": "<b>Completada</b> en {duration}.",
+          "error": "Error",
+          "why": "Por qué",
+          "start": "Inicio",
+          "duration": "Duración",
+          "items": "Elementos",
+          "noItems": "No los cuenta",
+          "how": "Cómo",
+          "manual": "Manual",
+          "scheduled": "A su hora",
+          "run": "Ejecución",
+          "viewTask": "Ver la tarea «{task}»"
+        }
+      },
+      "resolve": {
+        "ok": "Aviso de «{task}» marcado como atendido. Si vuelve a fallar 3 veces, llega otro.",
+        "forbidden": "Solo un super admin puede marcar avisos como atendidos.",
+        "notFound": "Ese aviso ya no existe.",
+        "rateLimited": "Hay demasiadas solicitudes; espera unos segundos.",
+        "generic": "No se pudo marcar el aviso.",
+        "conflict": "Ese aviso ya estaba atendido.",
+        "bulkOk": "{count, plural, one {# aviso} other {# avisos}} de «{task}» {count, plural, one {marcado} other {marcados}} como {count, plural, one {atendido} other {atendidos}}. Si vuelve a fallar 3 veces, llega otro.",
+        "bulkPartial": "{done, plural, one {Se marcó # aviso} other {Se marcaron # avisos}} de {total}."
+      },
+      "scope": {
+        "super": "Como super admin puedes reintentar trabajos, ejecutar tareas a mano y marcar avisos como atendidos. Todo queda en Auditoría.",
+        "read": "Lees todo lo de Sistema. Reintentar, ejecutar a mano y marcar avisos quedan para un super admin."
+      },
+      "jobNames": {
+        "sendToUser": "Aviso push a una persona",
+        "sendToClubMembers": "Aviso push a un club",
+        "broadcastChunk": "Aviso push masivo",
+        "sendToSectionRole": "Aviso push a un rol de sección",
+        "sendToGlobalRole": "Aviso push a un rol global",
+        "realtimeInvalidate": "Actualización en vivo de la app",
+        "emailDataExportReady": "Correo de exportación lista",
+        "emailVerification": "Verificación de correo",
+        "emailPasswordReset": "Recuperación de contraseña",
+        "emailInvitation": "Invitación",
+        "emailAccountDeletion": "Confirmación de baja de cuenta",
+        "emailCronAlert": "Aviso de tarea que falla",
+        "emailInvestitureNotice": "Aviso de investidura",
+        "emailMajorityRelease": "Aviso de mayoría de edad",
+        "achievementEvaluate": "Evaluación de logros",
+        "achievementRetroactive": "Evaluación retroactiva de logros",
+        "monthlyReportsGenerate": "Informes mensuales",
+        "monthlyReportPdf": "PDF del informe mensual",
+        "financeCloseMonth": "Cierre del periodo financiero",
+        "financeReminder": "Recordatorio de cierre de mes",
+        "insuranceReminder": "Recordatorios de plazos de seguros",
+        "rankingsRecalculate": "Progreso anual",
+        "dataExportGenerate": "Exportación de datos",
+        "masterHonorRecalculate": "Recálculo de especialidad maestra",
+        "certificateRead": "Lectura OCR de certificado"
+      },
+      "cronJob": {
+        "activitiesReminder": {
+          "label": "Recordatorios de actividades",
+          "description": "Avisa a quienes deben asistir a las actividades que empiezan pronto."
+        },
+        "investitureAuthReminders": {
+          "label": "Recordatorios de autorización de investidura",
+          "description": "Recuerda autorizar las investiduras que se acercan."
+        },
+        "investitureAchievementIntent": {
+          "label": "Logros pendientes de investidura",
+          "description": "Termina de registrar los logros de las investiduras ya aprobadas."
+        },
+        "cronAlertCheck": {
+          "label": "Revisión de tareas que fallan",
+          "description": "Revisa si una tarea falló 3 veces seguidas o tardó de más, y avisa por correo a los super admins."
+        },
+        "membershipExpiry": {
+          "label": "Vencimiento de solicitudes de membresía",
+          "description": "Marca como vencidas las solicitudes de membresía sin respuesta a tiempo."
+        },
+        "insuranceDeadlineReminder": {
+          "label": "Recordatorios de plazos de seguros",
+          "description": "Avisa de los plazos de pago de seguros que vencen pronto."
+        },
+        "cleanupExpired": {
+          "label": "Limpieza de sesiones y tokens vencidos",
+          "description": "Borra sesiones y tokens de verificación que ya vencieron."
+        },
+        "familyAgeTransitions": {
+          "label": "Cambios de etapa por edad",
+          "description": "Revisa las edades de los dependientes y avisa a las familias de quienes cambian de etapa."
+        },
+        "monthlyReportsReminders": {
+          "label": "Recordatorios de informe mensual",
+          "description": "Avisa a los clubes que aún no entregan su informe mensual."
+        },
+        "monthlyReports": {
+          "label": "Informes mensuales",
+          "description": "Genera los informes mensuales que falten y los deja en cada club."
+        },
+        "annualProgress": {
+          "label": "Progreso anual",
+          "description": "Vuelve a calcular el Progreso anual de los clubes con los datos del día."
+        },
+        "fcmCleanup": {
+          "label": "Limpieza de tokens push huérfanos",
+          "description": "Borra tokens de avisos que ya no pertenecen a ningún dispositivo."
+        },
+        "quarterlyReports": {
+          "label": "Informes trimestrales",
+          "description": "Congela los informes trimestrales del periodo que terminó."
+        },
+        "annualReports": {
+          "label": "Informes anuales",
+          "description": "Congela los informes anuales del periodo que terminó."
+        },
+        "dataExportCleanup": {
+          "label": "Limpieza de exportaciones vencidas",
+          "description": "Marca como vencidas las exportaciones de datos y borra sus archivos."
+        },
+        "dependentProfilesPurge": {
+          "label": "Depuración de perfiles de dependientes",
+          "description": "Elimina para siempre los perfiles de dependientes que cumplieron su plazo de borrado."
+        },
+        "pendingTeenGuardian": {
+          "label": "Adolescentes sin tutor",
+          "description": "Avisa de nuevo a los adolescentes que aún no tienen tutor confirmado."
+        },
+        "ecclesiasticalYearClose": {
+          "label": "Cierre del año eclesiástico",
+          "description": "Cierra el año eclesiástico cuando llega su fecha de fin; los demás días no hace nada."
+        },
+        "ecclesiasticalYearCut": {
+          "label": "Corte del año eclesiástico",
+          "description": "Hace el corte del año cuando ya cerró y avisa a las personas involucradas."
+        },
+        "familyMajorityRelease": {
+          "label": "Liberación por mayoría de edad",
+          "description": "Libera a los dependientes que cumplieron la mayoría de edad y avisa a su familia."
+        },
+        "fcmStaleCleanup": {
+          "label": "Limpieza de tokens push inactivos",
+          "description": "Borra tokens de dispositivos que llevan más de 90 días sin conectarse."
+        },
+        "financeMonthEndReminder": {
+          "label": "Recordatorio de cierre de mes",
+          "description": "Recuerda a los tesoreros registrar sus movimientos antes del cierre del mes."
+        },
+        "financePeriod": {
+          "label": "Cierre del periodo financiero",
+          "description": "Cierra el periodo financiero del mes que terminó."
+        },
+        "memberOfMonth": {
+          "label": "Miembro del mes",
+          "description": "Calcula a los ganadores del mes anterior y avisa a cada ganador y a su director."
+        },
         "generic": "Corre la tarea ahora mismo, igual que cuando se ejecuta sola. Puede cambiar datos o enviar avisos."
       }
     },
@@ -13386,162 +13825,6 @@
       "unavailable": "Las fichas no están disponibles por ahora.",
       "notFound": "No hay una ficha firmada para esta tutoría.",
       "denied": "No tienes permiso para ver esta ficha."
-    }
-  },
-  "system_jobs": {
-    "page": {
-      "title": "Tareas y colas",
-      "description": "Estado de las colas BullMQ y tareas recientes que fallaron. Las colas de baja prioridad (reportes, finanzas, progreso anual, exportes) se agruparon en «Tareas en segundo plano».",
-      "cronSection": {
-        "heading": "Tareas programadas",
-        "description": "Historial reciente y estadísticas de las tareas programadas.",
-        "viewHistory": "Ver historial"
-      },
-      "errors": {
-        "bullmqLoad": "No se pudieron cargar las colas. Verifica que el backend esté disponible e inténtalo de nuevo.",
-        "cronLoad": "No se pudieron cargar las tareas programadas. Verifica que el backend esté disponible e inténtalo de nuevo."
-      }
-    },
-    "pageHistory": {
-      "title": "Historial de ejecuciones programadas",
-      "description": "Registro paginado de todas las ejecuciones de las tareas programadas.",
-      "back": "Volver",
-      "errorLoad": "No se pudo cargar el historial de ejecuciones programadas. Verifica que el backend esté disponible e inténtalo de nuevo."
-    },
-    "cronRuns": {
-      "cardTitle": "Tareas programadas",
-      "colJob": "Tarea",
-      "colLastRun": "Última ejecución",
-      "colStatus": "Estado",
-      "colDuration": "Duración",
-      "colItems": "Elementos",
-      "colLastSuccess": "Último éxito",
-      "colLastFailure": "Último fallo",
-      "colFailureRate": "Tasa fallo 7d",
-      "colRuns7d": "Ejecuciones 7d",
-      "noRuns": "Sin ejecuciones",
-      "statusCompleted": "Completado",
-      "statusFailed": "Fallido",
-      "statusRunning": "Ejecutando",
-      "statusSkipped": "Omitido",
-      "jobMonthlyReports": "Reportes mensuales (auto-generar)",
-      "jobRankingsRecalculate": "Progreso anual (recalcular)",
-      "jobDataExportCleanup": "Limpieza de exportes vencidos",
-      "jobMemberOfMonth": "Miembro del mes (auto-evaluar)",
-      "jobFinancePeriod": "Cierre de periodo financiero",
-      "jobActivitiesReminder": "Recordatorios de actividades",
-      "jobMembershipExpiry": "Expirar solicitudes de membresía",
-      "jobCleanupExpired": "Limpieza de sesiones y tokens vencidos",
-      "jobFcmCleanup": "Limpieza de tokens FCM huérfanos",
-      "jobAnnualReports": "Informes anuales (congelar tras el periodo)",
-      "jobQuarterlyReports": "Informes trimestrales (congelar tras el periodo)",
-      "jobMonthlyReportsReminders": "Recordatorios de reportes mensuales",
-      "jobCronAlertCheck": "Verificación de alertas de cron",
-      "jobFcmStaleCleanup": "Limpieza de tokens FCM inactivos",
-      "jobDependentProfilesPurge": "Depuración de perfiles de dependientes",
-      "jobFamilyAgeTransitions": "Transiciones de edad familiar",
-      "jobFamilyMajorityRelease": "Liberación por mayoría de edad",
-      "jobPendingTeenGuardian": "Adolescentes pendientes de tutor",
-      "jobInvestitureAchievementIntent": "Intención de logro de investidura",
-      "jobInvestitureAuthReminders": "Recordatorios de autorización de investidura",
-      "jobEcclesiasticalYearCut": "Corte del año eclesiástico",
-      "colActions": "Acciones",
-      "runNow": "Ejecutar ahora",
-      "runNowRunning": "Ejecutando…",
-      "runDialogTitle": "¿Ejecutar «{job}» ahora?",
-      "runDialogDescription": "Corre igual que la ejecución programada; si ya está corriendo se omitirá.",
-      "runDialogNotifyWarning": "Esta tarea puede enviar avisos o correos reales.",
-      "runDialogMemberOfMonthWarning": "Atención: volver a ejecutarlo vuelve a crear los ganadores del mes anterior y a notificar de nuevo a cada ganador y director de club.",
-      "runDialogCancel": "Cancelar",
-      "runDialogConfirm": "Ejecutar",
-      "runResultCompleted": "Completado · {count, plural, one {# procesado} other {# procesados}}",
-      "runResultCompletedNoCount": "Completado",
-      "runResultSkipped": "Omitido",
-      "runResultFailed": "Falló: {message}",
-      "runResultFailedNoMessage": "Falló",
-      "runResultEnqueued": "En cola · se ejecutará en segundo plano",
-      "runDetached": "La ejecución sigue en el servidor; revisa el historial en unos minutos",
-      "runErrorNotFound": "Esta tarea no existe o no se puede ejecutar manualmente.",
-      "runErrorForbidden": "Solo un super administrador puede ejecutar tareas.",
-      "runErrorGeneric": "No se pudo ejecutar la tarea.",
-      "manualBadge": "Manual"
-    },
-    "overview": {
-      "queuesTitle": "Colas",
-      "queuesCountSingular": "{count} cola registrada",
-      "queuesCountPlural": "{count} colas registradas",
-      "refreshButton": "Actualizar",
-      "refreshLoading": "Actualizando...",
-      "noQueues": "No se encontraron colas activas.",
-      "activeLabel": "activo",
-      "statWaiting": "Pendientes",
-      "statActive": "Activos",
-      "statCompleted": "Completados",
-      "statFailed": "Fallidos",
-      "statDelayed": "Diferidos",
-      "statPaused": "Pausados",
-      "failedJobsTitle": "Últimos fallos",
-      "failedJobsEmpty": "Sin fallos recientes",
-      "colQueue": "Cola",
-      "colJob": "Tarea",
-      "colReason": "Razón",
-      "colAttempts": "Intentos",
-      "colDate": "Fecha",
-      "colAction": "Acción",
-      "retryButton": "Reintentar",
-      "retryLoading": "Reintentando...",
-      "retryDialogTitle": "¿Reintentar esta tarea?",
-      "retryDialogDescription": "Se volverá a encolar la tarea {jobName} de la cola {queue}.",
-      "retryDialogCancel": "Cancelar",
-      "retryDialogConfirm": "Reintentar",
-      "retrySuccess": "Tarea reintentada",
-      "retrySuccessDescription": "La tarea \"{name}\" fue reencolada.",
-      "retryErrorTitle": "Error al reintentar",
-      "retryErrorFallback": "Error desconocido al reintentar la tarea.",
-      "queueNotifications": "Notificaciones",
-      "queueNotificationsDesc": "Push y caché en tiempo real",
-      "queueEmail": "Correos",
-      "queueEmailDesc": "Transaccionales · 90 por día",
-      "queueAchievements": "Logros",
-      "queueAchievementsDesc": "Evaluación de logros",
-      "queueBackgroundJobs": "Tareas en segundo plano",
-      "queueBackgroundJobsDesc": "Reportes, finanzas, progreso, exportes"
-    },
-    "history": {
-      "filterLabelJob": "Tarea",
-      "filterLabelStatus": "Estado",
-      "filterLabelSince": "Desde",
-      "filterLabelUntil": "Hasta",
-      "filterAllJobs": "Todas las tareas",
-      "filterAllStatuses": "Todos los estados",
-      "statusCompleted": "Completado",
-      "statusFailed": "Fallido",
-      "statusSkipped": "Omitido",
-      "statusRunning": "Ejecutando",
-      "recordCount": "{total} registros",
-      "noResults": "No se encontraron ejecuciones con los filtros aplicados.",
-      "colJob": "Tarea",
-      "colStart": "Inicio",
-      "colStatus": "Estado",
-      "colDuration": "Duración",
-      "colItems": "Elementos",
-      "colError": "Error",
-      "colDetails": "Detalles",
-      "viewButton": "Ver",
-      "pagination": "Página {page} de {totalPages}",
-      "paginationPrev": "Anterior",
-      "paginationNext": "Siguiente",
-      "detailTitle": "Detalles de la ejecución #{runId}",
-      "detailDescription": "Ejecución de la tarea {job}",
-      "detailLabelJob": "Tarea",
-      "detailLabelStatus": "Estado",
-      "detailLabelStart": "Inicio",
-      "detailLabelEnd": "Fin",
-      "detailLabelDuration": "Duración",
-      "detailLabelItems": "Elementos procesados",
-      "detailLabelError": "Mensaje de error",
-      "detailLabelMetadata": "Metadatos",
-      "manualBadge": "Manual"
     }
   },
   "settings": {

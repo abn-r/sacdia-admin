@@ -1,20 +1,5 @@
 import { describe, expect, it } from "vitest";
-import {
-  buildSystemHref,
-  legacyHistoryHref,
-  parseCronHistoryFilters,
-  parseSystemTab,
-} from "./system-view";
-
-describe("parseSystemTab", () => {
-  it("accepts the three tabs and defaults to queues", () => {
-    expect(parseSystemTab("cron")).toBe("cron");
-    expect(parseSystemTab("history")).toBe("history");
-    expect(parseSystemTab(undefined)).toBe("queues");
-    expect(parseSystemTab("nope")).toBe("queues");
-    expect(parseSystemTab(["history", "cron"])).toBe("history");
-  });
-});
+import { buildSystemHref, legacyHistoryHref, parseCronHistoryFilters } from "./system-view";
 
 describe("parseCronHistoryFilters", () => {
   it("reads valid filters and defaults the page to 1", () => {
@@ -36,9 +21,10 @@ describe("parseCronHistoryFilters", () => {
     expect(parseCronHistoryFilters({})).toEqual({ page: 1 });
   });
 
-  it("drops invalid values and the legacy 'all' marker", () => {
+  it("drops invalid values, the legacy 'all' marker and the old tab", () => {
     expect(
       parseCronHistoryFilters({
+        tab: "history",
         job_name: "all",
         status: "weird",
         since: "yesterday",
@@ -50,20 +36,20 @@ describe("parseCronHistoryFilters", () => {
 });
 
 describe("buildSystemHref / legacyHistoryHref", () => {
-  it("omits the default tab and carries history filters only on history", () => {
-    expect(buildSystemHref("queues")).toBe("/dashboard/system/jobs");
-    expect(buildSystemHref("cron", { status: "failed", page: 1 })).toBe(
-      "/dashboard/system/jobs?tab=cron",
-    );
-    expect(buildSystemHref("history", { status: "failed", page: 2 })).toBe(
-      "/dashboard/system/jobs?tab=history&status=failed&page=2",
+  it("has no tab and carries only the history filters", () => {
+    expect(buildSystemHref()).toBe("/dashboard/system/jobs");
+    expect(buildSystemHref({ page: 1 })).toBe("/dashboard/system/jobs");
+    expect(buildSystemHref({ status: "failed", page: 2 })).toBe("/dashboard/system/jobs?status=failed&page=2");
+    expect(buildSystemHref({ job_name: "cron-alert-check", status: "failed", page: 1 })).toBe(
+      "/dashboard/system/jobs?job_name=cron-alert-check&status=failed",
     );
   });
 
-  it("redirects the old history URL with its filters to the History tab", () => {
+  it("redirects the old history URL with its filters to the history block", () => {
     expect(legacyHistoryHref({ status: "failed", since: "2026-11-01" })).toBe(
-      "/dashboard/system/jobs?tab=history&status=failed&since=2026-11-01",
+      "/dashboard/system/jobs?status=failed&since=2026-11-01#historial",
     );
-    expect(legacyHistoryHref({})).toBe("/dashboard/system/jobs?tab=history");
+    expect(legacyHistoryHref({})).toBe("/dashboard/system/jobs#historial");
+    expect(legacyHistoryHref({ job_name: "x", page: "2" })).toBe("/dashboard/system/jobs?job_name=x&page=2#historial");
   });
 });

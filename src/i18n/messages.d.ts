@@ -199,60 +199,499 @@ export interface IntlMessages {
     };
     system: {
       title: string;
-      description: string;
       refresh: string;
       refreshing: string;
-      tabs: {
+      updatedAt: string;
+      finding: {
+        calmLead: string;
+        calmRest: string;
+        tasks: string;
+        jobs: string;
+        alerts: string;
+        tailStreak: string;
+        tailOnce: string;
+      };
+      blocks: {
+        attention: string;
+        tasks: string;
         queues: string;
-        cron: string;
         history: string;
+        hint: string;
+      };
+      attention: {
+        title: string;
+        calmTitle: string;
+        calmBody: string;
+        calmCheck: string;
+        taskOnce: string;
+        taskStreak: string;
+        alertSent: string;
+        next: string;
+        alertDuration: string;
+        alertConsecutive: string;
+        alertRate: string;
+        alertUnknown: string;
+        alertConsecutiveDetail: string;
+        alertConsecutiveDetailNoCount: string;
+        alertDurationDetail: string;
+        alertDurationDetailNoCount: string;
+        alertRateDetail: string;
+        alertRateDetailNoCount: string;
+        alertUnknownDetail: string;
+        recovered: string;
+        jobOne: string;
+        jobMany: string;
+        inQueue: string;
+        noReason: string;
+        lastOne: string;
+        lastAt: string;
+        seeTask: string;
+        resolve: string;
+        seeJob: string;
+        seeRetryJob: string;
+        seeJobs: string;
+        resolveAll: string;
+        alertCount: string;
+      };
+      tasks: {
+        title: string;
+        filterLabel: string;
+        filters: {
+          all: string;
+          failing: string;
+          notifies: string;
+          deletes: string;
+        };
+        columns: {
+          task: string;
+          last: string;
+          next: string;
+          failures: string;
+        };
+        groups: {
+          frequent: string;
+          daily: string;
+          weekly: string;
+          monthly: string;
+          yearly: string;
+          other: string;
+        };
+        emptyFailing: string;
+        emptyFilter: string;
+        showAll: string;
+        noCatalog: string;
+        noRecord: string;
+        neverRan: string;
+        failed: string;
+        running: string;
+        skipped: string;
+        manual: string;
+        noRuns: string;
+        ofTotal: string;
+        nextShort: string;
+        rowLabel: string;
+        noRunLog: string;
+      };
+      schedule: {
+        everyMinutes: string;
+        everyHour: string;
+        everyHours: string;
+        daily: string;
+        weekly: string;
+        monthly: string;
+        yearly: string;
+        custom: string;
+        range: string;
+        weekdays: {
+          "0": string;
+          "1": string;
+          "2": string;
+          "3": string;
+          "4": string;
+          "5": string;
+          "6": string;
+        };
+        zone: string;
+      };
+      queues: {
+        title: string;
+        counts: string;
+        delayed: string;
+        failedState: string;
+        activeState: string;
+        waitingState: string;
+        calm: string;
+        openFailed: string;
+        notifications: {
+          label: string;
+          what: string;
+          keep: string;
+          noun: string;
+          hint: string;
+        };
+        emails: {
+          label: string;
+          what: string;
+          keep: string;
+          noun: string;
+        };
+        achievements: {
+          label: string;
+          what: string;
+          keep: string;
+          noun: string;
+        };
+        backgroundJobs: {
+          label: string;
+          what: string;
+          keep: string;
+          noun: string;
+        };
+        masterHonors: {
+          label: string;
+          what: string;
+          keep: string;
+          noun: string;
+        };
+        certificateOcr: {
+          label: string;
+          what: string;
+          keep: string;
+          noun: string;
+        };
+      };
+      health: {
+        title: string;
+        up: string;
+        uptimeDays: string;
+        uptimeHours: string;
+        uptimeMinutes: string;
+        ok: string;
+        bad: string;
+        database: string;
+        cache: string;
+        fcm: string;
+        sentry: string;
+        lineOk: string;
+        lineDown: string;
+        lineConfigured: string;
+        lineNotConfigured: string;
+        lineNotStarted: string;
+        error: string;
+      };
+      history: {
+        title: string;
+        count: string;
+        filterTask: string;
+        filterStatus: string;
+        allTasks: string;
+        allStatuses: string;
+        statuses: {
+          failed: string;
+          completed: string;
+          running: string;
+          skipped: string;
+        };
+        columns: {
+          start: string;
+          task: string;
+          result: string;
+          detail: string;
+          duration: string;
+        };
+        items: string;
+        emptyTitle: string;
+        emptyHint: string;
+        clear: string;
+        range: string;
+        prev: string;
+        next: string;
+        rowLabel: string;
       };
       status: {
-        never: string;
         completed: string;
         failed: string;
         running: string;
         skipped: string;
+        manual: string;
       };
-      queues: {
-        colQueue: string;
-        colWaiting: string;
-        colActive: string;
-        colCompleted: string;
-        colFailed: string;
-        colWhen: string;
-        noFailures: string;
+      sheet: {
+        lockRetry: string;
+        lockRun: string;
+        technical: string;
+        facts: string;
+        reason: string;
+        task: {
+          context: string;
+          notifies: string;
+          deletes: string;
+          whatItDoes: string;
+          recent: string;
+          recentLoading: string;
+          recentError: string;
+          recentEmpty: string;
+          viewAll: string;
+          run: string;
+          running: string;
+          nowNever: string;
+          nowRunning: string;
+          nowRunningQueued: string;
+          nowFailed: string;
+          nowFailedLastOk: string;
+          nowSkipped: string;
+          nowCompleted: string;
+          nowCompletedItems: string;
+          nextRun: string;
+          when: string;
+          expression: string;
+          next: string;
+          lastSuccess: string;
+          lastFailure: string;
+          failures7d: string;
+          noneRecorded: string;
+          noneThisWeek: string;
+          alertCond: {
+            consecutive_failures: string;
+            duration: string;
+            failure_rate: string;
+            unknown: string;
+          };
+          nowNoLog: string;
+          noLogNote: string;
+        };
+        confirmRun: {
+          title: string;
+          body: string;
+          warnDeletes: string;
+          warnNotifies: string;
+          warnMemberOfMonth: string;
+          cancel: string;
+          confirm: string;
+          confirmNotifies: string;
+          confirmDeletes: string;
+        };
+        runResult: {
+          completed: string;
+          completedNoCount: string;
+          skipped: string;
+          failed: string;
+          enqueued: string;
+          detached: string;
+        };
+        runError: {
+          notFound: string;
+          forbidden: string;
+          conflict: string;
+          rateLimited: string;
+          generic: string;
+        };
+        job: {
+          context: string;
+          sub: string;
+          now: string;
+          nowHint: string;
+          queue: string;
+          job: string;
+          attempts: string;
+          failedAt: string;
+          id: string;
+          sameReason: string;
+          seeThatJob: string;
+          privacy: string;
+          retry: string;
+          noReason: string;
+          notRetryable: string;
+        };
+        jobs: {
+          context: string;
+          titleGroup: string;
+          subGroup: string;
+          titleQueue: string;
+          subQueue: string;
+          list: string;
+          attempts: string;
+          view: string;
+          retry: string;
+          note: string;
+          partial: string;
+          empty: string;
+        };
+        confirmRetry: {
+          title: string;
+          body: string;
+          stillFails: string;
+          warnEmails: string;
+          warnNotifications: string;
+          cancel: string;
+          confirm: string;
+        };
+        retryResult: {
+          ok: string;
+        };
+        retryError: {
+          notFound: string;
+          forbidden: string;
+          conflict: string;
+          rateLimited: string;
+          generic: string;
+        };
+        run: {
+          context: string;
+          failed: string;
+          running: string;
+          skipped: string;
+          completed: string;
+          error: string;
+          why: string;
+          start: string;
+          duration: string;
+          items: string;
+          noItems: string;
+          how: string;
+          manual: string;
+          scheduled: string;
+          run: string;
+          viewTask: string;
+        };
       };
-      cron: {
-        colTask: string;
-        colFailures7d: string;
-        runAndNotify: string;
+      resolve: {
+        ok: string;
+        forbidden: string;
+        notFound: string;
+        rateLimited: string;
+        generic: string;
+        conflict: string;
+        bulkOk: string;
+        bulkPartial: string;
       };
-      history: {
-        technicalData: string;
+      scope: {
+        super: string;
+        read: string;
       };
-      runDescriptions: {
-        monthlyReports: string;
-        annualProgress: string;
-        dataExportCleanup: string;
-        memberOfMonth: string;
-        financePeriod: string;
-        activitiesReminder: string;
-        membershipExpiry: string;
-        cleanupExpired: string;
-        fcmCleanup: string;
-        annualReports: string;
-        quarterlyReports: string;
-        monthlyReportsReminders: string;
-        cronAlertCheck: string;
-        fcmStaleCleanup: string;
-        dependentProfilesPurge: string;
-        familyAgeTransitions: string;
-        familyMajorityRelease: string;
-        pendingTeenGuardian: string;
-        investitureAchievementIntent: string;
-        investitureAuthReminders: string;
-        ecclesiasticalYearCut: string;
+      jobNames: {
+        sendToUser: string;
+        sendToClubMembers: string;
+        broadcastChunk: string;
+        sendToSectionRole: string;
+        sendToGlobalRole: string;
+        realtimeInvalidate: string;
+        emailDataExportReady: string;
+        emailVerification: string;
+        emailPasswordReset: string;
+        emailInvitation: string;
+        emailAccountDeletion: string;
+        emailCronAlert: string;
+        emailInvestitureNotice: string;
+        emailMajorityRelease: string;
+        achievementEvaluate: string;
+        achievementRetroactive: string;
+        monthlyReportsGenerate: string;
+        monthlyReportPdf: string;
+        financeCloseMonth: string;
+        financeReminder: string;
+        insuranceReminder: string;
+        rankingsRecalculate: string;
+        dataExportGenerate: string;
+        masterHonorRecalculate: string;
+        certificateRead: string;
+      };
+      cronJob: {
+        activitiesReminder: {
+          label: string;
+          description: string;
+        };
+        investitureAuthReminders: {
+          label: string;
+          description: string;
+        };
+        investitureAchievementIntent: {
+          label: string;
+          description: string;
+        };
+        cronAlertCheck: {
+          label: string;
+          description: string;
+        };
+        membershipExpiry: {
+          label: string;
+          description: string;
+        };
+        insuranceDeadlineReminder: {
+          label: string;
+          description: string;
+        };
+        cleanupExpired: {
+          label: string;
+          description: string;
+        };
+        familyAgeTransitions: {
+          label: string;
+          description: string;
+        };
+        monthlyReportsReminders: {
+          label: string;
+          description: string;
+        };
+        monthlyReports: {
+          label: string;
+          description: string;
+        };
+        annualProgress: {
+          label: string;
+          description: string;
+        };
+        fcmCleanup: {
+          label: string;
+          description: string;
+        };
+        quarterlyReports: {
+          label: string;
+          description: string;
+        };
+        annualReports: {
+          label: string;
+          description: string;
+        };
+        dataExportCleanup: {
+          label: string;
+          description: string;
+        };
+        dependentProfilesPurge: {
+          label: string;
+          description: string;
+        };
+        pendingTeenGuardian: {
+          label: string;
+          description: string;
+        };
+        ecclesiasticalYearClose: {
+          label: string;
+          description: string;
+        };
+        ecclesiasticalYearCut: {
+          label: string;
+          description: string;
+        };
+        familyMajorityRelease: {
+          label: string;
+          description: string;
+        };
+        fcmStaleCleanup: {
+          label: string;
+          description: string;
+        };
+        financeMonthEndReminder: {
+          label: string;
+          description: string;
+        };
+        financePeriod: {
+          label: string;
+          description: string;
+        };
+        memberOfMonth: {
+          label: string;
+          description: string;
+        };
         generic: string;
       };
     };
@@ -13416,162 +13855,6 @@ export interface IntlMessages {
       unavailable: string;
       notFound: string;
       denied: string;
-    };
-  };
-  system_jobs: {
-    page: {
-      title: string;
-      description: string;
-      cronSection: {
-        heading: string;
-        description: string;
-        viewHistory: string;
-      };
-      errors: {
-        bullmqLoad: string;
-        cronLoad: string;
-      };
-    };
-    pageHistory: {
-      title: string;
-      description: string;
-      back: string;
-      errorLoad: string;
-    };
-    cronRuns: {
-      cardTitle: string;
-      colJob: string;
-      colLastRun: string;
-      colStatus: string;
-      colDuration: string;
-      colItems: string;
-      colLastSuccess: string;
-      colLastFailure: string;
-      colFailureRate: string;
-      colRuns7d: string;
-      noRuns: string;
-      statusCompleted: string;
-      statusFailed: string;
-      statusRunning: string;
-      statusSkipped: string;
-      jobMonthlyReports: string;
-      jobRankingsRecalculate: string;
-      jobDataExportCleanup: string;
-      jobMemberOfMonth: string;
-      jobFinancePeriod: string;
-      jobActivitiesReminder: string;
-      jobMembershipExpiry: string;
-      jobCleanupExpired: string;
-      jobFcmCleanup: string;
-      jobAnnualReports: string;
-      jobQuarterlyReports: string;
-      jobMonthlyReportsReminders: string;
-      jobCronAlertCheck: string;
-      jobFcmStaleCleanup: string;
-      jobDependentProfilesPurge: string;
-      jobFamilyAgeTransitions: string;
-      jobFamilyMajorityRelease: string;
-      jobPendingTeenGuardian: string;
-      jobInvestitureAchievementIntent: string;
-      jobInvestitureAuthReminders: string;
-      jobEcclesiasticalYearCut: string;
-      colActions: string;
-      runNow: string;
-      runNowRunning: string;
-      runDialogTitle: string;
-      runDialogDescription: string;
-      runDialogNotifyWarning: string;
-      runDialogMemberOfMonthWarning: string;
-      runDialogCancel: string;
-      runDialogConfirm: string;
-      runResultCompleted: string;
-      runResultCompletedNoCount: string;
-      runResultSkipped: string;
-      runResultFailed: string;
-      runResultFailedNoMessage: string;
-      runResultEnqueued: string;
-      runDetached: string;
-      runErrorNotFound: string;
-      runErrorForbidden: string;
-      runErrorGeneric: string;
-      manualBadge: string;
-    };
-    overview: {
-      queuesTitle: string;
-      queuesCountSingular: string;
-      queuesCountPlural: string;
-      refreshButton: string;
-      refreshLoading: string;
-      noQueues: string;
-      activeLabel: string;
-      statWaiting: string;
-      statActive: string;
-      statCompleted: string;
-      statFailed: string;
-      statDelayed: string;
-      statPaused: string;
-      failedJobsTitle: string;
-      failedJobsEmpty: string;
-      colQueue: string;
-      colJob: string;
-      colReason: string;
-      colAttempts: string;
-      colDate: string;
-      colAction: string;
-      retryButton: string;
-      retryLoading: string;
-      retryDialogTitle: string;
-      retryDialogDescription: string;
-      retryDialogCancel: string;
-      retryDialogConfirm: string;
-      retrySuccess: string;
-      retrySuccessDescription: string;
-      retryErrorTitle: string;
-      retryErrorFallback: string;
-      queueNotifications: string;
-      queueNotificationsDesc: string;
-      queueEmail: string;
-      queueEmailDesc: string;
-      queueAchievements: string;
-      queueAchievementsDesc: string;
-      queueBackgroundJobs: string;
-      queueBackgroundJobsDesc: string;
-    };
-    history: {
-      filterLabelJob: string;
-      filterLabelStatus: string;
-      filterLabelSince: string;
-      filterLabelUntil: string;
-      filterAllJobs: string;
-      filterAllStatuses: string;
-      statusCompleted: string;
-      statusFailed: string;
-      statusSkipped: string;
-      statusRunning: string;
-      recordCount: string;
-      noResults: string;
-      colJob: string;
-      colStart: string;
-      colStatus: string;
-      colDuration: string;
-      colItems: string;
-      colError: string;
-      colDetails: string;
-      viewButton: string;
-      pagination: string;
-      paginationPrev: string;
-      paginationNext: string;
-      detailTitle: string;
-      detailDescription: string;
-      detailLabelJob: string;
-      detailLabelStatus: string;
-      detailLabelStart: string;
-      detailLabelEnd: string;
-      detailLabelDuration: string;
-      detailLabelItems: string;
-      detailLabelError: string;
-      detailLabelMetadata: string;
-      manualBadge: string;
     };
   };
   settings: {

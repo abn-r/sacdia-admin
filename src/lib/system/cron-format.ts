@@ -18,3 +18,17 @@ export function failureRatePercent(rate: number | null | undefined): number | nu
   if (rate === null || rate === undefined || Number.isNaN(rate)) return null;
   return Math.round(rate * 100);
 }
+
+/** Name of the month before `now`, in the given locale (the month "Miembro del mes" evaluates). */
+export function previousMonthName(now: Date, locale: string): string {
+  const prev = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - 1, 1, 12));
+  return new Intl.DateTimeFormat(locale, { month: "long", timeZone: "UTC" }).format(prev);
+}
+
+/** Uptime in whole units: days + hours, hours + minutes, or minutes (at least 1). */
+export type UptimeParts = { days: number; hours: number; minutes: number };
+
+export function uptimeParts(seconds: number): UptimeParts {
+  const total = Math.max(0, Math.floor(seconds / 60));
+  return { days: Math.floor(total / 1440), hours: Math.floor((total % 1440) / 60), minutes: total % 60 };
+}
