@@ -31,11 +31,20 @@ export const adminSystemScreens: ScreenDefinition[] = [
     id: "admin-system-jobs",
     surfaces: ["admin"],
     viewAny: capabilityAccess("system.config.read"),
-    // POST /admin/system/jobs/:name/run — super-admin only (`system.jobs.run`).
-    capabilities: [{ id: "run", kind: "button", gate: capabilityAccess("system.jobs.run") }],
+    capabilities: [
+      // POST /admin/cron-jobs/:name/run — super-admin only (`system.jobs.run`).
+      { id: "run", kind: "button", gate: capabilityAccess("system.jobs.run") },
+      // POST /admin/analytics/jobs/:queue/:jobId/retry is `@GlobalRoles('super-admin')`
+      // like the run: admin and assistant-admin read the screen but the API answers
+      // them 403, so the button must not be offered. Same rule as `run`.
+      { id: "retry", kind: "button", gate: capabilityAccess("system.jobs.run") },
+      // POST /admin/cron-alerts/:id/resolve is `@GlobalRoles(SUPER_ADMIN)` too
+      // (the list is readable by admin).
+      { id: "resolve_alert", kind: "button", gate: capabilityAccess("system.jobs.run") },
+    ],
   },
   viewOnlyScreen("admin-system-jobs-history", capabilityAccess("system.config.read"), {
-    // History is a tab of Sistema now; the old route keeps its own gate and redirects.
+    // History is a section of Sistema now; the old route keeps its own gate and redirects.
     path: "/dashboard/system/jobs/history",
   }),
   // `/admin/achievements` is `@GlobalRoles('admin', 'super-admin')` +
