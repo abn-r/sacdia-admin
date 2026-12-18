@@ -946,6 +946,10 @@
           "label": "Depuración de perfiles de dependientes",
           "description": "Elimina para siempre los perfiles de dependientes que cumplieron su plazo de borrado."
         },
+        "auditLogsRetention": {
+          "label": "Retención de auditoría",
+          "description": "Archiva en R2 y luego elimina los eventos de auditoría normales con más de 24 meses; los eventos críticos se conservan."
+        },
         "pendingTeenGuardian": {
           "label": "Adolescentes sin tutor",
           "description": "Avisa de nuevo a los adolescentes que aún no tienen tutor confirmado."

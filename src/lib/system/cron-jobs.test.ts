@@ -23,9 +23,9 @@ const locales = {
 };
 
 describe("cron-jobs", () => {
-  it("knows all 24 scheduled jobs, each with its own text", () => {
-    expect(CRON_JOB_NAMES).toHaveLength(24);
-    expect(new Set(Object.values(CRON_JOBS).map((j) => j.key)).size).toBe(24);
+  it("knows all 25 scheduled jobs, each with its own text", () => {
+    expect(CRON_JOB_NAMES).toHaveLength(25);
+    expect(new Set(Object.values(CRON_JOBS).map((j) => j.key)).size).toBe(25);
   });
 
   it("includes the three jobs that had no Spanish label", () => {
@@ -41,13 +41,15 @@ describe("cron-jobs", () => {
     expect(cronJobNotifies("brand-new-job")).toBe(false);
   });
 
-  it("flags the 11 jobs that send notices and the 2 that delete data", () => {
+  it("flags the 11 jobs that send notices and the 3 that delete data", () => {
     expect(CRON_JOB_NAMES.filter(cronJobNotifies)).toHaveLength(11);
+    expect(cronJobDeletes("audit-logs-retention")).toBe(true);
     expect(CRON_JOB_NAMES.filter(cronJobDeletes).sort()).toEqual([
+      "audit-logs-retention",
       "data-export-cleanup",
       "dependent-profiles-purge",
     ]);
-    expect(CRON_JOB_NAMES.filter(cronJobQueued)).toHaveLength(5);
+    expect(CRON_JOB_NAMES.filter(cronJobQueued)).toHaveLength(6);
   });
 
   it.each(Object.entries(locales))("has a label and a description for every job in %s", (_locale, system) => {

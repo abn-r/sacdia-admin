@@ -34,6 +34,7 @@ export const CRON_JOBS = {
   "annual-reports-auto-generate": { key: "annualReports" },
   "data-export-cleanup": { key: "dataExportCleanup", deletes: true },
   "dependent-profiles-purge": { key: "dependentProfilesPurge", deletes: true },
+  "audit-logs-retention": { key: "auditLogsRetention", deletes: true, queued: true },
   "pending-teen-guardian": { key: "pendingTeenGuardian", notifies: true },
   "ecclesiastical-year-close": { key: "ecclesiasticalYearClose" },
   "ecclesiastical-year-cut": { key: "ecclesiasticalYearCut", notifies: true },

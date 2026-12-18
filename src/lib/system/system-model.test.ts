@@ -115,7 +115,7 @@ describe("buildTaskRows", () => {
 
   it("lists the known jobs without schedule when the catalog failed", () => {
     const noCatalog = buildTaskRows(undefined, RUNS, AT);
-    expect(noCatalog).toHaveLength(24);
+    expect(noCatalog).toHaveLength(25);
     expect(noCatalog.every((r) => r.words === null && r.nextRunAt === null && r.group === "other")).toBe(true);
     expect(noCatalog.find((r) => r.name === "monthly-reports-reminders")?.failing).toBe(true);
   });

@@ -5,7 +5,7 @@ import { describeSchedule, scheduleGroup, zoneOffsetMinutes } from "./cron-sched
 const AT = new Date("2026-12-17T16:42:00Z");
 const describe24 = (schedule: string, tz: string | null | undefined) => describeSchedule(schedule, tz, { at: AT });
 
-/** The 24 real `@Cron` expressions of the backend registry, with the zone each one declares. */
+/** The 25 real `@Cron` expressions of the backend registry, with the zone each one declares. */
 const REAL: [job: string, schedule: string, tz: string | null, expected: ReturnType<typeof describeSchedule>][] = [
   ["activities-reminder", "*/15 * * * *", "UTC", { kind: "everyMinutes", minutes: 15 }],
   ["investiture-authorization-reminders", "*/15 * * * *", "UTC", { kind: "everyMinutes", minutes: 15 }],
@@ -23,6 +23,7 @@ const REAL: [job: string, schedule: string, tz: string | null, expected: ReturnT
   ["annual-reports-auto-generate", "30 3 * * *", "UTC", { kind: "daily", time: "21:30" }],
   ["data-export-cleanup", "0 4 * * *", "UTC", { kind: "daily", time: "22:00" }],
   ["dependent-profiles-purge", "20 4 * * *", "UTC", { kind: "daily", time: "22:20" }],
+  ["audit-logs-retention", "30 3 * * *", "America/Mexico_City", { kind: "daily", time: "03:30" }],
   ["pending-teen-guardian", "40 4 * * *", "UTC", { kind: "daily", time: "22:40" }],
   ["ecclesiastical-year-close", "0 0 * * *", "America/Mexico_City", { kind: "daily", time: "00:00" }],
   ["ecclesiastical-year-cut", "5 6 * * *", "UTC", { kind: "daily", time: "00:05" }],
@@ -34,10 +35,10 @@ const REAL: [job: string, schedule: string, tz: string | null, expected: ReturnT
   ["member-of-month-auto-evaluate", "5 0 1-3 * *", "America/Mexico_City", { kind: "monthly", days: [1, 2, 3], time: "00:05" }],
 ];
 
-describe("describeSchedule: the 24 real expressions", () => {
-  it("covers 24 jobs", () => {
-    expect(REAL).toHaveLength(24);
-    expect(new Set(REAL.map(([job]) => job)).size).toBe(24);
+describe("describeSchedule: the 25 real expressions", () => {
+  it("covers 25 jobs", () => {
+    expect(REAL).toHaveLength(25);
+    expect(new Set(REAL.map(([job]) => job)).size).toBe(25);
   });
 
   it.each(REAL)("%s (%s, %s)", (_job, schedule, tz, expected) => {

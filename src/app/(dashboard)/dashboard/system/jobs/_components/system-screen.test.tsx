@@ -1,5 +1,5 @@
 /**
- * Sistema, V2 «Lo que falla primero»: what needs someone first, the 24 tasks with
+ * Sistema, V2 «Lo que falla primero»: what needs someone first, the 25 tasks with
  * filters, queues and services in the rail, the history at the end. Rendered with
  * the real Spanish messages (a missing key or a broken ICU message throws), and
  * the write controls checked per role: super admin gets them, admin and
@@ -362,7 +362,7 @@ describe("the page", () => {
     renderScreen(SUPER_ADMIN, { catalog: fail() });
     expect(screen.getByText(/No se pudo cargar el calendario de las tareas/)).toBeInTheDocument();
     expect(taskRow("monthly-reports-reminders")).toBeTruthy();
-    expect(document.querySelectorAll("tr[data-job]")).toHaveLength(24);
+    expect(document.querySelectorAll("tr[data-job]")).toHaveLength(25);
   });
 
   it("shows the history, opens a run from a row and writes filters to the URL", async () => {
