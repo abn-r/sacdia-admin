@@ -56,35 +56,251 @@
     },
     "configuration": {
       "rail": {
-        "description": "Paramètres de votre champ et paramètres du système.",
+        "description": "Réglages qui changent le fonctionnement de SACDIA. Chacun dit ce qu'il fait avant d'être enregistré.",
         "ariaLabel": "Sections de configuration",
         "emptyTitle": "Aucun paramètre disponible",
         "emptyDescription": "Votre compte n'a accès à aucune section de configuration.",
         "groups": {
-          "investiture": "Investitures et preuves",
+          "summary": "Aperçu",
+          "investiture": "Investiture",
           "evaluation": "Évaluation",
           "system": "Système"
         },
         "items": {
-          "investitureWindow": "Fenêtre d'investiture",
-          "districtPastors": "Pasteurs par district",
-          "evidenceTemplates": "Modèles de preuves",
-          "scoringCategories": "Catégories de notation",
-          "roleRequirements": "Exigences des postes",
-          "achievements": "Réalisations",
+          "summary": "Aperçu",
+          "investitureWindow": "Fenêtre et pasteurs",
+          "evidenceTemplates": "Modèles de dossier",
+          "achievements": "Réussites",
+          "scoringCategories": "Catégories de points",
+          "roleRequirements": "Exigences par rôle",
           "variables": "Variables"
         }
       },
       "variables": {
-        "description": "Paramètres globaux. Réservé à la super administration.",
-        "invalid": "Corrigez les valeurs signalées avant d'enregistrer.",
-        "saved": "{count, plural, one {# variable enregistrée} other {# variables enregistrées}}",
-        "saveFailed": "Enregistrement impossible : {keys}. {detail}",
-        "unexpected": "Une erreur inattendue s'est produite.",
+        "title": "Variables",
+        "description": "Paramètres globaux. Chacun dit ce qu'il fait avant d'être enregistré.",
+        "searchPlaceholder": "Rechercher une variable",
+        "noMatch": {
+          "title": "Aucun résultat",
+          "description": "Essayez un autre mot."
+        },
+        "topics": {
+          "investiture": "Investiture",
+          "reports": "Rapports",
+          "ranking": "Progression annuelle",
+          "membership": "Adhésion",
+          "finance": "Ordres de paiement",
+          "notifications": "Avis",
+          "other": "Autres"
+        },
+        "topicCount": "{count, plural, one {# variable} other {# variables}}",
+        "dormant": {
+          "off": "Sans effet tant que « {name} » est désactivé.",
+          "notTopN": "Sans effet tant que « {name} » n'affiche pas les premiers."
+        },
+        "review": {
+          "title": "Enregistrer « {name} » ?",
+          "body": "Vérifiez le changement avant de l'enregistrer.",
+          "highImpact": "Cela change le comportement pour tout le monde dans SACDIA."
+        },
+        "save": "Enregistrer",
+        "saved": "« {name} » enregistrée.",
+        "saveFailed": "L'enregistrement a échoué.",
+        "undo": "Annuler",
+        "values": {
+          "on": "Activé",
+          "off": "Désactivé",
+          "noFields": "Aucun champ",
+          "perType": "Par type d'avis"
+        },
+        "openInNotifications": "Modifier dans Notifications",
+        "onSave": "À l'enregistrement :",
+        "readOnly": "Lecture seule.",
+        "readers": {
+          "cron": "Tâche automatique",
+          "panel": "Ce panneau",
+          "app": "L'app"
+        },
+        "lastChange": "Dernier changement : {actor}, {date}",
+        "someone": "quelqu'un",
+        "neverChanged": "Jamais modifiée",
+        "history": {
+          "open": "Voir les changements précédents",
+          "count": "{count, plural, one {# changement précédent} other {# changements précédents}}",
+          "title": "Changements précédents",
+          "error": "L'historique n'a pas pu être chargé.",
+          "retry": "Réessayer",
+          "empty": "Il n'y a pas encore de changement précédent.",
+          "someone": "quelqu'un",
+          "none": "(vide)"
+        },
         "errors": {
           "required": "La valeur ne peut pas être vide.",
           "number": "Saisissez un nombre valide.",
-          "json": "Le JSON n'est pas valide."
+          "integer": "Saisissez un nombre entier.",
+          "range": "Doit être compris entre {min} et {max}.",
+          "option": "Choisissez l'une des options.",
+          "json": "Le JSON n'est pas valide.",
+          "fieldList": "Choisissez au moins un champ valide."
+        },
+        "units": {
+          "percent": "%",
+          "days": "jours",
+          "minutes": "minutes"
+        },
+        "catalog": {
+          "activity_reminder_minutes_before": {
+            "label": "Avis avant une activité",
+            "unit": "minutes",
+            "effect": "L'app envoie un avis <b>{value} minutes</b> avant le début d'une activité."
+          },
+          "camporee_orders_expiry_days": {
+            "label": "Jours avant l'expiration d'un ordre de camporee",
+            "unit": "jours",
+            "effect": "Un ordre de paiement de camporee sans justificatif s'annule tout seul après <b>{value} jours</b>."
+          },
+          "field_payment_orders_expiry_days": {
+            "label": "Jours avant l'expiration d'un ordre sans justificatif",
+            "unit": "jours",
+            "effect": "Un ordre de paiement émis sans justificatif s'annule tout seul après <b>{value} jours</b>."
+          },
+          "field_payment_orders_v1": {
+            "label": "Champs avec ordres de paiement de camporee",
+            "effect": "{count, plural, =0 {<b>Aucun champ</b> ne facture les camporees avec des ordres de paiement.} one {Seulement <b>1 champ</b> facture les camporees avec des ordres de paiement.} other {Seulement <b># champs</b> facturent les camporees avec des ordres de paiement.}} Les assurances ne dépendent plus de cette liste."
+          },
+          "investiture_min_approval_percentage": {
+            "label": "Exigences approuvées pour être apte",
+            "unit": "%",
+            "effect": "Un membre est apte à l'investiture quand au moins <b>{value} %</b> des exigences de sa classe sont approuvées."
+          },
+          "member_ranking_member_visibility": {
+            "label": "Ce que chaque membre voit dans l'app",
+            "options": {
+              "self_only": "Seulement sa propre progression",
+              "self_and_top_n": "Sa progression et les premiers de son club",
+              "hidden": "Rien"
+            },
+            "effect": {
+              "self_only": "Chaque membre voit <b>seulement sa propre progression</b>.",
+              "self_and_top_n": "Chaque membre voit sa progression <b>et les premiers de son club</b>.",
+              "hidden": "Les membres <b>ne voient pas</b> de progression dans l'app."
+            }
+          },
+          "member_ranking_recalculation_enabled": {
+            "label": "Recalculer la progression des membres",
+            "effectOn": "Chaque nuit, la progression de chaque membre et de chaque section est recalculée.",
+            "effectOff": "<b>Désactivé :</b> la progression des membres et des sections n'est pas recalculée."
+          },
+          "member_ranking_top_n": {
+            "label": "Combien de membres en tête sont affichés",
+            "unit": "membres",
+            "effect": "Si l'app affiche les premiers du club, elle en affiche <b>{value}</b>."
+          },
+          "membership_pending_timeout_days": {
+            "label": "Jours avant l'expiration d'une demande",
+            "unit": "jours",
+            "effect": "Une demande d'adhésion sans réponse expire après <b>{value} jours</b>."
+          },
+          "notifications_category_settings": {
+            "label": "Avis par type",
+            "effect": "Quels types d'avis arrivent sur le téléphone et lesquels sont activés par défaut. Cela se modifie depuis Notifications."
+          },
+          "ranking_activities_registered_target": {
+            "label": "Objectif d'activités enregistrées",
+            "unit": "activités",
+            "effect": "Un club atteint son objectif d'activités en en enregistrant <b>{value}</b> dans l'année."
+          },
+          "ranking_recalculation_enabled": {
+            "label": "Recalculer la progression annuelle des clubs",
+            "effectOn": "Chaque nuit, la tâche « Progression annuelle » recalcule la progression des clubs.",
+            "effectOff": "<b>Désactivé :</b> la progression annuelle des clubs reste sur le dernier calcul."
+          },
+          "reports_annual_auto_generate_enabled": {
+            "label": "Figer automatiquement les rapports annuels",
+            "effectOn": "À la clôture de l'année ecclésiastique, la tâche fige le rapport annuel une fois le délai de grâce passé.",
+            "effectOff": "<b>Désactivé :</b> les rapports annuels restent ouverts jusqu'à ce que quelqu'un les fige."
+          },
+          "reports_auto_generate_day": {
+            "label": "Jour du mois pour les générer",
+            "unit": "de chaque mois",
+            "effect": "Le rapport de chaque mois est dû et construit le jour <b>{value}</b> du mois suivant ; cela marque aussi quels rapports sont arrivés à temps."
+          },
+          "reports_auto_generate_enabled": {
+            "label": "Générer automatiquement les rapports mensuels",
+            "effectOn": "Chaque mois, la tâche « Rapports mensuels » construit le rapport des clubs qui ne l'ont pas fait.",
+            "effectOff": "<b>Désactivé :</b> personne ne construit les rapports manquants ; chaque club le fait à la main."
+          },
+          "reports_periodic_freeze_grace_days": {
+            "label": "Délai de grâce avant de figer",
+            "unit": "jours",
+            "effect": "Un rapport trimestriel ou annuel est figé <b>{value} jours</b> après la fin de sa période."
+          },
+          "reports_quarterly_auto_generate_enabled": {
+            "label": "Figer automatiquement les rapports trimestriels",
+            "effectOn": "À la clôture de chaque trimestre, la tâche fige son rapport une fois le délai de grâce passé.",
+            "effectOff": "<b>Désactivé :</b> les rapports trimestriels restent ouverts jusqu'à ce que quelqu'un les fige."
+          },
+          "reports_reminders_enabled": {
+            "label": "Rappels de rapports",
+            "effectOn": "Les clubs reçoivent un rappel quand leur rapport est sur le point d'être dû.",
+            "effectOff": "<b>Désactivé :</b> personne ne reçoit de rappels de rapports."
+          },
+          "scoring_category_max_points_cap": {
+            "label": "Plafond de points par catégorie",
+            "unit": "points",
+            "effect": "Aucune catégorie de points ne peut valoir plus de <b>{value} points</b> par semaine."
+          }
+        }
+      },
+      "summary": {
+        "title": "Aperçu",
+        "subtitle": "Nous sommes le {date}. Une ligne par domaine que vous pouvez ouvrir.",
+        "emptyTitle": "Aucun domaine disponible",
+        "emptyDescription": "Votre compte n'a accès à aucune section de configuration.",
+        "failed": "Ce domaine n'a pas pu être lu. Réessayez.",
+        "readersLabel": "Utilisé par :",
+        "readers": {
+          "clubsAsk": "Les clubs qui demandent l'investiture",
+          "pastorsAuthorize": "Les pasteurs qui autorisent",
+          "appAchievements": "App : réussites",
+          "cron": "Tâches automatiques",
+          "panel": "Ce panneau",
+          "app": "L'app"
+        },
+        "investiture": {
+          "title": "Fenêtre et pasteurs",
+          "none": "Il n'y a pas encore de champ local.",
+          "many": "{count} champs locaux ; ouvrez pour voir chacun.",
+          "windowFailed": "la fenêtre n'a pas pu être lue",
+          "defaultDates": "(dates par défaut)",
+          "withoutPastor": "{count, plural, one {# district sans pasteur} other {# districts sans pasteur}}",
+          "andMore": "{names} et {count} autres",
+          "allWithPastor": "tous les districts ont un pasteur",
+          "stalePastors": "{count, plural, one {# pasteur ne peut plus autoriser} other {# pasteurs ne peuvent plus autoriser}}",
+          "phase": {
+            "before": "la fenêtre s'ouvre dans {days, plural, one {# jour} other {# jours}}",
+            "open": "la fenêtre est ouverte et se ferme dans {days, plural, one {# jour} other {# jours}}",
+            "openLastDay": "la fenêtre est ouverte et c'est son dernier jour",
+            "after": "la fenêtre est fermée",
+            "unset": "il n'y a pas de fenêtre"
+          }
+        },
+        "achievements": {
+          "title": "Réussites",
+          "line": "<b>{active}</b> activées et {inactive} désactivées. {hasTop, select, yes {La plus obtenue est « {name} » : {count, plural, one {# membre} other {# membres}}.} other {Personne n'en a encore obtenu.}}"
+        },
+        "variables": {
+          "title": "Variables",
+          "total": "{count, plural, one {# variable} other {# variables}}",
+          "lastChange": "Dernier changement : {actor}, {date}",
+          "someone": "quelqu'un",
+          "noChanges": "Aucun changement enregistré"
+        },
+        "outside": {
+          "lead": "En dehors de cette section :",
+          "evidenceTemplates": "Modèles de dossier",
+          "scoringCategories": "Catégories de points",
+          "roleRequirements": "Exigences par rôle"
         }
       }
     },
@@ -4796,9 +5012,8 @@
         }
       },
       "settings": {
-        "title": "Investitures",
-        "description": "Qui autorise et quand le Champ reçoit les demandes.",
-        "breadcrumbGroup": "Configuration",
+        "title": "Fenêtre et pasteurs",
+        "description": "Quand les clubs d'un champ peuvent demander l'investiture, et quel pasteur de district l'autorise en plus du champ.",
         "selectField": {
           "title": "Choisissez un Champ",
           "description": "Choisissez un Champ pour voir sa fenêtre et les pasteurs de ses districts."
@@ -9157,7 +9372,8 @@
       "delete_category_failed": "Impossible de supprimer la catégorie",
       "create_achievement_failed": "Impossible de créer la réalisation",
       "update_achievement_failed": "Impossible de mettre à jour la réalisation",
-      "delete_achievement_failed": "Impossible de supprimer la réalisation"
+      "delete_achievement_failed": "Impossible de supprimer la réalisation",
+      "category_has_active": "Cette catégorie contient des réussites activées. Désactivez-les ou déplacez-les avant de la supprimer."
     },
     "validation": {
       "category_name_required": "Le nom de la catégorie est obligatoire",
@@ -9458,6 +9674,226 @@
         "actionEdit": "Modifier",
         "actionDelete": "Désactiver"
       }
+    },
+    "rule": {
+      "and": "et",
+      "types": {
+        "THRESHOLD": "Atteindre un chiffre",
+        "STREAK": "Série",
+        "COMPOUND": "Plusieurs conditions",
+        "MILESTONE": "Une étape",
+        "COLLECTION": "Collection"
+      },
+      "typeOptions": {
+        "THRESHOLD": "Atteindre un chiffre",
+        "COMPOUND": "Plusieurs conditions à la fois",
+        "STREAK": "Série de semaines",
+        "COLLECTION": "Collection de catégories",
+        "MILESTONE": "Une étape"
+      },
+      "events": {
+        "activity_attended": "Assiste à une activité",
+        "honor_started": "Commence une spécialité",
+        "honor_validated": "Se fait valider une spécialité",
+        "class_started": "S'inscrit à une classe",
+        "class_completed": "Termine une investiture",
+        "camporee_participated": "Participe à un camporee",
+        "member_of_month_awarded": "Est Membre du Mois"
+      },
+      "units": {
+        "activity_attended": "{count, plural, one {activité} other {activités}}",
+        "honor_started": "{count, plural, one {spécialité} other {spécialités}}",
+        "honor_validated": "{count, plural, one {spécialité} other {spécialités}}",
+        "class_started": "{count, plural, one {classe} other {classes}}",
+        "class_completed": "{count, plural, one {investiture} other {investitures}}",
+        "camporee_participated": "{count, plural, one {camporee} other {camporees}}",
+        "member_of_month_awarded": "{count, plural, one {fois} other {fois}}"
+      },
+      "words": {
+        "activity_attended": "Assister à {count, plural, one {# activité} other {# activités}}",
+        "honor_started": "Commencer {count, plural, one {# spécialité} other {# spécialités}}",
+        "honor_validated": "Se faire valider {count, plural, one {# spécialité} other {# spécialités}}",
+        "class_started": "S'inscrire à {count, plural, one {# classe} other {# classes}}",
+        "class_completed": "Terminer {count, plural, one {# investiture} other {# investitures}}",
+        "camporee_participated": "Participer à {count, plural, one {# camporee} other {# camporees}}",
+        "member_of_month_awarded": "Être Membre du Mois {count, plural, one {# fois} other {# fois}}"
+      },
+      "streak": {
+        "day": "Assister aux activités {count, plural, one {# jour de suite} other {# jours de suite}}",
+        "week": "Assister aux activités {count, plural, one {# semaine de suite} other {# semaines de suite}}",
+        "month": "Assister aux activités {count, plural, one {# mois de suite} other {# mois de suite}}"
+      },
+      "distinct": "Obtenir des spécialités dans {count, plural, one {# catégorie différente} other {# catégories différentes}}",
+      "milestone": "Être reconnu Membre du Mois",
+      "withClub": "{base} chez les {club}",
+      "clubTypeOther": "type de club {id}",
+      "clubTypes": {
+        "1": "Aventuriers",
+        "2": "Explorateurs",
+        "3": "Guides Majeurs"
+      }
+    },
+    "screen": {
+      "title": "Réussites",
+      "description": "<b>{count}</b> réussites sont activées. Chaque ligne dit comment on l'obtient et combien de membres l'ont.",
+      "categories": "Catégories",
+      "new": "Nouvelle réussite",
+      "tabsLabel": "État des réussites",
+      "tabs": {
+        "on": "Activées",
+        "off": "Désactivées"
+      },
+      "searchPlaceholder": "Rechercher une réussite",
+      "noCategory": "Sans catégorie",
+      "empty": {
+        "title": "Il n'y a pas encore de réussites",
+        "description": "Créez la première pour que les membres commencent à les obtenir."
+      },
+      "noneOff": {
+        "title": "Aucune réussite désactivée",
+        "description": "Celles que vous désactivez apparaîtront ici."
+      },
+      "noMatch": {
+        "title": "Aucun résultat",
+        "description": "Essayez un autre mot."
+      },
+      "secret": "secrète",
+      "noRule": "Sans règle",
+      "moreConditions": "{count, plural, one {et # condition de plus} other {et # conditions de plus}}",
+      "after": "après « {name} »",
+      "points": "{count} pts",
+      "haveIt": "l'ont",
+      "inProgress": "{count} en route",
+      "turnedOn": "« {name} » activée.",
+      "turnedOff": "« {name} » désactivée.",
+      "turnOffDialog": {
+        "title": "Désactiver « {name} » ?",
+        "nobody": "Personne ne pourra l'obtenir tant qu'elle est désactivée.",
+        "holders": "{count, plural, one {Le membre qui l'a déjà la conserve avec ses {points} points.} other {Les {count} qui l'ont déjà la conservent avec leurs {points} points.}}",
+        "dependents": "Ces réussites la demandent d'abord et ne pourraient plus être obtenues : {names}.",
+        "confirm": "Désactiver"
+      }
+    },
+    "sheet": {
+      "context": "Réussite de {category}",
+      "noCategory": "Sans catégorie",
+      "sub": "{tier} · {points} pts{secret, select, yes { · secrète} other {}}{off, select, yes { · désactivée} other {}}",
+      "noDescription": "Sans description.",
+      "how": "Comment l'obtenir",
+      "noRule": "Cette réussite n'a pas de règle lisible.",
+      "allOf": "Il faut remplir tout ceci :",
+      "needsBefore": "Il faut d'abord avoir « {name} ».",
+      "askedBefore": "Demandée d'abord par : {names}.",
+      "who": "Qui l'a",
+      "facts": {
+        "earned": "L'ont déjà",
+        "inProgress": "En route",
+        "type": "Type",
+        "points": "Points"
+      },
+      "members": "{count, plural, one {# membre} other {# membres}}",
+      "nobody": "Personne",
+      "pointsNote": "{points} points à l'obtention",
+      "app": {
+        "title": "Comment un membre la voit",
+        "secretTitle": "Réussite secrète",
+        "earned": "+{points} points",
+        "captionEarned": "Quand il l'obtient",
+        "captionProgress": "Pendant qu'il progresse"
+      },
+      "readOnly": "Lecture seule : votre compte ne peut pas modifier les réussites.",
+      "turnOff": "Désactiver",
+      "turnOn": "Activer",
+      "edit": "Modifier"
+    },
+    "categoriesSheet": {
+      "title": "Catégories",
+      "description": "Ordonnez-les comme le membre les voit dans l'app.",
+      "empty": "Il n'y a pas encore de catégories.",
+      "activeCount": "{count, plural, one {# réussite activée} other {# réussites activées}}",
+      "moveUp": "Monter {name}",
+      "edit": "Modifier {name}",
+      "remove": "Supprimer {name}",
+      "new": "Nouvelle catégorie",
+      "note": "Une catégorie avec des réussites activées ne peut pas être supprimée.",
+      "blocked": "« {name} » contient {count, plural, one {# réussite activée} other {# réussites activées}}. Désactivez-les ou déplacez-les d'abord.",
+      "removed": "« {name} » supprimée.",
+      "confirm": {
+        "title": "Supprimer « {name} » ?",
+        "body": "La catégorie est retirée de la liste. Cette action est irréversible.",
+        "action": "Supprimer"
+      }
+    },
+    "form": {
+      "createAria": "Nouvelle réussite",
+      "editAria": "Modifier la réussite",
+      "steps": {
+        "what": "Ce que c'est",
+        "how": "Comment l'obtenir"
+      },
+      "fields": {
+        "name": "Nom",
+        "description": "Description",
+        "category": "Catégorie",
+        "categoryPlaceholder": "Choisissez une catégorie",
+        "tier": "Niveau",
+        "points": "Points",
+        "type": "Type de règle",
+        "prerequisite": "Il faut d'abord avoir",
+        "nothingBefore": "Rien avant",
+        "secret": "Réussite secrète",
+        "secretHint": "Affichée comme « Réussite secrète » jusqu'à ce que le membre l'obtienne."
+      },
+      "errors": {
+        "nameRequired": "Saisissez un nom.",
+        "nameTaken": "Une réussite porte déjà ce nom.",
+        "points": "Saisissez de 1 à 500 points.",
+        "target": "Saisissez un chiffre supérieur à 0.",
+        "event": "Choisissez ce qui doit se passer."
+      },
+      "image": {
+        "title": "Insigne",
+        "current": "Cette image est utilisée.",
+        "none": "Sans image : la médaille du niveau est dessinée.",
+        "hint": "PNG ou WebP, jusqu'à 2 Mo.",
+        "input": "Image de l'insigne",
+        "upload": "Téléverser une image",
+        "change": "Changer l'image",
+        "typeError": "Utilisez une image PNG ou WebP.",
+        "sizeError": "L'image dépasse 2 Mo."
+      },
+      "imageFailed": "La réussite a été enregistrée, mais l'image n'a pas pu être téléversée.",
+      "conditions": {
+        "label": "Conditions",
+        "add": "Ajouter une condition",
+        "sentence": "On l'obtient en <b>{sentence}</b>.",
+        "event": "Ce qui doit se passer",
+        "eventPlaceholder": "Choisissez ce qui se passe",
+        "atLeast": "au moins",
+        "howMany": "Combien de fois",
+        "club": "Type de club",
+        "anyClub": "De n'importe quel club",
+        "ofClub": "Chez les {club}",
+        "remove": "Retirer la condition {index}",
+        "milestone": "On l'obtient en étant Membre du Mois.",
+        "streakBefore": "Assister aux activités",
+        "streakAfter": "semaines de suite",
+        "streakWeeks": "Semaines de suite",
+        "distinctBefore": "Obtenir des spécialités dans",
+        "distinctAfter": "catégories différentes",
+        "distinctCategories": "Catégories différentes",
+        "inARow": "De suite",
+        "streakUnits": {
+          "day": "{count, plural, one {jour de suite} other {jours de suite}}",
+          "week": "{count, plural, one {semaine de suite} other {semaines de suite}}",
+          "month": "{count, plural, one {mois de suite} other {mois de suite}}"
+        }
+      },
+      "keepers": "{count, plural, one {Le {formatted} qui l'a déjà la conserve.} other {Les {formatted} qui l'ont déjà la conservent.}}",
+      "cancel": "Annuler",
+      "next": "Suivant",
+      "submitCreate": "Créer la réussite",
+      "submitEdit": "Enregistrer les changements"
     }
   },
   "camporees": {
@@ -16658,7 +17094,23 @@
         "required": "Indiquez une date valide.",
         "startAfterEnd": "Le début ne peut pas être postérieur à la fin.",
         "outsideYear": "La date doit être comprise dans l'année ecclésiastique ({start} au {end}).",
-        "saved": "Fenêtre enregistrée."
+        "saved": "Fenêtre enregistrée.",
+        "today": "Aujourd'hui",
+        "phase": {
+          "before": "La fenêtre s'ouvre dans {days, plural, one {# jour} other {# jours}}.",
+          "open": "La fenêtre est ouverte jusqu'au {end} ; il reste {days, plural, one {# jour} other {# jours}}.",
+          "openLastDay": "La fenêtre est ouverte et c'est son dernier jour ({end}).",
+          "after": "La fenêtre s'est fermée le {end}.",
+          "unset": "Aucune fenêtre n'est encore configurée."
+        },
+        "confirm": {
+          "openTitle": "Ouvrir la fenêtre aujourd'hui ?",
+          "openBody": "Dès aujourd'hui, les clubs peuvent demander l'investiture jusqu'au {end}.",
+          "openAction": "Ouvrir la fenêtre",
+          "closeTitle": "Fermer la fenêtre aujourd'hui ?",
+          "closeBody": "Dès aujourd'hui, personne ne pourra demander ni autoriser d'investitures dans ce champ.",
+          "closeAction": "Fermer la fenêtre"
+        }
       }
     },
     "pastors": {
@@ -16681,7 +17133,13 @@
         "save": "Enregistrer le quota",
         "saving": "Enregistrement…",
         "saved": "Quota enregistré.",
-        "invalid": "Saisissez un nombre entier supérieur ou égal à 0."
+        "invalid": "Saisissez un nombre entier supérieur ou égal à 0.",
+        "change": "Changer le quota",
+        "dialogTitle": "Pasteurs par district",
+        "dialogSub": "Il vaut pour tous les districts de SACDIA.",
+        "mustBePositive": "Saisissez un nombre entier supérieur à 0.",
+        "conflict": "Un district a déjà {count} pasteurs : retirez-en un avant de baisser le quota.",
+        "cancel": "Annuler"
       },
       "district": {
         "count": "{count}/{slots} pasteurs",
@@ -16706,7 +17164,10 @@
         "cancel": "Annuler",
         "confirm": "Retirer",
         "removing": "Retrait…",
-        "removed": "Pasteur retiré."
+        "removed": "Pasteur retiré.",
+        "clubs": "Le district compte {count, plural, one {# club} other {# clubs}}.",
+        "waiting": "{count, plural, one {# demande attend} other {# demandes attendent}} un pasteur.",
+        "leavesEmpty": "{district} reste sans pasteur qui autorise."
       },
       "assignDialog": {
         "title": "Assigner un pasteur à {district}",
@@ -16723,7 +17184,10 @@
         "assign": "Assigner",
         "assigning": "Assignation…",
         "assigned": "Pasteur assigné."
-      }
+      },
+      "forbiddenQuiet": "Les pasteurs de chaque district sont assignés par la direction de leur champ ; ils ne s'affichent pas ici.",
+      "withoutPastor": "{count, plural, one {# district n'a pas de pasteur pour autoriser : {names}. Il passe en premier.} other {# districts n'ont pas de pasteur pour autoriser : {names}. Ils passent en premier.}}",
+      "andMore": "{names} et {count} autres"
     }
   },
   "familyAccess": {
