@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { describeAuditRoute, hasAuditEntityId, shortAuditId } from "./describe-audit-route";
+import { auditRawRoute, describeAuditRoute, genericAuditVerb, parseAuditRequest, hasAuditEntityId, shortAuditId } from "./describe-audit-route";
 
 describe("describeAuditRoute", () => {
   it("labels a role deactivation (DELETE) as a soft delete", () => {
@@ -136,5 +136,33 @@ describe("hasAuditEntityId", () => {
     expect(hasAuditEntityId("  ")).toBe(false);
     expect(hasAuditEntityId(null)).toBe(false);
     expect(hasAuditEntityId("abc")).toBe(true);
+  });
+});
+
+describe("routes without a rule and ids", () => {
+  it("treats a [REDACTED] segment as an id and numbers as ids too", () => {
+    expect(describeAuditRoute({ summary: "POST /api/v1/evidence-review/honor/[REDACTED]/approve" })?.routeKey).toBe("evidenceApproved");
+    expect(describeAuditRoute({ summary: "POST /api/v1/evidence-review/honor/37/approve" })?.routeKey).toBe("evidenceApproved");
+    expect(describeAuditRoute({ summary: "PATCH /api/v1/users/[REDACTED]" })?.routeKey).toBe("profileUpdated");
+    // A redacted segment never stands for a literal word.
+    expect(describeAuditRoute({ summary: "POST /api/v1/auth/[REDACTED]" })).toBeNull();
+  });
+
+  it("has own rules for the frequent routes", () => {
+    expect(describeAuditRoute({ summary: "POST /api/v1/admin/users" })?.routeKey).toBe("adminUserCreated");
+    expect(describeAuditRoute({ summary: "POST /api/v1/clubs/4/sections/9/roles" })?.routeKey).toBe("clubSectionRoleAssigned");
+    expect(describeAuditRoute({ summary: "DELETE /api/v1/unions/3/scoring-categories/7" })?.routeKey).toBe("scoringCategoryRemoved");
+    expect(describeAuditRoute({ summary: "POST /api/v1/something/new" })).toBeNull();
+  });
+
+  it("derives a generic verb and the raw route without /api/v1", () => {
+    const req = (summary: string) => parseAuditRequest({ summary })!;
+    expect(genericAuditVerb(req("POST /api/v1/foo/bar"))).toBe("create");
+    expect(genericAuditVerb(req("POST /api/v1/foo/1/approve"))).toBe("approve");
+    expect(genericAuditVerb(req("POST /api/v1/foo/1/reject"))).toBe("reject");
+    expect(genericAuditVerb(req("POST /api/v1/foo/1/submit"))).toBe("action");
+    expect(genericAuditVerb(req("PATCH /api/v1/foo/1"))).toBe("update");
+    expect(genericAuditVerb(req("DELETE /api/v1/foo/1"))).toBe("delete");
+    expect(auditRawRoute(req("POST /api/v1/evidence-review/honor/37/approve"))).toBe("POST /evidence-review/honor/37/approve");
   });
 });

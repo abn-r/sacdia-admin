@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { redirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
-import { PageHeader } from "@/components/shared/page-header";
 import { AuditLogsViewer } from "@/components/audit/audit-logs-viewer";
 import { requireAdminUser } from "@/lib/auth/session";
 import { canViewScreen } from "@/lib/auth/screen-catalog";
@@ -18,15 +17,10 @@ export default async function ConfigurationAuditPage() {
     redirect("/dashboard");
   }
 
-  const t = await getTranslations("admin.audit");
-
+  // The viewer owns the header (its finding line comes from the counts) and reads its filters from the URL.
   return (
-    <div className="space-y-4">
-      <PageHeader title={t("title")} description={t("description")} />
-      {/* The viewer reads its filters from the URL (useSearchParams). */}
-      <Suspense fallback={null}>
-        <AuditLogsViewer />
-      </Suspense>
-    </div>
+    <Suspense fallback={null}>
+      <AuditLogsViewer />
+    </Suspense>
   );
 }

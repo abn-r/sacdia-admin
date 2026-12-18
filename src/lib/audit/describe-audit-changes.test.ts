@@ -50,6 +50,51 @@ describe("describeAuditChanges", () => {
   });
 });
 
+describe("describeAuditChanges shapes", () => {
+  it("compares before/after key by key and skips unchanged nulls and metadata", () => {
+    const entries = describeAuditChanges({
+      before: { status: "PENDING_REVIEW" },
+      after: { reason: null, status: "APPROVED", expires_at: "2026-12-31T00:00:00.000Z" },
+      temporal: { via: "x" },
+    });
+    expect(entries).toEqual([
+      { kind: "changed", field: "status", from: { kind: "state", code: "PENDING_REVIEW" }, to: { kind: "state", code: "APPROVED" } },
+      { kind: "added", field: "expires_at", value: { kind: "date", iso: "2026-12-31T00:00:00.000Z", dateOnly: true } },
+    ]);
+  });
+
+  it("reads before/after/added/removed lists as two counted entries", () => {
+    const entries = describeAuditChanges({
+      before: ["a1b2c3d4-0000-4000-8000-000000000001"],
+      after: [],
+      added: ["reports:read", "clubs:read"],
+      removed: ["a1b2c3d4-0000-4000-8000-000000000001"],
+    });
+    expect(entries).toEqual([
+      { kind: "addedList", field: "", count: 2, names: ["reports:read", "clubs:read"] },
+      { kind: "removedList", field: "", count: 1, names: [] },
+    ]);
+  });
+
+  it("reads from_X/to_X as one change of X and keeps the rest as details", () => {
+    expect(describeAuditChanges({ from_status: "OPEN", to_status: "CLOSED", section_id: 4 })).toEqual([
+      { kind: "changed", field: "status", from: { kind: "state", code: "OPEN" }, to: { kind: "state", code: "CLOSED" } },
+      { kind: "detail", field: "section_id", value: text("4") },
+    ]);
+  });
+
+  it("never prints raw JSON for objects or long lists", () => {
+    const [entry] = describeAuditChanges({
+      before: { owner: { name: "Ana", id: 1 }, rows: [{ x: 1 }, { x: 2 }], cfg: { a: 1, b: { c: 2 } } },
+      after: {},
+    });
+    expect(entry).toMatchObject({ kind: "removed", field: "owner", value: text("Ana") });
+    const all = describeAuditChanges({ before: { rows: [{ x: 1 }, { x: 2 }], cfg: { a: 1, b: { c: 2 } } }, after: {} });
+    expect(all[0]?.value).toEqual({ kind: "items", count: 2 });
+    expect(all[1]?.value).toEqual(text("A: 1, B: …"));
+  });
+});
+
 describe("prettifyChangeField", () => {
   it("makes technical keys readable", () => {
     expect(prettifyChangeField("permission_ids")).toBe("Permission ids");

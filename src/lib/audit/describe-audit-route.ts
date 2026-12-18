@@ -104,7 +104,54 @@ export type AuditRouteKey =
   | "monthlyReportGenerated"
   | "monthlyReportRegenerated"
   | "monthlyReportManualDataUpdated"
-  | "monthlyReportSubmitted";
+  | "monthlyReportSubmitted"
+  | "adminUserCreated"
+  | "adminUserUpdated"
+  | "userApprovalChanged"
+  | "adminUserMfaRemoved"
+  | "accountRegistered"
+  | "accountDeleted"
+  | "profileUpdated"
+  | "profilePictureChanged"
+  | "postRegistrationStepCompleted"
+  | "emergencyContactAdded"
+  | "emergencyContactRemoved"
+  | "allergyRemoved"
+  | "clubSectionRoleAssigned"
+  | "quarterlyReportsGenerated"
+  | "annualReportsGenerated"
+  | "quarterlyReportUpdated"
+  | "annualReportUpdated"
+  | "guardianLinkCodeRedeemed"
+  | "dependentAdded"
+  | "dependentLinkCodeCreated"
+  | "dependentPairingTokenCreated"
+  | "dependentConsentEvidenceUploaded"
+  | "guardianshipRevoked"
+  | "scoringCategoryRemoved"
+  | "userHonorStarted"
+  | "userHonorUpdated"
+  | "honorRequirementsProgressed"
+  | "honorFileUploaded"
+  | "classSectionFileUploaded"
+  | "membershipRequestApproved"
+  | "membershipRequestRejected"
+  | "transferRequested"
+  | "transferReviewed"
+  | "assignmentRequested"
+  | "assignmentReviewed"
+  | "achievementImageUploaded"
+  | "camporeeScoresSaved"
+  | "camporeeRegistered"
+  | "camporeeCreated"
+  | "camporeeUpdated"
+  | "notificationRead"
+  | "validationSubmitted"
+  | "evidenceApproved"
+  | "evidenceRejected"
+  | "paymentOrderApproved"
+  | "camporeePaymentOrderCreated"
+  | "insurancePaymentOrderCreated";
 
 /** What `entity_id` points at for that route (the id the interceptor recorded). */
 export type AuditEntityKind =
@@ -138,7 +185,15 @@ export type AuditEntityKind =
   | "camporeeOrderLine"
   | "supplyLine"
   | "supplyPayment"
-  | "monthlyReport";
+  | "monthlyReport"
+  | "evidence"
+  | "guardianship"
+  | "notification"
+  | "paymentOrder"
+  | "report"
+  | "request"
+  | "scoringCategory"
+  | "validation";
 
 export type AuditRouteInfo = {
   routeKey: AuditRouteKey;
@@ -266,9 +321,68 @@ const RULES: readonly Rule[] = [
   rule(["POST"], "monthly-reports/:reportId/regenerate", "monthlyReportRegenerated", "monthlyReport"),
   rule(["PATCH", "PUT"], "monthly-reports/:reportId/manual-data", "monthlyReportManualDataUpdated", "monthlyReport"),
   rule(["POST"], "monthly-reports/:reportId/submit", "monthlyReportSubmitted", "monthlyReport"),
+  rule(["POST"], "admin/users", "adminUserCreated", "user"),
+  rule(["PATCH"], "admin/users/:id", "adminUserUpdated", "user"),
+  rule(["PATCH"], "admin/users/:id/approval", "userApprovalChanged", "user"),
+  rule(["DELETE"], "admin/users/:id/mfa", "adminUserMfaRemoved", "user"),
+  rule(["POST"], "auth/register", "accountRegistered", "session"),
+  rule(["DELETE"], "auth/me", "accountDeleted", "session"),
+  rule(["PATCH"], "users/:id", "profileUpdated", "user"),
+  rule(["POST"], "users/:id/profile-picture", "profilePictureChanged", "user"),
+  rule(["POST"], ["users/:id/post-registration/step-1/complete", "users/:id/post-registration/step-2/complete", "users/:id/post-registration/step-3/complete"], "postRegistrationStepCompleted", "user"),
+  rule(["POST"], "users/:id/emergency-contacts", "emergencyContactAdded", "user"),
+  rule(["DELETE"], "users/:id/emergency-contacts/:id", "emergencyContactRemoved", "user"),
+  rule(["DELETE"], "users/:id/allergies/:id", "allergyRemoved", "user"),
+  rule(["POST"], "clubs/:id/sections/:id/roles", "clubSectionRoleAssigned", "clubSection"),
+  rule(["POST"], "admin/quarterly-reports/generate", "quarterlyReportsGenerated", "report"),
+  rule(["POST"], "admin/annual-reports/generate", "annualReportsGenerated", "report"),
+  rule(["PATCH"], "admin/quarterly-reports/:id", "quarterlyReportUpdated", "report"),
+  rule(["PATCH"], "admin/annual-reports/:id", "annualReportUpdated", "report"),
+  rule(["POST"], "guardianships/link-codes/redeem", "guardianLinkCodeRedeemed", "guardianship"),
+  rule(["POST"], "guardianships/me/dependents", "dependentAdded", "guardianship"),
+  rule(["POST"], "guardianships/me/dependents/:id/link-codes", "dependentLinkCodeCreated", "guardianship"),
+  rule(["POST"], "guardianships/me/dependents/:id/devices/pairing-tokens", "dependentPairingTokenCreated", "guardianship"),
+  rule(["POST"], "guardianships/me/dependents/:id/consent-evidence", "dependentConsentEvidenceUploaded", "guardianship"),
+  rule(["POST"], ["guardianships/:id/revoke", "users/me/guardian-links/:id/revoke"], "guardianshipRevoked", "guardianship"),
+  rule(["DELETE"], ["local-fields/:id/scoring-categories/:id", "unions/:id/scoring-categories/:id"], "scoringCategoryRemoved", "scoringCategory"),
+  rule(["POST"], ["users/:id/honors", "users/:id/honors/:id"], "userHonorStarted", "honor"),
+  rule(["PATCH"], "users/:id/honors/:id", "userHonorUpdated", "honor"),
+  rule(["PATCH"], "users/:id/honors/:id/requirements/progress/batch", "honorRequirementsProgressed", "honor"),
+  rule(["POST"], "users/:id/honors/:id/files", "honorFileUploaded", "honor"),
+  rule(["POST"], "users/:id/classes/:id/sections/:id/files", "classSectionFileUploaded", "class"),
+  rule(["POST"], "club-sections/:id/membership-requests/:id/approve", "membershipRequestApproved", "clubSection"),
+  rule(["POST"], "club-sections/:id/membership-requests/:id/reject", "membershipRequestRejected", "clubSection"),
+  rule(["POST"], "requests/transfers", "transferRequested", "request"),
+  rule(["POST"], "requests/transfers/:id/review", "transferReviewed", "request"),
+  rule(["POST"], "requests/assignments", "assignmentRequested", "request"),
+  rule(["POST"], "requests/assignments/:id/review", "assignmentReviewed", "request"),
+  rule(["POST"], "admin/achievements/:id/image", "achievementImageUploaded", "achievement"),
+  rule(["POST"], "camporee-events/:id/sections/:id/scores", "camporeeScoresSaved", "camporee"),
+  rule(["POST"], "camporees/:id/register", "camporeeRegistered", "camporee"),
+  rule(["POST"], "camporees", "camporeeCreated", "camporee"),
+  rule(["PATCH"], "camporees/:id", "camporeeUpdated", "camporee"),
+  rule(["PATCH"], "notifications/:id/read", "notificationRead", "notification"),
+  rule(["POST"], "validation/submit", "validationSubmitted", "validation"),
+  rule(["POST"], "evidence-review/:id/:id/approve", "evidenceApproved", "evidence"),
+  rule(["POST"], "evidence-review/:id/:id/reject", "evidenceRejected", "evidence"),
+  rule(["POST"], "payment-orders/:id/approve", "paymentOrderApproved", "paymentOrder"),
+  rule(["POST"], "camporees/:id/payment-orders", "camporeePaymentOrderCreated", "paymentOrder"),
+  rule(["POST"], "insurance/payment-orders", "insurancePaymentOrderCreated", "paymentOrder"),
 ];
 
 const SUMMARY_PATTERN = /^([A-Z]+)\s+(\S+)$/;
+
+/** The interceptor writes `[REDACTED]` in place of any id that looks like a token. */
+const REDACTED = "[REDACTED]";
+
+/** Every segment kind that stands for an id: `[REDACTED]`, numbers, UUIDs. */
+export function isAuditIdSegment(segment: string): boolean {
+  return (
+    segment === REDACTED ||
+    /^\d+$/.test(segment) ||
+    /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(segment)
+  );
+}
 
 function routeSegments(path: string): string[] {
   return (path.split("?")[0] ?? "")
@@ -277,6 +391,7 @@ function routeSegments(path: string): string[] {
     .filter((segment, index) => !(index === 0 && segment === "api") && !/^v\d+$/.test(segment));
 }
 
+/** A `:param` takes any segment (a redacted one included); a literal never takes an id. */
 function matches(pattern: string, segments: string[]): boolean {
   const expected = pattern.split("/");
   return (
@@ -285,34 +400,72 @@ function matches(pattern: string, segments: string[]): boolean {
   );
 }
 
-/**
- * `method`/`path` come from `request_context` when the detail was loaded;
- * otherwise they are parsed out of the list row's `summary`.
- */
-export function describeAuditRoute(input: {
+export type AuditRequest = { method: string; path: string };
+
+type RouteInput = {
   summary?: string | null;
   request_context?: Record<string, unknown> | null;
-}): AuditRouteInfo | null {
-  let method: string | null = null;
-  let path: string | null = null;
+};
 
+/**
+ * `method`/`path` come from the row's `summary` (`"POST /api/v1/..."`) or, when
+ * the summary is not a route, from the detail's `request_context`.
+ */
+export function parseAuditRequest(input: RouteInput): AuditRequest | null {
   const parsed = input.summary ? SUMMARY_PATTERN.exec(input.summary.trim()) : null;
-  if (parsed) {
-    method = parsed[1] ?? null;
-    path = parsed[2] ?? null;
-  } else if (input.request_context) {
-    const { method: ctxMethod, path: ctxPath } = input.request_context;
-    if (typeof ctxMethod === "string" && typeof ctxPath === "string") {
-      method = ctxMethod.toUpperCase();
-      path = ctxPath;
+  if (parsed?.[1] && parsed[2]) return { method: parsed[1], path: parsed[2] };
+  if (input.request_context) {
+    const { method, path } = input.request_context;
+    if (typeof method === "string" && typeof path === "string" && method && path) {
+      return { method: method.toUpperCase(), path };
     }
   }
-  if (!method || !path) return null;
+  return null;
+}
 
+/** «POST /evidence-review/honor/37/approve»: the request without the `/api/v1` prefix. */
+export function auditRawRoute(request: AuditRequest): string {
+  return `${request.method} /${routeSegments(request.path).join("/")}`;
+}
+
+export type AuditGenericVerb = "create" | "update" | "delete" | "action" | "approve" | "reject";
+
+const ACTION_WORDS: ReadonlySet<string> = new Set([
+  "submit", "review", "revoke", "cancel", "confirm", "verify", "generate", "regenerate",
+  "finalize", "complete", "redeem", "close", "reopen", "resubmit", "deliver", "evaluate",
+  "enroll", "register", "copy", "read", "resolve", "send", "publish", "reactivate",
+  "activate", "deactivate", "mark-paid", "process-ocr", "bulk-approve", "bulk-reject",
+]);
+
+/** What a route with no rule did, by method and last word: «create», «approve»... */
+export function genericAuditVerb(request: AuditRequest): AuditGenericVerb {
+  const segments = routeSegments(request.path);
+  const last = segments[segments.length - 1] ?? "";
+  const isWord = last !== "" && !isAuditIdSegment(last);
+  switch (request.method) {
+    case "POST":
+      if (isWord && /(^|-)approve$/.test(last)) return "approve";
+      if (isWord && /(^|-)reject$/.test(last)) return "reject";
+      if (isWord && ACTION_WORDS.has(last)) return "action";
+      return "create";
+    case "PATCH":
+    case "PUT":
+      return "update";
+    case "DELETE":
+      return "delete";
+    default:
+      return "action";
+  }
+}
+
+export function describeAuditRoute(input: RouteInput): AuditRouteInfo | null {
+  const request = parseAuditRequest(input);
+  if (!request) return null;
+  const { method, path } = request;
   const segments = routeSegments(path);
   const found = RULES.find(
     (candidate) => candidate.methods.includes(method) &&
-      candidate.paths.some((path) => matches(path, segments)),
+      candidate.paths.some((pattern) => matches(pattern, segments)),
   );
   return found ? found.info : null;
 }
