@@ -9,6 +9,8 @@ export interface UrlTabItem {
   value: string;
   label: string;
   count?: number;
+  /** `destructive` paints the count in the error colour (e.g. failed events). */
+  countTone?: "destructive";
   /** Something in this tab needs attention: shows an alert icon with this accessible label. */
   alertLabel?: string;
   /** Overrides the computed URL (e.g. when the tab changes the path). */
@@ -86,7 +88,11 @@ export function UrlTabs({ param = "tab", tabs, defaultValue, className, ariaLabe
               <span
                 className={cn(
                   "rounded-full px-1.5 font-medium text-2xs tabular-nums leading-5",
-                  isActive ? "bg-primary-soft text-primary-soft-foreground" : "bg-muted text-muted-foreground",
+                  tab.countTone === "destructive"
+                    ? "bg-destructive/10 text-destructive"
+                    : isActive
+                      ? "bg-primary-soft text-primary-soft-foreground"
+                      : "bg-muted text-muted-foreground",
                 )}
               >
                 {tab.count}
