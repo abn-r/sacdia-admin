@@ -1,17 +1,16 @@
 /**
- * URL contract of the Sistema screen: one entry, tab in `?tab=`, history
- * filters in the same query. Pure helpers so server page, client tabs and the
- * legacy `/history` redirect agree.
+ * URL contract of the Sistema screen: one page, no tabs. The run history keeps
+ * its filters in the same query (`job_name`, `status`, `page`). Pure helpers so
+ * the server page, the client history block and the legacy `/history` redirect agree.
  */
-
-export const SYSTEM_TABS = ["queues", "cron", "history"] as const;
-export type SystemTab = (typeof SYSTEM_TABS)[number];
-export const DEFAULT_SYSTEM_TAB: SystemTab = "queues";
-
 export const CRON_HISTORY_STATUSES = ["completed", "failed", "skipped", "running"] as const;
 export type CronHistoryStatus = (typeof CRON_HISTORY_STATUSES)[number];
 
 export const SYSTEM_JOBS_PATH = "/dashboard/system/jobs";
+/** Rows of the history block per page. */
+export const HISTORY_PAGE_SIZE = 10;
+/** Id of the history section: «Ver todas sus ejecuciones» scrolls to it. */
+export const HISTORY_ANCHOR = "historial";
 
 type RawParams = Record<string, string | string[] | undefined>;
 
@@ -19,11 +18,6 @@ function first(value: string | string[] | undefined): string | undefined {
   const v = Array.isArray(value) ? value[0] : value;
   const trimmed = v?.trim();
   return trimmed ? trimmed : undefined;
-}
-
-export function parseSystemTab(value: string | string[] | undefined): SystemTab {
-  const v = first(value);
-  return (SYSTEM_TABS as readonly string[]).includes(v ?? "") ? (v as SystemTab) : DEFAULT_SYSTEM_TAB;
 }
 
 export type CronHistoryFilters = {
@@ -53,10 +47,9 @@ export function parseCronHistoryFilters(params: RawParams): CronHistoryFilters {
   };
 }
 
-export function buildSystemHref(tab: SystemTab, filters?: Partial<CronHistoryFilters>): string {
+export function buildSystemHref(filters?: Partial<CronHistoryFilters>): string {
   const qs = new URLSearchParams();
-  if (tab !== DEFAULT_SYSTEM_TAB) qs.set("tab", tab);
-  if (tab === "history" && filters) {
+  if (filters) {
     if (filters.job_name) qs.set("job_name", filters.job_name);
     if (filters.status) qs.set("status", filters.status);
     if (filters.since) qs.set("since", filters.since);
@@ -67,7 +60,7 @@ export function buildSystemHref(tab: SystemTab, filters?: Partial<CronHistoryFil
   return s ? `${SYSTEM_JOBS_PATH}?${s}` : SYSTEM_JOBS_PATH;
 }
 
-/** Target of the old `/dashboard/system/jobs/history?...` links. */
+/** Target of the old `/dashboard/system/jobs/history?...` links: the history block, same filters. */
 export function legacyHistoryHref(params: RawParams): string {
-  return buildSystemHref("history", parseCronHistoryFilters(params));
+  return `${buildSystemHref(parseCronHistoryFilters(params))}#${HISTORY_ANCHOR}`;
 }

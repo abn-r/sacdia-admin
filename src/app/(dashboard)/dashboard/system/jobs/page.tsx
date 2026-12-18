@@ -1,29 +1,24 @@
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
-import { ApiError } from "@/lib/api/client";
 import { errorStateFromError } from "@/lib/api/error-state";
 import { canAccessDashboardPath } from "@/lib/auth/require-page-access";
 import { requireAdminUser } from "@/lib/auth/session";
 import { PageAccessForbidden } from "@/components/shared/page-access-forbidden";
-import { PageHeader } from "@/components/shared/page-header";
-import { ErrorState } from "@/components/shared/error-state";
-import { UrlTabs } from "@/components/shared/url-tabs";
 import {
   getCronRuns,
   getCronRunsHistory,
+  getHealthDetails,
   getJobsOverview,
+  getOpenCronAlerts,
   listCronJobs,
 } from "@/lib/api/analytics";
+import type { Block } from "@/lib/system/system-model";
 import {
-  buildSystemHref,
-  parseCronHistoryFilters,
-  parseSystemTab,
+  HISTORY_PAGE_SIZE,
   SYSTEM_JOBS_PATH,
+  parseCronHistoryFilters,
 } from "@/lib/system/system-view";
-import { CronHistoryTab } from "./_components/cron-history-tab";
-import { CronRunsSection } from "./_components/cron-runs-section";
-import { QueuesTab } from "./_components/queues-tab";
-import { SystemRefreshButton } from "./_components/system-refresh-button";
+import { SystemScreen } from "./_components/system-screen";
 
 export const revalidate = 0;
 
@@ -34,9 +29,11 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: t("title") };
 }
 
-function LoadError({ error }: { error: unknown }) {
-  const { kind, detail } = errorStateFromError(error);
-  return <ErrorState kind={kind} {...(detail ? { detail } : {})} retry />;
+/** One block of the page: its own failure never blanks the others. */
+function toBlock<T>(result: PromiseSettledResult<T>, label: string): Block<T> {
+  if (result.status === "fulfilled") return { ok: true, data: result.value };
+  console.error(`[SystemPage] Failed to load ${label}:`, result.reason);
+  return { ok: false, error: errorStateFromError(result.reason) };
 }
 
 export default async function SystemJobsPage({
@@ -51,88 +48,35 @@ export default async function SystemJobsPage({
     return <PageAccessForbidden />;
   }
 
-  const t = await getTranslations("admin.system");
-  const params = await searchParams;
-  const tab = parseSystemTab(params.tab);
-  const filters = parseCronHistoryFilters(params);
+  const filters = parseCronHistoryFilters(await searchParams);
+  const now = new Date().toISOString();
 
-  // The failed count is the number on the first tab, so the overview loads on every tab.
-  const overviewResult = await Promise.allSettled([getJobsOverview()]).then(([r]) => r);
-  const failedCount =
-    overviewResult.status === "fulfilled"
-      ? overviewResult.value.queues.reduce((sum, q) => sum + q.failed, 0)
-      : 0;
-
-  let content: React.ReactNode;
-
-  if (tab === "queues") {
-    if (overviewResult.status === "fulfilled") {
-      content = <QueuesTab data={overviewResult.value} />;
-    } else {
-      console.error("[SystemPage] Failed to load queues:", overviewResult.reason);
-      content = <LoadError error={overviewResult.reason} />;
-    }
-  } else if (tab === "cron") {
-    const [runsResult, catalogResult] = await Promise.allSettled([getCronRuns(), listCronJobs()]);
-    // The catalog is 403 for non super-admins: expected, not worth an error log.
-    if (
-      catalogResult.status === "rejected" &&
-      !(catalogResult.reason instanceof ApiError && catalogResult.reason.status === 403)
-    ) {
-      console.error("[SystemPage] Failed to load cron catalog:", catalogResult.reason);
-    }
-    if (runsResult.status === "fulfilled") {
-      content = (
-        <CronRunsSection
-          data={runsResult.value}
-          catalog={catalogResult.status === "fulfilled" ? catalogResult.value : undefined}
-        />
-      );
-    } else {
-      console.error("[SystemPage] Failed to load cron runs:", runsResult.reason);
-      content = <LoadError error={runsResult.reason} />;
-    }
-  } else {
-    const [historyResult] = await Promise.allSettled([
-      getCronRunsHistory({
-        job_name: filters.job_name,
-        status: filters.status,
-        since: filters.since,
-        until: filters.until,
-        page: filters.page,
-        limit: 20,
-      }),
-    ]);
-    if (historyResult.status === "fulfilled") {
-      content = <CronHistoryTab data={historyResult.value} filters={filters} />;
-    } else {
-      console.error("[SystemPage] Failed to load cron history:", historyResult.reason);
-      content = <LoadError error={historyResult.reason} />;
-    }
-  }
+  const [overview, runs, catalog, alerts, health, history] = await Promise.allSettled([
+    getJobsOverview(),
+    getCronRuns(),
+    listCronJobs(),
+    getOpenCronAlerts(),
+    getHealthDetails(),
+    getCronRunsHistory({
+      job_name: filters.job_name,
+      status: filters.status,
+      since: filters.since,
+      until: filters.until,
+      page: filters.page,
+      limit: HISTORY_PAGE_SIZE,
+    }),
+  ]);
 
   return (
-    <div className="space-y-4">
-      <PageHeader
-        title={t("title")}
-        description={t("description")}
-        actions={<SystemRefreshButton />}
-      />
-      <UrlTabs
-        ariaLabel={t("title")}
-        defaultValue="queues"
-        tabs={[
-          {
-            value: "queues",
-            label: t("tabs.queues"),
-            href: buildSystemHref("queues"),
-            ...(failedCount > 0 ? { count: failedCount } : {}),
-          },
-          { value: "cron", label: t("tabs.cron"), href: buildSystemHref("cron") },
-          { value: "history", label: t("tabs.history"), href: buildSystemHref("history") },
-        ]}
-      />
-      {content}
-    </div>
+    <SystemScreen
+      now={now}
+      overview={toBlock(overview, "queues")}
+      runs={toBlock(runs, "cron runs")}
+      catalog={toBlock(catalog, "cron catalog")}
+      alerts={toBlock(alerts, "cron alerts")}
+      health={toBlock(health, "health")}
+      history={toBlock(history, "cron history")}
+      filters={filters}
+    />
   );
 }

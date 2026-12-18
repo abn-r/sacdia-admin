@@ -2,15 +2,23 @@ import { apiRequest } from "@/lib/api/client";
 
 // ─── Jobs & Queues ────────────────────────────────────────────────────────────
 
-export type KnownQueueName = 'notifications' | 'email' | 'emails' | 'achievements' | 'background-jobs';
+export type KnownQueueName =
+  | 'notifications'
+  | 'emails'
+  | 'achievements'
+  | 'background-jobs'
+  | 'master-honors'
+  | 'certificate-import-ocr';
 
 export type JobCounts = {
   name: string;
   waiting: number;
   active: number;
+  /** Kept by the API but not shown: Redis trims finished jobs, so it is not a total. */
   completed: number;
   failed: number;
   delayed: number;
+  /** Always 0 today. */
   paused?: number;
 };
 
@@ -18,6 +26,7 @@ export type FailedJob = {
   job_id: string | number | null;
   queue: string;
   name: string;
+  /** Already sanitized by the backend. */
   failed_reason: string | null;
   attempts: number;
   timestamp: string | null;
@@ -66,6 +75,10 @@ export type CronJobStats = {
   last_success: string | null;
   last_failure: string | null;
   total_runs_7d: number;
+  /** Failed runs in the last 7 days. */
+  failures_7d: number;
+  /** Failed runs since the job's last completed run (skipped and running ignored). */
+  consecutive_failures: number;
 };
 
 export type CronRunsSummary = {
@@ -130,6 +143,8 @@ export interface CronJobDefinition {
   time_zone: string | null;
   runnable: boolean;
   description: string;
+  /** Next scheduled run, ISO. null when the backend cannot compute it. */
+  next_run_at: string | null;
 }
 
 export type CronRunResultStatus = "completed" | "failed" | "skipped";
@@ -167,4 +182,58 @@ export function isManualCronRun(
   metadata: Record<string, unknown> | null | undefined,
 ): boolean {
   return metadata?.trigger === "manual";
+}
+
+// ─── Cron alerts ──────────────────────────────────────────────────────────────
+
+export type CronAlertCondition = "consecutive_failures" | "duration" | "failure_rate";
+
+export interface CronAlert {
+  id: number;
+  job_name: string;
+  condition: CronAlertCondition | (string & {});
+  /** Carries an English `conditionDetail`; never shown raw. */
+  details: Record<string, unknown> | null;
+  alerted_at: string;
+  resolved_at: string | null;
+}
+
+export interface CronAlertsPage {
+  total: number;
+  page: number;
+  limit: number;
+  items: CronAlert[];
+}
+
+/** Open (unresolved) cron alerts, newest first. Readable by admin and super-admin. */
+export async function getOpenCronAlerts(limit = 50): Promise<CronAlertsPage> {
+  const res = await apiRequest<{ status: string; data: CronAlertsPage }>(
+    `/admin/cron-alerts?unresolved=true&limit=${limit}`,
+  );
+  return res.data;
+}
+
+/** Closes an open alert. Super-admin only; changes no system data. */
+export async function resolveCronAlert(id: number): Promise<void> {
+  await apiRequest(`/admin/cron-alerts/${id}/resolve`, { method: "POST" });
+}
+
+// ─── Health ───────────────────────────────────────────────────────────────────
+
+export interface HealthDetails {
+  status: "ok" | "degraded";
+  timestamp: string;
+  /** Seconds since the API process started. */
+  uptime: number;
+  dependencies: {
+    database: { ok: boolean };
+    cache: { ok: boolean };
+    fcm: { configured: boolean; initialized: boolean };
+    sentry: { configured: boolean };
+  };
+}
+
+/** GET /health/details answers the object itself (no `{ data }` wrapper). Admin and super-admin. */
+export async function getHealthDetails(): Promise<HealthDetails> {
+  return apiRequest<HealthDetails>("/health/details");
 }

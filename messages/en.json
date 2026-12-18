@@ -170,61 +170,500 @@
     },
     "system": {
       "title": "System",
-      "description": "Work queues and scheduled tasks.",
       "refresh": "Refresh",
       "refreshing": "Refreshing…",
-      "tabs": {
-        "queues": "Queues",
-        "cron": "Scheduled tasks",
-        "history": "History"
+      "updatedAt": "Updated at {time}",
+      "finding": {
+        "calmLead": "Everything is running well.",
+        "calmRest": "No task failed on its last run and there are no failed jobs in the queues.",
+        "tasks": "{count, plural, one {# scheduled task is failing} other {# scheduled tasks are failing}}",
+        "jobs": "{count, plural, one {# failed job} other {# failed jobs}} in {queues, plural, one {# queue} other {# queues}}",
+        "alerts": "{count, plural, one {# open alert} other {# open alerts}}",
+        "tailStreak": "“{task}” has failed {count} times in a row; the last time, {when}.",
+        "tailOnce": "“{task}” failed; the last time, {when}."
+      },
+      "blocks": {
+        "attention": "Could not load the tasks and queues.",
+        "tasks": "Could not load the scheduled tasks.",
+        "queues": "Could not load the queues.",
+        "history": "Could not load the history.",
+        "hint": "If the server does not respond, check Render; if it responds and this fails, check Redis."
+      },
+      "attention": {
+        "title": "Needs attention",
+        "calmTitle": "Nothing needs attention.",
+        "calmBody": "No task failed on its last run, there are no open alerts and the queues have no failed jobs.",
+        "calmCheck": "The check for failing tasks ran {when}.",
+        "taskOnce": "<b>{task}</b> failed {when}",
+        "taskStreak": "<b>{task}</b> is failing: {count} times in a row, the last {when}",
+        "alertSent": "E-mail alert to the super admins {when}.",
+        "next": "Next run, {when}.",
+        "alertDuration": "<b>{task}</b> took too long",
+        "alertConsecutive": "<b>{task}</b> failed several times in a row",
+        "alertRate": "<b>{task}</b> failed on more than half of its runs in the last day",
+        "alertUnknown": "<b>{task}</b> has an open alert",
+        "alertConsecutiveDetail": "{count, plural, one {# failure in a row} other {# failures in a row}}",
+        "alertConsecutiveDetailNoCount": "It failed several times in a row",
+        "alertDurationDetail": "It took {took}; the limit is {limit}",
+        "alertDurationDetailNoCount": "It took longer than usual",
+        "alertRateDetail": "{failed} of {total, plural, one {# run} other {# runs}} failed",
+        "alertRateDetailNoCount": "More than half of the runs failed",
+        "alertUnknownDetail": "Check the task",
+        "recovered": "It ran fine afterwards, {when}.",
+        "jobOne": "<b>{name}</b> was not sent",
+        "jobMany": "<b>{what}</b> were not sent",
+        "inQueue": "· {queue} queue",
+        "noReason": "No reason recorded.",
+        "lastOne": "The latest, {when}.",
+        "lastAt": "{when}.",
+        "seeTask": "View task",
+        "resolve": "Mark as handled",
+        "seeJob": "View",
+        "seeRetryJob": "View and retry",
+        "seeJobs": "View all {count}",
+        "resolveAll": "Mark all {count} as handled",
+        "alertCount": "{count, plural, one {# alert} other {# alerts}} since {first}"
+      },
+      "tasks": {
+        "title": "Scheduled tasks",
+        "filterLabel": "Filter tasks",
+        "filters": {
+          "all": "All",
+          "failing": "With failures",
+          "notifies": "Send notices",
+          "deletes": "Delete data"
+        },
+        "columns": {
+          "task": "Task",
+          "last": "Last run",
+          "next": "Next run",
+          "failures": "Failures, 7 days"
+        },
+        "groups": {
+          "frequent": "Several times a day",
+          "daily": "Once a day",
+          "weekly": "Weekly",
+          "monthly": "Monthly",
+          "yearly": "Yearly",
+          "other": "Other schedules"
+        },
+        "emptyFailing": "No task with failures this week",
+        "emptyFilter": "No task matches this filter",
+        "showAll": "Show all",
+        "noCatalog": "Could not load the task calendar: tasks are shown without schedule or next run.",
+        "noRecord": "No record",
+        "neverRan": "Has not run yet",
+        "failed": "Failed",
+        "running": "Running",
+        "skipped": "Skipped",
+        "manual": "manual",
+        "noRuns": "Does not run",
+        "ofTotal": "of {total}",
+        "nextShort": "next {when}",
+        "rowLabel": "{task}, open details",
+        "noRunLog": "Does not log runs"
+      },
+      "schedule": {
+        "everyMinutes": "Every {minutes} min",
+        "everyHour": "Every hour",
+        "everyHours": "Every {hours} hours",
+        "daily": "Daily, {time}",
+        "weekly": "{days}, {time}",
+        "monthly": "{count, plural, one {Day {days}} other {Days {days}}}, {time}",
+        "yearly": "Every {date}, {time}",
+        "custom": "Custom schedule",
+        "range": "{from} to {to}",
+        "weekdays": {
+          "0": "Sundays",
+          "1": "Mondays",
+          "2": "Tuesdays",
+          "3": "Wednesdays",
+          "4": "Thursdays",
+          "5": "Fridays",
+          "6": "Saturdays"
+        },
+        "zone": "Mexico City time"
+      },
+      "queues": {
+        "title": "Queues",
+        "counts": "{waiting} waiting · {active, plural, one {# active} other {# active}}",
+        "delayed": "{delayed} delayed",
+        "failedState": "{count} failed",
+        "activeState": "{count} active",
+        "waitingState": "{count} waiting",
+        "calm": "Up to date",
+        "openFailed": "View the failed jobs of {queue}",
+        "notifications": {
+          "label": "Notices",
+          "what": "Push notices and the app inbox",
+          "keep": "the latest 100",
+          "noun": "{count, plural, one {# push notice} other {# push notices}}",
+          "hint": "Retrying does not help if the device no longer exists; the token cleanup removes them."
+        },
+        "emails": {
+          "label": "E-mails",
+          "what": "Transactional e-mails, capped at 90 a day",
+          "keep": "the latest 100",
+          "noun": "{count, plural, one {# e-mail} other {# e-mails}}"
+        },
+        "achievements": {
+          "label": "Achievements",
+          "what": "Evaluation of members' achievements",
+          "keep": "the latest 200",
+          "noun": "{count, plural, one {# achievement} other {# achievements}}"
+        },
+        "backgroundJobs": {
+          "label": "Background tasks",
+          "what": "Reports, finances, Annual progress, exports",
+          "keep": "7 days",
+          "noun": "{count, plural, one {# task} other {# tasks}}"
+        },
+        "masterHonors": {
+          "label": "Master honors",
+          "what": "Recalculation of master honors",
+          "keep": "the latest 200",
+          "noun": "{count, plural, one {# recalculation} other {# recalculations}}"
+        },
+        "certificateOcr": {
+          "label": "Certificate reading",
+          "what": "OCR of the PDFs of certificate uploads",
+          "keep": "until they finish",
+          "noun": "{count, plural, one {# certificate reading} other {# certificate readings}}"
+        }
+      },
+      "health": {
+        "title": "Services",
+        "up": "up for {duration}",
+        "uptimeDays": "{days} d {hours} h",
+        "uptimeHours": "{hours} h {minutes} min",
+        "uptimeMinutes": "{minutes} min",
+        "ok": "Fine",
+        "bad": "Has a problem",
+        "database": "Database",
+        "cache": "Cache and queues",
+        "fcm": "Push notices",
+        "sentry": "Error log",
+        "lineOk": "Responding",
+        "lineDown": "Not responding",
+        "lineConfigured": "Configured",
+        "lineNotConfigured": "Not configured",
+        "lineNotStarted": "Did not start",
+        "error": "Could not check the service."
+      },
+      "history": {
+        "title": "History",
+        "count": "{count, plural, one {# run} other {# runs}}",
+        "filterTask": "Task",
+        "filterStatus": "Result",
+        "allTasks": "All tasks",
+        "allStatuses": "All results",
+        "statuses": {
+          "failed": "Failed",
+          "completed": "Completed",
+          "running": "Running",
+          "skipped": "Skipped"
+        },
+        "columns": {
+          "start": "Started",
+          "task": "Task",
+          "result": "Result",
+          "detail": "Detail",
+          "duration": "Duration"
+        },
+        "items": "{count, plural, one {# item} other {# items}}",
+        "emptyTitle": "No runs with these filters",
+        "emptyHint": "Try another task or another result.",
+        "clear": "Clear filters",
+        "range": "{from}–{to} of {total}",
+        "prev": "Previous",
+        "next": "Next",
+        "rowLabel": "{task}, {when}"
       },
       "status": {
-        "never": "No runs yet",
         "completed": "Completed",
         "failed": "Failed",
         "running": "Running",
-        "skipped": "Skipped"
+        "skipped": "Skipped",
+        "manual": "manual"
       },
-      "queues": {
-        "colQueue": "Queue",
-        "colWaiting": "Waiting",
-        "colActive": "Active",
-        "colCompleted": "Completed",
-        "colFailed": "Failed",
-        "colWhen": "When",
-        "noFailures": "No recent failures."
+      "sheet": {
+        "lockRetry": "Only a super admin can retry. You see the same so you can follow up.",
+        "lockRun": "Only a super admin can run tasks by hand. You see the same so you can follow up.",
+        "technical": "View technical data",
+        "facts": "Details",
+        "reason": "Reason",
+        "task": {
+          "context": "Scheduled task",
+          "notifies": "sends notices",
+          "deletes": "deletes data",
+          "whatItDoes": "What it does",
+          "recent": "Latest runs",
+          "recentLoading": "Loading the runs…",
+          "recentError": "Could not load the runs.",
+          "recentEmpty": "No runs recorded.",
+          "viewAll": "View all its runs",
+          "run": "Run now",
+          "running": "It is running; wait for it to finish.",
+          "nowNever": "It has not run yet.",
+          "nowRunning": "<b>Running</b> since {time}{manual, select, true {; started by hand} other {}}.",
+          "nowRunningQueued": "It finishes in the background tasks queue.",
+          "nowFailed": "<b>Failed {when}</b>{streak, plural, =0 {} =1 {} other {, # times in a row}}.",
+          "nowFailedLastOk": "It last ran fine {when}.",
+          "nowSkipped": "<b>Skipped {when}.</b>",
+          "nowCompleted": "<b>Ran fine {when}</b>.",
+          "nowCompletedItems": "<b>Ran fine {when}</b>: {items, plural, one {# item} other {# items}}.",
+          "nextRun": "Next run, {when}.",
+          "when": "When it runs",
+          "expression": "Expression",
+          "next": "Next run",
+          "lastSuccess": "Last success",
+          "lastFailure": "Last failure",
+          "failures7d": "Failures in 7 days",
+          "noneRecorded": "None recorded",
+          "noneThisWeek": "None this week",
+          "alertCond": {
+            "consecutive_failures": "Failures in a row",
+            "duration": "Took too long",
+            "failure_rate": "Frequent failures",
+            "unknown": "Open alert"
+          },
+          "nowNoLog": "Does not log runs.",
+          "noLogNote": "This task does not keep its runs in the history."
+        },
+        "confirmRun": {
+          "title": "Run “{task}” now?",
+          "body": "It runs just like at its scheduled time; if it is already running, it is skipped. It shows in the history as a manual run in your name.",
+          "warnDeletes": "It deletes data for good. This cannot be undone.",
+          "warnNotifies": "It sends real notices or e-mails to people.",
+          "warnMemberOfMonth": "It recalculates the winners of {month} and notifies each winner and their director again.",
+          "cancel": "Cancel",
+          "confirm": "Run",
+          "confirmNotifies": "Run and notify",
+          "confirmDeletes": "Run and delete"
+        },
+        "runResult": {
+          "completed": "“{task}” finished fine: {count, plural, one {# item} other {# items}}.",
+          "completedNoCount": "“{task}” finished fine.",
+          "skipped": "“{task}” was skipped: it was already running.",
+          "failed": "“{task}” failed.",
+          "enqueued": "“{task}” was queued; it finishes in the background.",
+          "detached": "The run continues on the server; check the history in a few minutes."
+        },
+        "runError": {
+          "notFound": "This task does not exist or cannot be run by hand.",
+          "forbidden": "Only a super admin can run tasks.",
+          "conflict": "The task is already running.",
+          "rateLimited": "Too many requests; wait a few seconds.",
+          "generic": "Could not run the task."
+        },
+        "job": {
+          "context": "Failed job",
+          "sub": "{queue} queue · {when}",
+          "now": "<b>Failed {when}</b> after {attempts, plural, one {# attempt} other {# attempts}}.",
+          "nowHint": "It is no longer retried on its own. It stays here until someone retries it or Redis removes it ({keep}).",
+          "queue": "Queue",
+          "job": "Job",
+          "attempts": "Attempts",
+          "failedAt": "Failed",
+          "id": "Identifier",
+          "sameReason": "Same reason in this queue",
+          "seeThatJob": "View that job",
+          "privacy": "The job data (recipient, content) is not shown: it may carry personal data.",
+          "retry": "Retry",
+          "noReason": "No reason recorded.",
+          "notRetryable": "This job has no identifier and cannot be retried from here."
+        },
+        "jobs": {
+          "context": "Failed jobs",
+          "titleGroup": "{count, plural, one {# failed job} other {# failed jobs}} in {queue}",
+          "subGroup": "Same reason",
+          "titleQueue": "Failed in {queue}",
+          "subQueue": "{count, plural, one {# job} other {# jobs}}",
+          "list": "Jobs",
+          "attempts": "{attempts, plural, one {# attempt} other {# attempts}}",
+          "view": "View details",
+          "retry": "Retry",
+          "note": "{queue} queue: {what}. Redis keeps the failed ones {keep}.",
+          "partial": "{shown, plural, one {Showing the most recent} other {Showing the # most recent}} of {total}.",
+          "empty": "There are no failed jobs here anymore."
+        },
+        "confirmRetry": {
+          "title": "Retry “{job}”?",
+          "body": "It goes back to the {queue} queue and is tried one more time.",
+          "stillFails": "If the reason stays the same ({reason}), it will fail again.",
+          "warnEmails": "If it now goes out, the person receives the e-mail late.",
+          "warnNotifications": "If it now goes out, the person receives the notice late.",
+          "cancel": "Cancel",
+          "confirm": "Retry"
+        },
+        "retryResult": {
+          "ok": "“{job}” went back to the {queue} queue."
+        },
+        "retryError": {
+          "notFound": "The job is no longer in the queue.",
+          "forbidden": "Only a super admin can retry jobs.",
+          "conflict": "The job is no longer failed.",
+          "rateLimited": "Too many requests; wait a few seconds.",
+          "generic": "Could not retry the job."
+        },
+        "run": {
+          "context": "Run",
+          "failed": "<b>Failed</b> after {duration}.",
+          "running": "<b>Running</b> since {time}.",
+          "skipped": "<b>Skipped.</b>",
+          "completed": "<b>Completed</b> in {duration}.",
+          "error": "Error",
+          "why": "Why",
+          "start": "Started",
+          "duration": "Duration",
+          "items": "Items",
+          "noItems": "Not counted",
+          "how": "How",
+          "manual": "Manual",
+          "scheduled": "On schedule",
+          "run": "Run",
+          "viewTask": "View the task “{task}”"
+        }
       },
-      "cron": {
-        "colTask": "Task",
-        "colFailures7d": "Failures in 7 days",
-        "runAndNotify": "Run and notify"
+      "resolve": {
+        "ok": "Alert for “{task}” marked as handled. If it fails 3 times in a row again, another one arrives.",
+        "forbidden": "Only a super admin can mark alerts as handled.",
+        "notFound": "That alert no longer exists.",
+        "conflict": "That alert was already handled.",
+        "rateLimited": "Too many requests; wait a few seconds.",
+        "generic": "Could not mark the alert.",
+        "bulkOk": "{count, plural, one {# alert} other {# alerts}} for “{task}” marked as handled. If it fails 3 times in a row again, another one arrives.",
+        "bulkPartial": "{done, plural, one {# alert was} other {# alerts were}} marked out of {total}."
       },
-      "history": {
-        "technicalData": "View technical data"
+      "scope": {
+        "super": "As a super admin you can retry jobs, run tasks by hand and mark alerts as handled. Everything is recorded in Audit.",
+        "read": "You can read everything in System. Retrying, running by hand and marking alerts are left to a super admin."
       },
-      "runDescriptions": {
-        "monthlyReports": "Generates the missing monthly reports and makes them available in each club.",
-        "annualProgress": "Recalculates the clubs' annual progress with today's data.",
-        "dataExportCleanup": "Deletes the export files that have already expired.",
-        "memberOfMonth": "Recalculates the winners for {month} and notifies each winner and their director again.",
-        "financePeriod": "Closes the financial period that corresponds to today's date.",
-        "activitiesReminder": "Sends the reminders for upcoming activities again to the people expected to attend.",
-        "membershipExpiry": "Marks as expired the membership requests that have gone too long without a reply.",
-        "cleanupExpired": "Deletes the sessions and tokens that have already expired.",
-        "fcmCleanup": "Deletes notification tokens that no longer belong to any device.",
-        "annualReports": "Freezes the annual reports for the period that ended.",
-        "quarterlyReports": "Freezes the quarterly reports for the period that ended.",
-        "monthlyReportsReminders": "Sends the monthly report reminder again to those who have not submitted it yet.",
-        "cronAlertCheck": "Checks whether any scheduled task failed or did not run, and notifies the administrators.",
-        "fcmStaleCleanup": "Deletes notification tokens from devices that have not connected for a while.",
-        "dependentProfilesPurge": "Permanently deletes the dependent profiles whose retention period has ended.",
-        "familyAgeTransitions": "Reviews the ages of dependents and notifies the families of those who move to a new stage.",
-        "familyMajorityRelease": "Releases dependents who reached the age of majority and notifies their family.",
-        "pendingTeenGuardian": "Notifies again the teenagers who still have no confirmed guardian.",
-        "investitureAchievementIntent": "Records the achievement intent for pending investitures.",
-        "investitureAuthReminders": "Sends the authorization reminders for upcoming investitures again.",
-        "ecclesiasticalYearCut": "Performs the ecclesiastical year cut-off and notifies the people involved.",
-        "generic": "Runs the task right now, just as when it runs on its own. It may change data or send notifications."
+      "jobNames": {
+        "sendToUser": "Push notice to one person",
+        "sendToClubMembers": "Push notice to a club",
+        "broadcastChunk": "Mass push notice",
+        "sendToSectionRole": "Push notice to a section role",
+        "sendToGlobalRole": "Push notice to a global role",
+        "realtimeInvalidate": "Live update of the app",
+        "emailDataExportReady": "Export ready e-mail",
+        "emailVerification": "E-mail verification",
+        "emailPasswordReset": "Password recovery",
+        "emailInvitation": "Invitation",
+        "emailAccountDeletion": "Account deletion confirmation",
+        "emailCronAlert": "Failing task alert",
+        "emailInvestitureNotice": "Investiture notice",
+        "emailMajorityRelease": "Coming-of-age notice",
+        "achievementEvaluate": "Achievement evaluation",
+        "achievementRetroactive": "Retroactive achievement evaluation",
+        "monthlyReportsGenerate": "Monthly reports",
+        "monthlyReportPdf": "Monthly report PDF",
+        "financeCloseMonth": "Financial period closing",
+        "financeReminder": "Month-end reminder",
+        "insuranceReminder": "Insurance deadline reminders",
+        "rankingsRecalculate": "Annual progress",
+        "dataExportGenerate": "Data export",
+        "masterHonorRecalculate": "Master honor recalculation",
+        "certificateRead": "Certificate OCR reading"
+      },
+      "cronJob": {
+        "generic": "Runs the task right now, just as when it runs on its own. It may change data or send notices.",
+        "activitiesReminder": {
+          "label": "Activity reminders",
+          "description": "Notifies the people who must attend the activities that start soon."
+        },
+        "investitureAuthReminders": {
+          "label": "Investiture authorization reminders",
+          "description": "Reminds people to authorize the investitures that are coming up."
+        },
+        "investitureAchievementIntent": {
+          "label": "Pending investiture achievements",
+          "description": "Finishes recording the achievements of the investitures already approved."
+        },
+        "cronAlertCheck": {
+          "label": "Failing task check",
+          "description": "Checks whether a task failed 3 times in a row or took too long, and e-mails the super admins."
+        },
+        "membershipExpiry": {
+          "label": "Membership request expiry",
+          "description": "Marks as expired the membership requests that got no answer in time."
+        },
+        "insuranceDeadlineReminder": {
+          "label": "Insurance deadline reminders",
+          "description": "Notifies about insurance payment deadlines that are due soon."
+        },
+        "cleanupExpired": {
+          "label": "Expired sessions and tokens cleanup",
+          "description": "Deletes sessions and verification tokens that have already expired."
+        },
+        "familyAgeTransitions": {
+          "label": "Stage changes by age",
+          "description": "Checks the ages of dependents and notifies the families of those who change stage."
+        },
+        "monthlyReportsReminders": {
+          "label": "Monthly report reminders",
+          "description": "Notifies the clubs that have not yet submitted their monthly report."
+        },
+        "monthlyReports": {
+          "label": "Monthly reports",
+          "description": "Generates the missing monthly reports and leaves them in each club."
+        },
+        "annualProgress": {
+          "label": "Annual progress",
+          "description": "Recalculates the clubs' Annual progress with the day's data."
+        },
+        "fcmCleanup": {
+          "label": "Orphan push token cleanup",
+          "description": "Deletes notice tokens that no longer belong to any device."
+        },
+        "quarterlyReports": {
+          "label": "Quarterly reports",
+          "description": "Freezes the quarterly reports of the period that ended."
+        },
+        "annualReports": {
+          "label": "Annual reports",
+          "description": "Freezes the annual reports of the period that ended."
+        },
+        "dataExportCleanup": {
+          "label": "Expired exports cleanup",
+          "description": "Marks data exports as expired and deletes their files."
+        },
+        "dependentProfilesPurge": {
+          "label": "Dependent profiles purge",
+          "description": "Permanently deletes the dependent profiles whose deletion period has run out."
+        },
+        "pendingTeenGuardian": {
+          "label": "Teens without a guardian",
+          "description": "Notifies again the teens who still have no confirmed guardian."
+        },
+        "ecclesiasticalYearClose": {
+          "label": "Ecclesiastical year close",
+          "description": "Closes the ecclesiastical year when its end date arrives; on other days it does nothing."
+        },
+        "ecclesiasticalYearCut": {
+          "label": "Ecclesiastical year cut",
+          "description": "Makes the year cut once it has closed and notifies the people involved."
+        },
+        "familyMajorityRelease": {
+          "label": "Release at coming of age",
+          "description": "Releases the dependents who came of age and notifies their family."
+        },
+        "fcmStaleCleanup": {
+          "label": "Inactive push token cleanup",
+          "description": "Deletes tokens of devices that have not connected in over 90 days."
+        },
+        "financeMonthEndReminder": {
+          "label": "Month-end reminder",
+          "description": "Reminds treasurers to record their transactions before the month closes."
+        },
+        "financePeriod": {
+          "label": "Financial period closing",
+          "description": "Closes the financial period of the month that ended."
+        },
+        "memberOfMonth": {
+          "label": "Member of the month",
+          "description": "Calculates the winners of the previous month and notifies each winner and their director."
+        }
       }
     },
     "access": {
@@ -13386,162 +13825,6 @@
       "unavailable": "Forms are not available right now.",
       "notFound": "There is no signed form for this guardianship.",
       "denied": "You do not have permission to view this form."
-    }
-  },
-  "system_jobs": {
-    "page": {
-      "title": "Jobs & Queues",
-      "description": "Status of BullMQ queues and recent failed jobs. Low-priority queues (reports, finances, annual progress, exports) were grouped into background-jobs.",
-      "cronSection": {
-        "heading": "Cron Jobs",
-        "description": "Recent history and statistics of scheduled jobs.",
-        "viewHistory": "View history"
-      },
-      "errors": {
-        "bullmqLoad": "Could not load queues. Make sure the backend is available and try again.",
-        "cronLoad": "Could not load cron jobs. Make sure the backend is available and try again."
-      }
-    },
-    "pageHistory": {
-      "title": "Cron Runs History",
-      "description": "Paginated record of all scheduled job executions.",
-      "back": "Back",
-      "errorLoad": "Could not load cron run history. Make sure the backend is available and try again."
-    },
-    "cronRuns": {
-      "cardTitle": "Cron Jobs",
-      "colJob": "Job",
-      "colLastRun": "Last run",
-      "colStatus": "Status",
-      "colDuration": "Duration",
-      "colItems": "Items",
-      "colLastSuccess": "Last success",
-      "colLastFailure": "Last failure",
-      "colFailureRate": "Failure rate 7d",
-      "colRuns7d": "Runs 7d",
-      "noRuns": "No runs",
-      "statusCompleted": "Completed",
-      "statusFailed": "Failed",
-      "statusRunning": "Running",
-      "statusSkipped": "Skipped",
-      "jobMonthlyReports": "Monthly reports (auto-generate)",
-      "jobRankingsRecalculate": "Annual progress (recalculate)",
-      "jobDataExportCleanup": "Cleanup expired exports",
-      "jobMemberOfMonth": "Member of the month (auto-evaluate)",
-      "jobFinancePeriod": "Finance period closing",
-      "jobActivitiesReminder": "Activities reminders",
-      "jobMembershipExpiry": "Expire membership requests",
-      "jobCleanupExpired": "Cleanup expired sessions/tokens",
-      "jobFcmCleanup": "Cleanup orphaned FCM tokens",
-      "jobAnnualReports": "Annual reports (freeze after the period)",
-      "jobQuarterlyReports": "Quarterly reports (freeze after the period)",
-      "jobMonthlyReportsReminders": "Monthly report reminders",
-      "jobCronAlertCheck": "Cron alert check",
-      "jobFcmStaleCleanup": "Cleanup stale FCM tokens",
-      "jobDependentProfilesPurge": "Dependent profiles purge",
-      "jobFamilyAgeTransitions": "Family age transitions",
-      "jobFamilyMajorityRelease": "Release at majority",
-      "jobPendingTeenGuardian": "Pending teen guardian",
-      "jobInvestitureAchievementIntent": "Investiture achievement intent",
-      "jobInvestitureAuthReminders": "Investiture authorization reminders",
-      "jobEcclesiasticalYearCut": "Ecclesiastical year cut",
-      "colActions": "Actions",
-      "runNow": "Run now",
-      "runNowRunning": "Running…",
-      "runDialogTitle": "Run “{job}” now?",
-      "runDialogDescription": "Runs just like the scheduled execution; if it is already running it will be skipped.",
-      "runDialogNotifyWarning": "This job may send real notices or emails.",
-      "runDialogMemberOfMonthWarning": "Warning: running this again re-creates the previous month's winners and notifies every winner and club director again.",
-      "runDialogCancel": "Cancel",
-      "runDialogConfirm": "Run",
-      "runResultCompleted": "Completed · {count} processed",
-      "runResultCompletedNoCount": "Completed",
-      "runResultSkipped": "Skipped",
-      "runResultFailed": "Failed: {message}",
-      "runResultFailedNoMessage": "Failed",
-      "runResultEnqueued": "Queued · it will run in the background",
-      "runDetached": "The run is still going on the server; check the history in a few minutes",
-      "runErrorNotFound": "This job does not exist or cannot be run manually.",
-      "runErrorForbidden": "Only a super administrator can run jobs.",
-      "runErrorGeneric": "The job could not be run.",
-      "manualBadge": "Manual"
-    },
-    "overview": {
-      "queuesTitle": "Queues",
-      "queuesCountSingular": "{count} registered queue",
-      "queuesCountPlural": "{count} registered queues",
-      "refreshButton": "Refresh",
-      "refreshLoading": "Refreshing...",
-      "noQueues": "No active queues found.",
-      "activeLabel": "active",
-      "statWaiting": "Waiting",
-      "statActive": "Active",
-      "statCompleted": "Completed",
-      "statFailed": "Failed",
-      "statDelayed": "Delayed",
-      "statPaused": "Paused",
-      "failedJobsTitle": "Recent failures",
-      "failedJobsEmpty": "No recent failures",
-      "colQueue": "Queue",
-      "colJob": "Job",
-      "colReason": "Reason",
-      "colAttempts": "Attempts",
-      "colDate": "Date",
-      "colAction": "Action",
-      "retryButton": "Retry",
-      "retryLoading": "Retrying...",
-      "retryDialogTitle": "Retry this job?",
-      "retryDialogDescription": "The job {jobName} will be re-queued in the {queue} queue.",
-      "retryDialogCancel": "Cancel",
-      "retryDialogConfirm": "Retry",
-      "retrySuccess": "Job retried",
-      "retrySuccessDescription": "The job \"{name}\" was re-queued.",
-      "retryErrorTitle": "Retry error",
-      "retryErrorFallback": "Unknown error when retrying the job.",
-      "queueNotifications": "Notifications",
-      "queueNotificationsDesc": "Push and real-time cache",
-      "queueEmail": "Emails",
-      "queueEmailDesc": "Transactional · 90 per day",
-      "queueAchievements": "Achievements",
-      "queueAchievementsDesc": "Achievement evaluation",
-      "queueBackgroundJobs": "Background Jobs",
-      "queueBackgroundJobsDesc": "Reports, finances, progress, exports"
-    },
-    "history": {
-      "filterLabelJob": "Job",
-      "filterLabelStatus": "Status",
-      "filterLabelSince": "From",
-      "filterLabelUntil": "To",
-      "filterAllJobs": "All jobs",
-      "filterAllStatuses": "All statuses",
-      "statusCompleted": "Completed",
-      "statusFailed": "Failed",
-      "statusSkipped": "Skipped",
-      "statusRunning": "Running",
-      "recordCount": "{total} records",
-      "noResults": "No executions found with the applied filters.",
-      "colJob": "Job",
-      "colStart": "Start",
-      "colStatus": "Status",
-      "colDuration": "Duration",
-      "colItems": "Items",
-      "colError": "Error",
-      "colDetails": "Details",
-      "viewButton": "View",
-      "pagination": "Page {page} of {totalPages}",
-      "paginationPrev": "Previous",
-      "paginationNext": "Next",
-      "detailTitle": "Run #{runId} details",
-      "detailDescription": "Run of the job {job}",
-      "detailLabelJob": "Job",
-      "detailLabelStatus": "Status",
-      "detailLabelStart": "Start",
-      "detailLabelEnd": "End",
-      "detailLabelDuration": "Duration",
-      "detailLabelItems": "Items processed",
-      "detailLabelError": "Error message",
-      "detailLabelMetadata": "Metadata",
-      "manualBadge": "Manual"
     }
   },
   "settings": {
