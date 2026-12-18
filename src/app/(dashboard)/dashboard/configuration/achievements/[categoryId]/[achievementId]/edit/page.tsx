@@ -10,7 +10,7 @@ import {
   loadEditAchievementFormData,
 } from "@/lib/achievements/achievement-form-data";
 import { AchievementForm } from "@/app/(dashboard)/dashboard/configuration/achievements/_components/achievement-form";
-import CategoryAchievementsPage from "../../page";
+import AchievementsPage from "@/app/(dashboard)/dashboard/configuration/achievements/page";
 
 type Params = Promise<{ categoryId: string; achievementId: string }>;
 
@@ -30,20 +30,17 @@ export default async function EditAchievementPage({ params }: { params: Params }
         title={t("title")}
         description={undefined}
         className="sm:max-w-3xl"
-        dismissHref={achievementsListHref(categoryIdRaw)}
+        dismissHref={achievementsListHref()}
       />
     );
   }
 
   const data = await loadEditAchievementFormData(categoryIdRaw, achievementIdRaw);
-  const listHref = achievementsListHref(data.categoryId);
+  const listHref = achievementsListHref();
 
   return (
     <>
-      <CategoryAchievementsPage
-        params={Promise.resolve({ categoryId: categoryIdRaw })}
-        searchParams={Promise.resolve({})}
-      />
+      <AchievementsPage />
       <RouteFormModal
         title={t("title")}
         description={data.achievementName}
@@ -63,6 +60,8 @@ export default async function EditAchievementPage({ params }: { params: Params }
             categoryId={data.categoryId}
             categories={data.categories}
             allAchievements={data.allAchievements}
+            events={data.events}
+            earnedCount={data.earnedCount}
             formAction={updateAchievementAction}
             actionState={{}}
             cancelHref={listHref}

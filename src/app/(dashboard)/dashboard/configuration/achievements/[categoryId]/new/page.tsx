@@ -10,7 +10,7 @@ import {
   loadCreateAchievementFormData,
 } from "@/lib/achievements/achievement-form-data";
 import { AchievementForm } from "@/app/(dashboard)/dashboard/configuration/achievements/_components/achievement-form";
-import CategoryAchievementsPage from "../page";
+import AchievementsPage from "@/app/(dashboard)/dashboard/configuration/achievements/page";
 
 type Params = Promise<{ categoryId: string }>;
 
@@ -30,17 +30,17 @@ export default async function NewAchievementPage({ params }: { params: Params })
         title={t("title")}
         description={t("descriptionTemplate", { categoryName: "" })}
         className="sm:max-w-3xl"
-        dismissHref={achievementsListHref(categoryIdRaw)}
+        dismissHref={achievementsListHref()}
       />
     );
   }
 
   const data = await loadCreateAchievementFormData(categoryIdRaw);
-  const listHref = achievementsListHref(data.categoryId);
+  const listHref = achievementsListHref();
 
   return (
     <>
-      <CategoryAchievementsPage params={params} searchParams={Promise.resolve({})} />
+      <AchievementsPage />
       <RouteFormModal
         title={t("title")}
         description={t("descriptionTemplate", { categoryName: data.categoryName })}
@@ -57,6 +57,7 @@ export default async function NewAchievementPage({ params }: { params: Params })
           categoryId={data.categoryId}
           categories={data.categories}
           allAchievements={data.allAchievements}
+          events={data.events}
           formAction={createAchievementAction}
           actionState={{}}
           cancelHref={listHref}

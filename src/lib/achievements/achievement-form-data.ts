@@ -4,9 +4,12 @@ import { ApiError } from "@/lib/api/client";
 import { unwrapApiData } from "@/lib/api/unwrap";
 import {
   getAchievementById,
+  listAchievementEvents,
   listAchievementsAdmin,
   listAchievementCategoriesAdmin,
 } from "@/lib/api/achievements";
+import { eventOptions } from "@/lib/achievements/rules";
+import { toAchievementRows } from "@/lib/achievements/admin-list";
 
 type GenericRecord = Record<string, unknown>;
 type Option = { id: number; name: string };
@@ -59,9 +62,18 @@ function mapAchievements(payload: unknown, defaultName: string): Option[] {
     .filter((a) => a.id > 0);
 }
 
-/** Category achievements list (cancel / dismiss / full-page fallback). */
-export function achievementsListHref(categoryId: number | string) {
-  return `/dashboard/configuration/achievements/${categoryId}`;
+/** The Logros screen (cancel / dismiss / full-page fallback): one screen for every category. */
+export function achievementsListHref() {
+  return "/dashboard/configuration/achievements";
+}
+
+/** Events a rule can use: what the API lists (known ones), else the seven registered. */
+async function loadEvents(): Promise<string[]> {
+  try {
+    return eventOptions(await listAchievementEvents());
+  } catch {
+    return eventOptions(null);
+  }
 }
 
 export type CreateAchievementFormData = {
@@ -69,6 +81,8 @@ export type CreateAchievementFormData = {
   categoryName: string;
   categories: Option[];
   allAchievements: Option[];
+  /** Events the conditions can use. */
+  events: string[];
   loadError: string | null;
 };
 
@@ -90,6 +104,8 @@ export async function loadCreateAchievementFormData(
   let categoryName = t("defaultCategoryName", { id: categoryId });
   let loadError: string | null = null;
 
+  const events = await loadEvents();
+
   try {
     const [catsPayload, achsPayload] = await Promise.all([
       listAchievementCategoriesAdmin({ limit: 200 }),
@@ -105,10 +121,12 @@ export async function loadCreateAchievementFormData(
     }
   }
 
-  return { categoryId, categoryName, categories, allAchievements, loadError };
+  return { categoryId, categoryName, categories, allAchievements, events, loadError };
 }
 
 export type EditAchievementFormData = CreateAchievementFormData & {
+  /** Members who already have it: they keep it when the rule changes. */
+  earnedCount: number;
   achievementId: number;
   achievement: GenericRecord | null;
   achievementName: string;
@@ -135,6 +153,8 @@ export async function loadEditAchievementFormData(
   let allAchievements: Option[] = [];
   let categoryName = t("defaultCategoryName", { id: categoryId });
   let loadError: string | null = null;
+  let earnedCount = 0;
+  const events = await loadEvents();
 
   try {
     const [achPayload, catsPayload, achsPayload] = await Promise.all([
@@ -149,6 +169,8 @@ export async function loadEditAchievementFormData(
     categories = mapped.categories;
     if (mapped.matchName) categoryName = mapped.matchName;
     allAchievements = mapAchievements(achsPayload, defaultName);
+    earnedCount =
+      toAchievementRows(achsPayload).find((row) => row.id === achievementId)?.earnedCount ?? 0;
   } catch (error) {
     if (error instanceof ApiError && error.status === 404) {
       notFound();
@@ -168,6 +190,8 @@ export async function loadEditAchievementFormData(
     categoryName,
     categories,
     allAchievements,
+    events,
+    earnedCount,
     loadError,
     achievementId,
     achievement,
