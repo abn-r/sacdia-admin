@@ -44,6 +44,7 @@ export const NAV_ITEM_KEY_BY_SIDEBAR_ID: Readonly<Record<string, string>> = {
   "notifications-categories": "notifications_categories",
   "catalogs-divisions": "geography_divisions",
   "catalogs-countries": "geography_countries",
+  "catalogs-territory": "geography_territory",
   "catalogs-unions": "geography_unions",
   "catalogs-local-fields": "geography_local_fields",
   "catalogs-districts": "geography_districts",

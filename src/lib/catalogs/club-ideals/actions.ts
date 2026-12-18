@@ -10,7 +10,9 @@ import {
   updateAdminClubIdeal,
 } from "@/lib/api/admin-club-ideals";
 import { clubIdealFormSchema } from "@/lib/catalogs/club-ideals/schema";
+import { readFormTranslations } from "@/lib/catalogs/translations";
 import { canCapability } from "@/lib/auth/screen-catalog";
+import { extractCatalogConflict, type CatalogConflict } from "@/lib/catalogs/conflict";
 import { requireAdminUser } from "@/lib/auth/session";
 
 const REVALIDATE_PATH = "/dashboard/catalogs/club-ideals";
@@ -18,6 +20,8 @@ const REVALIDATE_PATH = "/dashboard/catalogs/club-ideals";
 export type ClubIdealActionState = {
   ok?: boolean;
   error?: string;
+  /** Set when the API refused a status change with an in-use guard (409), with the dependants count. */
+  conflict?: CatalogConflict;
 };
 
 function readString(formData: FormData, field: string) {
@@ -30,7 +34,6 @@ async function parseCreateFormData(formData: FormData) {
     ideal: readString(formData, "ideal") || undefined,
     ideal_order: readString(formData, "ideal_order") || "1",
     club_type_id: readString(formData, "club_type_id"),
-    active: formData.get("active") === "on" || formData.get("active") === "true",
   });
 
   if (!parsed.success) {
@@ -48,7 +51,6 @@ async function parseUpdateFormData(formData: FormData) {
       name: readString(formData, "name"),
       ideal: readString(formData, "ideal") || undefined,
       ideal_order: readString(formData, "ideal_order") || "1",
-      active: formData.get("active") === "on" || formData.get("active") === "true",
     });
 
   if (!parsed.success) {
@@ -70,7 +72,8 @@ export async function createClubIdealAction(
     }
 
     const values = await parseCreateFormData(formData);
-    await createAdminClubIdeal(values);
+    const translations = readFormTranslations(formData, ["name", "ideal"], "create");
+    await createAdminClubIdeal({ ...values, ...(translations?.length ? { translations } : {}) });
 
     revalidatePath(REVALIDATE_PATH);
     return { ok: true };
@@ -99,7 +102,8 @@ export async function updateClubIdealAction(
     }
 
     const values = await parseUpdateFormData(formData);
-    await updateAdminClubIdeal(clubIdealId, values);
+    const translations = readFormTranslations(formData, ["name", "ideal"], "update");
+    await updateAdminClubIdeal(clubIdealId, { ...values, ...(translations ? { translations } : {}) });
 
     revalidatePath(REVALIDATE_PATH);
     return { ok: true };
@@ -127,10 +131,38 @@ export async function deleteClubIdealAction(clubIdealId: number): Promise<ClubId
     revalidatePath(REVALIDATE_PATH);
     return { ok: true };
   } catch (error) {
+    const conflict = extractCatalogConflict(error);
     return {
       error: getActionErrorMessage(error, await catalogActionText("club-ideals", "deleteFailed"), {
         endpointLabel: "DELETE /admin/club-ideals/:id",
       }),
+      ...(conflict ? { conflict } : {}),
+    };
+  }
+}
+
+/** Reactivates a row (`PATCH { active: true }`); only the delete capability can change the status. */
+export async function reactivateClubIdealAction(clubIdealId: number): Promise<ClubIdealActionState> {
+  try {
+    const user = await requireAdminUser();
+    if (!canCapability(user, "catalogs-club-ideals", "delete")) {
+      return { error: await catalogActionText("club-ideals", "noPermissionDelete") };
+    }
+
+    if (!Number.isFinite(clubIdealId) || clubIdealId <= 0) {
+      return { error: await catalogActionText("club-ideals", "invalidId") };
+    }
+
+    await updateAdminClubIdeal(clubIdealId, { active: true });
+    revalidatePath(REVALIDATE_PATH);
+    return { ok: true };
+  } catch (error) {
+    const conflict = extractCatalogConflict(error);
+    return {
+      error: getActionErrorMessage(error, await catalogActionText("club-ideals", "updateFailed"), {
+        endpointLabel: "PATCH /admin/club-ideals/:id",
+      }),
+      ...(conflict ? { conflict } : {}),
     };
   }
 }

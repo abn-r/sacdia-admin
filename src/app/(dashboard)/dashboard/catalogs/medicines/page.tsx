@@ -27,6 +27,7 @@ const PhaseECatalogCrudPage = dynamic(
 );
 import { listAdminMedicines } from "@/lib/api/generic-catalogs-i18n";
 import { extractItems, readParam, readPositiveNumberParam, paginateLoadedItems } from "@/lib/phase-e-catalogs/fetch-helpers";
+import { filterByStatus, otherStatusTotal, readStatus, statusCounts } from "@/lib/phase-e-catalogs/status-counts";
 import { CatalogEditorForbidden } from "@/components/catalogs/catalog-editor-forbidden";
 import { CatalogLoadError } from "@/components/catalogs/catalog-load-error";
 import { catalogLoadFailure, type CatalogLoadFailure } from "@/lib/catalogs/load-failure";
@@ -36,6 +37,7 @@ import {
   createMedicineAction,
   updateMedicineAction,
   deleteMedicineAction,
+  reactivateMedicineAction,
 } from "@/lib/generic-catalogs-i18n/actions";
 
 type SearchParams = Promise<Record<string, string | string[] | undefined>>;
@@ -54,23 +56,28 @@ export default async function MedicinesPage({ searchParams }: { searchParams: Se
   const raw = await searchParams;
 
   const page = readPositiveNumberParam(raw, "page") ?? 1;
-  const limit = readPositiveNumberParam(raw, "limit") ?? 20;
+  const limit = readPositiveNumberParam(raw, "limit") ?? 50;
   const search = readParam(raw, "search") ?? readParam(raw, "name") ?? readParam(raw, "q");
-  const activeRaw = readParam(raw, "active");
+  const status = readStatus(raw);
 
   let items: Record<string, unknown>[] = [];
   let meta = { page, limit, total: 0, totalPages: 1 };
   let loadFailure: CatalogLoadFailure | null = null;
+  let counts = { active: 0, inactive: 0 };
 
   try {
     const params: Record<string, string | number | boolean> = { page, limit };
     if (search) params.search = search;
-    if (activeRaw === "true") params.active = true;
-    if (activeRaw === "false") params.active = false;
+    params.active = status === "active";
 
     const payload = await listAdminMedicines(params);
-    items = extractItems(payload);
+    items = filterByStatus(extractItems(payload), status);
     ({ items, meta } = paginateLoadedItems(items, payload, page, limit));
+    counts = statusCounts(
+      status,
+      meta.total,
+      await otherStatusTotal({ fetchList: listAdminMedicines, params, status }),
+    );
   } catch (error) {
     loadFailure = catalogLoadFailure(error);
   }
@@ -101,6 +108,9 @@ export default async function MedicinesPage({ searchParams }: { searchParams: Se
         createAction={createMedicineAction}
         updateAction={updateMedicineAction}
         deleteAction={deleteMedicineAction}
+        reactivateAction={reactivateMedicineAction}
+        slug="medicines"
+        counts={counts}
       />
     </div>
   );

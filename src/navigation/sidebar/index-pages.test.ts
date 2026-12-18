@@ -38,8 +38,7 @@ describe("index pages: data", () => {
   it("covers every catalog and configuration leaf that used to be in the sidebar", () => {
     const ids = new Set(ALL_INDEX_LINKS.map((link) => link.id));
     for (const id of [
-      "catalogs-divisions", "catalogs-countries", "catalogs-unions", "catalogs-local-fields",
-      "catalogs-districts", "catalogs-churches", "catalogs-club-ideals", "catalogs-club-types",
+      "catalogs-divisions", "catalogs-countries", "catalogs-territory", "catalogs-club-ideals", "catalogs-club-types",
       "catalogs-classes", "catalogs-class-modules", "catalogs-class-sections",
       "catalogs-certifications", "catalogs-activity-types", "catalogs-ecclesiastical-years",
       "catalogs-allergies", "catalogs-diseases", "catalogs-medicines", "catalogs-relationship-types",

@@ -778,17 +778,22 @@ Existen **tres orquestadores** de catálogo. Comparten los primitivos de listado
 
 | Orquestador | Páginas | Dónde |
 |---|---|---|
-| `PhaseECatalogCrudPage` (`catalogs/phase-e-catalog-crud-page.tsx`) | 12 | Catálogos genéricos con fetch cliente y toasts con título + descripción |
-| `*PageClient` + `CatalogTableView` | 10 | countries, divisions, unions, districts, churches, club-types, club-ideals, honor-categories, honors, local-fields. Tabla TanStack con filtros propios, paginación controlada y lista de 2 líneas en móvil |
-| `CatalogEntityPage` → `CatalogCrudPage` | 1 | `ecclesiastical-years`. Server component: auth, `listEntityItems`, `EndpointErrorBanner` si falla, `selectOptions`; la config sale de `lib/catalogs/entities.ts` |
+| `PhaseECatalogCrudPage` (`catalogs/phase-e-catalog-crud-page.tsx`) | 12 | Catálogos genéricos con lista paginada en servidor (`?active=`, 50 por página) |
+| `*PageClient` + `ClientCatalogPage` | 6 | countries, divisions, club-types, club-ideals, honor-categories, honors. Filas cargadas completas y filtradas en cliente (`useClientCatalog`) |
+| `CatalogEntityPage` → `CatalogCrudPage` | 1 | `ecclesiastical-years`. Server component: auth, `listEntityItems`, `selectOptions`; la config sale de `lib/catalogs/entities.ts` |
 
-Reglas comunes:
+Uniones, campos locales, distritos e iglesias no tienen página propia: viven en **«Uniones a iglesias»** (`catalogs/territory`, `components/catalogs/territory/`), columnas con la selección en `?u=&lf=&d=&c=`. El número de columnas lo decide el ancho del contenedor (`ResizeObserver`, `columnsModeFor`): cuatro desde 720 px, dos entre 400 y 719 px (el nivel elegido más hondo y sus hijos, con regreso) y una por debajo, como en teléfono. Cada columna hace scroll por dentro y la fila elegida queda a la vista. Las rutas viejas redirigen ahí.
 
-- Cabeceras, filas móviles, `EmptyState`, `DataTablePagination` y `RowActions` son los de §11; no reimplementes paginación ni vacíos.
-- **Crear/editar con `Dialog` (`CatalogFormDialog`) es una excepción aceptada para catálogos simples** (1-4 campos, sub-entidad sin ciclo de vida propio). Cualquier otro CRUD usa la ruta interceptada de §14.1 (con `FormPageFrame` de fallback donde aplique).
-- Desactivar con `CatalogDeleteDialog` (AlertDialog).
-- `club-ideals` usa diálogo propio (`club-ideal-form-dialog.tsx`).
-- Traducciones de catálogos: `TranslationsTabsField` (admite `secondField`) y `src/lib/generic-catalogs-i18n/{actions,helpers}.ts`.
+Reglas comunes (las tres familias usan las piezas de `components/catalogs/shared/`):
+
+- Pestañas **Activos / Inactivos** con su número (`CatalogStatusTabs`), frase de hallazgo bajo el título (`useCatalogFinding`), lista de 2 líneas en teléfono (`CatalogMobileList`) y estados vacío / sin resultados (`catalog-states.tsx`). Nada de fila de cifras ni campo resumen.
+- Menú de fila (`catalog-row-actions.ts`): Editar, Ver hijos cuando el catálogo tiene uno, y Desactivar… / Reactivar solo con la capacidad `delete` (super admin).
+- Desactivar y reactivar pasan por `useCatalogStatusFlow`: AlertDialog de confirmación; un 409 en uso abre el diálogo de bloqueo con el conteo que trae `data.count` (`lib/catalogs/conflict.ts`). Reactivar = PATCH `{ active: true }` desde Inactivos.
+- Guardar avisa una sola vez con texto de la entidad («Distrito creado», «Iglesia actualizada») mediante `useSaveFeedback` (`shared/use-save-feedback.ts`); el botón de edición dice «Guardar cambios».
+- Los formularios **no llevan casilla «Activo»**: el estado solo cambia desde la lista. El servidor rechaza un cambio de `active` en PATCH sin el permiso de borrar.
+- **Crear/editar con `Dialog` es una excepción aceptada para catálogos simples** (1-4 campos, sub-entidad sin ciclo de vida propio). Cualquier otro CRUD usa la ruta interceptada de §14.1 (con `FormPageFrame` de fallback donde aplique).
+- Traducciones de catálogos: `TranslationsTabsField` con `layout="grid"` (en, pt-BR y fr a la vez, una fila por idioma) y `src/lib/generic-catalogs-i18n/{actions,helpers}.ts`. En edición se envían solo si el formulario las cargó o se tocaron: el servidor reemplaza el conjunto.
+- La lista lateral muestra los activos de cada catálogo desde `GET /admin/catalogs/summary`; si falla, va sin números.
 - Un catálogo nuevo de tipo genérico: registra la config en `lib/catalogs/entities.ts`, crea `catalogs/<entidad>/page.tsx` y usa el orquestador que corresponda a su forma.
 
 Otros usos legítimos de `Dialog` (todos con ≤4 campos o solo lectura): acción puntual parametrizada (`member-of-month/evaluate-dialog.tsx`), historial inline (`investiture/pipeline-history-dialog.tsx`), formulario secundario embebido en un panel de detalle (`clubs/club-sections-panel.tsx`).

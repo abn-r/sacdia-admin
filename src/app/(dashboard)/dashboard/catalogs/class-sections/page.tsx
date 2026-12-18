@@ -37,6 +37,7 @@ import {
   sortClubTypesForDisplay,
 } from "@/lib/catalogs/club-ideals/sort";
 import { extractItems, readParam, readPositiveNumberParam, paginateLoadedItems } from "@/lib/phase-e-catalogs/fetch-helpers";
+import { filterByStatus, otherStatusTotal, readStatus, statusCounts } from "@/lib/phase-e-catalogs/status-counts";
 import { CatalogEditorForbidden } from "@/components/catalogs/catalog-editor-forbidden";
 import { CatalogLoadError } from "@/components/catalogs/catalog-load-error";
 import { catalogLoadFailure, type CatalogLoadFailure } from "@/lib/catalogs/load-failure";
@@ -46,6 +47,7 @@ import {
   createClassSectionAction,
   updateClassSectionAction,
   deleteClassSectionAction,
+  reactivateClassSectionAction,
 } from "@/lib/phase-e-catalogs/actions";
 
 type SearchParams = Promise<Record<string, string | string[] | undefined>>;
@@ -69,9 +71,9 @@ export default async function AdminClassSectionsPage({ searchParams }: { searchP
   const raw = await searchParams;
 
   const page = readPositiveNumberParam(raw, "page") ?? 1;
-  const limit = readPositiveNumberParam(raw, "limit") ?? 20;
+  const limit = readPositiveNumberParam(raw, "limit") ?? 50;
   const search = readParam(raw, "search") ?? readParam(raw, "name") ?? readParam(raw, "q");
-  const activeRaw = readParam(raw, "active");
+  const status = readStatus(raw);
   const clubTypeId = readPositiveNumberParam(raw, "club_type_id");
   const classId = readPositiveNumberParam(raw, "class_id");
   const moduleId = readPositiveNumberParam(raw, "module_id");
@@ -79,6 +81,7 @@ export default async function AdminClassSectionsPage({ searchParams }: { searchP
   let items: Record<string, unknown>[] = [];
   let meta = { page, limit, total: 0, totalPages: 1 };
   let loadFailure: CatalogLoadFailure | null = null;
+  let counts = { active: 0, inactive: 0 };
   let classSectionModuleOptions: Array<{
     module_id: number;
     name: string;
@@ -91,8 +94,7 @@ export default async function AdminClassSectionsPage({ searchParams }: { searchP
   try {
     const params: Record<string, string | number | boolean> = { page, limit };
     if (search) params.search = search;
-    if (activeRaw === "true") params.active = true;
-    if (activeRaw === "false") params.active = false;
+    params.active = status === "active";
 
     const [payload, modules, classes, types] = await Promise.all([
       listAdminClassSections(params),
@@ -148,7 +150,8 @@ export default async function AdminClassSectionsPage({ searchParams }: { searchP
       classSectionModuleOptions.map((moduleOption) => [moduleOption.module_id, moduleOption]),
     );
 
-    items = extractItems(payload).map((item) => {
+    const withParent = (rows: Record<string, unknown>[]) =>
+      rows.map((item) => {
       const parentModuleId = readNumericId(item.module_id);
       const parent = parentModuleId ? moduleMetaById.get(parentModuleId) : undefined;
       if (!parent) return item;
@@ -161,20 +164,28 @@ export default async function AdminClassSectionsPage({ searchParams }: { searchP
       };
     });
 
-    if (clubTypeId) {
-      items = items.filter((item) => readNumericId(item.club_type_id) === clubTypeId);
-    }
-
-    if (classId) {
-      items = items.filter((item) => readNumericId(item.class_id) === classId);
-    }
-
-    if (moduleId) {
-      items = items.filter((item) => readNumericId(item.module_id) === moduleId);
-    }
+    const byFilters = (rows: Record<string, unknown>[]) => {
+      let result = withParent(rows);
+      if (clubTypeId) {
+        result = result.filter((item) => readNumericId(item.club_type_id) === clubTypeId);
+      }
+      if (classId) {
+        result = result.filter((item) => readNumericId(item.class_id) === classId);
+      }
+      if (moduleId) {
+        result = result.filter((item) => readNumericId(item.module_id) === moduleId);
+      }
+      return result;
+    };
+    items = byFilters(filterByStatus(extractItems(payload), status));
 
     items = sortClassSectionsByClubTypeClassModuleAndName(items, classSectionModuleOptions, types);
     ({ items, meta } = paginateLoadedItems(items, payload, page, limit));
+    counts = statusCounts(
+      status,
+      meta.total,
+      await otherStatusTotal({ fetchList: listAdminClassSections, params, status, filter: byFilters }),
+    );
     clubTypes = sortClubTypesForDisplay(types).map((type) => ({
       club_type_id: type.club_type_id,
       name: type.name,
@@ -209,6 +220,9 @@ export default async function AdminClassSectionsPage({ searchParams }: { searchP
         createAction={createClassSectionAction}
         updateAction={updateClassSectionAction}
         deleteAction={deleteClassSectionAction}
+        reactivateAction={reactivateClassSectionAction}
+        slug="class-sections"
+        counts={counts}
         classClubTypeOptions={clubTypes}
         classSectionModuleOptions={classSectionModuleOptions}
       />

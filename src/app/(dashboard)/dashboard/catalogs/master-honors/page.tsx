@@ -30,6 +30,7 @@ import { listAdminHonorsCatalog } from "@/lib/api/admin-honors-catalog";
 import { listAdminDivisions } from "@/lib/api/admin-divisions";
 import { listAdminMasterHonors } from "@/lib/api/phase-e-catalogs";
 import { extractItems, readParam, readPositiveNumberParam, paginateLoadedItems } from "@/lib/phase-e-catalogs/fetch-helpers";
+import { filterByStatus, otherStatusTotal, readStatus, statusCounts } from "@/lib/phase-e-catalogs/status-counts";
 import { CatalogEditorForbidden } from "@/components/catalogs/catalog-editor-forbidden";
 import { CatalogLoadError } from "@/components/catalogs/catalog-load-error";
 import { catalogLoadFailure, type CatalogLoadFailure } from "@/lib/catalogs/load-failure";
@@ -39,6 +40,7 @@ import {
   createMasterHonorAction,
   updateMasterHonorAction,
   deleteMasterHonorAction,
+  reactivateMasterHonorAction,
   recalculateMasterHonorAction,
 } from "@/lib/phase-e-catalogs/actions";
 import type { MasterHonorAuxCategory, MasterHonorAuxDivision, MasterHonorAuxHonor } from "@/components/catalogs/master-honor-rules-editor";
@@ -59,13 +61,14 @@ export default async function AdminMasterHonorsPage({ searchParams }: { searchPa
   const raw = await searchParams;
 
   const page = readPositiveNumberParam(raw, "page") ?? 1;
-  const limit = readPositiveNumberParam(raw, "limit") ?? 20;
+  const limit = readPositiveNumberParam(raw, "limit") ?? 50;
   const search = readParam(raw, "search") ?? readParam(raw, "name") ?? readParam(raw, "q");
-  const activeRaw = readParam(raw, "active");
+  const status = readStatus(raw);
 
   let items: Record<string, unknown>[] = [];
   let meta = { page, limit, total: 0, totalPages: 1 };
   let loadFailure: CatalogLoadFailure | null = null;
+  let counts = { active: 0, inactive: 0 };
   let honors: MasterHonorAuxHonor[] = [];
   let honorCategories: MasterHonorAuxCategory[] = [];
   let divisions: MasterHonorAuxDivision[] = [];
@@ -73,8 +76,7 @@ export default async function AdminMasterHonorsPage({ searchParams }: { searchPa
   try {
     const params: Record<string, string | number | boolean> = { page, limit };
     if (search) params.search = search;
-    if (activeRaw === "true") params.active = true;
-    if (activeRaw === "false") params.active = false;
+    params.active = status === "active";
 
     const [payload, honorsResult, categoriesResult, divisionsResult] = await Promise.all([
       listAdminMasterHonors(params),
@@ -92,8 +94,13 @@ export default async function AdminMasterHonorsPage({ searchParams }: { searchPa
       ),
     ]);
 
-    items = extractItems(payload);
+    items = filterByStatus(extractItems(payload), status);
     ({ items, meta } = paginateLoadedItems(items, payload, page, limit));
+    counts = statusCounts(
+      status,
+      meta.total,
+      await otherStatusTotal({ fetchList: listAdminMasterHonors, params, status }),
+    );
     honors = honorsResult.map((honor) => ({ honor_id: honor.honor_id, name: honor.name }));
     honorCategories = categoriesResult.items.map((category) => ({
       honor_category_id: category.honor_category_id,
@@ -133,6 +140,9 @@ export default async function AdminMasterHonorsPage({ searchParams }: { searchPa
         createAction={createMasterHonorAction}
         updateAction={updateMasterHonorAction}
         deleteAction={deleteMasterHonorAction}
+        reactivateAction={reactivateMasterHonorAction}
+        slug="master-honors"
+        counts={counts}
         pageEditing={{ basePath: "/dashboard/catalogs/master-honors" }}
         masterHonorsConfig={{
           honors,

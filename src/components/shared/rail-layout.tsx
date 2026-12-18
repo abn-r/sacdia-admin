@@ -47,7 +47,7 @@ export function RailLayout({ groups, children, ariaLabel, className }: RailLayou
           <SelectContent>
             {all.map((item) => (
               <SelectItem key={item.href} value={item.href}>
-                {item.label}
+                {item.count !== undefined ? `${item.label} · ${item.count}` : item.label}
               </SelectItem>
             ))}
           </SelectContent>

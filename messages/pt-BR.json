@@ -4907,6 +4907,7 @@
       "users": "Usuários",
       "catalogs_root": "Catálogos",
       "geography_countries": "Países",
+      "geography_territory": "Das uniões às igrejas",
       "geography_unions": "Uniões",
       "geography_local_fields": "Campos locais",
       "geography_districts": "Distritos",
@@ -5773,7 +5774,9 @@
       "delete": "Desativar",
       "editItem": "Editar {item}",
       "deleteItem": "Desativar {item}",
-      "saving": "Salvando..."
+      "saving": "Salvando...",
+      "saveChanges": "Salvar alterações",
+      "create": "Criar"
     },
     "deleteDialog": {
       "title": "Desativar {name}?",
@@ -6398,6 +6401,288 @@
     "gate": {
       "forbiddenTitle": "Sem permissão para administrar catálogos",
       "forbiddenDescription": "A edição de catálogos é reservada aos administradores do sistema. Você não tem permissão para abrir esta seção."
+    },
+    "territory": {
+      "title": "Das uniões às igrejas",
+      "description": "Uniões, campos locais, distritos e igrejas em um só lugar: escolha um e veja o que há dentro.",
+      "finding": "{unions, plural, one {# união ativa} other {# uniões ativas}} · {localFields, plural, one {# campo local} other {# campos locais}} · {districts, plural, one {# distrito} other {# distritos}} · {churches, plural, one {# igreja} other {# igrejas}}.",
+      "superAdminOnly": "Só um super administrador pode desativar.",
+      "emptyTitle": "Ainda não há uniões.",
+      "emptyBody": "Adicione a primeira para poder criar campos locais, distritos e igrejas.",
+      "loading": "Carregando o território…",
+      "columnsLabel": "Território",
+      "selectedLabel": "Linha escolhida",
+      "kind": {
+        "unions": "União",
+        "localFields": "Campo local",
+        "districts": "Distrito",
+        "churches": "Igreja"
+      },
+      "pathSeparator": " › ",
+      "timezone": "Hora {zone}",
+      "noTimezone": "Sem fuso horário",
+      "clubs": "{count, plural, one {# clube} other {# clubes}}",
+      "noClubs": "Sem clubes",
+      "edit": "Editar",
+      "deactivate": "Desativar…",
+      "reactivate": "Reativar",
+      "back": "Voltar para {level}",
+      "inColumn": "em {parent}",
+      "showInactive": "Mostrar",
+      "hideInactive": "Ocultar",
+      "understood": "Entendi",
+      "deactivateTitle": "Desativar {name}?",
+      "deactivateConfirm": "Desativar",
+      "deactivating": "Desativando…",
+      "cancel": "Cancelar",
+      "effectKeep": "O que já o usa não muda.",
+      "blockedTitle": "Não é possível desativar {name}",
+      "reactivateBlockedTitle": "Não é possível reativar {name}",
+      "parentInactiveGeneric": "O lugar dele no território está inativo. Reative-o primeiro.",
+      "timezoneReason": "Para reativá-lo, escolha o fuso horário. Sem ele, os clubes não recebem lembretes a tempo.",
+      "staleBlocked": "Os dados mudaram nesse meio-tempo. Atualize a página e tente de novo.",
+      "levels": {
+        "unions": {
+          "column": "Uniões",
+          "singular": "união",
+          "inactive": "Inativa",
+          "inactiveCount": "{count, plural, one {# inativa} other {# inativas}}",
+          "new": "Nova união",
+          "newIn": "Nova união",
+          "noneUnder": "Sem uniões",
+          "addFirst": "Adicione a primeira com +.",
+          "effect": "Deixa de ser oferecida ao criar campos locais.",
+          "reactivateHint": "Você pode reativá-la em Inativas.",
+          "deactivatedToast": "{name} desativada",
+          "reactivatedToast": "{name} reativada",
+          "blocked": "{count, plural, one {# campo local ativo depende dela.} other {# campos locais ativos dependem dela.}} Desative-os ou mova-os para outra união primeiro.",
+          "viewKids": "{count, plural, one {Ver # campo local} other {Ver # campos locais}}",
+          "showInactiveLabel": "Mostrar {count, plural, one {# união inativa} other {# uniões inativas}}",
+          "hideInactiveLabel": "Ocultar uniões inativas"
+        },
+        "localFields": {
+          "column": "Campos locais",
+          "singular": "campo local",
+          "inactive": "Inativo",
+          "inactiveCount": "{count, plural, one {# inativo} other {# inativos}}",
+          "new": "Novo campo local",
+          "newIn": "Novo campo local em {parent}",
+          "choose": "Escolha uma união para ver seus campos locais.",
+          "noneUnder": "{parent} não tem campos locais ativos",
+          "addFirst": "Adicione o primeiro com +.",
+          "effect": "Seus clubes não poderão mais escolhê-lo e ele some dos filtros do painel.",
+          "reactivateHint": "Você pode reativá-lo em Inativos.",
+          "deactivatedToast": "{name} desativado",
+          "reactivatedToast": "{name} reativado",
+          "blocked": "{count, plural, one {# distrito ativo depende dele.} other {# distritos ativos dependem dele.}} Desative-os ou mova-os para outro campo local primeiro.",
+          "viewKids": "{count, plural, one {Ver # distrito} other {Ver # distritos}}",
+          "parentInactive": "Está em {parent}, que está inativa. Reative primeiro a união ou mova este campo local para outra.",
+          "showInactiveLabel": "Mostrar {count, plural, one {# campo local inativo} other {# campos locais inativos}}",
+          "hideInactiveLabel": "Ocultar campos locais inativos"
+        },
+        "districts": {
+          "column": "Distritos",
+          "singular": "distrito",
+          "inactive": "Inativo",
+          "inactiveCount": "{count, plural, one {# inativo} other {# inativos}}",
+          "new": "Novo distrito",
+          "newIn": "Novo distrito em {parent}",
+          "choose": "Escolha um campo local para ver seus distritos.",
+          "noneUnder": "{parent} não tem distritos ativos",
+          "addFirst": "Adicione o primeiro com +.",
+          "effect": "Deixa de ser oferecido ao registrar igrejas e clubes.",
+          "reactivateHint": "Você pode reativá-lo em Inativos.",
+          "deactivatedToast": "{name} desativado",
+          "reactivatedToast": "{name} reativado",
+          "blocked": "{count, plural, one {# igreja ativa depende dele.} other {# igrejas ativas dependem dele.}} Desative-as ou mova-as para outro distrito primeiro.",
+          "viewKids": "{count, plural, one {Ver # igreja} other {Ver # igrejas}}",
+          "parentInactive": "Está em {parent}, que está inativo. Reative primeiro o campo local ou mova este distrito para outro.",
+          "showInactiveLabel": "Mostrar {count, plural, one {# distrito inativo} other {# distritos inativos}}",
+          "hideInactiveLabel": "Ocultar distritos inativos"
+        },
+        "churches": {
+          "column": "Igrejas",
+          "singular": "igreja",
+          "inactive": "Inativa",
+          "inactiveCount": "{count, plural, one {# inativa} other {# inativas}}",
+          "new": "Nova igreja",
+          "newIn": "Nova igreja em {parent}",
+          "choose": "Escolha um distrito para ver suas igrejas.",
+          "noneUnder": "{parent} não tem igrejas ativas",
+          "addFirst": "Adicione a primeira com +.",
+          "effect": "Deixa de ser oferecida ao registrar ou mover clubes.",
+          "reactivateHint": "Você pode reativá-la em Inativas.",
+          "deactivatedToast": "{name} desativada",
+          "reactivatedToast": "{name} reativada",
+          "blocked": "{count, plural, one {# clube ativo a usa.} other {# clubes ativos a usam.}} Mova-os para outra igreja ou desative-os primeiro.",
+          "parentInactive": "Está em {parent}, que está inativo. Reative primeiro o distrito ou mova esta igreja para outro.",
+          "showInactiveLabel": "Mostrar {count, plural, one {# igreja inativa} other {# igrejas inativas}}",
+          "hideInactiveLabel": "Ocultar igrejas inativas"
+        }
+      }
+    },
+    "status": {
+      "tabsLabel": "Estado",
+      "tabActive": "Ativos",
+      "tabInactive": "Inativos",
+      "categoryAll": "Todas as categorias",
+      "findingActive": "{count, plural, one {# {one} {gender, select, f {ativa} other {ativo}}} other {# {many} {gender, select, f {ativas} other {ativos}}}}",
+      "findingInactive": "{count, plural, one {# {gender, select, f {inativa} other {inativo}}} other {# {gender, select, f {inativas} other {inativos}}}}",
+      "findingEmpty": "Ainda não há {many}.",
+      "superAdminOnly": "Só um super administrador pode desativar.",
+      "newEntity": "{gender, select, f {Nova} other {Novo}} {one}",
+      "searchPlaceholder": "Buscar em {many}",
+      "listOf": "Lista de {many}",
+      "emptyActiveTitle": "Ainda não há {many}.",
+      "emptyActiveHint": "Adicione {gender, select, f {a primeira} other {o primeiro}} para poder usá-{gender, select, f {la} other {lo}} no painel e no app.",
+      "emptyInactiveTitle": "Não há {many} {gender, select, f {inativas} other {inativos}}.",
+      "noResultsFilters": "Nada corresponde aos filtros.",
+      "noResultsTitle": "Nada corresponde a “{q}”.",
+      "clearSearch": "Limpar busca",
+      "edit": "Editar",
+      "viewKids": "Ver {kids}",
+      "deactivate": "Desativar…",
+      "reactivate": "Reativar",
+      "deactivateTitle": "Desativar {name}?",
+      "effectDefault": "Deixa de ser oferecido nos formulários.",
+      "effectKeep": "O que já o usa não muda.",
+      "reactivateHint": "Você pode reativá-{gender, select, f {la} other {lo}} em Inativos.",
+      "deactivateConfirm": "Desativar",
+      "deactivating": "Desativando…",
+      "cancel": "Cancelar",
+      "blockedTitle": "Não é possível desativar {name}",
+      "blockedGeneric": "{count, plural, one {# registro o usa} other {# registros o usam}}. Enquanto estiver em uso, não pode ser desativado.",
+      "blockedNoCount": "Ainda há registros que o usam. Enquanto estiver em uso, não pode ser desativado.",
+      "understood": "Entendi",
+      "deactivatedToast": "{gender, select, f {{name} desativada} other {{name} desativado}}",
+      "reactivatedToast": "{gender, select, f {{name} reativada} other {{name} reativado}}",
+      "createdToast": "{gender, select, f {{name} criada} other {{name} criado}}",
+      "updatedToast": "{gender, select, f {{name} atualizada} other {{name} atualizado}}"
+    },
+    "words": {
+      "activity-types": {
+        "one": "tipo de atividade",
+        "many": "tipos de atividade",
+        "gender": "m",
+        "blocked": "{count, plural, one {# atividade o usa} other {# atividades o usam}}. Enquanto estiver em uso, não pode ser desativado."
+      },
+      "allergies": {
+        "one": "alergia",
+        "many": "alergias",
+        "gender": "f",
+        "blocked": "{count, plural, one {# membro a tem registrada} other {# membros a têm registrada}}. Enquanto estiver em uso, não pode ser desativada.",
+        "effect": "Deixa de ser oferecida no app ao preencher o perfil de saúde."
+      },
+      "camporee-event-types": {
+        "one": "tipo de evento de campori",
+        "many": "tipos de evento de campori",
+        "gender": "m",
+        "blocked": "{count, plural, one {# evento o usa} other {# eventos o usam}}. Enquanto estiver em uso, não pode ser desativado."
+      },
+      "class-modules": {
+        "one": "módulo de classe",
+        "many": "módulos de classe",
+        "gender": "m"
+      },
+      "class-sections": {
+        "one": "seção de classe",
+        "many": "seções de classe",
+        "gender": "f"
+      },
+      "classes": {
+        "one": "classe",
+        "many": "classes",
+        "gender": "f"
+      },
+      "diseases": {
+        "one": "doença",
+        "many": "doenças",
+        "gender": "f"
+      },
+      "finance-categories": {
+        "one": "categoria de finanças",
+        "many": "categorias de finanças",
+        "gender": "f"
+      },
+      "inventory-categories": {
+        "one": "categoria de inventário",
+        "many": "categorias de inventário",
+        "gender": "f"
+      },
+      "master-honors": {
+        "one": "maestria",
+        "many": "maestrias",
+        "gender": "f"
+      },
+      "medicines": {
+        "one": "medicamento",
+        "many": "medicamentos",
+        "gender": "m"
+      },
+      "relationship-types": {
+        "one": "parentesco",
+        "many": "parentescos",
+        "gender": "m",
+        "blocked": "{count, plural, one {# tutela o usa} other {# tutelas o usam}}. Enquanto estiver em uso, não pode ser desativado."
+      },
+      "countries": {
+        "one": "país",
+        "many": "países",
+        "gender": "m"
+      },
+      "divisions": {
+        "one": "divisão",
+        "many": "divisões",
+        "gender": "f"
+      },
+      "club-types": {
+        "one": "tipo de clube",
+        "many": "tipos de clube",
+        "gender": "m",
+        "blocked": "{count, plural, one {# seção de clube o usa} other {# seções de clube o usam}}. Enquanto estiver em uso, não pode ser desativado."
+      },
+      "club-ideals": {
+        "one": "ideal",
+        "many": "ideais",
+        "gender": "m"
+      },
+      "honor-categories": {
+        "one": "categoria de especialidade",
+        "many": "categorias de especialidades",
+        "gender": "f",
+        "blocked": "{count, plural, one {# especialidade a usa} other {# especialidades a usam}}. Enquanto estiver em uso, não pode ser desativada."
+      },
+      "honors": {
+        "one": "especialidade",
+        "many": "especialidades",
+        "gender": "f"
+      },
+      "unions": {
+        "one": "união",
+        "many": "uniões",
+        "gender": "f"
+      },
+      "ecclesiastical-years": {
+        "one": "ano eclesiástico",
+        "many": "anos eclesiásticos",
+        "gender": "m",
+        "blocked": "{count, plural, one {# atribuição de cargo o usa} other {# atribuições de cargo o usam}}. Enquanto estiver em uso, não pode ser desativado."
+      },
+      "districts": {
+        "one": "distrito",
+        "many": "distritos",
+        "gender": "m"
+      },
+      "churches": {
+        "one": "igreja",
+        "many": "igrejas",
+        "gender": "f"
+      },
+      "local-fields": {
+        "one": "campo local",
+        "many": "campos locais",
+        "gender": "m"
+      }
     }
   },
   "auth": {
@@ -12802,7 +13087,13 @@
     "label_name": "Nome",
     "label_description": "Descrição",
     "helper_optional": "Opcional. Se ficar vazio, o espanhol será exibido.",
-    "label_ideal": "Ideal"
+    "label_ideal": "Ideal",
+    "grid_title": "Traduções",
+    "grid_hint": "Usa o nome em espanhol se você deixar vazio.",
+    "grid_language": "Idioma",
+    "grid_translated": "Traduzido",
+    "grid_untranslated": "Sem tradução",
+    "grid_name_in": "{label} em {language}"
   },
   "memberRankingWeights": {
     "formDialog": {

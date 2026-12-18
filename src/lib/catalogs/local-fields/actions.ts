@@ -10,14 +10,18 @@ import {
   updateAdminLocalField,
 } from "@/lib/api/admin-local-fields";
 import { localFieldFormSchema } from "@/lib/catalogs/local-fields/schema";
+import { readNameTranslations } from "@/lib/catalogs/territory/form-data";
+import { extractCatalogConflict, type CatalogConflict } from "@/lib/catalogs/conflict";
 import { canCapability } from "@/lib/auth/screen-catalog";
 import { requireAdminUser } from "@/lib/auth/session";
 
-const REVALIDATE_PATH = "/dashboard/catalogs/local-fields";
+const REVALIDATE_PATH = "/dashboard/catalogs/territory";
 
 export type LocalFieldActionState = {
   ok?: boolean;
   error?: string;
+  /** Set when the API refused a status change with one of the territory guards. */
+  conflict?: CatalogConflict;
 };
 
 function readString(formData: FormData, field: string) {
@@ -34,8 +38,8 @@ async function parseFormData(formData: FormData) {
     name: readString(formData, "name"),
     abbreviation: readString(formData, "abbreviation"),
     union_id: readPositiveInt(formData, "union_id"),
-    active: formData.get("active") === "on" || formData.get("active") === "true",
-    timezone: readString(formData, "timezone") || null,
+    timezone: readString(formData, "timezone"),
+    translations: readNameTranslations(formData),
   });
 
   if (!parsed.success) {
@@ -57,7 +61,7 @@ export async function createLocalFieldAction(
     }
 
     const values = await parseFormData(formData);
-    await createAdminLocalField(values);
+    await createAdminLocalField({ ...values, active: true });
 
     revalidatePath(REVALIDATE_PATH);
     return { ok: true };
@@ -86,7 +90,9 @@ export async function updateLocalFieldAction(
     }
 
     const values = await parseFormData(formData);
-    await updateAdminLocalField(localFieldId, values);
+    // Reactivating from the edit form carries the zone the row was missing.
+    const reactivate = formData.get("reactivate") === "true";
+    await updateAdminLocalField(localFieldId, reactivate ? { ...values, active: true } : values);
 
     revalidatePath(REVALIDATE_PATH);
     return { ok: true };
@@ -116,10 +122,38 @@ export async function deleteLocalFieldAction(
     revalidatePath(REVALIDATE_PATH);
     return { ok: true };
   } catch (error) {
+    const conflict = extractCatalogConflict(error);
     return {
       error: getActionErrorMessage(error, await catalogActionText("local-fields", "deleteFailed"), {
         endpointLabel: "DELETE /admin/local-fields/:id",
       }),
+      ...(conflict ? { conflict } : {}),
+    };
+  }
+}
+
+/** Reactivates a row: the API refuses (409) when its parent is still inactive. */
+export async function reactivateLocalFieldAction(localFieldId: number): Promise<LocalFieldActionState> {
+  try {
+    const user = await requireAdminUser();
+    if (!canCapability(user, "catalogs-local-fields", "delete")) {
+      return { error: await catalogActionText("local-fields", "noPermissionDelete") };
+    }
+
+    if (!Number.isFinite(localFieldId) || localFieldId <= 0) {
+      return { error: await catalogActionText("local-fields", "invalidId") };
+    }
+
+    await updateAdminLocalField(localFieldId, { active: true });
+    revalidatePath(REVALIDATE_PATH);
+    return { ok: true };
+  } catch (error) {
+    const conflict = extractCatalogConflict(error);
+    return {
+      error: getActionErrorMessage(error, await catalogActionText("local-fields", "updateFailed"), {
+        endpointLabel: "PATCH /admin/local-fields/:id",
+      }),
+      ...(conflict ? { conflict } : {}),
     };
   }
 }

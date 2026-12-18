@@ -11,6 +11,7 @@ import {
 } from "@/lib/api/admin-honors-catalog";
 import { honorFormSchema } from "@/lib/catalogs/honors/schema";
 import { canCapability } from "@/lib/auth/screen-catalog";
+import { extractCatalogConflict, type CatalogConflict } from "@/lib/catalogs/conflict";
 import { requireAdminUser } from "@/lib/auth/session";
 import {
   CATALOG_LOCALES,
@@ -22,6 +23,8 @@ const REVALIDATE_PATH = "/dashboard/catalogs/honors";
 export type HonorActionState = {
   ok?: boolean;
   error?: string;
+  /** Set when the API refused a status change with an in-use guard (409), with the dependants count. */
+  conflict?: CatalogConflict;
 };
 
 function readString(formData: FormData, field: string) {
@@ -75,7 +78,6 @@ async function parseFormData(formData: FormData) {
     material_url: readString(formData, "material_url"),
     honors_category_id: readPositiveInt(formData, "honors_category_id"),
     club_type_id: readPositiveInt(formData, "club_type_id"),
-    active: formData.get("active") === "on" || formData.get("active") === "true",
     approval: readLevel(formData, "approval"),
     skill_level: readLevel(formData, "skill_level"),
     master_honors_id: readOptionalInt(formData, "master_honors_id"),
@@ -159,10 +161,38 @@ export async function deleteHonorAction(honorId: number): Promise<HonorActionSta
     revalidatePath(REVALIDATE_PATH);
     return { ok: true };
   } catch (error) {
+    const conflict = extractCatalogConflict(error);
     return {
       error: getActionErrorMessage(error, await catalogActionText("honors", "deleteFailed"), {
         endpointLabel: "DELETE /admin/honors-catalog/:id",
       }),
+      ...(conflict ? { conflict } : {}),
+    };
+  }
+}
+
+/** Reactivates a row (`PATCH { active: true }`); only the delete capability can change the status. */
+export async function reactivateHonorAction(honorId: number): Promise<HonorActionState> {
+  try {
+    const user = await requireAdminUser();
+    if (!canCapability(user, "catalogs-honors", "delete")) {
+      return { error: await catalogActionText("honors", "noPermissionDelete") };
+    }
+
+    if (!Number.isFinite(honorId) || honorId <= 0) {
+      return { error: await catalogActionText("honors", "invalidId") };
+    }
+
+    await updateAdminHonor(honorId, { active: true });
+    revalidatePath(REVALIDATE_PATH);
+    return { ok: true };
+  } catch (error) {
+    const conflict = extractCatalogConflict(error);
+    return {
+      error: getActionErrorMessage(error, await catalogActionText("honors", "updateFailed"), {
+        endpointLabel: "PATCH /admin/honors-catalog/:id",
+      }),
+      ...(conflict ? { conflict } : {}),
     };
   }
 }

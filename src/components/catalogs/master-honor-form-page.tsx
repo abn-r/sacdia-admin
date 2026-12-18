@@ -15,7 +15,6 @@ import { TranslationsTabsField } from "@/components/forms/translations-tabs-fiel
 import { FormSection, SectionFormPage } from "@/components/shared/section-form-page";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Switch } from "@/components/ui/switch";
 import type { MasterHonorPayload, MasterHonorRuleGroupPayload } from "@/lib/api/phase-e-catalogs";
 import {
   countActiveGroups,
@@ -32,7 +31,6 @@ export interface MasterHonorFormPageProps {
   masterHonorId?: number;
   name: string;
   description: string;
-  active: boolean;
   translations: CatalogTranslation[];
   payload: MasterHonorPayload;
   honors: MasterHonorAuxHonor[];
@@ -54,7 +52,6 @@ export function MasterHonorFormPage({
   masterHonorId,
   name,
   description,
-  active: initialActive,
   translations: initialTranslations,
   payload: initialPayload,
   honors,
@@ -69,7 +66,6 @@ export function MasterHonorFormPage({
   const formRef = useRef<HTMLFormElement>(null);
   const [pending, startTransition] = useTransition();
   const [dirty, setDirty] = useState(false);
-  const [active, setActive] = useState(initialActive);
   const [translations, setTranslations] = useState(initialTranslations);
   const [payload, setPayload] = useState(initialPayload);
 
@@ -151,7 +147,6 @@ export function MasterHonorFormPage({
     >
       {masterHonorId ? <input type="hidden" name="id" value={masterHonorId} /> : null}
       <input type="hidden" name="description" value={description} />
-      <input type="hidden" name="active" value={active ? "true" : "false"} />
       <input type="hidden" name="master_honor_payload" value={JSON.stringify(payload)} />
 
       <SectionFormPage
@@ -177,20 +172,6 @@ export function MasterHonorFormPage({
                 <div className="space-y-2">
                   <Label htmlFor="master-honor-name">{t("fieldName")}</Label>
                   <Input id="master-honor-name" name="name" defaultValue={name} required maxLength={100} />
-                </div>
-                <div className="flex items-center justify-between gap-4 rounded-lg border p-3">
-                  <div>
-                    <Label htmlFor="master-honor-active">{t("fieldActive")}</Label>
-                    <p className="text-muted-foreground text-xs">{t("fieldActiveHint")}</p>
-                  </div>
-                  <Switch
-                    id="master-honor-active"
-                    checked={active}
-                    onCheckedChange={(next) => {
-                      setActive(next);
-                      setDirty(true);
-                    }}
-                  />
                 </div>
               </div>
             }

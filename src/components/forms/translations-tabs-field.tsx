@@ -6,6 +6,7 @@ import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import { cn } from "@/lib/utils";
 import {
   type CatalogLocale,
   type CatalogTranslation,
@@ -68,6 +69,13 @@ interface TranslationsTabsFieldProps {
    * flat shape (divisions, churches, honors, honor categories).
    */
   legacyFieldNames?: boolean;
+  /**
+   * `tabs` (default): Español plus one tab per language. `grid`: the Spanish
+   * fields, then every language at once as a compact grid (name and optional
+   * second field per language; stacked on a phone). Same state, same field
+   * names, same parsing: only the layout changes.
+   */
+  layout?: "tabs" | "grid";
   /** Disable all inputs (loading state). */
   disabled?: boolean;
   /**
@@ -93,7 +101,9 @@ function updateTranslations(
   field: "name" | "description" | "ideal",
   value: string,
 ): CatalogTranslation[] {
-  const trimmed = value.trim();
+  // Kept as typed (a trailing space must survive the next keystroke in a
+  // controlled input); the server actions trim what they read.
+  const trimmed = value.trim() ? value : "";
   const existing = translations.find((t) => t.locale === locale);
 
   if (existing) {
@@ -195,6 +205,7 @@ export function TranslationsTabsField({
   includeDescription = true,
   fieldNamePrefix,
   legacyFieldNames = false,
+  layout = "tabs",
   disabled = false,
   onDirtyChange,
 }: TranslationsTabsFieldProps) {
@@ -217,6 +228,114 @@ export function TranslationsTabsField({
   ) {
     markDirty();
     onTranslationsChange(updateTranslations(translations, locale, field, value));
+  }
+
+  const hiddenInputs = (
+    <>
+      {legacyFieldNames
+        ? CATALOG_LOCALES.map((locale) => {
+            const entry = getEntry(translations, locale);
+            return (
+              <span key={locale} hidden>
+                <input type="hidden" name={`translation_${locale}_name`} value={entry?.name ?? ""} />
+                <input
+                  type="hidden"
+                  name={`translation_${locale}_description`}
+                  value={entry?.description ?? ""}
+                />
+                {secondField?.key === "ideal" ? (
+                  <input type="hidden" name={`translation_${locale}_ideal`} value={entry?.ideal ?? ""} />
+                ) : null}
+              </span>
+            );
+          })
+        : null}
+
+      {/* Hidden inputs for FormData serialization */}
+      {(fieldNamePrefix || legacyFieldNames) && (
+        <input type="hidden" name="translations_dirty" value={dirty ? "1" : "0"} />
+      )}
+      {fieldNamePrefix && (
+        <FormDataHiddenInputs
+          prefix={fieldNamePrefix}
+          translations={translations}
+          secondField={secondField}
+        />
+      )}
+    </>
+  );
+
+  if (layout === "grid") {
+    const secondValue = (entry: CatalogTranslation | undefined) =>
+      secondField?.key === "ideal" ? (entry?.ideal ?? "") : (entry?.description ?? "");
+    return (
+      <div className="space-y-5">
+        <div>{esContent}</div>
+        <fieldset className="space-y-3 border-0 p-0">
+          <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+            <legend className="float-left mr-auto p-0 text-sm font-semibold">{t("grid_title")}</legend>
+            <p className="text-xs text-muted-foreground">{t("grid_hint")}</p>
+          </div>
+          <div
+            data-translations-grid=""
+            className={cn(
+              "grid gap-x-3 gap-y-4 md:gap-y-2",
+              secondField ? "md:grid-cols-[120px_minmax(0,1fr)_minmax(0,1.4fr)]" : "md:grid-cols-[120px_minmax(0,1fr)]",
+            )}
+          >
+            <span className="hidden text-xs text-muted-foreground md:block">{t("grid_language")}</span>
+            <span className="hidden text-xs text-muted-foreground md:block">{t("label_name")}</span>
+            {secondField ? (
+              <span className="hidden text-xs text-muted-foreground md:block">{secondField.label}</span>
+            ) : null}
+            {TAB_ORDER.map((locale) => {
+              const entry = getEntry(translations, locale);
+              const language = LOCALE_LABELS[locale];
+              return (
+                <div key={locale} className="grid gap-2 md:contents">
+                  <span className="text-sm font-medium md:pt-2 md:leading-[18px]">
+                    {language}
+                    <small className="block text-xs font-normal text-muted-foreground">
+                      {entry?.name ? t("grid_translated") : t("grid_untranslated")}
+                    </small>
+                  </span>
+                  <Input
+                    id={`trans-${locale}-name`}
+                    aria-label={t("grid_name_in", { label: t("label_name"), language })}
+                    className="max-md:h-11"
+                    value={entry?.name ?? ""}
+                    onChange={(e) => handleChange(locale, "name", e.target.value)}
+                    disabled={disabled}
+                  />
+                  {secondField ? (
+                    secondField.multiline !== false ? (
+                      <Textarea
+                        id={`trans-${locale}-${secondField.key}`}
+                        aria-label={t("grid_name_in", { label: secondField.label, language })}
+                        rows={2}
+                        value={secondValue(entry)}
+                        onChange={(e) => handleChange(locale, secondField.key, e.target.value)}
+                        disabled={disabled}
+                      />
+                    ) : (
+                      <Input
+                        id={`trans-${locale}-${secondField.key}`}
+                        aria-label={t("grid_name_in", { label: secondField.label, language })}
+                        className="max-md:h-11"
+                        value={secondValue(entry)}
+                        onChange={(e) => handleChange(locale, secondField.key, e.target.value)}
+                        disabled={disabled}
+                      />
+                    )
+                  ) : null}
+                </div>
+              );
+            })}
+          </div>
+        </fieldset>
+        {hiddenInputs}
+      </div>
+    );
   }
 
   return (
@@ -299,35 +418,7 @@ export function TranslationsTabsField({
         );
       })}
 
-      {legacyFieldNames
-        ? CATALOG_LOCALES.map((locale) => {
-            const entry = getEntry(translations, locale);
-            return (
-              <span key={locale} hidden>
-                <input type="hidden" name={`translation_${locale}_name`} value={entry?.name ?? ""} />
-                <input
-                  type="hidden"
-                  name={`translation_${locale}_description`}
-                  value={entry?.description ?? ""}
-                />
-              </span>
-            );
-          })
-        : null}
-
-      {/* Hidden inputs for FormData serialization */}
-      {(fieldNamePrefix || legacyFieldNames) && (
-        <input type="hidden" name="translations_dirty" value={dirty ? "1" : "0"} />
-      )}
-      {fieldNamePrefix && (
-        <>
-          <FormDataHiddenInputs
-            prefix={fieldNamePrefix}
-            translations={translations}
-            secondField={secondField}
-          />
-        </>
-      )}
+      {hiddenInputs}
     </Tabs>
   );
 }

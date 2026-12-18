@@ -1,14 +1,10 @@
 "use client";
 
-import { useState, useMemo } from "react";
-import { Plus, Pencil, Trash2, Package, Search } from "lucide-react";
-import { EmptyState } from "@/components/shared/empty-state";
-import { useTranslations } from "next-intl";
+import { useMemo, useState } from "react";
+import { Plus, Search } from "lucide-react";
+import { useLocale, useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { RowActions, RowActionsHead } from "@/components/shared/row-actions";
-import { Badge } from "@/components/ui/badge";
-import { StatusBadge } from "@/components/ui/status-badge";
-import { flagStatusIntent } from "@/lib/status/flag-status";
 import {
   Table,
   TableBody,
@@ -17,16 +13,25 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { CatalogFilterBar, type StatusFilter } from "@/components/catalogs/catalog-filter-bar";
+import { InputGroup, InputGroupAddon, InputGroupInput } from "@/components/ui/input-group";
 import { CatalogFormDialog } from "@/components/catalogs/catalog-form-dialog";
-import { CatalogDeleteDialog } from "@/components/catalogs/catalog-delete-dialog";
+import { useCatalogWords, useStatusT } from "@/components/catalogs/shared/catalog-i18n";
+import { catalogRowActions } from "@/components/catalogs/shared/catalog-row-actions";
+import { CatalogEmpty } from "@/components/catalogs/shared/catalog-states";
+import { CatalogMobileList } from "@/components/catalogs/shared/catalog-mobile-list";
+import { CatalogStatusTabs, type CatalogStatus } from "@/components/catalogs/shared/catalog-status-tabs";
+import { useCatalogFinding } from "@/components/catalogs/shared/use-catalog-finding";
+import { useCatalogStatusFlow } from "@/components/catalogs/shared/use-catalog-status-flow";
 import type { EntityConfig, EntityKey } from "@/lib/catalogs/entities";
 import type { CatalogItem } from "@/lib/catalogs/service";
-import type { CatalogActionState } from "@/lib/catalogs/actions";
+import {
+  deactivateCatalogItemAction,
+  reactivateCatalogItemAction,
+  type CatalogActionState,
+} from "@/lib/catalogs/actions";
 import { DataTablePagination } from "@/components/shared/data-table-pagination";
 import { DataTableShell } from "@/components/shared/data-table-shell";
 import { CatalogPageHeader as PageHeader } from "@/components/catalogs/catalog-page-header";
-import { usePanelPath } from "@/lib/v2/panel-path-context";
 
 // ─── Types ───────────────────────────────────────────────────────────────────
 
@@ -50,7 +55,6 @@ interface CatalogCrudPageProps {
   updateActionBase: UpdateActionBase;
   entityKey: EntityKey;
   routeBase: string;
-  hidePageHeader?: boolean;
   canCreate?: boolean;
   canEdit?: boolean;
   canDelete?: boolean;
@@ -68,6 +72,28 @@ function normalizeText(value: string): string {
 
 const PAGE_SIZE_OPTIONS = [10, 20, 50, 100];
 
+/** Years have no name of their own: «2025–2026» from the two dates. */
+function yearSpan(item: CatalogItem): string | null {
+  const start = String(item.start_date ?? "").slice(0, 4);
+  const end = String(item.end_date ?? "").slice(0, 4);
+  if (!start) return null;
+  return end && end !== start ? `${start}–${end}` : start;
+}
+
+/** A date from the API (`2026-01-01T00:00:00.000Z` or `2026-01-01`) as «1 ene 2026». Calendar dates carry no zone, so read them in UTC. */
+function formatDate(value: unknown, locale: string): string {
+  const text = String(value ?? "").trim();
+  const match = /^(\d{4})-(\d{2})-(\d{2})/.exec(text);
+  if (!match) return text || "—";
+  const date = new Date(Date.UTC(Number(match[1]), Number(match[2]) - 1, Number(match[3])));
+  return new Intl.DateTimeFormat(locale, {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+    timeZone: "UTC",
+  }).format(date);
+}
+
 // ─── CatalogCrudPage ──────────────────────────────────────────────────────────
 
 export function CatalogCrudPage({
@@ -79,35 +105,31 @@ export function CatalogCrudPage({
   updateActionBase,
   entityKey,
   routeBase,
-  hidePageHeader = false,
   canCreate,
   canEdit,
   canDelete,
 }: CatalogCrudPageProps) {
   const tEntities = useTranslations("catalogs.entities");
   const tActions = useTranslations("catalogs.actions");
-  const { toPanelPath } = usePanelPath();
-  const resolvedRouteBase = toPanelPath(routeBase);
   const tCatalogs = useTranslations("catalogs");
-  const tCrud = useTranslations("catalogs.crudPage");
+  const statusT = useStatusT();
+  const locale = useLocale();
+  const words = useCatalogWords(entityKey);
   const entityTitle = tEntities(`${config.key}.title`);
   const entitySingular = tEntities(`${config.key}.singular`);
   const entityDescription = tEntities(`${config.key}.description`);
-  const entityTitleLower = entityTitle.toLowerCase();
 
   const [createOpen, setCreateOpen] = useState(false);
   const [editItem, setEditItem] = useState<CatalogItem | null>(null);
-  const [deleteItem, setDeleteItem] = useState<CatalogItem | null>(null);
   const [searchQuery, setSearchQuery] = useState("");
-  const [activeFilter, setActiveFilter] = useState<StatusFilter>("all");
+  const [status, setStatus] = useState<CatalogStatus>("active");
   const [page, setPage] = useState(1);
-  const [pageSize, setPageSize] = useState(10);
+  const [pageSize, setPageSize] = useState(50);
 
   const mutationsEnabled = config.allowMutations !== false;
   const showCreate = canCreate ?? mutationsEnabled;
   const showEdit = canEdit ?? mutationsEnabled;
   const showDelete = canDelete ?? mutationsEnabled;
-  const canMutate = showCreate || showEdit || showDelete;
   const displayFields = config.fields.filter((f) => f.type !== "checkbox");
 
   const getItemId = (item: CatalogItem): string | null => {
@@ -116,19 +138,38 @@ export function CatalogCrudPage({
     const normalized = String(rawId).trim();
     return normalized.length > 0 ? normalized : null;
   };
+  const nameOf = (item: CatalogItem): string => {
+    const own = item[config.nameField];
+    return own != null && String(own) !== "" ? String(own) : (yearSpan(item) ?? getItemId(item) ?? "");
+  };
 
-  const filteredItems = useMemo(() => {
-    const normalizedSearch = normalizeText(searchQuery);
-    return items.filter((item) => {
-      if (activeFilter === "active" && item.active === false) return false;
-      if (activeFilter === "inactive" && item.active !== false) return false;
-      if (normalizedSearch) {
-        const nameValue = String(item[config.nameField] ?? "");
-        if (!normalizeText(nameValue).includes(normalizedSearch)) return false;
-      }
-      return true;
-    });
-  }, [items, searchQuery, activeFilter, config.nameField]);
+  const counts = useMemo(() => {
+    const inactive = items.filter((item) => item.active === false).length;
+    return { active: items.length - inactive, inactive };
+  }, [items]);
+  const finding = useCatalogFinding(words, counts, showDelete);
+
+  const normalizedSearch = normalizeText(searchQuery);
+  const filteredItems = useMemo(
+    () =>
+      items.filter((item) => {
+        if ((item.active === false) !== (status === "inactive")) return false;
+        if (normalizedSearch) {
+          const label = String(item[config.nameField] ?? yearSpan(item) ?? "");
+          const haystack = normalizeText(`${label} ${item.start_date ?? ""} ${item.end_date ?? ""}`);
+          if (!haystack.includes(normalizedSearch)) return false;
+        }
+        return true;
+      }),
+    [items, status, normalizedSearch, config.nameField],
+  );
+
+  const flow = useCatalogStatusFlow<CatalogItem>({
+    words,
+    nameOf,
+    deactivate: (item) => deactivateCatalogItemAction(entityKey, getItemId(item) ?? ""),
+    reactivate: (item) => reactivateCatalogItemAction(entityKey, getItemId(item) ?? ""),
+  });
 
   const totalPages = Math.max(Math.ceil(filteredItems.length / pageSize), 1);
   const currentPage = Math.min(page, totalPages);
@@ -136,6 +177,7 @@ export function CatalogCrudPage({
 
   const getDisplayValue = (item: CatalogItem, field: (typeof displayFields)[number]): string => {
     const val = item[field.name];
+    if (field.type === "date") return formatDate(val, locale);
     if (field.type === "select" && field.optionsEntityKey) {
       const opts =
         displaySelectOptions[field.optionsEntityKey] ?? selectOptions[field.optionsEntityKey] ?? [];
@@ -145,117 +187,78 @@ export function CatalogCrudPage({
     return val != null ? String(val) : "—";
   };
 
-  const renderRowActions = (item: CatalogItem, itemId: string | null) => (
-    <RowActions
-      label={String(item[config.nameField] ?? itemId ?? "")}
-      actions={[
-        {
-          label: tCrud("edit"),
-          icon: Pencil,
-          onSelect: () => setEditItem(item),
-          hidden: !showEdit,
-          disabled: !itemId,
-        },
-        {
-          label: `${tCrud("delete")}…`,
-          icon: Trash2,
-          destructive: true,
-          onSelect: () => setDeleteItem(item),
-          hidden: !showDelete,
-          disabled: !itemId,
-        },
-      ]}
-    />
-  );
-
-  const editItemId = editItem ? getItemId(editItem) : null;
-  const deleteItemId = deleteItem ? getItemId(deleteItem) : null;
-  const hasFilters = searchQuery.trim() !== "" || activeFilter !== "all";
-
-  const handleClearFilters = () => {
-    setSearchQuery("");
-    setActiveFilter("all");
-    setPage(1);
+  const rowActionsFor = (item: CatalogItem, itemId: string | null) => {
+    const inactive = item.active === false;
+    return catalogRowActions({
+      inactive,
+      // Inactive rows are read-only for whoever cannot reactivate.
+      canEdit: showEdit && Boolean(itemId) && (!inactive || showDelete),
+      canDelete: showDelete && Boolean(itemId),
+      labels: {
+        edit: statusT("edit"),
+        viewKids: "",
+        deactivate: statusT("deactivate"),
+        reactivate: statusT("reactivate"),
+      },
+      onEdit: () => setEditItem(item),
+      onDeactivate: () => flow.ask(item),
+      onReactivate: () => void flow.reactivate(item),
+    }).filter((action) => !action.hidden);
   };
 
-  // Columns: ...displayFields | ID | Estado | (Acciones if the user can mutate)
-  const lastColIsActions = showEdit || showDelete;
+  const editItemId = editItem ? getItemId(editItem) : null;
+  const hasRowActions = showEdit || showDelete;
+  const newLabel = statusT("newEntity", { one: words.one || entitySingular, gender: words.gender });
+  const createButton = showCreate ? (
+    <Button size="default" onClick={() => setCreateOpen(true)}>
+      <Plus className="mr-1.5 size-4" aria-hidden="true" />
+      {newLabel}
+    </Button>
+  ) : null;
+
+  const resetPage = () => setPage(1);
 
   return (
-    <div className={hidePageHeader ? "space-y-4" : "space-y-6"}>
-      {!hidePageHeader ? (
-        <PageHeader
-          title={entityTitle}
-          description={entityDescription}
-          actions={
-            showCreate ? (
-              <Button size="default" onClick={() => setCreateOpen(true)}>
-                <Plus className="mr-1.5 size-4" aria-hidden="true" />
-                {tActions("create", { entity: entitySingular })}
-              </Button>
-            ) : !canMutate ? (
-              <Badge variant="outline">{tCrud("readOnly")}</Badge>
-            ) : undefined
-          }
-        />
-      ) : null}
+    <div className="space-y-6">
+      <PageHeader title={entityTitle} description={finding || entityDescription} actions={createButton} />
 
-      {hidePageHeader && showCreate ? (
-        <div className="flex justify-end">
-          <Button size="sm" onClick={() => setCreateOpen(true)}>
-            <Plus className="mr-1.5 size-4" aria-hidden="true" />
-            {tActions("create", { entity: entitySingular })}
-          </Button>
-        </div>
-      ) : null}
+      <CatalogStatusTabs
+        value={status}
+        onValueChange={(next) => {
+          setStatus(next);
+          resetPage();
+        }}
+        activeCount={counts.active}
+        inactiveCount={counts.inactive}
+      />
 
-      {/* ── Filter bar (only when there is data to filter) ── */}
-      {items.length > 0 && (
-        <CatalogFilterBar
-          entityLabel={entityTitleLower}
-          searchValue={searchQuery}
-          onSearchChange={(value) => {
-            setSearchQuery(value);
-            setPage(1);
+      <InputGroup className="w-full sm:w-72">
+        <InputGroupAddon>
+          <Search className="size-4" />
+        </InputGroupAddon>
+        <InputGroupInput
+          type="search"
+          aria-label={statusT("searchPlaceholder", { many: words.many })}
+          value={searchQuery}
+          onChange={(event) => {
+            setSearchQuery(event.target.value);
+            resetPage();
           }}
-          statusFilter={activeFilter}
-          onStatusFilterChange={(value) => {
-            setActiveFilter(value);
-            setPage(1);
-          }}
-          totalCount={items.length}
-          filteredCount={filteredItems.length}
-          onClearFilters={handleClearFilters}
+          placeholder={statusT("searchPlaceholder", { many: words.many })}
         />
-      )}
+      </InputGroup>
 
-      {/* ── Content area ── */}
-      {items.length === 0 ? (
-        /* No data at all */
-        <EmptyState
-          icon={Package}
-          title={tActions("empty_state", { entity: entityTitleLower })}
-          description={tCrud("noRecords")}
-        >
-          {showCreate && (
-            <Button size="default" onClick={() => setCreateOpen(true)}>
-              <Plus className="mr-1.5 size-4" aria-hidden="true" />
-              {tActions("create", { entity: entitySingular })}
-            </Button>
-          )}
-        </EmptyState>
-      ) : filteredItems.length === 0 ? (
-        /* Data exists but filters return nothing */
-        <EmptyState
-          variant="no-results"
-          icon={Search}
-          title={tCrud("noResults")}
-          description={tCrud("noResultsDesc", { entity: entityTitleLower })}
-        >
-          <Button variant="outline" size="sm" onClick={handleClearFilters}>
-            {tCrud("clearFilters")}
-          </Button>
-        </EmptyState>
+      {filteredItems.length === 0 ? (
+        <CatalogEmpty
+          status={status}
+          words={words}
+          query={searchQuery.trim()}
+          onClearSearch={() => {
+            setSearchQuery("");
+            resetPage();
+          }}
+          create={status === "active" && !searchQuery.trim() ? createButton : undefined}
+        />
       ) : (
         <div className="flex flex-col gap-4">
           {/* ── Desktop table ── */}
@@ -264,15 +267,12 @@ export function CatalogCrudPage({
               <Table>
                 <TableHeader>
                   <TableRow>
-                    {/* Data fields — identity (name) first */}
                     {displayFields.map((f) => (
                       <TableHead key={f.name}>
                         {tCatalogs(f.label as Parameters<typeof tCatalogs>[0])}
                       </TableHead>
                     ))}
-                    <TableHead className="w-[72px] text-right">ID</TableHead>
-                    <TableHead>{tCrud("colStatus")}</TableHead>
-                    {lastColIsActions && <RowActionsHead />}
+                    {hasRowActions && <RowActionsHead />}
                   </TableRow>
                 </TableHeader>
 
@@ -280,6 +280,7 @@ export function CatalogCrudPage({
                   {pageItems.map((item, idx) => {
                     const itemId = getItemId(item);
                     const rowKey = itemId ? `${config.key}-${itemId}` : `${config.key}-row-${idx}`;
+                    const actions = rowActionsFor(item, itemId);
 
                     return (
                       <TableRow key={rowKey}>
@@ -302,18 +303,10 @@ export function CatalogCrudPage({
                           );
                         })}
 
-                        <TableCell className="text-right text-xs tabular-nums text-muted-foreground">
-                          {itemId ?? "—"}
-                        </TableCell>
-
-                        <TableCell>
-                          {item.active === false ? (
-                            <StatusBadge intent={flagStatusIntent(false)} label={tCrud("statusInactive")} size="sm" />
-                          ) : null}
-                        </TableCell>
-
-                        {lastColIsActions && (
-                          <TableCell>{renderRowActions(item, itemId)}</TableCell>
+                        {hasRowActions && (
+                          <TableCell>
+                            {actions.length > 0 ? <RowActions label={nameOf(item)} actions={actions} /> : null}
+                          </TableCell>
                         )}
                       </TableRow>
                     );
@@ -323,38 +316,26 @@ export function CatalogCrudPage({
             </DataTableShell>
           </div>
 
-          {/* ── Mobile: 2-line rows ── */}
-          <ul className="md:hidden" aria-label={tCrud("listOf", { entity: entityTitleLower })}>
-            {pageItems.map((item, idx) => {
+          {/* ── Phone: two-line rows ── */}
+          <CatalogMobileList
+            label={statusT("listOf", { many: words.many })}
+            items={pageItems.map((item, idx) => {
               const itemId = getItemId(item);
-              const rowKey = itemId ? `${config.key}-${itemId}` : `${config.key}-row-${idx}`;
-              const primaryField = displayFields[0];
-              const primaryVal = primaryField ? getDisplayValue(item, primaryField) : "—";
-              const secondaryFields = displayFields.slice(1, 3);
-
-              return (
-                <li key={rowKey} className="flex items-start gap-2 border-b py-3 last:border-b-0">
-                  <div className="min-w-0 flex-1">
-                    <div className="flex items-center justify-between gap-3">
-                      <p className="min-w-0 truncate text-sm font-medium">{primaryVal}</p>
-                      {item.active === false ? (
-                        <StatusBadge intent={flagStatusIntent(false)} label={tCrud("statusInactive")} size="sm" />
-                      ) : null}
-                    </div>
-                    <p className="mt-1 flex flex-wrap gap-x-3 gap-y-0.5 text-[13px] text-muted-foreground">
-                      <span className="tabular-nums">#{itemId ?? "—"}</span>
-                      {secondaryFields.map((f) => (
-                        <span key={f.name} className="min-w-0 break-words">
-                          {getDisplayValue(item, f)}
-                        </span>
-                      ))}
-                    </p>
-                  </div>
-                  {lastColIsActions && <div className="-mr-1.5 shrink-0">{renderRowActions(item, itemId)}</div>}
-                </li>
-              );
+              const actions = rowActionsFor(item, itemId);
+              // A catalog with no name column (years) is titled by its own name.
+              const named = displayFields.some((f) => f.name === config.nameField);
+              const secondary = (named ? displayFields.slice(1, 3) : displayFields.slice(0, 2))
+                .map((f) => getDisplayValue(item, f))
+                .join(" · ");
+              return {
+                key: itemId ?? `row-${idx}`,
+                title: named && displayFields[0] ? getDisplayValue(item, displayFields[0]) : nameOf(item),
+                subtitle: secondary,
+                actions: actions.length > 0 ? <RowActions label={nameOf(item)} actions={actions} /> : undefined,
+                onOpen: showEdit && itemId && (item.active !== false || showDelete) ? () => setEditItem(item) : undefined,
+              };
             })}
-          </ul>
+          />
 
           <DataTablePagination
             page={currentPage}
@@ -377,6 +358,7 @@ export function CatalogCrudPage({
           open={createOpen}
           onOpenChange={setCreateOpen}
           title={tActions("create", { entity: entitySingular })}
+          createLabel={tActions("create", { entity: entitySingular })}
           fields={config.fields}
           selectOptions={selectOptions}
           formAction={createAction}
@@ -397,18 +379,7 @@ export function CatalogCrudPage({
         />
       )}
 
-      {showDelete && deleteItem && deleteItemId && (
-        <CatalogDeleteDialog
-          open={!!deleteItem}
-          onOpenChange={(open) => {
-            if (!open) setDeleteItem(null);
-          }}
-          entityKey={config.key}
-          itemId={deleteItemId}
-          itemName={String(deleteItem[config.nameField] ?? "registro")}
-          returnPath={resolvedRouteBase}
-        />
-      )}
+      {flow.dialogs}
     </div>
   );
 }

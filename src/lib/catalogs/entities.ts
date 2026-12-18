@@ -53,7 +53,7 @@ export const entityConfigs: Record<EntityKey, EntityConfig> = {
     title: "Países",
     singularTitle: "País",
     description: "Gestión del catálogo de países.",
-    routeBase: "/dashboard/catalogs/geography/countries",
+    routeBase: "/dashboard/catalogs/countries",
     listEndpoint: "/admin/countries",
     adminEndpoint: "/admin/countries",
     idField: "country_id",
@@ -61,7 +61,6 @@ export const entityConfigs: Record<EntityKey, EntityConfig> = {
     fields: [
       { name: "name", label: "fields.name", type: "text", required: true },
       { name: "abbreviation", label: "fields.abbreviation", type: "text", required: true, placeholder: "MX" },
-      { name: "active", label: "fields.active", type: "checkbox", required: false },
     ],
   },
   unions: {
@@ -69,7 +68,7 @@ export const entityConfigs: Record<EntityKey, EntityConfig> = {
     title: "Uniones",
     singularTitle: "Unión",
     description: "Gestión de uniones por país.",
-    routeBase: "/dashboard/catalogs/geography/unions",
+    routeBase: "/dashboard/catalogs/territory",
     listEndpoint: "/admin/unions",
     adminEndpoint: "/admin/unions",
     idField: "union_id",
@@ -84,7 +83,6 @@ export const entityConfigs: Record<EntityKey, EntityConfig> = {
       { name: "name", label: "fields.name", type: "text", required: true },
       { name: "abbreviation", label: "fields.abbreviation", type: "text", required: true, placeholder: "UMN" },
       { name: "country_id", label: "fields.country", type: "select", required: true, optionsEntityKey: "countries" },
-      { name: "active", label: "fields.active", type: "checkbox", required: false },
     ],
   },
   "local-fields": {
@@ -92,7 +90,7 @@ export const entityConfigs: Record<EntityKey, EntityConfig> = {
     title: "Campos Locales",
     singularTitle: "Campo Local",
     description: "Gestión de campos locales por unión.",
-    routeBase: "/dashboard/catalogs/geography/local-fields",
+    routeBase: "/dashboard/catalogs/territory",
     listEndpoint: "/admin/local-fields",
     adminEndpoint: "/admin/local-fields",
     idField: "local_field_id",
@@ -107,7 +105,6 @@ export const entityConfigs: Record<EntityKey, EntityConfig> = {
       { name: "name", label: "fields.name", type: "text", required: true },
       { name: "abbreviation", label: "fields.abbreviation", type: "text", required: true, placeholder: "CN" },
       { name: "union_id", label: "fields.union", type: "select", required: true, optionsEntityKey: "unions" },
-      { name: "active", label: "fields.active", type: "checkbox", required: false },
     ],
   },
   districts: {
@@ -115,7 +112,7 @@ export const entityConfigs: Record<EntityKey, EntityConfig> = {
     title: "Distritos",
     singularTitle: "Distrito",
     description: "Gestión de distritos por campo local.",
-    routeBase: "/dashboard/catalogs/geography/districts",
+    routeBase: "/dashboard/catalogs/territory",
     listEndpoint: "/admin/districts",
     adminEndpoint: "/admin/districts",
     idField: "districlub_type_id",
@@ -135,7 +132,6 @@ export const entityConfigs: Record<EntityKey, EntityConfig> = {
         required: true,
         optionsEntityKey: "local-fields",
       },
-      { name: "active", label: "fields.active", type: "checkbox", required: false },
     ],
   },
   churches: {
@@ -143,7 +139,7 @@ export const entityConfigs: Record<EntityKey, EntityConfig> = {
     title: "Iglesias",
     singularTitle: "Iglesia",
     description: "Gestión de iglesias por distrito.",
-    routeBase: "/dashboard/catalogs/geography/churches",
+    routeBase: "/dashboard/catalogs/territory",
     listEndpoint: "/admin/churches",
     adminEndpoint: "/admin/churches",
     idField: "church_id",
@@ -157,7 +153,6 @@ export const entityConfigs: Record<EntityKey, EntityConfig> = {
     fields: [
       { name: "name", label: "fields.name", type: "text", required: true },
       { name: "district_id", label: "fields.district", type: "select", required: true, optionsEntityKey: "districts" },
-      { name: "active", label: "fields.active", type: "checkbox", required: false },
     ],
   },
   "relationship-types": {
@@ -173,7 +168,6 @@ export const entityConfigs: Record<EntityKey, EntityConfig> = {
     fields: [
       { name: "name", label: "fields.name", type: "text", required: true },
       { name: "description", label: "fields.description", type: "textarea" },
-      { name: "active", label: "fields.active", type: "checkbox", required: false },
     ],
   },
   allergies: {
@@ -189,7 +183,6 @@ export const entityConfigs: Record<EntityKey, EntityConfig> = {
     fields: [
       { name: "name", label: "fields.name", type: "text", required: true },
       { name: "description", label: "fields.description", type: "textarea" },
-      { name: "active", label: "fields.active", type: "checkbox", required: false },
     ],
   },
   diseases: {
@@ -205,7 +198,6 @@ export const entityConfigs: Record<EntityKey, EntityConfig> = {
     fields: [
       { name: "name", label: "fields.name", type: "text", required: true },
       { name: "description", label: "fields.description", type: "textarea" },
-      { name: "active", label: "fields.active", type: "checkbox", required: false },
     ],
   },
   medicines: {
@@ -221,7 +213,6 @@ export const entityConfigs: Record<EntityKey, EntityConfig> = {
     fields: [
       { name: "name", label: "fields.name", type: "text", required: true },
       { name: "description", label: "fields.description", type: "textarea" },
-      { name: "active", label: "fields.active", type: "checkbox", required: false },
     ],
   },
   "ecclesiastical-years": {
@@ -232,12 +223,11 @@ export const entityConfigs: Record<EntityKey, EntityConfig> = {
     routeBase: "/dashboard/catalogs/ecclesiastical-years",
     listEndpoint: "/admin/ecclesiastical-years",
     adminEndpoint: "/admin/ecclesiastical-years",
-    idField: "ecclesiastical_year_id",
+    idField: "year_id",
     nameField: "name",
     fields: [
       { name: "start_date", label: "fields.start_date", type: "date", required: true },
       { name: "end_date", label: "fields.end_date", type: "date", required: true },
-      { name: "active", label: "fields.active", type: "checkbox", required: false },
     ],
   },
   "club-types": {
@@ -252,7 +242,6 @@ export const entityConfigs: Record<EntityKey, EntityConfig> = {
     nameField: "name",
     fields: [
       { name: "name", label: "fields.name", type: "text", required: true },
-      { name: "active", label: "fields.active", type: "checkbox", required: false },
     ],
   },
   "club-ideals": {
@@ -275,7 +264,6 @@ export const entityConfigs: Record<EntityKey, EntityConfig> = {
         required: true,
         optionsEntityKey: "club-types",
       },
-      { name: "active", label: "fields.active", type: "checkbox", required: false },
     ],
   },
   "activity-types": {
@@ -292,7 +280,6 @@ export const entityConfigs: Record<EntityKey, EntityConfig> = {
       { name: "code", label: "fields.code", type: "text", required: true, placeholder: "CULTO" },
       { name: "name", label: "fields.name", type: "text", required: true, placeholder: "Culto de Adoración" },
       { name: "description", label: "fields.description", type: "textarea" },
-      { name: "active", label: "fields.active", type: "checkbox", required: false },
     ],
   },
 };

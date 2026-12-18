@@ -43,8 +43,9 @@ describe("finance category actions", () => {
 
     expect(result).toEqual({ success: true });
     expect(mocks.createFinanceCategory).toHaveBeenCalledWith(
-      expect.objectContaining({ name: "Diezmos", type: 0, active: true }),
+      expect.objectContaining({ name: "Diezmos", type: 0 }),
     );
+    expect(mocks.createFinanceCategory.mock.calls[0]?.[0]).not.toHaveProperty("active");
     expect(mocks.redirect).not.toHaveBeenCalled();
     expect(mocks.revalidatePath).toHaveBeenCalledWith("/dashboard/catalogs/finance-categories");
   });

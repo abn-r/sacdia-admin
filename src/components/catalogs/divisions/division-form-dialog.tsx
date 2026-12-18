@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { useActionState } from "react";
 import { useFormStatus } from "react-dom";
 import { useTranslations } from "next-intl";
-import { toast } from "sonner";
+import { useSaveFeedback } from "@/components/catalogs/shared/use-save-feedback";
 
 import { TranslationsTabsField } from "@/components/forms/translations-tabs-field";
 import { Button } from "@/components/ui/button";
@@ -18,7 +18,6 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Switch } from "@/components/ui/switch";
 import {
   createDivisionAction,
   updateDivisionAction,
@@ -54,31 +53,22 @@ export function DivisionFormDialog({ open, onOpenChange, mode, division }: Divis
   const action = mode === "create" ? createDivisionAction : updateDivisionAction;
   const [state, formAction] = useActionState(action, initialState);
   const [translations, setTranslations] = useState<CatalogTranslation[]>([]);
-  const [active, setActive] = useState(true);
 
   useEffect(() => {
     if (open) {
       setTranslations(toCatalogTranslations(division?.translations));
-      setActive(division?.active ?? true);
     }
   }, [open, division]);
 
-  useEffect(() => {
-    if (state.ok) {
-      toast.success(
-        mode === "create" ? t("success.op_create_title") : t("success.op_update_title"),
-        {
-          description:
-            mode === "create"
-              ? t("success.op_create_description")
-              : t("success.op_update_description"),
-        },
-      );
+  useSaveFeedback({
+    state,
+    mode,
+    slug: "divisions",
+    singular: entity,
+    onSuccess: () => {
       onOpenChange(false);
-    } else if (state.error) {
-      toast.error(state.error);
-    }
-  }, [mode, onOpenChange, state, t]);
+    },
+  });
 
   const title =
     mode === "create"
@@ -87,7 +77,7 @@ export function DivisionFormDialog({ open, onOpenChange, mode, division }: Divis
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-lg">
+      <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-2xl">
         <DialogHeader>
           <DialogTitle>{title}</DialogTitle>
           <DialogDescription>{t("entities.divisions.description")}</DialogDescription>
@@ -132,18 +122,12 @@ export function DivisionFormDialog({ open, onOpenChange, mode, division }: Divis
                       maxLength={16}
                     />
                   </div>
-                  <div className="space-y-2">
-                    <Label htmlFor="division-active">{tFields("active")}</Label>
-                    <div className="flex h-9 items-center">
-                      <Switch id="division-active" checked={active} onCheckedChange={setActive} />
-                      <input type="hidden" name="active" value={active ? "true" : "false"} />
-                    </div>
-                  </div>
                 </div>
             }
             translations={translations}
             onTranslationsChange={setTranslations}
             legacyFieldNames
+            layout="grid"
             includeDescription={false}
           />
 
@@ -152,7 +136,7 @@ export function DivisionFormDialog({ open, onOpenChange, mode, division }: Divis
               {t("deleteDialog.cancel")}
             </Button>
             <SubmitButton
-              label={mode === "create" ? t("actions.create", { entity }) : t("crudPage.edit")}
+              label={mode === "create" ? t("actions.create", { entity }) : t("crudPage.saveChanges")}
             />
           </DialogFooter>
         </form>

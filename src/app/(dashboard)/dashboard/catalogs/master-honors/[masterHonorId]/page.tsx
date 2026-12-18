@@ -103,7 +103,6 @@ export default async function MasterHonorDetailPage({ params }: { params: Params
           {...(id ? { masterHonorId: id } : {})}
           name={name}
           description={typeof record?.description === "string" ? record.description : ""}
-          active={record?.active !== false}
           translations={toCatalogTranslations(
             Array.isArray(record?.translations)
               ? (record?.translations as { locale: string; name?: string | null }[])

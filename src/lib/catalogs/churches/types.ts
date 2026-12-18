@@ -15,6 +15,7 @@ export type AdminChurchApi = {
   created_at: string | null;
   modified_at: string | null;
   translations?: ChurchTranslationRow[];
+  active_clubs_count?: number;
 };
 
 export type AdminChurch = {
@@ -25,6 +26,7 @@ export type AdminChurch = {
   created_at: string | null;
   modified_at: string | null;
   translations: ChurchTranslationRow[];
+  active_clubs_count?: number;
 };
 
 export type AdminChurchRow = AdminChurch & {
@@ -51,5 +53,6 @@ export function normalizeChurch(row: AdminChurchApi): AdminChurch {
     created_at: row.created_at,
     modified_at: row.modified_at,
     translations: row.translations ?? [],
+    ...(row.active_clubs_count !== undefined ? { active_clubs_count: row.active_clubs_count } : {}),
   };
 }

@@ -47,7 +47,6 @@ const base = {
   name: "Asociación Centro de Veracruz",
   abbreviation: "ACV",
   union_id: "20",
-  active: "true",
 };
 
 describe("local field time zone", () => {
@@ -69,18 +68,31 @@ describe("local field time zone", () => {
     );
   });
 
-  it("requires a zone only for an active local field", () => {
-    const active = { name: "X", abbreviation: "X", union_id: 20, active: true };
-    expect(localFieldFormSchema.safeParse({ ...active, timezone: null }).success).toBe(false);
+  it("requires a zone", () => {
+    const row = { name: "X", abbreviation: "X", union_id: 20 };
+    expect(localFieldFormSchema.safeParse({ ...row, timezone: null }).success).toBe(false);
     expect(
-      localFieldFormSchema.safeParse({ ...active, timezone: "America/Mexico_City" }).success,
-    ).toBe(true);
-    expect(
-      localFieldFormSchema.safeParse({ ...active, active: false, timezone: null }).success,
+      localFieldFormSchema.safeParse({ ...row, timezone: "America/Mexico_City" }).success,
     ).toBe(true);
   });
 
-  it("sends the zone when creating an active local field", async () => {
+  it("saves active true with the zone when reactivating from the form", async () => {
+    await updateLocalFieldAction(
+      {},
+      form({ ...base, local_field_id: "4", timezone: "America/Merida", reactivate: "true" }),
+    );
+    expect(mocks.updateAdminLocalField).toHaveBeenCalledWith(
+      4,
+      expect.objectContaining({ active: true, timezone: "America/Merida" }),
+    );
+  });
+
+  it("never sends active on a plain edit", async () => {
+    await updateLocalFieldAction({}, form({ ...base, local_field_id: "4", timezone: "America/Merida" }));
+    expect(mocks.updateAdminLocalField.mock.calls[0]?.[1]).not.toHaveProperty("active");
+  });
+
+  it("sends the zone when creating a local field, active", async () => {
     const result = await createLocalFieldAction(
       {},
       form({ ...base, timezone: "America/Mexico_City" }),
@@ -88,7 +100,7 @@ describe("local field time zone", () => {
 
     expect(result).toEqual({ ok: true });
     expect(mocks.createAdminLocalField).toHaveBeenCalledWith(
-      expect.objectContaining({ timezone: "America/Mexico_City" }),
+      expect.objectContaining({ timezone: "America/Mexico_City", active: true }),
     );
   });
 
@@ -105,7 +117,7 @@ describe("local field time zone", () => {
     );
   });
 
-  it("asks for a zone instead of calling the API when an active field has none", async () => {
+  it("asks for a zone instead of calling the API when the form has none", async () => {
     const result = await createLocalFieldAction({}, form(base));
 
     expect(result.error).toBe("Selecciona una opción en Zona horaria");

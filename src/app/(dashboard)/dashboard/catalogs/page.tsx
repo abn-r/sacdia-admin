@@ -7,7 +7,7 @@ import { EmptyState } from "@/components/shared/empty-state";
 import { PageAccessForbidden } from "@/components/shared/page-access-forbidden";
 import { canAccessDashboardPath } from "@/lib/auth/require-page-access";
 import { requireAdminUser } from "@/lib/auth/session";
-import { firstVisibleCatalogHref } from "@/lib/catalogs/rail-groups";
+import { catalogsIndexHref } from "@/lib/catalogs/rail-groups";
 import { getCatalogRailGroups } from "@/lib/catalogs/rail-server";
 import { CATALOGS_INDEX_PATH } from "@/navigation/sidebar/index-pages";
 
@@ -17,8 +17,8 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 /**
- * The index has no content of its own: it opens the first catalog the user can
- * see (the rail from the layout stays on the left). With no visible catalog it
+ * The index has no content of its own: it opens «Uniones a iglesias» when the
+ * user can, else the first catalog they can see (the rail stays on the left). With no visible catalog it
  * shows an empty state.
  */
 export default async function CatalogsIndexPage() {
@@ -29,8 +29,8 @@ export default async function CatalogsIndexPage() {
   }
 
   const groups = await getCatalogRailGroups(user);
-  const first = firstVisibleCatalogHref(groups);
-  if (first) redirect(first);
+  const destination = catalogsIndexHref(groups);
+  if (destination) redirect(destination);
 
   const t = await getTranslations("admin.catalogs");
   return (

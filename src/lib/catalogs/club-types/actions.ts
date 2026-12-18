@@ -10,7 +10,9 @@ import {
   updateAdminClubType,
 } from "@/lib/api/admin-club-types";
 import { clubTypeFormSchema } from "@/lib/catalogs/club-types/schema";
+import { readFormTranslations } from "@/lib/catalogs/translations";
 import { canCapability } from "@/lib/auth/screen-catalog";
+import { extractCatalogConflict, type CatalogConflict } from "@/lib/catalogs/conflict";
 import { requireAdminUser } from "@/lib/auth/session";
 
 const REVALIDATE_PATH = "/dashboard/catalogs/club-types";
@@ -18,6 +20,8 @@ const REVALIDATE_PATH = "/dashboard/catalogs/club-types";
 export type ClubTypeActionState = {
   ok?: boolean;
   error?: string;
+  /** Set when the API refused a status change with an in-use guard (409), with the dependants count. */
+  conflict?: CatalogConflict;
 };
 
 function readString(formData: FormData, field: string) {
@@ -27,7 +31,6 @@ function readString(formData: FormData, field: string) {
 async function parseFormData(formData: FormData) {
   const parsed = clubTypeFormSchema.safeParse({
     name: readString(formData, "name"),
-    active: formData.get("active") === "on" || formData.get("active") === "true",
   });
 
   if (!parsed.success) {
@@ -49,7 +52,8 @@ export async function createClubTypeAction(
     }
 
     const values = await parseFormData(formData);
-    await createAdminClubType(values);
+    const translations = readFormTranslations(formData, ["name"], "create");
+    await createAdminClubType({ ...values, ...(translations?.length ? { translations } : {}) });
 
     revalidatePath(REVALIDATE_PATH);
     return { ok: true };
@@ -78,7 +82,8 @@ export async function updateClubTypeAction(
     }
 
     const values = await parseFormData(formData);
-    await updateAdminClubType(clubTypeId, values);
+    const translations = readFormTranslations(formData, ["name"], "update");
+    await updateAdminClubType(clubTypeId, { ...values, ...(translations ? { translations } : {}) });
 
     revalidatePath(REVALIDATE_PATH);
     return { ok: true };
@@ -106,10 +111,38 @@ export async function deleteClubTypeAction(clubTypeId: number): Promise<ClubType
     revalidatePath(REVALIDATE_PATH);
     return { ok: true };
   } catch (error) {
+    const conflict = extractCatalogConflict(error);
     return {
       error: getActionErrorMessage(error, await catalogActionText("club-types", "deleteFailed"), {
         endpointLabel: "DELETE /admin/club-types/:id",
       }),
+      ...(conflict ? { conflict } : {}),
+    };
+  }
+}
+
+/** Reactivates a row (`PATCH { active: true }`); only the delete capability can change the status. */
+export async function reactivateClubTypeAction(clubTypeId: number): Promise<ClubTypeActionState> {
+  try {
+    const user = await requireAdminUser();
+    if (!canCapability(user, "catalogs-club-types", "delete")) {
+      return { error: await catalogActionText("club-types", "noPermissionDelete") };
+    }
+
+    if (!Number.isFinite(clubTypeId) || clubTypeId <= 0) {
+      return { error: await catalogActionText("club-types", "invalidId") };
+    }
+
+    await updateAdminClubType(clubTypeId, { active: true });
+    revalidatePath(REVALIDATE_PATH);
+    return { ok: true };
+  } catch (error) {
+    const conflict = extractCatalogConflict(error);
+    return {
+      error: getActionErrorMessage(error, await catalogActionText("club-types", "updateFailed"), {
+        endpointLabel: "PATCH /admin/club-types/:id",
+      }),
+      ...(conflict ? { conflict } : {}),
     };
   }
 }

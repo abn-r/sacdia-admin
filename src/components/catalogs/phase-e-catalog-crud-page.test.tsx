@@ -16,12 +16,15 @@ const mocks = vi.hoisted(() => ({
   toastSuccess: vi.fn(),
   toastError: vi.fn(),
   refresh: vi.fn(),
+  replace: vi.fn(),
+  push: vi.fn(),
+  search: "",
 }));
 
 vi.mock("next/navigation", () => ({
-  useRouter: () => ({ push: vi.fn(), replace: vi.fn(), refresh: mocks.refresh }),
+  useRouter: () => ({ push: mocks.push, replace: mocks.replace, refresh: mocks.refresh }),
   usePathname: () => "/dashboard/catalogs/finance-categories",
-  useSearchParams: () => new URLSearchParams(),
+  useSearchParams: () => new URLSearchParams(mocks.search),
 }));
 
 vi.mock("sonner", () => ({
@@ -55,13 +58,16 @@ function renderPage(overrides: Partial<PhaseECatalogCrudPageProps> = {}) {
       { finance_category_id: 1, name: "Diezmos", type: 0, active: true },
       { finance_category_id: 2, name: "Materiales", type: 1, active: true },
     ],
-    meta: { page: 1, limit: 20, total: 2, totalPages: 1 },
+    meta: { page: 1, limit: 50, total: 2, totalPages: 1 },
+    slug: "finance-categories",
+    counts: { active: 2, inactive: 0 },
     canCreate: true,
     canEdit: true,
     canDelete: true,
     createAction: vi.fn(async () => ({})),
     updateAction: vi.fn(async () => ({})),
     deleteAction: vi.fn(async () => ({})),
+    reactivateAction: vi.fn(async () => ({})),
     ...overrides,
   };
   render(
@@ -74,6 +80,7 @@ function renderPage(overrides: Partial<PhaseECatalogCrudPageProps> = {}) {
 
 beforeEach(() => {
   vi.clearAllMocks();
+  mocks.search = "";
 });
 
 afterEach(() => {
@@ -90,16 +97,16 @@ describe("PhaseECatalogCrudPage - type field", () => {
   });
 
   it("requires a type in the create form and submits it", async () => {
-    const createAction = vi.fn(async (_prev: PhaseEActionState, _data: FormData) => ({}) as PhaseEActionState);
+    const createAction = vi.fn(async (...[, data]: [PhaseEActionState, FormData]) => (data ? {} : {}) as PhaseEActionState);
     renderPage({ typeField, createAction });
     const user = userEvent.setup();
 
-    await user.click(screen.getAllByRole("button", { name: /crear categor/i })[0]!);
+    await user.click(screen.getAllByRole("button", { name: /nueva categor/i })[0]!);
     const dialog = await screen.findByRole("dialog");
     const select = within(dialog).getByLabelText(/^Tipo/);
     expect(select).toBeRequired();
     await user.selectOptions(select, "1");
-    await user.type(within(dialog).getByLabelText(/^Nombre/), "Transporte");
+    await user.type(within(dialog).getByLabelText(/^Nombre(?! en)/), "Transporte");
     await user.click(
       within(dialog).getByRole("button", { name: messages.catalogs.phaseE.createSubmit }),
     );
@@ -129,7 +136,7 @@ describe("PhaseECatalogCrudPage - type field", () => {
 
 describe("PhaseECatalogCrudPage - dialogs", () => {
   async function openCreate(user: ReturnType<typeof userEvent.setup>) {
-    await user.click(screen.getAllByRole("button", { name: /crear categor/i })[0]!);
+    await user.click(screen.getAllByRole("button", { name: /nueva categor/i })[0]!);
     return screen.findByRole("dialog");
   }
 
@@ -164,15 +171,13 @@ describe("PhaseECatalogCrudPage - dialogs", () => {
 
     const dialog = await openCreate(user);
     await user.selectOptions(within(dialog).getByLabelText(/^Tipo/), "0");
-    await user.type(within(dialog).getByLabelText(/^Nombre/), "Ofrendas");
+    await user.type(within(dialog).getByLabelText(/^Nombre(?! en)/), "Ofrendas");
     await user.click(within(dialog).getByRole("button", { name: "Crear" }));
 
     await waitFor(() =>
-      expect(mocks.toastSuccess).toHaveBeenCalledWith(
-        messages.catalogs.success.op_create_title,
-        expect.objectContaining({ description: messages.catalogs.success.op_create_description }),
-      ),
+      expect(mocks.toastSuccess).toHaveBeenCalledWith("Categoría de finanzas creada"),
     );
+    expect(mocks.toastSuccess).toHaveBeenCalledTimes(1);
     await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
   });
 
@@ -185,11 +190,9 @@ describe("PhaseECatalogCrudPage - dialogs", () => {
     await user.click(within(dialog).getByRole("button", { name: "Guardar cambios" }));
 
     await waitFor(() =>
-      expect(mocks.toastSuccess).toHaveBeenCalledWith(
-        messages.catalogs.success.op_update_title,
-        expect.objectContaining({ description: messages.catalogs.success.op_update_description }),
-      ),
+      expect(mocks.toastSuccess).toHaveBeenCalledWith("Categoría de finanzas actualizada"),
     );
+    expect(mocks.toastSuccess).toHaveBeenCalledTimes(1);
     await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
   });
 
@@ -202,16 +205,17 @@ describe("PhaseECatalogCrudPage - dialogs", () => {
     await user.click(await screen.findByRole("menuitem", { name: /Desactivar/ }));
     const dialog = await screen.findByRole("alertdialog");
     // The backend only sets active=false: the copy must not promise a hard delete.
-    expect(within(dialog).getByText(/se desactivará y quedará en el listado como inactivo/)).toBeInTheDocument();
+    expect(within(dialog).getByText("¿Desactivar Diezmos?")).toBeInTheDocument();
+    expect(
+      within(dialog).getByText("Deja de ofrecerse en los formularios. Lo que ya lo usa no cambia."),
+    ).toBeInTheDocument();
+    expect(within(dialog).getByText(/Puedes reactivarla desde Inactivos/)).toBeInTheDocument();
     expect(within(dialog).queryByText(/no se puede deshacer/i)).not.toBeInTheDocument();
     await user.click(within(dialog).getByRole("button", { name: "Desactivar" }));
 
-    await waitFor(() =>
-      expect(mocks.toastSuccess).toHaveBeenCalledWith(
-        messages.catalogs.success.op_delete_title,
-        expect.anything(),
-      ),
-    );
+    await waitFor(() => expect(mocks.toastSuccess).toHaveBeenCalledWith("Diezmos desactivada"));
+    expect(deleteAction).toHaveBeenCalledTimes(1);
+    expect(mocks.refresh).toHaveBeenCalled();
     await waitFor(() => expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument());
   });
 
@@ -222,11 +226,11 @@ describe("PhaseECatalogCrudPage - dialogs", () => {
 
     const dialog = await openCreate(user);
     await user.selectOptions(within(dialog).getByLabelText(/^Tipo/), "1");
-    await user.type(within(dialog).getByLabelText(/^Nombre/), "Transporte");
+    await user.type(within(dialog).getByLabelText(/^Nombre(?! en)/), "Transporte");
     await user.click(within(dialog).getByRole("button", { name: "Crear" }));
 
     expect(await within(dialog).findByText("Ya existe una categoría con ese nombre.")).toBeInTheDocument();
-    expect(within(dialog).getByLabelText(/^Nombre/)).toHaveValue("Transporte");
+    expect(within(dialog).getByLabelText(/^Nombre(?! en)/)).toHaveValue("Transporte");
     expect(within(dialog).getByLabelText(/^Tipo/)).toHaveValue("1");
     expect(mocks.toastSuccess).not.toHaveBeenCalled();
   });
@@ -237,13 +241,13 @@ describe("PhaseECatalogCrudPage - dialogs", () => {
     const user = userEvent.setup();
 
     const dialog = await openEdit(user);
-    const name = within(dialog).getByLabelText(/^Nombre/);
+    const name = within(dialog).getByLabelText(/^Nombre(?! en)/);
     await user.clear(name);
     await user.type(name, "Diezmos y ofrendas");
     await user.click(within(dialog).getByRole("button", { name: "Guardar cambios" }));
 
     expect(await within(dialog).findByText("No se pudo actualizar el registro.")).toBeInTheDocument();
-    expect(within(dialog).getByLabelText(/^Nombre/)).toHaveValue("Diezmos y ofrendas");
+    expect(within(dialog).getByLabelText(/^Nombre(?! en)/)).toHaveValue("Diezmos y ofrendas");
   });
 
   it("does not carry a rejected attempt into the next time the create dialog opens", async () => {
@@ -253,14 +257,14 @@ describe("PhaseECatalogCrudPage - dialogs", () => {
 
     let dialog = await openCreate(user);
     await user.selectOptions(within(dialog).getByLabelText(/^Tipo/), "1");
-    await user.type(within(dialog).getByLabelText(/^Nombre/), "Transporte");
+    await user.type(within(dialog).getByLabelText(/^Nombre(?! en)/), "Transporte");
     await user.click(within(dialog).getByRole("button", { name: "Crear" }));
     await within(dialog).findByText("Falló.");
     await user.click(within(dialog).getByRole("button", { name: "Cancelar" }));
     await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
 
     dialog = await openCreate(user);
-    expect(within(dialog).getByLabelText(/^Nombre/)).toHaveValue("");
+    expect(within(dialog).getByLabelText(/^Nombre(?! en)/)).toHaveValue("");
     expect(within(dialog).getByLabelText(/^Tipo/)).toHaveValue("");
   });
 });
@@ -275,11 +279,120 @@ describe("PhaseECatalogCrudPage - embedded", () => {
     renderPage({ embedded: true });
     expect(screen.queryByRole("heading", { level: 1 })).not.toBeInTheDocument();
     expect(screen.queryByText("Categorías de finanzas")).not.toBeInTheDocument();
-    expect(screen.getAllByRole("button", { name: /crear categor/i }).length).toBeGreaterThan(0);
+    expect(screen.getAllByRole("button", { name: /nueva categor/i }).length).toBeGreaterThan(0);
   });
 
   it("hides the create button when embedded without create permission", () => {
     renderPage({ embedded: true, canCreate: false });
-    expect(screen.queryByRole("button", { name: /crear categor/i })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /nueva categor/i })).not.toBeInTheDocument();
+  });
+});
+
+describe("PhaseECatalogCrudPage - status", () => {
+  const openMenu = async (user: ReturnType<typeof userEvent.setup>) => {
+    await user.click(screen.getAllByRole("button", { name: /acciones/i })[0]!);
+    return screen.findAllByRole("menuitem");
+  };
+
+  it("shows the Activos and Inactivos tabs with their numbers and the finding sentence", () => {
+    renderPage({ counts: { active: 107, inactive: 3 } });
+    expect(screen.getByRole("tab", { name: /Activos\s*107/ })).toBeInTheDocument();
+    expect(screen.getByRole("tab", { name: /Inactivos\s*3/ })).toBeInTheDocument();
+    expect(screen.getByText(/107 categorías de finanzas activas · 3 inactivas\./)).toBeInTheDocument();
+  });
+
+  it("asks the server for the inactive rows when the Inactivos tab is picked", async () => {
+    renderPage({ counts: { active: 2, inactive: 1 } });
+    const user = userEvent.setup();
+    await user.click(screen.getByRole("tab", { name: /Inactivos/ }));
+    expect(mocks.push).toHaveBeenCalledWith(expect.stringContaining("active=false"));
+  });
+
+  it("offers Editar and Desactivar… to someone with the delete capability", async () => {
+    renderPage();
+    const user = userEvent.setup();
+    const items = await openMenu(user);
+    expect(items.map((item) => item.textContent)).toEqual(["Editar", "Desactivar…"]);
+  });
+
+  it("hides Desactivar… without the delete capability and says who can deactivate", async () => {
+    renderPage({ canDelete: false });
+    const user = userEvent.setup();
+    const items = await openMenu(user);
+    expect(items.map((item) => item.textContent)).toEqual(["Editar"]);
+    expect(screen.getByText(/Desactivar lo hace un super administrador\./)).toBeInTheDocument();
+  });
+
+  it("lists Reactivar (and no Desactivar…) on the Inactivos tab and reactivates with a toast", async () => {
+    mocks.search = "active=false";
+    const reactivateAction = vi.fn(async () => ({ success: true }));
+    renderPage({
+      items: [{ finance_category_id: 9, name: "Rifas", type: 0, active: false }],
+      counts: { active: 2, inactive: 1 },
+      reactivateAction,
+    });
+    const user = userEvent.setup();
+    const items = await openMenu(user);
+    expect(items.map((item) => item.textContent)).toEqual(["Editar", "Reactivar"]);
+    await user.click(items[1]!);
+
+    await waitFor(() => expect(reactivateAction).toHaveBeenCalledTimes(1));
+    const sent = (reactivateAction.mock.calls[0] as unknown as [PhaseEActionState, FormData])[1];
+    expect(sent.get("id")).toBe("9");
+    await waitFor(() => expect(mocks.toastSuccess).toHaveBeenCalledWith("Rifas reactivada"));
+    expect(mocks.refresh).toHaveBeenCalled();
+  });
+
+  it("keeps Inactivos read-only without the delete capability", () => {
+    mocks.search = "active=false";
+    renderPage({
+      canDelete: false,
+      items: [{ finance_category_id: 9, name: "Rifas", type: 0, active: false }],
+      counts: { active: 2, inactive: 1 },
+    });
+    expect(screen.queryByRole("button", { name: /acciones/i })).not.toBeInTheDocument();
+  });
+
+  it("shows the blocked dialog with the count when the API answers 409", async () => {
+    const deleteAction = vi.fn(async () => ({
+      error: "en uso",
+      conflict: { code: "ADMIN_FINANCE_CATEGORY_IN_USE", count: 4 },
+    }));
+    renderPage({ deleteAction });
+    const user = userEvent.setup();
+
+    await openMenu(user);
+    await user.click(await screen.findByRole("menuitem", { name: /Desactivar/ }));
+    const dialog = await screen.findByRole("alertdialog");
+    await user.click(within(dialog).getByRole("button", { name: "Desactivar" }));
+
+    const blocked = await screen.findByRole("alertdialog");
+    expect(within(blocked).getByText("No se puede desactivar Diezmos")).toBeInTheDocument();
+    expect(within(blocked).getByText(/4 registros lo usan/)).toBeInTheDocument();
+    expect(mocks.toastSuccess).not.toHaveBeenCalled();
+    await user.click(within(blocked).getByRole("button", { name: "Entendido" }));
+    await waitFor(() => expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument());
+  });
+
+  it("has no Activo control in the create or edit forms", async () => {
+    renderPage();
+    const user = userEvent.setup();
+    await user.click(screen.getAllByRole("button", { name: /nueva categor/i })[0]!);
+    const dialog = await screen.findByRole("dialog");
+    expect(within(dialog).queryByLabelText(/^Activo/)).not.toBeInTheDocument();
+    expect(within(dialog).queryByRole("checkbox")).not.toBeInTheDocument();
+    expect(dialog.querySelector('[name="active"]')).toBeNull();
+  });
+
+  it("explains an empty Inactivos tab and an empty list with the create button", () => {
+    mocks.search = "active=false";
+    renderPage({ items: [], counts: { active: 2, inactive: 0 } });
+    expect(screen.getByText(/No hay categorías de finanzas inactivas\./)).toBeInTheDocument();
+  });
+
+  it("explains an empty Activos tab with the create button", () => {
+    renderPage({ items: [], counts: { active: 0, inactive: 0 } });
+    expect(screen.getAllByText("Todavía no hay categorías de finanzas.").length).toBeGreaterThan(0);
+    expect(screen.getAllByRole("button", { name: /nueva categor/i }).length).toBeGreaterThan(0);
   });
 });

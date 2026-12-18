@@ -62,7 +62,7 @@ describe("catalogs geography screens", () => {
     ).toBe(false);
     expect(
       canCapability(
-        buildUser(["admin"], ["local_fields:update"]),
+        buildUser(["admin"], ["local_fields:create"]),
         "catalogs-districts",
         "create",
       ),

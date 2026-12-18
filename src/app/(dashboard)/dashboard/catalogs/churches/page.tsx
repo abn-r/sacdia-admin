@@ -1,78 +1,12 @@
-import type { Metadata } from "next";
-import { getTranslations } from "next-intl/server";
+import { redirect } from "next/navigation";
 
-import { ChurchesPageClient } from "@/components/catalogs/churches/churches-page-client";
-import { listAdminChurches } from "@/lib/api/admin-churches";
-import { listAdminDistricts } from "@/lib/api/admin-districts";
-import { CatalogEditorForbidden } from "@/components/catalogs/catalog-editor-forbidden";
-import { CatalogLoadError } from "@/components/catalogs/catalog-load-error";
-import { catalogLoadFailure, type CatalogLoadFailure } from "@/lib/catalogs/load-failure";
-import { loadCatalogEditorSession } from "@/lib/auth/catalog-editor-session";
-import { canCapability } from "@/lib/auth/screen-catalog";
-import type { AdminChurchRow } from "@/lib/catalogs/churches/types";
-import type { AdminDistrict } from "@/lib/catalogs/districts/types";
+import { legacyTerritoryHref } from "@/lib/catalogs/territory/legacy-redirect";
 
-export async function generateMetadata(): Promise<Metadata> {
-  const t = await getTranslations("catalogs.entities.churches");
-  return {
-    title: t("title"),
-    description: t("description"),
-  };
-}
+type PageProps = {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+};
 
-function enrichChurches(
-  churches: Awaited<ReturnType<typeof listAdminChurches>>,
-  districts: AdminDistrict[],
-): AdminChurchRow[] {
-  const districtMap = new Map(
-    districts.map((district) => [district.district_id, district.name]),
-  );
-
-  return churches.map((church) => ({
-    ...church,
-    district_name: districtMap.get(church.district_id) ?? `#${church.district_id}`,
-  }));
-}
-
-export default async function ChurchesPage() {
-  const { user, allowed } = await loadCatalogEditorSession();
-  if (!allowed) {
-    return <CatalogEditorForbidden />;
-  }
-  const t = await getTranslations("catalogs");
-
-  let churches: AdminChurchRow[] = [];
-  let districts: AdminDistrict[] = [];
-  let loadFailure: CatalogLoadFailure | null = null;
-
-  try {
-    const [churchRows, districtRows] = await Promise.all([
-      listAdminChurches(),
-      listAdminDistricts(),
-    ]);
-    districts = districtRows;
-    churches = enrichChurches(churchRows, districts);
-  } catch (error) {
-    loadFailure = catalogLoadFailure(error);
-  }
-
-  const canCreate = canCapability(user, "catalogs-churches", "create");
-  const canEdit = canCapability(user, "catalogs-churches", "update");
-  const canDelete = canCapability(user, "catalogs-churches", "delete");
-
-  if (loadFailure) {
-    return <CatalogLoadError failure={loadFailure} title={t("entities.churches.title")} description={t("entities.churches.description")} />;
-  }
-
-  return (
-    <>
-      <ChurchesPageClient
-        churches={churches}
-        districts={districts}
-        canCreate={canCreate}
-        canEdit={canEdit}
-        canDelete={canDelete}
-      />
-    </>
-  );
+/** The four territory levels now live on one page of columns. */
+export default async function ChurchesRedirectPage({ searchParams }: PageProps) {
+  redirect(legacyTerritoryHref(await searchParams));
 }

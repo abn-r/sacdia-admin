@@ -4937,6 +4937,7 @@ export interface IntlMessages {
       users: string;
       catalogs_root: string;
       geography_countries: string;
+      geography_territory: string;
       geography_unions: string;
       geography_local_fields: string;
       geography_districts: string;
@@ -5804,6 +5805,8 @@ export interface IntlMessages {
       editItem: string;
       deleteItem: string;
       saving: string;
+      saveChanges: string;
+      create: string;
     };
     deleteDialog: {
       title: string;
@@ -6428,6 +6431,288 @@ export interface IntlMessages {
     gate: {
       forbiddenTitle: string;
       forbiddenDescription: string;
+    };
+    territory: {
+      title: string;
+      description: string;
+      finding: string;
+      superAdminOnly: string;
+      emptyTitle: string;
+      emptyBody: string;
+      loading: string;
+      columnsLabel: string;
+      selectedLabel: string;
+      kind: {
+        unions: string;
+        localFields: string;
+        districts: string;
+        churches: string;
+      };
+      pathSeparator: string;
+      timezone: string;
+      noTimezone: string;
+      clubs: string;
+      noClubs: string;
+      edit: string;
+      deactivate: string;
+      reactivate: string;
+      back: string;
+      inColumn: string;
+      showInactive: string;
+      hideInactive: string;
+      understood: string;
+      deactivateTitle: string;
+      deactivateConfirm: string;
+      deactivating: string;
+      cancel: string;
+      effectKeep: string;
+      blockedTitle: string;
+      reactivateBlockedTitle: string;
+      parentInactiveGeneric: string;
+      timezoneReason: string;
+      staleBlocked: string;
+      levels: {
+        unions: {
+          column: string;
+          singular: string;
+          inactive: string;
+          inactiveCount: string;
+          new: string;
+          newIn: string;
+          noneUnder: string;
+          addFirst: string;
+          effect: string;
+          reactivateHint: string;
+          deactivatedToast: string;
+          reactivatedToast: string;
+          blocked: string;
+          viewKids: string;
+          showInactiveLabel: string;
+          hideInactiveLabel: string;
+        };
+        localFields: {
+          column: string;
+          singular: string;
+          inactive: string;
+          inactiveCount: string;
+          new: string;
+          newIn: string;
+          choose: string;
+          noneUnder: string;
+          addFirst: string;
+          effect: string;
+          reactivateHint: string;
+          deactivatedToast: string;
+          reactivatedToast: string;
+          blocked: string;
+          viewKids: string;
+          parentInactive: string;
+          showInactiveLabel: string;
+          hideInactiveLabel: string;
+        };
+        districts: {
+          column: string;
+          singular: string;
+          inactive: string;
+          inactiveCount: string;
+          new: string;
+          newIn: string;
+          choose: string;
+          noneUnder: string;
+          addFirst: string;
+          effect: string;
+          reactivateHint: string;
+          deactivatedToast: string;
+          reactivatedToast: string;
+          blocked: string;
+          viewKids: string;
+          parentInactive: string;
+          showInactiveLabel: string;
+          hideInactiveLabel: string;
+        };
+        churches: {
+          column: string;
+          singular: string;
+          inactive: string;
+          inactiveCount: string;
+          new: string;
+          newIn: string;
+          choose: string;
+          noneUnder: string;
+          addFirst: string;
+          effect: string;
+          reactivateHint: string;
+          deactivatedToast: string;
+          reactivatedToast: string;
+          blocked: string;
+          parentInactive: string;
+          showInactiveLabel: string;
+          hideInactiveLabel: string;
+        };
+      };
+    };
+    status: {
+      tabsLabel: string;
+      tabActive: string;
+      tabInactive: string;
+      categoryAll: string;
+      findingActive: string;
+      findingInactive: string;
+      findingEmpty: string;
+      superAdminOnly: string;
+      newEntity: string;
+      searchPlaceholder: string;
+      listOf: string;
+      emptyActiveTitle: string;
+      emptyActiveHint: string;
+      emptyInactiveTitle: string;
+      noResultsFilters: string;
+      noResultsTitle: string;
+      clearSearch: string;
+      edit: string;
+      viewKids: string;
+      deactivate: string;
+      reactivate: string;
+      deactivateTitle: string;
+      effectDefault: string;
+      effectKeep: string;
+      reactivateHint: string;
+      deactivateConfirm: string;
+      deactivating: string;
+      cancel: string;
+      blockedTitle: string;
+      blockedGeneric: string;
+      blockedNoCount: string;
+      understood: string;
+      deactivatedToast: string;
+      reactivatedToast: string;
+      createdToast: string;
+      updatedToast: string;
+    };
+    words: {
+      "activity-types": {
+        one: string;
+        many: string;
+        gender: string;
+        blocked: string;
+      };
+      allergies: {
+        one: string;
+        many: string;
+        gender: string;
+        blocked: string;
+        effect: string;
+      };
+      "camporee-event-types": {
+        one: string;
+        many: string;
+        gender: string;
+        blocked: string;
+      };
+      "class-modules": {
+        one: string;
+        many: string;
+        gender: string;
+      };
+      "class-sections": {
+        one: string;
+        many: string;
+        gender: string;
+      };
+      classes: {
+        one: string;
+        many: string;
+        gender: string;
+      };
+      diseases: {
+        one: string;
+        many: string;
+        gender: string;
+      };
+      "finance-categories": {
+        one: string;
+        many: string;
+        gender: string;
+      };
+      "inventory-categories": {
+        one: string;
+        many: string;
+        gender: string;
+      };
+      "master-honors": {
+        one: string;
+        many: string;
+        gender: string;
+      };
+      medicines: {
+        one: string;
+        many: string;
+        gender: string;
+      };
+      "relationship-types": {
+        one: string;
+        many: string;
+        gender: string;
+        blocked: string;
+      };
+      countries: {
+        one: string;
+        many: string;
+        gender: string;
+      };
+      divisions: {
+        one: string;
+        many: string;
+        gender: string;
+      };
+      "club-types": {
+        one: string;
+        many: string;
+        gender: string;
+        blocked: string;
+      };
+      "club-ideals": {
+        one: string;
+        many: string;
+        gender: string;
+      };
+      "honor-categories": {
+        one: string;
+        many: string;
+        gender: string;
+        blocked: string;
+      };
+      honors: {
+        one: string;
+        many: string;
+        gender: string;
+      };
+      unions: {
+        one: string;
+        many: string;
+        gender: string;
+      };
+      "ecclesiastical-years": {
+        one: string;
+        many: string;
+        gender: string;
+        blocked: string;
+      };
+      districts: {
+        one: string;
+        many: string;
+        gender: string;
+      };
+      churches: {
+        one: string;
+        many: string;
+        gender: string;
+      };
+      "local-fields": {
+        one: string;
+        many: string;
+        gender: string;
+      };
     };
   };
   auth: {
@@ -12833,6 +13118,12 @@ export interface IntlMessages {
     label_description: string;
     helper_optional: string;
     label_ideal: string;
+    grid_title: string;
+    grid_hint: string;
+    grid_language: string;
+    grid_translated: string;
+    grid_untranslated: string;
+    grid_name_in: string;
   };
   memberRankingWeights: {
     formDialog: {
