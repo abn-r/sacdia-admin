@@ -169,3 +169,25 @@ export function localFieldTimezoneOptions(current?: string | null): string[] {
   }
   return options;
 }
+
+/** Readable Spanish names for the Mexican zones the panel shows most. */
+const MEXICAN_ZONE_NAMES: Record<string, string> = {
+  "America/Mexico_City": "Centro (Ciudad de México)",
+  "America/Cancun": "Sureste (Cancún)",
+  "America/Merida": "Mérida",
+  "America/Monterrey": "Monterrey",
+  "America/Chihuahua": "Chihuahua",
+  "America/Mazatlan": "Pacífico (Mazatlán)",
+  "America/Tijuana": "Noroeste (Tijuana)",
+};
+
+/**
+ * What an admin reads for an IANA zone: a known Mexican zone gets its Spanish
+ * name (Spanish locale only); anything else the city, without the area prefix
+ * and underscores (`America/Santo_Domingo` -> `Santo Domingo`).
+ */
+export function timezoneReadableName(zone: string, locale = "es"): string {
+  if (locale.startsWith("es") && MEXICAN_ZONE_NAMES[zone]) return MEXICAN_ZONE_NAMES[zone];
+  const city = zone.split("/").pop() ?? zone;
+  return city.replace(/_/g, " ");
+}

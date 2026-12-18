@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { useFormStatus } from "react-dom";
 import { useTranslations } from "next-intl";
-import { toast } from "sonner";
+import { useSaveFeedback } from "@/components/catalogs/shared/use-save-feedback";
 
 import { TranslationsTabsField } from "@/components/forms/translations-tabs-field";
 import { retainedValue, useRetainedActionState } from "@/hooks/use-retained-action-state";
@@ -25,13 +25,12 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Switch } from "@/components/ui/switch";
 import {
   createChurchAction,
   updateChurchAction,
   type ChurchActionState,
 } from "@/lib/catalogs/churches/actions";
-import type { AdminChurchRow } from "@/lib/catalogs/churches/types";
+import type { AdminChurch } from "@/lib/catalogs/churches/types";
 import type { AdminDistrict } from "@/lib/catalogs/districts/types";
 import type { CatalogTranslation } from "@/lib/types/catalog-translation";
 import { toCatalogTranslations } from "@/lib/catalogs/translations";
@@ -40,8 +39,12 @@ type ChurchFormDialogProps = {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   mode: "create" | "edit";
-  church?: AdminChurchRow | null;
+  church?: AdminChurch | null;
   districts: AdminDistrict[];
+  /** District preselected when the dialog opens from a column «+». */
+  presetDistrictId?: number | null;
+  /** Runs after a successful save (the page refreshes its data). */
+  onSaved?: () => void;
 };
 
 const initialState: ChurchActionState = {};
@@ -61,6 +64,8 @@ export function ChurchFormDialog({
   mode,
   church,
   districts,
+  presetDistrictId,
+  onSaved,
 }: ChurchFormDialogProps) {
   const t = useTranslations("catalogs.entities.churches");
   const tCatalogs = useTranslations("catalogs");
@@ -70,36 +75,28 @@ export function ChurchFormDialog({
   const action = mode === "create" ? createChurchAction : updateChurchAction;
   const { state, formAction, values, discard } = useRetainedActionState(action, initialState);
   const [translations, setTranslations] = useState<CatalogTranslation[]>([]);
-  const [active, setActive] = useState(true);
   const [districtId, setDistrictId] = useState("");
 
   useEffect(() => {
     if (open) {
       discard();
       setTranslations(toCatalogTranslations(church?.translations));
-      setActive(church?.active ?? true);
-      setDistrictId(church?.district_id ? String(church.district_id) : "");
-    }
-  }, [open, church, discard]);
-
-  useEffect(() => {
-    if (state.ok) {
-      toast.success(
-        mode === "create"
-          ? tCatalogs("success.op_create_title")
-          : tCatalogs("success.op_update_title"),
-        {
-          description:
-            mode === "create"
-              ? tCatalogs("success.op_create_description")
-              : tCatalogs("success.op_update_description"),
-        },
+      setDistrictId(
+        church?.district_id ? String(church.district_id) : presetDistrictId ? String(presetDistrictId) : "",
       );
-      onOpenChange(false);
-    } else if (state.error) {
-      toast.error(state.error);
     }
-  }, [mode, onOpenChange, state, tCatalogs]);
+  }, [open, church, presetDistrictId, discard]);
+
+  useSaveFeedback({
+    state,
+    mode,
+    slug: "churches",
+    singular: entity,
+    onSuccess: () => {
+      onOpenChange(false);
+      onSaved?.();
+    },
+  });
 
   const title =
     mode === "create"
@@ -108,7 +105,7 @@ export function ChurchFormDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-lg">
+      <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-2xl">
         <DialogHeader>
           <DialogTitle>{title}</DialogTitle>
           <DialogDescription>{t("description")}</DialogDescription>
@@ -133,13 +130,6 @@ export function ChurchFormDialog({
                       maxLength={50}
                     />
                   </div>
-                  <div className="space-y-2">
-                    <Label htmlFor="church-active">{tFields("active")}</Label>
-                    <div className="flex h-9 items-center">
-                      <Switch id="church-active" checked={active} onCheckedChange={setActive} />
-                      <input type="hidden" name="active" value={active ? "true" : "false"} />
-                    </div>
-                  </div>
                   <div className="space-y-2 sm:col-span-2">
                     <Label htmlFor="church-district">{tFields("district")}</Label>
                     <Select value={districtId} onValueChange={setDistrictId} required>
@@ -160,6 +150,7 @@ export function ChurchFormDialog({
             translations={translations}
             onTranslationsChange={setTranslations}
             legacyFieldNames
+            layout="grid"
             includeDescription={false}
           />
 
@@ -171,7 +162,7 @@ export function ChurchFormDialog({
               label={
                 mode === "create"
                   ? tCatalogs("actions.create", { entity })
-                  : tCatalogs("crudPage.edit")
+                  : tCatalogs("crudPage.saveChanges")
               }
             />
           </DialogFooter>

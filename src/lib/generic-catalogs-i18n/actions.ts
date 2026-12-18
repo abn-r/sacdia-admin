@@ -19,6 +19,7 @@ import { revalidatePath } from "next/cache";
 import { getActionErrorMessage } from "@/lib/api/action-error";
 import { requireAdminUser } from "@/lib/auth/session";
 import { canCapability } from "@/lib/auth/screen-catalog";
+import { extractCatalogConflict, type CatalogConflict } from "@/lib/catalogs/conflict";
 import type { CatalogTranslation } from "@/lib/types/catalog-translation";
 import {
   type TranslatableField,
@@ -76,7 +77,12 @@ import {
  * `success` lets the client close the dialog and confirm with a toast; the
  * actions no longer redirect, so filters and pagination survive a save.
  */
-export type GenericCatalogActionState = { error?: string; success?: boolean };
+export type GenericCatalogActionState = {
+  error?: string;
+  success?: boolean;
+  /** Set when the API refused a status change with an in-use guard (409), with the dependants count. */
+  conflict?: CatalogConflict;
+};
 
 // ─── Generic factory ───────────────────────────────────────────────────────────
 
@@ -187,23 +193,51 @@ function makeActions(
     try {
       await api.delete(id);
     } catch (error) {
+      const conflict = extractCatalogConflict(error);
       return {
         error: getActionErrorMessage(error, "No se pudo desactivar el registro.", {
           endpointLabel: `${routePath}/${id}`,
         }),
+        ...(conflict ? { conflict } : {}),
       };
     }
     revalidateCatalog();
     return { success: true };
   }
 
-  return { createAction, updateAction, deleteAction };
+  /** Reactivation is `PATCH { active: true }`; the API only lets the delete capability change the status. */
+  async function reactivateAction(
+    _: GenericCatalogActionState,
+    formData: FormData,
+  ): Promise<GenericCatalogActionState> {
+    const user = await requireAdminUser();
+    if (!canCapability(user, screenId, "delete")) {
+      return { error: "Sin permisos para reactivar." };
+    }
+    const id = parsePositiveInt(formData, "id");
+    if (!id) return { error: "No se pudo identificar el registro a reactivar." };
+    try {
+      await api.update(id, { active: true });
+    } catch (error) {
+      const conflict = extractCatalogConflict(error);
+      return {
+        error: getActionErrorMessage(error, "No se pudo reactivar el registro.", {
+          endpointLabel: `${routePath}/${id}`,
+        }),
+        ...(conflict ? { conflict } : {}),
+      };
+    }
+    revalidateCatalog();
+    return { success: true };
+  }
+
+  return { createAction, updateAction, deleteAction, reactivateAction };
 }
 
 // ─── Countries ────────────────────────────────────────────────────────────────
 
 const countriesActions = makeActions(
-  "/dashboard/catalogs/geography/countries",
+  "/dashboard/catalogs/countries",
   "catalogs-countries",
   {
     create: (p) => createAdminCountry(p as Parameters<typeof createAdminCountry>[0]),
@@ -216,6 +250,7 @@ const countriesActions = makeActions(
 export const createCountryAction = countriesActions.createAction;
 export const updateCountryAction = countriesActions.updateAction;
 export const deleteCountryAction = countriesActions.deleteAction;
+export const reactivateCountryAction = countriesActions.reactivateAction;
 
 // ─── Unions ───────────────────────────────────────────────────────────────────
 // Custom extra fields: abbreviation + country_id (parent FK).
@@ -236,7 +271,7 @@ function extractUnionExtraFields(formData: FormData): Record<string, unknown> {
 }
 
 const unionsActions = makeActions(
-  "/dashboard/catalogs/geography/unions",
+  "/dashboard/catalogs/territory",
   "catalogs-unions",
   {
     create: (p) => createAdminUnion(p as Parameters<typeof createAdminUnion>[0]),
@@ -271,7 +306,7 @@ function extractLocalFieldExtraFields(formData: FormData): Record<string, unknow
 }
 
 const localFieldsActions = makeActions(
-  "/dashboard/catalogs/geography/local-fields",
+  "/dashboard/catalogs/territory",
   "catalogs-local-fields",
   {
     create: (p) => createAdminLocalField(p as Parameters<typeof createAdminLocalField>[0]),
@@ -303,7 +338,7 @@ function extractDistrictExtraFields(formData: FormData): Record<string, unknown>
 }
 
 const districtsActions = makeActions(
-  "/dashboard/catalogs/geography/districts",
+  "/dashboard/catalogs/territory",
   "catalogs-districts",
   {
     create: (p) => createAdminDistrict(p as Parameters<typeof createAdminDistrict>[0]),
@@ -335,7 +370,7 @@ function extractChurchExtraFields(formData: FormData): Record<string, unknown> {
 }
 
 const churchesActions = makeActions(
-  "/dashboard/catalogs/geography/churches",
+  "/dashboard/catalogs/territory",
   "catalogs-churches",
   {
     create: (p) => createAdminChurch(p as Parameters<typeof createAdminChurch>[0]),
@@ -367,6 +402,7 @@ const relationshipTypesActions = makeActions(
 export const createRelationshipTypeAction = relationshipTypesActions.createAction;
 export const updateRelationshipTypeAction = relationshipTypesActions.updateAction;
 export const deleteRelationshipTypeAction = relationshipTypesActions.deleteAction;
+export const reactivateRelationshipTypeAction = relationshipTypesActions.reactivateAction;
 
 // ─── Allergies ────────────────────────────────────────────────────────────────
 
@@ -384,6 +420,7 @@ const allergiesActions = makeActions(
 export const createAllergyAction = allergiesActions.createAction;
 export const updateAllergyAction = allergiesActions.updateAction;
 export const deleteAllergyAction = allergiesActions.deleteAction;
+export const reactivateAllergyAction = allergiesActions.reactivateAction;
 
 // ─── Diseases ─────────────────────────────────────────────────────────────────
 
@@ -401,6 +438,7 @@ const diseasesActions = makeActions(
 export const createDiseaseAction = diseasesActions.createAction;
 export const updateDiseaseAction = diseasesActions.updateAction;
 export const deleteDiseaseAction = diseasesActions.deleteAction;
+export const reactivateDiseaseAction = diseasesActions.reactivateAction;
 
 // ─── Medicines ────────────────────────────────────────────────────────────────
 
@@ -418,6 +456,7 @@ const medicinesActions = makeActions(
 export const createMedicineAction = medicinesActions.createAction;
 export const updateMedicineAction = medicinesActions.updateAction;
 export const deleteMedicineAction = medicinesActions.deleteAction;
+export const reactivateMedicineAction = medicinesActions.reactivateAction;
 
 // ─── Club Types ───────────────────────────────────────────────────────────────
 
@@ -435,6 +474,7 @@ const clubTypesActions = makeActions(
 export const createClubTypeAction = clubTypesActions.createAction;
 export const updateClubTypeAction = clubTypesActions.updateAction;
 export const deleteClubTypeAction = clubTypesActions.deleteAction;
+export const reactivateClubTypeAction = clubTypesActions.reactivateAction;
 
 // ─── Club Ideals ──────────────────────────────────────────────────────────────
 // Special: translatable fields are ['name', 'ideal'] — NOT description.
@@ -498,6 +538,7 @@ const clubIdealsActions = makeActions(
 export const createClubIdealAction = clubIdealsActions.createAction;
 export const updateClubIdealAction = clubIdealsActions.updateAction;
 export const deleteClubIdealAction = clubIdealsActions.deleteAction;
+export const reactivateClubIdealAction = clubIdealsActions.reactivateAction;
 
 // ─── Activity Types ───────────────────────────────────────────────────────────
 // Note: `code` is NOT translatable — only name + description are.
@@ -516,6 +557,7 @@ const activityTypesActions = makeActions(
 export const createActivityTypeAction = activityTypesActions.createAction;
 export const updateActivityTypeAction = activityTypesActions.updateAction;
 export const deleteActivityTypeAction = activityTypesActions.deleteAction;
+export const reactivateActivityTypeAction = activityTypesActions.reactivateAction;
 
 // ─── Camporee Event Types ─────────────────────────────────────────────────────
 // Extra non-translatable fields: code + display_order.
@@ -556,3 +598,4 @@ const camporeeEventTypesActions = makeActions(
 export const createCamporeeEventTypeAction = camporeeEventTypesActions.createAction;
 export const updateCamporeeEventTypeAction = camporeeEventTypesActions.updateAction;
 export const deleteCamporeeEventTypeAction = camporeeEventTypesActions.deleteAction;
+export const reactivateCamporeeEventTypeAction = camporeeEventTypesActions.reactivateAction;

@@ -10,6 +10,7 @@ import {
   updateAdminDivision,
 } from "@/lib/api/admin-divisions";
 import { canCapability } from "@/lib/auth/screen-catalog";
+import { extractCatalogConflict, type CatalogConflict } from "@/lib/catalogs/conflict";
 import { requireAdminUser } from "@/lib/auth/session";
 import {
   CATALOG_LOCALES,
@@ -22,6 +23,8 @@ const REVALIDATE_PATH = "/dashboard/catalogs/divisions";
 export type DivisionActionState = {
   ok?: boolean;
   error?: string;
+  /** Set when the API refused a status change with an in-use guard (409), with the dependants count. */
+  conflict?: CatalogConflict;
 };
 
 function readString(formData: FormData, field: string) {
@@ -46,7 +49,6 @@ async function parseFormData(formData: FormData) {
     code: readString(formData, "code"),
     name: readString(formData, "name"),
     abbreviation: readString(formData, "abbreviation"),
-    active: formData.get("active") === "on" || formData.get("active") === "true",
     translations: parseTranslations(formData),
   });
 
@@ -73,7 +75,6 @@ export async function createDivisionAction(
       code: values.code,
       name: values.name,
       abbreviation: values.abbreviation,
-      active: values.active,
       translations: values.translations,
     });
 
@@ -108,7 +109,6 @@ export async function updateDivisionAction(
       code: values.code,
       name: values.name,
       abbreviation: values.abbreviation,
-      active: values.active,
       translations: values.translations,
     });
 
@@ -138,10 +138,38 @@ export async function deleteDivisionAction(divisionId: number): Promise<Division
     revalidatePath(REVALIDATE_PATH);
     return { ok: true };
   } catch (error) {
+    const conflict = extractCatalogConflict(error);
     return {
       error: getActionErrorMessage(error, await catalogActionText("divisions", "deleteFailed"), {
         endpointLabel: "DELETE /admin/divisions/:id",
       }),
+      ...(conflict ? { conflict } : {}),
+    };
+  }
+}
+
+/** Reactivates a row (`PATCH { active: true }`); only the delete capability can change the status. */
+export async function reactivateDivisionAction(divisionId: number): Promise<DivisionActionState> {
+  try {
+    const user = await requireAdminUser();
+    if (!canCapability(user, "catalogs-divisions", "delete")) {
+      return { error: await catalogActionText("divisions", "noPermissionDelete") };
+    }
+
+    if (!Number.isFinite(divisionId) || divisionId <= 0) {
+      return { error: await catalogActionText("divisions", "invalidId") };
+    }
+
+    await updateAdminDivision(divisionId, { active: true });
+    revalidatePath(REVALIDATE_PATH);
+    return { ok: true };
+  } catch (error) {
+    const conflict = extractCatalogConflict(error);
+    return {
+      error: getActionErrorMessage(error, await catalogActionText("divisions", "updateFailed"), {
+        endpointLabel: "PATCH /admin/divisions/:id",
+      }),
+      ...(conflict ? { conflict } : {}),
     };
   }
 }

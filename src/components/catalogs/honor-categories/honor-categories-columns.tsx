@@ -1,39 +1,24 @@
 "use client";
 
 import type { ColumnDef } from "@tanstack/react-table";
-import { Pencil, Trash2 } from "lucide-react";
 
-import { StatusBadge } from "@/components/ui/status-badge";
-import { flagStatusIntent } from "@/lib/status/flag-status";
-import { RowActions } from "@/components/shared/row-actions";
+import { getStatusColumns, type CatalogStatusColumnsOptions } from "@/components/catalogs/shared/catalog-status-columns";
 import type { AdminHonorCategoryRow } from "@/lib/catalogs/honor-categories/types";
 
 export type HonorCategoryColumnLabels = {
   name: string;
   description: string;
   honorsCount: string;
-  status: string;
-  actions: string;
-  active: string;
-  inactive: string;
-  edit: string;
-  delete: string;
 };
 
 type HonorCategoryColumnsOptions = {
   labels: HonorCategoryColumnLabels;
-  canEdit: boolean;
-  canDelete: boolean;
-  onEdit: (category: AdminHonorCategoryRow) => void;
-  onDelete: (category: AdminHonorCategoryRow) => void;
+  statusColumns: CatalogStatusColumnsOptions<AdminHonorCategoryRow>;
 };
 
 export function getHonorCategoryColumns({
   labels,
-  canEdit,
-  canDelete,
-  onEdit,
-  onDelete,
+  statusColumns,
 }: HonorCategoryColumnsOptions): ColumnDef<AdminHonorCategoryRow>[] {
   return [
     {
@@ -66,47 +51,6 @@ export function getHonorCategoryColumns({
       meta: { className: "text-right tabular-nums" },
       cell: ({ row }) => row.original.honors_count,
     },
-    {
-      accessorKey: "active",
-      header: () => labels.status,
-      cell: ({ row }) =>
-        row.original.active ? null : (
-          <StatusBadge intent={flagStatusIntent(false)} label={labels.inactive} />
-        ),
-      filterFn: (row, _columnId, filterValue) => {
-        if (!filterValue || filterValue === "all") return true;
-        if (filterValue === "active") return row.original.active;
-        if (filterValue === "inactive") return !row.original.active;
-        return true;
-      },
-    },
-    {
-      id: "actions",
-      header: () => <span className="sr-only">{labels.actions}</span>,
-            cell: ({ row }) => {
-        const category = row.original;
-
-        return (
-          <RowActions
-            label={category.name}
-            actions={[
-              {
-                label: labels.edit,
-                icon: Pencil,
-                onSelect: () => onEdit(category),
-                hidden: !canEdit,
-              },
-              {
-                label: `${labels.delete}…`,
-                icon: Trash2,
-                destructive: true,
-                onSelect: () => onDelete(category),
-                hidden: !canDelete,
-              },
-            ]}
-          />
-        );
-      },
-    },
+    ...getStatusColumns(statusColumns),
   ];
 }

@@ -92,10 +92,9 @@ export function buildTranslatableCreate(
 ): Record<string, unknown> {
   const name = readString(formData, "name");
   if (!name) throw new Error("El nombre es obligatorio.");
-  const active = formData.has("active") ? parseBool(formData, "active") : true;
   const translations = parseTranslations(formData, fields);
 
-  const payload: Record<string, unknown> = { name, active };
+  const payload: Record<string, unknown> = { name };
 
   if (fields.includes("description")) {
     const description = readString(formData, "description") || undefined;
@@ -143,8 +142,7 @@ export function buildTranslatableUpdate(
     if (ideal) payload.ideal = ideal;
   }
 
-  if (formData.has("active")) payload.active = parseBool(formData, "active");
-
+  // `active` is never part of an edit: status changes go through deactivate / reactivate.
   const dirty = formData.get("translations_dirty");
   if (dirty === "1") payload.translations = parseTranslations(formData, fields);
 
@@ -165,11 +163,9 @@ export function buildNameOnlyCreate(
 ): Record<string, unknown> {
   const name = readString(formData, "name");
   if (!name) throw new Error("El nombre es obligatorio.");
-  const active = formData.has("active") ? parseBool(formData, "active") : true;
   const translations = parseTranslations(formData, ["name"]);
   return {
     name,
-    active,
     ...(translations.length > 0 ? { translations } : {}),
   };
 }
@@ -183,7 +179,6 @@ export function buildNameOnlyUpdate(
   const payload: Record<string, unknown> = {};
   const name = readString(formData, "name");
   if (name) payload.name = name;
-  if (formData.has("active")) payload.active = parseBool(formData, "active");
   const dirty = formData.get("translations_dirty");
   if (dirty === "1") payload.translations = parseTranslations(formData, ["name"]);
   return payload;

@@ -38,3 +38,34 @@ export function toCatalogTranslations(
   }
   return result;
 }
+
+type FormTranslationField = "name" | "description" | "ideal";
+
+/**
+ * Reads the flat `translation_<locale>_<field>` inputs `TranslationsTabsField`
+ * emits with `legacyFieldNames`. On update the API REPLACES the stored
+ * translations with what it receives, so the result is `undefined` (leave them
+ * as they are) unless the form really holds them: the record's translations
+ * were loaded into it (`translations_loaded=1`) or the admin typed in a
+ * language (`translations_dirty=1`). `[]` is only sent for a form that was
+ * loaded and emptied on purpose.
+ */
+export function readFormTranslations(
+  formData: FormData,
+  fields: readonly FormTranslationField[] = ["name"],
+  mode: "create" | "update" = "create",
+): CatalogTranslation[] | undefined {
+  if (mode === "update" && formData.get("translations_loaded") !== "1" && formData.get("translations_dirty") !== "1") {
+    return undefined;
+  }
+  const result: CatalogTranslation[] = [];
+  for (const locale of CATALOG_LOCALES) {
+    const entry: Record<string, string> = {};
+    for (const field of fields) {
+      const value = String(formData.get(`translation_${locale}_${field}`) ?? "").trim();
+      if (value) entry[field] = value;
+    }
+    if (Object.keys(entry).length > 0) result.push({ locale, ...entry } as CatalogTranslation);
+  }
+  return result;
+}

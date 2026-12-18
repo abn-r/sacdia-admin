@@ -10,14 +10,18 @@ import {
   updateAdminUnion,
 } from "@/lib/api/admin-unions";
 import { unionFormSchema } from "@/lib/catalogs/unions/schema";
+import { readNameTranslations } from "@/lib/catalogs/territory/form-data";
+import { extractCatalogConflict, type CatalogConflict } from "@/lib/catalogs/conflict";
 import { canCapability } from "@/lib/auth/screen-catalog";
 import { requireAdminUser } from "@/lib/auth/session";
 
-const REVALIDATE_PATH = "/dashboard/catalogs/unions";
+const REVALIDATE_PATH = "/dashboard/catalogs/territory";
 
 export type UnionActionState = {
   ok?: boolean;
   error?: string;
+  /** Set when the API refused a status change with one of the territory guards. */
+  conflict?: CatalogConflict;
 };
 
 function readString(formData: FormData, field: string) {
@@ -35,7 +39,7 @@ async function parseFormData(formData: FormData) {
     abbreviation: readString(formData, "abbreviation"),
     country_id: readPositiveInt(formData, "country_id"),
     division_id: readPositiveInt(formData, "division_id"),
-    active: formData.get("active") === "on" || formData.get("active") === "true",
+    translations: readNameTranslations(formData),
   });
 
   if (!parsed.success) {
@@ -57,7 +61,7 @@ export async function createUnionAction(
     }
 
     const values = await parseFormData(formData);
-    await createAdminUnion(values);
+    await createAdminUnion({ ...values, active: true });
 
     revalidatePath(REVALIDATE_PATH);
     return { ok: true };
@@ -114,10 +118,38 @@ export async function deleteUnionAction(unionId: number): Promise<UnionActionSta
     revalidatePath(REVALIDATE_PATH);
     return { ok: true };
   } catch (error) {
+    const conflict = extractCatalogConflict(error);
     return {
       error: getActionErrorMessage(error, await catalogActionText("unions", "deleteFailed"), {
         endpointLabel: "DELETE /admin/unions/:id",
       }),
+      ...(conflict ? { conflict } : {}),
+    };
+  }
+}
+
+/** Reactivates a row: the API refuses (409) when its parent is still inactive. */
+export async function reactivateUnionAction(unionId: number): Promise<UnionActionState> {
+  try {
+    const user = await requireAdminUser();
+    if (!canCapability(user, "catalogs-unions", "delete")) {
+      return { error: await catalogActionText("unions", "noPermissionDelete") };
+    }
+
+    if (!Number.isFinite(unionId) || unionId <= 0) {
+      return { error: await catalogActionText("unions", "invalidId") };
+    }
+
+    await updateAdminUnion(unionId, { active: true });
+    revalidatePath(REVALIDATE_PATH);
+    return { ok: true };
+  } catch (error) {
+    const conflict = extractCatalogConflict(error);
+    return {
+      error: getActionErrorMessage(error, await catalogActionText("unions", "updateFailed"), {
+        endpointLabel: "PATCH /admin/unions/:id",
+      }),
+      ...(conflict ? { conflict } : {}),
     };
   }
 }

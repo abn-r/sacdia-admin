@@ -27,7 +27,8 @@ const entry = (slug: string): CatalogRailEntry => ({
 export const CATALOG_RAIL_GROUPS: readonly CatalogRailGroupDef[] = [
   {
     id: "territory",
-    entries: ["divisions", "countries", "unions", "local-fields", "districts", "churches"].map(entry),
+    // Unions, local fields, districts and churches are one page of four columns.
+    entries: ["divisions", "countries", "territory"].map(entry),
   },
   {
     id: "clubs",
@@ -72,7 +73,7 @@ export interface BuildCatalogRailOptions {
   canOpen: (entry: CatalogRailEntry) => boolean;
   catalogLabel: (entry: CatalogRailEntry) => string;
   groupLabel: (id: CatalogRailGroupId) => string;
-  /** Optional per-catalog count, by screen id. Omitted when the backend has no cheap source. */
+  /** Optional per-catalog count (active rows), by screen id. Omitted when the summary is unavailable. */
   counts?: Readonly<Record<string, number | undefined>>;
   groups?: readonly CatalogRailGroupDef[];
 }
@@ -102,9 +103,33 @@ export function buildCatalogRailGroups({
   return result;
 }
 
+/** Rail counts by screen id from the summary rows (`catalog` = panel slug). Territory has no number. */
+export function railCountsFromSummary(
+  items: readonly { catalog: string; active: number }[],
+): Record<string, number> {
+  const counts: Record<string, number> = {};
+  for (const item of items) {
+    if (item.catalog === "territory") continue;
+    counts[`catalogs-${item.catalog}`] = item.active;
+  }
+  return counts;
+}
+
 /** Destination of the index route: the first catalog the user can open. */
 export function firstVisibleCatalogHref(groups: readonly CatalogRailGroup[]): string | null {
   return groups[0]?.items[0]?.href ?? null;
+}
+
+/** «Uniones a iglesias», the page that holds the four territory levels. */
+export const TERRITORY_HREF = `${CATALOGS_BASE_PATH}/territory`;
+
+/**
+ * Where `/dashboard/catalogs` goes: the territory page when the user can open
+ * it (it is the catalogs home), otherwise the first catalog they can see.
+ */
+export function catalogsIndexHref(groups: readonly CatalogRailGroup[]): string | null {
+  const hasTerritory = groups.some((group) => group.items.some((item) => item.href === TERRITORY_HREF));
+  return hasTerritory ? TERRITORY_HREF : firstVisibleCatalogHref(groups);
 }
 
 /**

@@ -10,14 +10,18 @@ import {
   updateAdminDistrict,
 } from "@/lib/api/admin-districts";
 import { districtFormSchema } from "@/lib/catalogs/districts/schema";
+import { readNameTranslations } from "@/lib/catalogs/territory/form-data";
+import { extractCatalogConflict, type CatalogConflict } from "@/lib/catalogs/conflict";
 import { canCapability } from "@/lib/auth/screen-catalog";
 import { requireAdminUser } from "@/lib/auth/session";
 
-const REVALIDATE_PATH = "/dashboard/catalogs/districts";
+const REVALIDATE_PATH = "/dashboard/catalogs/territory";
 
 export type DistrictActionState = {
   ok?: boolean;
   error?: string;
+  /** Set when the API refused a status change with one of the territory guards. */
+  conflict?: CatalogConflict;
 };
 
 function readString(formData: FormData, field: string) {
@@ -33,7 +37,7 @@ async function parseFormData(formData: FormData) {
   const parsed = districtFormSchema.safeParse({
     name: readString(formData, "name"),
     local_field_id: readPositiveInt(formData, "local_field_id"),
-    active: formData.get("active") === "on" || formData.get("active") === "true",
+    translations: readNameTranslations(formData),
   });
 
   if (!parsed.success) {
@@ -55,7 +59,7 @@ export async function createDistrictAction(
     }
 
     const values = await parseFormData(formData);
-    await createAdminDistrict(values);
+    await createAdminDistrict({ ...values, active: true });
 
     revalidatePath(REVALIDATE_PATH);
     return { ok: true };
@@ -112,10 +116,38 @@ export async function deleteDistrictAction(districtId: number): Promise<District
     revalidatePath(REVALIDATE_PATH);
     return { ok: true };
   } catch (error) {
+    const conflict = extractCatalogConflict(error);
     return {
       error: getActionErrorMessage(error, await catalogActionText("districts", "deleteFailed"), {
         endpointLabel: "DELETE /admin/districts/:id",
       }),
+      ...(conflict ? { conflict } : {}),
+    };
+  }
+}
+
+/** Reactivates a row: the API refuses (409) when its parent is still inactive. */
+export async function reactivateDistrictAction(districtId: number): Promise<DistrictActionState> {
+  try {
+    const user = await requireAdminUser();
+    if (!canCapability(user, "catalogs-districts", "delete")) {
+      return { error: await catalogActionText("districts", "noPermissionDelete") };
+    }
+
+    if (!Number.isFinite(districtId) || districtId <= 0) {
+      return { error: await catalogActionText("districts", "invalidId") };
+    }
+
+    await updateAdminDistrict(districtId, { active: true });
+    revalidatePath(REVALIDATE_PATH);
+    return { ok: true };
+  } catch (error) {
+    const conflict = extractCatalogConflict(error);
+    return {
+      error: getActionErrorMessage(error, await catalogActionText("districts", "updateFailed"), {
+        endpointLabel: "PATCH /admin/districts/:id",
+      }),
+      ...(conflict ? { conflict } : {}),
     };
   }
 }

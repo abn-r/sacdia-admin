@@ -4907,6 +4907,7 @@
       "users": "Users",
       "catalogs_root": "Catalogs",
       "geography_countries": "Countries",
+      "geography_territory": "Unions to churches",
       "geography_unions": "Unions",
       "geography_local_fields": "Local fields",
       "geography_districts": "Districts",
@@ -5773,7 +5774,9 @@
       "delete": "Deactivate",
       "editItem": "Edit {item}",
       "deleteItem": "Deactivate {item}",
-      "saving": "Saving..."
+      "saving": "Saving...",
+      "saveChanges": "Save changes",
+      "create": "Create"
     },
     "deleteDialog": {
       "title": "Deactivate {name}?",
@@ -6398,6 +6401,288 @@
     "gate": {
       "forbiddenTitle": "No permission to manage catalogs",
       "forbiddenDescription": "Catalog editing is reserved for system administrators. You do not have permission to open this section."
+    },
+    "territory": {
+      "title": "Unions to churches",
+      "description": "Unions, local fields, districts and churches in one place: pick one and see what is inside.",
+      "finding": "{unions, plural, one {# active union} other {# active unions}} · {localFields, plural, one {# local field} other {# local fields}} · {districts, plural, one {# district} other {# districts}} · {churches, plural, one {# church} other {# churches}}.",
+      "superAdminOnly": "Only a super admin can deactivate.",
+      "emptyTitle": "There are no unions yet.",
+      "emptyBody": "Add the first one so you can create local fields, districts and churches.",
+      "loading": "Loading territory…",
+      "columnsLabel": "Territory",
+      "selectedLabel": "Selected row",
+      "kind": {
+        "unions": "Union",
+        "localFields": "Local field",
+        "districts": "District",
+        "churches": "Church"
+      },
+      "pathSeparator": " › ",
+      "timezone": "{zone} time",
+      "noTimezone": "No time zone",
+      "clubs": "{count, plural, one {# club} other {# clubs}}",
+      "noClubs": "No clubs",
+      "edit": "Edit",
+      "deactivate": "Deactivate…",
+      "reactivate": "Reactivate",
+      "back": "Back to {level}",
+      "inColumn": "in {parent}",
+      "showInactive": "Show",
+      "hideInactive": "Hide",
+      "understood": "Got it",
+      "deactivateTitle": "Deactivate {name}?",
+      "deactivateConfirm": "Deactivate",
+      "deactivating": "Deactivating…",
+      "cancel": "Cancel",
+      "effectKeep": "What already uses it does not change.",
+      "blockedTitle": "{name} cannot be deactivated",
+      "reactivateBlockedTitle": "{name} cannot be reactivated",
+      "parentInactiveGeneric": "Its place in the territory is inactive. Reactivate it first.",
+      "timezoneReason": "To reactivate it, choose its time zone. Without one, its clubs do not get reminders on time.",
+      "staleBlocked": "The data changed in the meantime. Refresh the page and try again.",
+      "levels": {
+        "unions": {
+          "column": "Unions",
+          "singular": "union",
+          "inactive": "Inactive",
+          "inactiveCount": "{count} inactive",
+          "new": "New union",
+          "newIn": "New union",
+          "noneUnder": "No unions",
+          "addFirst": "Add the first one with +.",
+          "effect": "It stops being offered when creating local fields.",
+          "reactivateHint": "You can reactivate it from Inactive.",
+          "deactivatedToast": "{name} deactivated",
+          "reactivatedToast": "{name} reactivated",
+          "blocked": "{count, plural, one {# active local field depends on it.} other {# active local fields depend on it.}} Deactivate them or move them to another union first.",
+          "viewKids": "{count, plural, one {View # local field} other {View # local fields}}",
+          "showInactiveLabel": "Show {count, plural, one {# inactive union} other {# inactive unions}}",
+          "hideInactiveLabel": "Hide inactive unions"
+        },
+        "localFields": {
+          "column": "Local fields",
+          "singular": "local field",
+          "inactive": "Inactive",
+          "inactiveCount": "{count} inactive",
+          "new": "New local field",
+          "newIn": "New local field in {parent}",
+          "choose": "Choose a union to see its local fields.",
+          "noneUnder": "{parent} has no active local fields",
+          "addFirst": "Add the first one with +.",
+          "effect": "Its clubs can no longer choose it and it disappears from the panel filters.",
+          "reactivateHint": "You can reactivate it from Inactive.",
+          "deactivatedToast": "{name} deactivated",
+          "reactivatedToast": "{name} reactivated",
+          "blocked": "{count, plural, one {# active district depends on it.} other {# active districts depend on it.}} Deactivate them or move them to another local field first.",
+          "viewKids": "{count, plural, one {View # district} other {View # districts}}",
+          "parentInactive": "It belongs to {parent}, which is inactive. Reactivate the union first or move this local field to another one.",
+          "showInactiveLabel": "Show {count, plural, one {# inactive local field} other {# inactive local fields}}",
+          "hideInactiveLabel": "Hide inactive local fields"
+        },
+        "districts": {
+          "column": "Districts",
+          "singular": "district",
+          "inactive": "Inactive",
+          "inactiveCount": "{count} inactive",
+          "new": "New district",
+          "newIn": "New district in {parent}",
+          "choose": "Choose a local field to see its districts.",
+          "noneUnder": "{parent} has no active districts",
+          "addFirst": "Add the first one with +.",
+          "effect": "It stops being offered when registering churches and clubs.",
+          "reactivateHint": "You can reactivate it from Inactive.",
+          "deactivatedToast": "{name} deactivated",
+          "reactivatedToast": "{name} reactivated",
+          "blocked": "{count, plural, one {# active church depends on it.} other {# active churches depend on it.}} Deactivate them or move them to another district first.",
+          "viewKids": "{count, plural, one {View # church} other {View # churches}}",
+          "parentInactive": "It belongs to {parent}, which is inactive. Reactivate the local field first or move this district to another one.",
+          "showInactiveLabel": "Show {count, plural, one {# inactive district} other {# inactive districts}}",
+          "hideInactiveLabel": "Hide inactive districts"
+        },
+        "churches": {
+          "column": "Churches",
+          "singular": "church",
+          "inactive": "Inactive",
+          "inactiveCount": "{count} inactive",
+          "new": "New church",
+          "newIn": "New church in {parent}",
+          "choose": "Choose a district to see its churches.",
+          "noneUnder": "{parent} has no active churches",
+          "addFirst": "Add the first one with +.",
+          "effect": "It stops being offered when registering or moving clubs.",
+          "reactivateHint": "You can reactivate it from Inactive.",
+          "deactivatedToast": "{name} deactivated",
+          "reactivatedToast": "{name} reactivated",
+          "blocked": "{count, plural, one {# active club uses it.} other {# active clubs use it.}} Move them to another church or deactivate them first.",
+          "parentInactive": "It belongs to {parent}, which is inactive. Reactivate the district first or move this church to another one.",
+          "showInactiveLabel": "Show {count, plural, one {# inactive church} other {# inactive churches}}",
+          "hideInactiveLabel": "Hide inactive churches"
+        }
+      }
+    },
+    "status": {
+      "tabsLabel": "Status",
+      "tabActive": "Active",
+      "tabInactive": "Inactive",
+      "categoryAll": "All categories",
+      "findingActive": "{count, plural, one {# active {one}} other {# active {many}}}",
+      "findingInactive": "{count} inactive",
+      "findingEmpty": "There are no {many} yet.",
+      "superAdminOnly": "Only a super administrator can deactivate.",
+      "newEntity": "New {one}",
+      "searchPlaceholder": "Search {many}",
+      "listOf": "List of {many}",
+      "emptyActiveTitle": "There are no {many} yet.",
+      "emptyActiveHint": "Add the first one to use it in the panel and the app.",
+      "emptyInactiveTitle": "There are no inactive {many}.",
+      "noResultsFilters": "Nothing matches the filters.",
+      "noResultsTitle": "Nothing matches “{q}”.",
+      "clearSearch": "Clear search",
+      "edit": "Edit",
+      "viewKids": "View {kids}",
+      "deactivate": "Deactivate…",
+      "reactivate": "Reactivate",
+      "deactivateTitle": "Deactivate {name}?",
+      "effectDefault": "It stops being offered in forms.",
+      "effectKeep": "Whatever already uses it stays as it is.",
+      "reactivateHint": "You can reactivate it from Inactive.",
+      "deactivateConfirm": "Deactivate",
+      "deactivating": "Deactivating…",
+      "cancel": "Cancel",
+      "blockedTitle": "{name} cannot be deactivated",
+      "blockedGeneric": "{count, plural, one {# record uses it} other {# records use it}}. It cannot be deactivated while it is in use.",
+      "blockedNoCount": "Records still use it. It cannot be deactivated while it is in use.",
+      "understood": "Got it",
+      "deactivatedToast": "{name} deactivated",
+      "reactivatedToast": "{name} reactivated",
+      "createdToast": "{name} created",
+      "updatedToast": "{name} updated"
+    },
+    "words": {
+      "activity-types": {
+        "one": "activity type",
+        "many": "activity types",
+        "gender": "m",
+        "blocked": "{count, plural, one {# activity uses it} other {# activities use it}}. It cannot be deactivated while it is in use."
+      },
+      "allergies": {
+        "one": "allergy",
+        "many": "allergies",
+        "gender": "f",
+        "blocked": "{count, plural, one {# member has it on record} other {# members have it on record}}. It cannot be deactivated while it is in use.",
+        "effect": "It stops being offered in the app when filling in the health profile."
+      },
+      "camporee-event-types": {
+        "one": "camporee event type",
+        "many": "camporee event types",
+        "gender": "m",
+        "blocked": "{count, plural, one {# event uses it} other {# events use it}}. It cannot be deactivated while it is in use."
+      },
+      "class-modules": {
+        "one": "class module",
+        "many": "class modules",
+        "gender": "m"
+      },
+      "class-sections": {
+        "one": "class section",
+        "many": "class sections",
+        "gender": "f"
+      },
+      "classes": {
+        "one": "class",
+        "many": "classes",
+        "gender": "f"
+      },
+      "diseases": {
+        "one": "disease",
+        "many": "diseases",
+        "gender": "f"
+      },
+      "finance-categories": {
+        "one": "finance category",
+        "many": "finance categories",
+        "gender": "f"
+      },
+      "inventory-categories": {
+        "one": "inventory category",
+        "many": "inventory categories",
+        "gender": "f"
+      },
+      "master-honors": {
+        "one": "master honor",
+        "many": "master honors",
+        "gender": "f"
+      },
+      "medicines": {
+        "one": "medicine",
+        "many": "medicines",
+        "gender": "m"
+      },
+      "relationship-types": {
+        "one": "relationship type",
+        "many": "relationship types",
+        "gender": "m",
+        "blocked": "{count, plural, one {# guardianship uses it} other {# guardianships use it}}. It cannot be deactivated while it is in use."
+      },
+      "countries": {
+        "one": "country",
+        "many": "countries",
+        "gender": "m"
+      },
+      "divisions": {
+        "one": "division",
+        "many": "divisions",
+        "gender": "f"
+      },
+      "club-types": {
+        "one": "club type",
+        "many": "club types",
+        "gender": "m",
+        "blocked": "{count, plural, one {# club section uses it} other {# club sections use it}}. It cannot be deactivated while it is in use."
+      },
+      "club-ideals": {
+        "one": "ideal",
+        "many": "ideals",
+        "gender": "m"
+      },
+      "honor-categories": {
+        "one": "honor category",
+        "many": "honor categories",
+        "gender": "f",
+        "blocked": "{count, plural, one {# honor uses it} other {# honors use it}}. It cannot be deactivated while it is in use."
+      },
+      "honors": {
+        "one": "honor",
+        "many": "honors",
+        "gender": "f"
+      },
+      "unions": {
+        "one": "union",
+        "many": "unions",
+        "gender": "f"
+      },
+      "ecclesiastical-years": {
+        "one": "ecclesiastical year",
+        "many": "ecclesiastical years",
+        "gender": "m",
+        "blocked": "{count, plural, one {# role assignment uses it} other {# role assignments use it}}. It cannot be deactivated while it is in use."
+      },
+      "districts": {
+        "one": "district",
+        "many": "districts",
+        "gender": "m"
+      },
+      "churches": {
+        "one": "church",
+        "many": "churches",
+        "gender": "f"
+      },
+      "local-fields": {
+        "one": "local field",
+        "many": "local fields",
+        "gender": "m"
+      }
     }
   },
   "auth": {
@@ -12802,7 +13087,13 @@
     "label_name": "Name",
     "label_description": "Description",
     "helper_optional": "Optional. If left empty, Spanish will be shown.",
-    "label_ideal": "Ideal"
+    "label_ideal": "Ideal",
+    "grid_title": "Translations",
+    "grid_hint": "Uses the Spanish name if you leave it empty.",
+    "grid_language": "Language",
+    "grid_translated": "Translated",
+    "grid_untranslated": "Not translated",
+    "grid_name_in": "{label} in {language}"
   },
   "memberRankingWeights": {
     "formDialog": {

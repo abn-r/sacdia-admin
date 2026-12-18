@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { useActionState } from "react";
 import { useFormStatus } from "react-dom";
 import { useTranslations } from "next-intl";
-import { toast } from "sonner";
+import { useSaveFeedback } from "@/components/catalogs/shared/use-save-feedback";
 
 import { HonorAssetField } from "@/components/catalogs/honors/honor-asset-field";
 import { TranslationsTabsField } from "@/components/forms/translations-tabs-field";
@@ -26,7 +26,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
 import {
   createHonorAction,
@@ -74,24 +73,15 @@ export function HonorFormDialog({
   const action = mode === "create" ? createHonorAction : updateHonorAction;
   const [state, formAction] = useActionState(action, initialState);
 
-  useEffect(() => {
-    if (state.ok) {
-      toast.success(
-        mode === "create"
-          ? tCatalogs("success.op_create_title")
-          : tCatalogs("success.op_update_title"),
-        {
-          description:
-            mode === "create"
-              ? tCatalogs("success.op_create_description")
-              : tCatalogs("success.op_update_description"),
-        },
-      );
+  useSaveFeedback({
+    state,
+    mode,
+    slug: "honors",
+    singular: entity,
+    onSuccess: () => {
       onOpenChange(false);
-    } else if (state.error) {
-      toast.error(state.error);
-    }
-  }, [mode, onOpenChange, state, tCatalogs]);
+    },
+  });
 
   const title =
     mode === "create"
@@ -117,7 +107,7 @@ export function HonorFormDialog({
           submitLabel={
             mode === "create"
               ? tCatalogs("actions.create", { entity })
-              : tCatalogs("crudPage.edit")
+              : tCatalogs("crudPage.saveChanges")
           }
         />
       </DialogContent>
@@ -151,7 +141,6 @@ function HonorForm({
 }: HonorFormProps) {
   const tCatalogs = useTranslations("catalogs");
   const tFields = useTranslations("catalogs.fields");
-  const [active, setActive] = useState(honor?.active ?? true);
   const [honorsCategoryId, setHonorsCategoryId] = useState(
     honor?.honors_category_id ? String(honor.honors_category_id) : "",
   );
@@ -275,18 +264,12 @@ function HonorForm({
                   <Label htmlFor="honor-year">{tFields("year")}</Label>
                   <Input id="honor-year" name="year" defaultValue={honor?.year ?? ""} />
                 </div>
-                <div className="space-y-2">
-                  <Label htmlFor="honor-active">{tFields("active")}</Label>
-                  <div className="flex h-9 items-center">
-                    <Switch id="honor-active" checked={active} onCheckedChange={setActive} />
-                    <input type="hidden" name="active" value={active ? "true" : "false"} />
-                  </div>
-                </div>
               </div>
           }
           translations={translations}
           onTranslationsChange={setTranslations}
           legacyFieldNames
+          layout="grid"
         />
 
         <DialogFooter>

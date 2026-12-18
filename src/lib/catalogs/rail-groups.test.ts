@@ -3,8 +3,10 @@ import { describe, expect, it } from "vitest";
 import {
   CATALOG_RAIL_GROUPS,
   buildCatalogRailGroups,
+  catalogsIndexHref,
   firstVisibleCatalogHref,
   isCatalogDetailPath,
+  railCountsFromSummary,
 } from "./rail-groups";
 
 const build = (allowed: (id: string) => boolean, counts?: Record<string, number>) =>
@@ -30,10 +32,15 @@ describe("buildCatalogRailGroups", () => {
     );
   });
 
-  it("covers the 24 catalogs without duplicates", () => {
+  it("covers 21 entries without duplicates: the four territory levels are one", () => {
     const urls = CATALOG_RAIL_GROUPS.flatMap((g) => g.entries.map((e) => e.url));
-    expect(urls).toHaveLength(24);
-    expect(new Set(urls).size).toBe(24);
+    expect(urls).toHaveLength(21);
+    expect(new Set(urls).size).toBe(21);
+    expect(CATALOG_RAIL_GROUPS[0]?.entries.map((e) => e.url)).toEqual([
+      "/dashboard/catalogs/divisions",
+      "/dashboard/catalogs/countries",
+      "/dashboard/catalogs/territory",
+    ]);
   });
 
   it("drops catalogs the user cannot open and the groups left empty", () => {
@@ -64,12 +71,39 @@ describe("firstVisibleCatalogHref", () => {
   });
 });
 
+describe("catalogsIndexHref", () => {
+  it("opens the territory page when the user can", () => {
+    expect(catalogsIndexHref(build((id) => id !== "catalogs-divisions"))).toBe(
+      "/dashboard/catalogs/territory",
+    );
+  });
+
+  it("falls back to the first visible catalog without territory access", () => {
+    expect(catalogsIndexHref(build((id) => id === "catalogs-medicines"))).toBe(
+      "/dashboard/catalogs/medicines",
+    );
+    expect(catalogsIndexHref(build(() => false))).toBeNull();
+  });
+});
+
+describe("railCountsFromSummary", () => {
+  it("keys the active count by screen id and leaves territory without a number", () => {
+    expect(
+      railCountsFromSummary([
+        { catalog: "allergies", active: 107 },
+        { catalog: "divisions", active: 0 },
+        { catalog: "territory", active: 9 },
+      ]),
+    ).toEqual({ "catalogs-allergies": 107, "catalogs-divisions": 0 });
+  });
+});
+
 describe("isCatalogDetailPath", () => {
   it.each([
     ["/dashboard/catalogs", false],
     ["/dashboard/catalogs/", false],
-    ["/dashboard/catalogs/districts", false],
-    ["/dashboard/catalogs/districts?page=2", false],
+    ["/dashboard/catalogs/territory", false],
+    ["/dashboard/catalogs/territory?u=2&lf=4", false],
     ["/dashboard/catalogs/classes/12", true],
     ["/dashboard/catalogs/master-honors/3/", true],
     ["/dashboard/catalogs/certifications/7", true],

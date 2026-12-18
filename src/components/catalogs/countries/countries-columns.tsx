@@ -1,38 +1,23 @@
 "use client";
 
 import type { ColumnDef } from "@tanstack/react-table";
-import { Pencil, Trash2 } from "lucide-react";
 
-import { StatusBadge } from "@/components/ui/status-badge";
-import { flagStatusIntent } from "@/lib/status/flag-status";
-import { RowActions } from "@/components/shared/row-actions";
+import { getStatusColumns, type CatalogStatusColumnsOptions } from "@/components/catalogs/shared/catalog-status-columns";
 import type { AdminCountry } from "@/lib/catalogs/countries/types";
 
 export type CountryColumnLabels = {
   name: string;
   abbreviation: string;
-  status: string;
-  actions: string;
-  active: string;
-  inactive: string;
-  edit: string;
-  delete: string;
 };
 
 type CountryColumnsOptions = {
   labels: CountryColumnLabels;
-  canEdit: boolean;
-  canDelete: boolean;
-  onEdit: (country: AdminCountry) => void;
-  onDelete: (country: AdminCountry) => void;
+  statusColumns: CatalogStatusColumnsOptions<AdminCountry>;
 };
 
 export function getCountryColumns({
   labels,
-  canEdit,
-  canDelete,
-  onEdit,
-  onDelete,
+  statusColumns,
 }: CountryColumnsOptions): ColumnDef<AdminCountry>[] {
   return [
     {
@@ -52,47 +37,6 @@ export function getCountryColumns({
       accessorKey: "abbreviation",
       header: () => labels.abbreviation,
     },
-    {
-      accessorKey: "active",
-      header: () => labels.status,
-      cell: ({ row }) =>
-        row.original.active ? null : (
-          <StatusBadge intent={flagStatusIntent(false)} label={labels.inactive} />
-        ),
-      filterFn: (row, _columnId, filterValue) => {
-        if (!filterValue || filterValue === "all") return true;
-        if (filterValue === "active") return row.original.active;
-        if (filterValue === "inactive") return !row.original.active;
-        return true;
-      },
-    },
-    {
-      id: "actions",
-      header: () => <span className="sr-only">{labels.actions}</span>,
-            cell: ({ row }) => {
-        const country = row.original;
-
-        return (
-          <RowActions
-            label={country.name}
-            actions={[
-              {
-                label: labels.edit,
-                icon: Pencil,
-                onSelect: () => onEdit(country),
-                hidden: !canEdit,
-              },
-              {
-                label: `${labels.delete}…`,
-                icon: Trash2,
-                destructive: true,
-                onSelect: () => onDelete(country),
-                hidden: !canDelete,
-              },
-            ]}
-          />
-        );
-      },
-    },
+    ...getStatusColumns(statusColumns),
   ];
 }

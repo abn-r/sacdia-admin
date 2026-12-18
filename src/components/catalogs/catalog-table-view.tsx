@@ -29,6 +29,10 @@ type CatalogTableViewProps<TData> = {
   entityPlural: string;
   /** Column ids that make up the identity (line 1, left) on mobile. Defaults to the first data column. */
   mobileTitleIds?: string[];
+  /** Replaces the built-in empty state (the status-aware one of the catalog shell). */
+  emptyState?: React.ReactNode;
+  /** Tapping a row on a phone opens it (same as «Editar»). */
+  onRowOpen?: (row: Row<TData>) => void;
 };
 
 const NON_DATA_IDS = new Set(["search", "actions", "active"]);
@@ -43,6 +47,8 @@ export function CatalogTableView<TData>({
   entity,
   entityPlural,
   mobileTitleIds,
+  emptyState,
+  onRowOpen,
 }: CatalogTableViewProps<TData>) {
   const t = useTranslations("catalogs");
   const rows = table.getRowModel().rows;
@@ -54,6 +60,7 @@ export function CatalogTableView<TData>({
     .columnFilters.some((filter) => filter.value && filter.value !== "all");
 
   if (rows.length === 0) {
+    if (emptyState) return <>{emptyState}</>;
     return isFiltered ? (
       <EmptyState
         variant="no-results"
@@ -123,8 +130,23 @@ export function CatalogTableView<TData>({
 
       <ul className="md:hidden" aria-label={t("crudPage.listOf", { entity: entityPlural })}>
         {rows.map((row) => (
-          <li key={row.id} className="flex items-start gap-2 border-b py-3 last:border-b-0">
-            <div className="min-w-0 flex-1">
+          <li key={row.id} className="flex min-h-14 items-center gap-2 border-b py-3 last:border-b-0">
+            <div
+              className={onRowOpen ? "min-w-0 flex-1 cursor-pointer" : "min-w-0 flex-1"}
+              {...(onRowOpen
+                ? {
+                    role: "button",
+                    tabIndex: 0,
+                    onClick: () => onRowOpen(row),
+                    onKeyDown: (event: React.KeyboardEvent) => {
+                      if (event.key === "Enter" || event.key === " ") {
+                        event.preventDefault();
+                        onRowOpen(row);
+                      }
+                    },
+                  }
+                : {})}
+            >
               <div className="flex items-center justify-between gap-3">
                 <div className="flex min-w-0 flex-wrap items-baseline gap-x-2 text-sm font-medium">
                   {titleIds.map((id) => (
@@ -145,7 +167,7 @@ export function CatalogTableView<TData>({
                 </div>
               ) : null}
             </div>
-            <div className="shrink-0 -mr-1.5">{renderCell(row, "actions")}</div>
+            <div className="shrink-0 -mr-1.5 [&_button]:size-11">{renderCell(row, "actions")}</div>
           </li>
         ))}
       </ul>

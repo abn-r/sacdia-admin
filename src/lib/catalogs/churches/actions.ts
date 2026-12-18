@@ -10,6 +10,7 @@ import {
   updateAdminChurch,
 } from "@/lib/api/admin-churches";
 import { churchFormSchema } from "@/lib/catalogs/churches/schema";
+import { extractCatalogConflict, type CatalogConflict } from "@/lib/catalogs/conflict";
 import { canCapability } from "@/lib/auth/screen-catalog";
 import { requireAdminUser } from "@/lib/auth/session";
 import {
@@ -17,11 +18,13 @@ import {
   type CatalogTranslation,
 } from "@/lib/types/catalog-translation";
 
-const REVALIDATE_PATH = "/dashboard/catalogs/churches";
+const REVALIDATE_PATH = "/dashboard/catalogs/territory";
 
 export type ChurchActionState = {
   ok?: boolean;
   error?: string;
+  /** Set when the API refused a status change with one of the territory guards. */
+  conflict?: CatalogConflict;
 };
 
 function readString(formData: FormData, field: string) {
@@ -50,7 +53,6 @@ async function parseFormData(formData: FormData) {
   const parsed = churchFormSchema.safeParse({
     name: readString(formData, "name"),
     district_id: readPositiveInt(formData, "district_id"),
-    active: formData.get("active") === "on" || formData.get("active") === "true",
     translations: parseTranslations(formData),
   });
 
@@ -73,7 +75,7 @@ export async function createChurchAction(
     }
 
     const values = await parseFormData(formData);
-    await createAdminChurch(values);
+    await createAdminChurch({ ...values, active: true });
 
     revalidatePath(REVALIDATE_PATH);
     return { ok: true };
@@ -130,10 +132,38 @@ export async function deleteChurchAction(churchId: number): Promise<ChurchAction
     revalidatePath(REVALIDATE_PATH);
     return { ok: true };
   } catch (error) {
+    const conflict = extractCatalogConflict(error);
     return {
       error: getActionErrorMessage(error, await catalogActionText("churches", "deleteFailed"), {
         endpointLabel: "DELETE /admin/churches/:id",
       }),
+      ...(conflict ? { conflict } : {}),
+    };
+  }
+}
+
+/** Reactivates a row: the API refuses (409) when its parent is still inactive. */
+export async function reactivateChurchAction(churchId: number): Promise<ChurchActionState> {
+  try {
+    const user = await requireAdminUser();
+    if (!canCapability(user, "catalogs-churches", "delete")) {
+      return { error: await catalogActionText("churches", "noPermissionDelete") };
+    }
+
+    if (!Number.isFinite(churchId) || churchId <= 0) {
+      return { error: await catalogActionText("churches", "invalidId") };
+    }
+
+    await updateAdminChurch(churchId, { active: true });
+    revalidatePath(REVALIDATE_PATH);
+    return { ok: true };
+  } catch (error) {
+    const conflict = extractCatalogConflict(error);
+    return {
+      error: getActionErrorMessage(error, await catalogActionText("churches", "updateFailed"), {
+        endpointLabel: "PATCH /admin/churches/:id",
+      }),
+      ...(conflict ? { conflict } : {}),
     };
   }
 }

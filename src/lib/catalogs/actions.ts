@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { getTranslations } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
 import { getEntityConfig, type EntityKey } from "@/lib/catalogs/entities";
 import {
   APP_ALERT_PARAM_DESCRIPTION,
@@ -18,6 +18,7 @@ import {
   updateEntityItem,
 } from "@/lib/catalogs/service";
 import { requireAdminUser } from "@/lib/auth/session";
+import { extractCatalogConflict, type CatalogConflict } from "@/lib/catalogs/conflict";
 import { canCapability } from "@/lib/auth/screen-catalog";
 
 type CatalogsTranslator = Awaited<ReturnType<typeof getTranslations<"catalogs">>>;
@@ -25,6 +26,10 @@ type CatalogsTranslator = Awaited<ReturnType<typeof getTranslations<"catalogs">>
 export type CatalogActionState = {
   error?: string;
   fieldErrors?: Record<string, string>;
+  /** Status actions: it went through. */
+  ok?: boolean;
+  /** Status actions: the API refused with an in-use guard (409) and the dependants count. */
+  conflict?: CatalogConflict;
 };
 
 function buildFieldErrors(
@@ -105,6 +110,37 @@ function withAlertRedirect(path: string, alert: RedirectAlert) {
   return `${pathname}${query ? `?${query}` : ""}${hash}`;
 }
 
+type LooseTranslator = {
+  (key: string, values?: Record<string, string | number>): string;
+  has: (key: string) => boolean;
+};
+
+/** «Alergia creada» / «Año eclesiástico actualizado» from the catalog's words; the generic copy when it has none. */
+async function savedAlert(
+  entityKey: EntityKey,
+  mode: "create" | "update",
+  t: CatalogsTranslator,
+): Promise<{ type: AppAlertType; title: string; description?: string }> {
+  const words = (await getTranslations("catalogs.words")) as unknown as LooseTranslator;
+  if (words.has(`${entityKey}.one`)) {
+    const locale = await getLocale();
+    const status = (await getTranslations("catalogs.status")) as unknown as LooseTranslator;
+    const one = words(`${entityKey}.one`);
+    return {
+      type: "success",
+      title: status(mode === "create" ? "createdToast" : "updatedToast", {
+        name: one.charAt(0).toLocaleUpperCase(locale) + one.slice(1),
+        gender: words.has(`${entityKey}.gender`) ? words(`${entityKey}.gender`) : "m",
+      }),
+    };
+  }
+  return {
+    type: "success",
+    title: t(mode === "create" ? "success.op_create_title" : "success.op_update_title"),
+    description: t(mode === "create" ? "success.op_create_description" : "success.op_update_description"),
+  };
+}
+
 function getErrorMessage(t: CatalogsTranslator, error: unknown, fallbackKey: Parameters<CatalogsTranslator>[0]) {
   return error instanceof Error ? error.message : t(fallbackKey);
 }
@@ -147,11 +183,7 @@ export async function createCatalogItemAction(
   }
 
   revalidatePath(config.routeBase);
-  redirect(withAlertRedirect(redirectTo, {
-    type: "success",
-    title: t("success.op_create_title"),
-    description: t("success.op_create_description"),
-  }));
+  redirect(withAlertRedirect(redirectTo, await savedAlert(entityKey, "create", t)));
 }
 
 export async function updateCatalogItemAction(
@@ -193,34 +225,28 @@ export async function updateCatalogItemAction(
   }
 
   revalidatePath(config.routeBase);
-  redirect(withAlertRedirect(redirectTo, {
-    type: "success",
-    title: t("success.op_update_title"),
-    description: t("success.op_update_description"),
-  }));
+  redirect(withAlertRedirect(redirectTo, await savedAlert(entityKey, "update", t)));
 }
 
-export async function deleteCatalogItemAction(
-  _: CatalogActionState,
-  formData: FormData,
+/**
+ * Deactivates a row (`DELETE`, soft). Answers instead of redirecting so the
+ * list can show the «No se puede desactivar» dialog with the dependants count
+ * when the API refuses (409).
+ */
+export async function deactivateCatalogItemAction(
+  entityKey: EntityKey,
+  id: number | string,
 ): Promise<CatalogActionState> {
   const user = await requireAdminUser();
   const t = await getTranslations("catalogs");
 
-  const entityKey = String(formData.get("entityKey")) as EntityKey;
-  const rawId = formData.get("id");
-  const id = typeof rawId === "string" ? rawId.trim() : "";
-  const returnPath = String(formData.get("returnPath") ?? "");
   const config = getEntityConfig(entityKey);
-
-  if (!config || !id) {
+  if (!config || String(id).trim() === "") {
     return { error: t("validation.delete_target_not_identified") };
   }
-
   if (config.allowMutations === false) {
     return { error: t("errors.read_only_catalog") };
   }
-
   if (catalogMutationDenied(user, entityKey, "delete")) {
     return { error: t("errors.forbidden_mutation") };
   }
@@ -228,20 +254,42 @@ export async function deleteCatalogItemAction(
   try {
     await deleteEntityItem(entityKey, id);
   } catch (error) {
+    const conflict = extractCatalogConflict(error);
     return {
       error: getErrorMessage(t, error, "errors.op_delete_failed"),
+      ...(conflict ? { conflict } : {}),
     };
   }
 
   revalidatePath(config.routeBase);
+  return { ok: true };
+}
 
-  if (returnPath.startsWith("/")) {
-    redirect(withAlertRedirect(returnPath, {
-      type: "success",
-      title: t("success.op_delete_title"),
-      description: t("success.op_delete_description"),
-    }));
+/** Reactivates a row (`PATCH { active: true }`); only the delete capability can change the status. */
+export async function reactivateCatalogItemAction(
+  entityKey: EntityKey,
+  id: number | string,
+): Promise<CatalogActionState> {
+  const user = await requireAdminUser();
+  const t = await getTranslations("catalogs");
+
+  const config = getEntityConfig(entityKey);
+  if (!config || String(id).trim() === "") {
+    return { error: t("validation.delete_target_not_identified") };
+  }
+  if (config.allowMutations === false) {
+    return { error: t("errors.read_only_catalog") };
+  }
+  if (catalogMutationDenied(user, entityKey, "delete")) {
+    return { error: t("errors.forbidden_mutation") };
   }
 
-  return {};
+  try {
+    await updateEntityItem(entityKey, id, { active: true });
+  } catch (error) {
+    return { error: getErrorMessage(t, error, "errors.op_update_failed") };
+  }
+
+  revalidatePath(config.routeBase);
+  return { ok: true };
 }

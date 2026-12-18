@@ -28,7 +28,7 @@ import type { EntityField } from "@/lib/catalogs/entities";
 import type { CatalogItem } from "@/lib/catalogs/service";
 import { showAppAlert } from "@/lib/ui/app-alerts";
 
-function SubmitButton({ isEdit }: { isEdit: boolean }) {
+function SubmitButton({ isEdit, createLabel }: { isEdit: boolean; createLabel: string }) {
   const { pending } = useFormStatus();
   const t = useTranslations("catalogs.crudPage");
   return (
@@ -36,7 +36,7 @@ function SubmitButton({ isEdit }: { isEdit: boolean }) {
       {pending ? t("saving") : (
         <>
           {isEdit ? <Check className="size-4" /> : <Plus className="size-4" />}
-          {isEdit ? "Guardar cambios" : "Crear"}
+          {isEdit ? t("saveChanges") : createLabel}
         </>
       )}
     </Button>
@@ -55,6 +55,8 @@ interface CatalogFormDialogProps {
   onOpenChange: (open: boolean) => void;
   title: string;
   singularTitle?: string;
+  /** Text of the create button («Crear año eclesiástico»). */
+  createLabel?: string;
   description?: string;
   fields: EntityField[];
   initialValues?: CatalogItem | null;
@@ -70,6 +72,7 @@ export function CatalogFormDialog({
   onOpenChange,
   title,
   singularTitle,
+  createLabel,
   description,
   fields,
   initialValues,
@@ -247,7 +250,13 @@ export function CatalogFormDialog({
                   id={field.name}
                   name={field.name}
                   type={field.type === "date" ? "date" : field.type === "number" ? "number" : "text"}
-                  defaultValue={defaultValue != null ? String(defaultValue) : ""}
+                  defaultValue={
+                    defaultValue == null
+                      ? ""
+                      : field.type === "date"
+                        ? String(defaultValue).slice(0, 10)
+                        : String(defaultValue)
+                  }
                   placeholder={field.placeholder}
                   required={field.required}
                   aria-invalid={ariaInvalid(field.name)}
@@ -262,7 +271,10 @@ export function CatalogFormDialog({
             <Button type="button" variant="ghost" onClick={() => onOpenChange(false)}>
               Cancelar
             </Button>
-            <SubmitButton isEdit={isEdit} />
+            <SubmitButton
+              isEdit={isEdit}
+              createLabel={createLabel ?? t("crudPage.create")}
+            />
           </DialogFooter>
         </form>
       </DialogContent>

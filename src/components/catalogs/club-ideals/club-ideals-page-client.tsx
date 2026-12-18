@@ -2,35 +2,12 @@
 
 import * as React from "react";
 
-import {
-  getCoreRowModel,
-  getFilteredRowModel,
-  getPaginationRowModel,
-  getSortedRowModel,
-  type ColumnFiltersState,
-  type SortingState,
-  useReactTable,
-} from "@tanstack/react-table";
-import { Plus, Search } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { toast } from "sonner";
 
 import { ClubIdealFormDialog } from "@/components/catalogs/club-ideals/club-ideal-form-dialog";
 import { getClubIdealColumns } from "@/components/catalogs/club-ideals/club-ideals-columns";
-import { CatalogTableView } from "@/components/catalogs/catalog-table-view";
-import { CatalogPageHeader as PageHeader } from "@/components/catalogs/catalog-page-header";
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from "@/components/ui/alert-dialog";
-import { Button } from "@/components/ui/button";
-import { InputGroup, InputGroupAddon, InputGroupInput } from "@/components/ui/input-group";
+import { ClientCatalogPage } from "@/components/catalogs/shared/client-catalog-page";
+import { useClientCatalog } from "@/components/catalogs/shared/use-client-catalog";
 import {
   Select,
   SelectContent,
@@ -38,7 +15,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { deleteClubIdealAction } from "@/lib/catalogs/club-ideals/actions";
+import { deleteClubIdealAction, reactivateClubIdealAction } from "@/lib/catalogs/club-ideals/actions";
 import { sortClubTypesForDisplay } from "@/lib/catalogs/club-ideals/sort";
 import type { AdminClubIdealRow } from "@/lib/catalogs/club-ideals/types";
 import type { AdminClubType } from "@/lib/catalogs/club-types/types";
@@ -51,6 +28,14 @@ type ClubIdealsPageClientProps = {
   canDelete: boolean;
 };
 
+const SORTING = [
+  { id: "club_type_id", desc: false },
+  { id: "ideal_order", desc: false },
+];
+const VISIBILITY = { club_type_id: false };
+const nameOf = (row: AdminClubIdealRow) => row.name;
+const idOf = (row: AdminClubIdealRow) => row.club_ideal_id;
+
 export function ClubIdealsPageClient({
   clubIdeals,
   clubTypes,
@@ -60,142 +45,65 @@ export function ClubIdealsPageClient({
 }: ClubIdealsPageClientProps) {
   const t = useTranslations("catalogs");
   const tFields = useTranslations("catalogs.fields");
-  const entity = t("entities.club-ideals.singular");
-  const entityPlural = t("entities.club-ideals.title").toLocaleLowerCase();
 
-  const [sorting, setSorting] = React.useState<SortingState>([
-    { id: "club_type_id", desc: false },
-    { id: "ideal_order", desc: false },
-  ]);
-  const [columnFilters, setColumnFilters] = React.useState<ColumnFiltersState>([]);
-  const [formOpen, setFormOpen] = React.useState(false);
-  const [formMode, setFormMode] = React.useState<"create" | "edit">("create");
-  const [selectedClubIdeal, setSelectedClubIdeal] = React.useState<AdminClubIdealRow | null>(null);
-  const [deleteTarget, setDeleteTarget] = React.useState<AdminClubIdealRow | null>(null);
-  const [deleting, setDeleting] = React.useState(false);
-
-  const columnLabels = React.useMemo(
+  const orderedClubTypes = React.useMemo(() => sortClubTypesForDisplay(clubTypes), [clubTypes]);
+  const labels = React.useMemo(
     () => ({
       name: tFields("name"),
       clubType: tFields("club_type"),
       idealOrder: tFields("ideal_order"),
-      status: t("crudPage.colStatus"),
-      actions: t("crudPage.colActions"),
-      active: t("crudPage.statusActive"),
-      inactive: t("crudPage.statusInactive"),
-      edit: t("crudPage.edit"),
-      delete: t("crudPage.delete"),
     }),
-    [t, tFields],
+    [tFields],
+  );
+  const columns = React.useCallback(
+    (statusColumns: Parameters<typeof getClubIdealColumns>[0]["statusColumns"]) =>
+      getClubIdealColumns({ labels, clubTypes: orderedClubTypes, statusColumns }),
+    [labels, orderedClubTypes],
   );
 
-  const orderedClubTypes = React.useMemo(
-    () => sortClubTypesForDisplay(clubTypes),
-    [clubTypes],
-  );
-
-  const columns = React.useMemo(
-    () =>
-      getClubIdealColumns({
-        labels: columnLabels,
-        clubTypes: orderedClubTypes,
-        canEdit,
-        canDelete,
-        onEdit: (clubIdeal) => {
-          setSelectedClubIdeal(clubIdeal);
-          setFormMode("edit");
-          setFormOpen(true);
-        },
-        onDelete: (clubIdeal) => setDeleteTarget(clubIdeal),
-      }),
-    [canDelete, canEdit, columnLabels, orderedClubTypes],
-  );
-
-  const table = useReactTable({
+  const catalog = useClientCatalog<AdminClubIdealRow>({
+    slug: "club-ideals",
     data: clubIdeals,
+    canEdit,
+    canDelete,
+    nameOf,
+    idOf,
+    deactivate: deleteClubIdealAction,
+    reactivate: reactivateClubIdealAction,
     columns,
-    state: { sorting, columnFilters },
-    onSortingChange: setSorting,
-    onColumnFiltersChange: setColumnFilters,
-    getCoreRowModel: getCoreRowModel(),
-    getFilteredRowModel: getFilteredRowModel(),
-    getSortedRowModel: getSortedRowModel(),
-    getPaginationRowModel: getPaginationRowModel(),
-    initialState: {
-      pagination: { pageSize: 10 },
-      columnVisibility: { search: false, club_type_id: false },
-    },
+    sorting: SORTING,
+    columnVisibility: VISIBILITY,
   });
 
-  const searchValue = (table.getColumn("search")?.getFilterValue() as string | undefined) ?? "";
-  const statusFilter =
-    (table.getColumn("active")?.getFilterValue() as string | undefined) ?? "all";
-  const clubTypeFilter =
-    (table.getColumn("club_type_id")?.getFilterValue() as string | undefined) ?? "all";
-
-  async function confirmDelete() {
-    if (!deleteTarget) return;
-    setDeleting(true);
-    const result = await deleteClubIdealAction(deleteTarget.club_ideal_id);
-    setDeleting(false);
-
-    if (result.ok) {
-      toast.success(t("success.op_delete_title"), {
-        description: t("success.op_delete_description"),
-      });
-      setDeleteTarget(null);
-      return;
-    }
-
-    toast.error(result.error ?? t("errors.op_delete_failed"));
-  }
+  const clubTypeColumn = catalog.table.getColumn("club_type_id");
+  const clubTypeFilter = (clubTypeColumn?.getFilterValue() as string | undefined) ?? "all";
+  const inScope = React.useCallback(
+    (row: AdminClubIdealRow) => clubTypeFilter === "all" || String(row.club_type_id) === clubTypeFilter,
+    [clubTypeFilter],
+  );
 
   return (
-    <div className="@container/main flex flex-col gap-4 md:gap-6">
-      <PageHeader
-        title={t("entities.club-ideals.title")}
-        description={t("entities.club-ideals.description")}
-        breadcrumbs={[{ label: t("entities.club-ideals.title") }]}
-        actions={
-          canCreate ? (
-            <Button
-              onClick={() => {
-                setSelectedClubIdeal(null);
-                setFormMode("create");
-                setFormOpen(true);
-              }}
-              disabled={clubTypes.length === 0}
-            >
-              <Plus className="size-4" />
-              {t("actions.create", { entity })}
-            </Button>
-          ) : undefined
-        }
-      />
-
-      <div className="flex flex-wrap gap-3">
-        <InputGroup className="w-full sm:w-72">
-          <InputGroupAddon>
-            <Search className="size-4" />
-          </InputGroupAddon>
-          <InputGroupInput
-            aria-label={t("filterBar.searchIn", { entity })}
-            value={searchValue}
-            onChange={(event) => {
-              table.getColumn("search")?.setFilterValue(event.target.value);
-              table.setPageIndex(0);
-            }}
-            placeholder={t("filterBar.searchPlaceholder", { entity })}
-          />
-        </InputGroup>
+    <ClientCatalogPage
+      slug="club-ideals"
+      title={t("entities.club-ideals.title")}
+      table={catalog.table}
+      data={clubIdeals}
+      isActive={catalog.isActive}
+      inScope={inScope}
+      canCreate={canCreate}
+      canDeactivate={canDelete}
+      onCreate={catalog.openCreate}
+      createDisabled={clubTypes.length === 0}
+      onRowOpen={canEdit ? catalog.openEdit : undefined}
+      toolbar={
         <Select
           value={clubTypeFilter}
           onValueChange={(value) => {
-            table.getColumn("club_type_id")?.setFilterValue(value);
-            table.setPageIndex(0);
+            clubTypeColumn?.setFilterValue(value);
+            catalog.table.setPageIndex(0);
           }}
         >
-          <SelectTrigger className="w-full sm:w-52">
+          <SelectTrigger className="w-full sm:w-52" aria-label={tFields("club_type")}>
             <SelectValue placeholder={tFields("club_type")} />
           </SelectTrigger>
           <SelectContent>
@@ -207,58 +115,16 @@ export function ClubIdealsPageClient({
             ))}
           </SelectContent>
         </Select>
-        <Select
-          value={statusFilter}
-          onValueChange={(value) => {
-            table.getColumn("active")?.setFilterValue(value);
-            table.setPageIndex(0);
-          }}
-        >
-          <SelectTrigger className="w-full sm:w-44">
-            <SelectValue placeholder={t("filterBar.filterByStatus")} />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="all">{t("filterBar.statusAll")}</SelectItem>
-            <SelectItem value="active">{t("filterBar.statusActive")}</SelectItem>
-            <SelectItem value="inactive">{t("filterBar.statusInactive")}</SelectItem>
-          </SelectContent>
-        </Select>
-      </div>
-      <CatalogTableView table={table} entity={entity} entityPlural={entityPlural} />
-
+      }
+    >
       <ClubIdealFormDialog
-        open={formOpen}
-        onOpenChange={setFormOpen}
-        mode={formMode}
-        clubIdeal={selectedClubIdeal}
+        open={catalog.form.open}
+        onOpenChange={catalog.form.setOpen}
+        mode={catalog.form.mode}
+        clubIdeal={catalog.form.selected}
         clubTypes={clubTypes}
       />
-
-      <AlertDialog open={Boolean(deleteTarget)} onOpenChange={(open) => !open && setDeleteTarget(null)}>
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>
-              {t("deleteDialog.title", { name: deleteTarget?.name ?? entity })}
-            </AlertDialogTitle>
-            <AlertDialogDescription>
-              {t("deleteDialog.description", { name: deleteTarget?.name ?? entity })}
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel disabled={deleting}>{t("deleteDialog.cancel")}</AlertDialogCancel>
-            <AlertDialogAction
-              variant="destructive-solid"
-              loading={deleting}
-              onClick={(event) => {
-                event.preventDefault();
-                void confirmDelete();
-              }}
-            >
-              {deleting ? t("deleteDialog.deleting") : t("deleteDialog.delete")}
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
-    </div>
+      {catalog.flow.dialogs}
+    </ClientCatalogPage>
   );
 }

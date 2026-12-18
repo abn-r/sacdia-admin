@@ -21,10 +21,8 @@ import {
 import {
   Eye,
   RefreshCcw,
-  Pencil,
   Plus,
   Search,
-  Trash2,
 } from "lucide-react";
 import { TranslationsTabsField } from "@/components/forms/translations-tabs-field";
 import type { CatalogTranslation } from "@/lib/types/catalog-translation";
@@ -33,12 +31,9 @@ import { deriveClassOptionsFromSectionModules } from "@/lib/catalogs/club-ideals
 
 export type { ClassModuleParentOption, ClassSectionModuleOption };
 import { Button } from "@/components/ui/button";
-import { StatusBadge } from "@/components/ui/status-badge";
-import { flagStatusIntent } from "@/lib/status/flag-status";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { Checkbox } from "@/components/ui/checkbox";
 import {
   Dialog,
   DialogContent,
@@ -47,16 +42,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import {
-  AlertDialog,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from "@/components/ui/alert-dialog";
-import { RowActions, RowActionsHead } from "@/components/shared/row-actions";
+import { RowActions, RowActionsHead, type RowAction } from "@/components/shared/row-actions";
 import {
   Select,
   SelectContent,
@@ -74,8 +60,14 @@ import {
 } from "@/components/ui/table";
 import { CatalogPageHeader as PageHeader } from "@/components/catalogs/catalog-page-header";
 import { DataTableShell } from "@/components/shared/data-table-shell";
-import { EmptyState } from "@/components/shared/empty-state";
 import { DataTablePagination } from "@/components/shared/data-table-pagination";
+import { useCatalogWords, useStatusT } from "@/components/catalogs/shared/catalog-i18n";
+import { CatalogStatusTabs, type CatalogStatus } from "@/components/catalogs/shared/catalog-status-tabs";
+import { catalogRowActions } from "@/components/catalogs/shared/catalog-row-actions";
+import { CatalogMobileList, type CatalogMobileItem } from "@/components/catalogs/shared/catalog-mobile-list";
+import { CatalogEmpty } from "@/components/catalogs/shared/catalog-states";
+import { useCatalogFinding } from "@/components/catalogs/shared/use-catalog-finding";
+import { useCatalogStatusFlow } from "@/components/catalogs/shared/use-catalog-status-flow";
 import type { PhaseEActionState } from "@/lib/phase-e-catalogs/actions";
 import {
   formatClassAvailabilityUntil,
@@ -85,7 +77,7 @@ import {
 import { useFormStatus } from "react-dom";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import type { ReactNode } from "react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { toast } from "sonner";
 import {
   retainedValue,
@@ -170,6 +162,17 @@ export interface PhaseECatalogCrudPageProps {
   createAction: FormAction;
   updateAction: FormAction;
   deleteAction: FormAction;
+  /** PATCH { active: true }; needs the delete capability. Without it the Inactivos tab has no «Reactivar». */
+  reactivateAction?: FormAction;
+  /** Panel slug of the catalog (`allergies`): picks its words (`catalogs.words.<slug>`). */
+  slug?: string;
+  /** Rows of each tab, scoped to the current filters; the finding line and the tabs show them. */
+  counts?: { active: number; inactive: number };
+  /**
+   * Child catalog filtered by a row, e.g. `/dashboard/catalogs/class-modules?class_id={id}`;
+   * `{id}` is the row id. Adds «Ver <hijos>» to the row menu and the blocked dialog.
+   */
+  kidsLink?: { slug: string; hrefTemplate: string };
   /** Enables class-specific availability/duration fields and columns. */
   classConfigYearOptions?: ClassConfigYearOption[];
   /** Club type options for class catalog column, filter and form. */
@@ -207,28 +210,12 @@ function SubmitButton({ label }: { label: string }) {
   );
 }
 
-function DeleteButton() {
-  const { pending } = useFormStatus();
-  const t = useTranslations("catalogs.phaseE");
-  return (
-    <Button
-      loading={pending}
-      type="submit"
-      variant="destructive-solid"
-    >
-      {t("delete")}
-    </Button>
-  );
-}
-
 // ─── Form fields ──────────────────────────────────────────────────────────────
 
 interface FormFieldsProps {
   idPrefix: string;
   item?: AnyRecord | null;
   includeDescription: boolean;
-  activeChecked: boolean;
-  onActiveChange: (v: boolean) => void;
   translations: CatalogTranslation[];
   onTranslationsChange: (t: CatalogTranslation[]) => void;
   entityLabel: string;
@@ -255,8 +242,6 @@ function CatalogFormFields({
   idPrefix,
   item,
   includeDescription,
-  activeChecked,
-  onActiveChange,
   translations,
   onTranslationsChange,
   entityLabel,
@@ -520,16 +505,6 @@ function CatalogFormFields({
         </div>
       )}
 
-      <div className="flex items-center gap-2">
-        <input type="hidden" name="active" value={activeChecked ? "on" : ""} />
-        <Checkbox
-          id={`${idPrefix}-active`}
-          checked={activeChecked}
-          onCheckedChange={(checked) => onActiveChange(!!checked)}
-        />
-        <Label htmlFor={`${idPrefix}-active`}>{t("fieldActive")}</Label>
-      </div>
-
       {masterHonorsConfig && masterHonorsPayload && onMasterHonorsPayloadChange ? (
         <MasterHonorRulesEditor
           value={masterHonorsPayload}
@@ -549,6 +524,7 @@ function CatalogFormFields({
       onTranslationsChange={onTranslationsChange}
       includeDescription={includeDescription}
       fieldNamePrefix="translations"
+      layout="grid"
     />
   );
 }
@@ -556,6 +532,14 @@ function CatalogFormFields({
 // ─── PhaseECatalogCrudPage ────────────────────────────────────────────────────
 
 type NavigationMode = "push" | "replace";
+
+/** Calls a status server action (`deleteAction` / `reactivateAction`) with the row id, as the form would. */
+async function callStatusAction(action: FormAction, id: number | null): Promise<PhaseEActionState> {
+  if (!id) return { error: "" };
+  const formData = new FormData();
+  formData.set("id", String(id));
+  return action({}, formData);
+}
 
 function toText(value: unknown): string | null {
   if (typeof value !== "string") return null;
@@ -616,7 +600,6 @@ function getMasterHonorsSummary(item: AnyRecord):
 
 export function PhaseECatalogCrudPage({
   title,
-  description,
   entityLabel,
   emptyIcon,
   includeDescription = true,
@@ -630,6 +613,10 @@ export function PhaseECatalogCrudPage({
   createAction,
   updateAction,
   deleteAction,
+  reactivateAction,
+  slug,
+  counts,
+  kidsLink,
   classConfigYearOptions,
   classClubTypeOptions,
   classModuleParentOptions,
@@ -649,10 +636,7 @@ export function PhaseECatalogCrudPage({
 
   const [createOpen, setCreateOpen] = useState(false);
   const [editItem, setEditItem] = useState<AnyRecord | null>(null);
-  const [deleteItem, setDeleteItem] = useState<AnyRecord | null>(null);
 
-  const [createActiveChecked, setCreateActiveChecked] = useState(true);
-  const [editActiveChecked, setEditActiveChecked] = useState(true);
   const [createTranslations, setCreateTranslations] = useState<CatalogTranslation[]>([]);
   const [editTranslations, setEditTranslations] = useState<CatalogTranslation[]>([]);
   const [createMasterHonorsPayload, setCreateMasterHonorsPayload] = useState<MasterHonorPayload>(EMPTY_MASTER_HONOR_PAYLOAD);
@@ -670,36 +654,10 @@ export function PhaseECatalogCrudPage({
     values: updateValues,
     discard: discardUpdateValues,
   } = useRetainedActionState<PhaseEActionState>(updateAction, {});
-  const [deleteState, deleteFormAction] = useActionState<PhaseEActionState, FormData>(deleteAction, {});
   const [recalculateState, recalculateFormAction] = useActionState<PhaseEActionState, FormData>(
     masterHonorsConfig?.recalculateAction ?? (async () => ({})),
     {},
   );
-
-  const tSuccess = useTranslations("catalogs.success");
-
-  // The actions no longer redirect: confirm and close from the action result.
-  useEffect(() => {
-    if (!createState.success) return;
-    toast.success(tSuccess("op_create_title"), { description: tSuccess("op_create_description") });
-    setCreateOpen(false);
-  }, [createState, tSuccess]);
-
-  useEffect(() => {
-    if (!updateState.success) return;
-    toast.success(tSuccess("op_update_title"), { description: tSuccess("op_update_description") });
-    setEditItem(null);
-  }, [updateState, tSuccess]);
-
-  useEffect(() => {
-    if (!deleteState.success) return;
-    toast.success(tSuccess("op_delete_title"), { description: tSuccess("op_delete_description") });
-    setDeleteItem(null);
-  }, [deleteState, tSuccess]);
-
-  const getItemId = (item: AnyRecord): number | null => toPositiveInt(item[idField]);
-  const getItemName = (item: AnyRecord): string =>
-    toText(item[nameField]) ?? toText(item.name) ?? "—";
 
   useEffect(() => {
     latestParamsRef.current = searchParamsString;
@@ -746,7 +704,7 @@ export function PhaseECatalogCrudPage({
 
   const currentSearch =
     searchParams.get("search") ?? searchParams.get("name") ?? searchParams.get("q") ?? "";
-  const currentStatusFilter = searchParams.get("active") ?? "all";
+  const status: CatalogStatus = searchParams.get("active") === "false" ? "inactive" : "active";
   const currentClubTypeFilter = searchParams.get("club_type_id") ?? "all";
   const currentClassFilter = searchParams.get("class_id") ?? "all";
   const currentModuleFilter = searchParams.get("module_id") ?? "all";
@@ -784,6 +742,7 @@ export function PhaseECatalogCrudPage({
   );
 
   const t = useTranslations("catalogs.phaseE");
+  const locale = useLocale();
   const displayT = useTranslations("classes.display");
   const masterHonorsT = useTranslations("catalogs.masterHonors");
   const displayLabels: ClassDisplayLabels = {
@@ -808,12 +767,53 @@ export function PhaseECatalogCrudPage({
     showClassSectionModule;
   const hasActiveFilters = Boolean(
     currentSearch ||
-      currentStatusFilter !== "all" ||
       (showClubType && currentClubTypeFilter !== "all") ||
       ((showClassModuleParent || showClassSectionModule) && currentClassFilter !== "all") ||
       (showClassSectionModule && currentModuleFilter !== "all"),
   );
   const canMutate = canCreate || canEdit || canDelete;
+  const words = useCatalogWords(slug, {
+    one: entityLabel.toLowerCase(),
+    many: `${entityLabel.toLowerCase()}s`,
+  });
+  const kidsWords = useCatalogWords(kidsLink?.slug);
+  const statusT = useStatusT();
+  const shownCounts = counts ?? {
+    active: status === "active" ? meta.total : 0,
+    inactive: status === "inactive" ? meta.total : 0,
+  };
+  const finding = useCatalogFinding(words, shownCounts, canDelete);
+  const newLabel = statusT("newEntity", { one: words.one, gender: words.gender });
+
+  // The actions no longer redirect: confirm and close from the action result.
+  const savedName = words.one ? words.one.charAt(0).toLocaleUpperCase(locale) + words.one.slice(1) : "";
+  useEffect(() => {
+    if (!createState.success) return;
+    toast.success(statusT("createdToast", { name: savedName, gender: words.gender }));
+    setCreateOpen(false);
+    // Once per action result.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [createState]);
+
+  useEffect(() => {
+    if (!updateState.success) return;
+    toast.success(statusT("updatedToast", { name: savedName, gender: words.gender }));
+    setEditItem(null);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [updateState]);
+  const kidsHrefOf = (id: number | null) =>
+    kidsLink && id ? kidsLink.hrefTemplate.replace("{id}", String(id)) : undefined;
+  const readId = (item: AnyRecord) => toPositiveInt(item[idField]);
+  const itemNameOf = (item: AnyRecord) => toText(item[nameField]) ?? toText(item.name) ?? "—";
+  const statusFlow = useCatalogStatusFlow<AnyRecord>({
+    words,
+    nameOf: itemNameOf,
+    deactivate: (item) => callStatusAction(deleteAction, readId(item)),
+    reactivate: (item) =>
+      reactivateAction ? callStatusAction(reactivateAction, readId(item)) : Promise.resolve({ error: "" }),
+    viewKidsHref: (item) => kidsHrefOf(readId(item)) ?? null,
+    viewKidsLabel: kidsLink ? statusT("viewKids", { kids: kidsWords.many }) : undefined,
+  });
   const isMasterHonorsCrud = Boolean(masterHonorsConfig);
   const hasRecalculateAction = isMasterHonorsCrud && Boolean(masterHonorsConfig?.recalculateAction);
   const yearNameById = new Map(
@@ -958,7 +958,6 @@ export function PhaseECatalogCrudPage({
     setCreateOpen(open);
     if (open) {
       discardCreateValues();
-      setCreateActiveChecked(true);
       setCreateTranslations([]);
       setCreateMasterHonorsPayload(EMPTY_MASTER_HONOR_PAYLOAD);
       return;
@@ -974,65 +973,140 @@ export function PhaseECatalogCrudPage({
     }
 
     discardUpdateValues();
-    setEditActiveChecked(item.active !== false);
     setEditTranslations(
       Array.isArray(item.translations) ? (item.translations as CatalogTranslation[]) : [],
     );
     setEditMasterHonorsPayload(normalizeMasterHonorsPayload(item as MasterHonorRawRecord));
   }
 
+  /** Inactive rows are read-only for whoever cannot reactivate them. */
+  const rowEditable = canEdit && (status === "active" || canDelete);
+  const canChangeStatus = canDelete && (status === "active" || Boolean(reactivateAction));
+
+  function rowActionsFor(item: AnyRecord): RowAction[] {
+    const itemId = readId(item);
+    const base = catalogRowActions({
+      inactive: status === "inactive",
+      canEdit: rowEditable,
+      canDelete: canChangeStatus,
+      labels: {
+        edit: statusT("edit"),
+        viewKids: kidsLink ? statusT("viewKids", { kids: kidsWords.many }) : "",
+        deactivate: statusT("deactivate"),
+        reactivate: statusT("reactivate"),
+      },
+      ...(pageEditing && itemId
+        ? { editHref: `${pageEditing.basePath}/${itemId}` }
+        : { onEdit: () => handleEditOpen(item) }),
+      // Inactive rows are read-only for whoever cannot reactivate.
+      kidsHref: status === "inactive" && !canChangeStatus ? undefined : kidsHrefOf(itemId),
+      onDeactivate: () => statusFlow.ask(item),
+      onReactivate: () => void statusFlow.reactivate(item),
+      disabled: !itemId,
+    });
+    const [edit, kids, change] = base as [RowAction, RowAction, RowAction];
+    return [
+      {
+        label: t("viewDetail"),
+        icon: Eye,
+        href: `${detailPathPrefix}/${itemId}`,
+        hidden: !(detailPathPrefix && itemId),
+      },
+      edit,
+      {
+        label: masterHonorsT("recalculateNow"),
+        icon: RefreshCcw,
+        onSelect: () => {
+          const recalculateForm = document.getElementById(
+            `recalculate-master-honor-${itemId}`,
+          ) as HTMLFormElement | null;
+          recalculateForm?.requestSubmit();
+        },
+        hidden: !(hasRecalculateAction && canEdit && itemId),
+      },
+      kids,
+      change,
+    ];
+  }
+
+  const secondaryLine = (item: AnyRecord): string => {
+    const parts: string[] = [];
+    if (typeField) {
+      const label = typeField.options.find(
+        (option) => option.value === resolveTypeFieldValue(item[typeField.name]),
+      )?.label;
+      if (label) parts.push(label);
+    }
+    if (showClassSectionModule) parts.push(resolveModuleName(item));
+    if (showClassModuleParent || showClassSectionModule) parts.push(resolveClassName(item));
+    else if (showClubType) {
+      const clubTypeId = resolveClubTypeId(item);
+      if (clubTypeId) parts.push(clubTypeNameById.get(clubTypeId) ?? t("clubTypeFallback", { id: clubTypeId }));
+    }
+    if (includeDescription) {
+      const text = toText(item.description);
+      if (text) parts.push(text);
+    }
+    return parts.filter((part) => part && part !== "—").join(" · ");
+  };
+
+  const mobileItems: CatalogMobileItem[] = items.map((item, idx) => {
+    const itemId = readId(item);
+    const href = pageEditing && itemId ? `${pageEditing.basePath}/${itemId}` : null;
+    return {
+      key: itemId ?? `idx-${idx}`,
+      title: itemNameOf(item),
+      subtitle: secondaryLine(item),
+      onOpen: href ? () => router.push(href) : rowEditable && itemId ? () => handleEditOpen(item) : undefined,
+      actions: <RowActions label={itemNameOf(item)} actions={rowActionsFor(item)} />,
+    };
+  });
+
+  const createButton = canCreate ? (
+    pageEditing ? (
+      <Button asChild>
+        <Link href={`${pageEditing.basePath}/new`}>
+          <Plus className="size-4" />
+          {newLabel}
+        </Link>
+      </Button>
+    ) : (
+      <Button onClick={() => handleCreateOpen(true)}>
+        <Plus className="size-4" />
+        {newLabel}
+      </Button>
+    )
+  ) : null;
+
   return (
     <div className="space-y-6">
       {embedded ? (
-        canCreate && (
-          <div className="flex justify-end">
-            {pageEditing ? (
-              <Button asChild>
-                <Link href={`${pageEditing.basePath}/new`}>
-                  <Plus className="size-4" />
-                  {t("create", { entity: entityLabel.toLowerCase() })}
-                </Link>
-              </Button>
-            ) : (
-              <Button onClick={() => handleCreateOpen(true)}>
-                <Plus className="size-4" />
-                {t("create", { entity: entityLabel.toLowerCase() })}
-              </Button>
-            )}
-          </div>
-        )
+        createButton ? <div className="flex justify-end">{createButton}</div> : null
       ) : (
-        <PageHeader title={title} description={description}>
-          {canCreate && (
-            pageEditing ? (
-              <Button asChild>
-                <Link href={`${pageEditing.basePath}/new`}>
-                  <Plus className="size-4" />
-                  {t("create", { entity: entityLabel.toLowerCase() })}
-                </Link>
-              </Button>
-            ) : (
-              <Button onClick={() => handleCreateOpen(true)}>
-                <Plus className="size-4" />
-                {t("create", { entity: entityLabel.toLowerCase() })}
-              </Button>
-            )
-          )}
+        <PageHeader title={title} description={finding}>
+          {createButton}
         </PageHeader>
       )}
 
       {!canMutate && <p className="text-sm text-muted-foreground">{t("noPermissions")}</p>}
 
       <div className="space-y-4">
+        <CatalogStatusTabs
+          value={status}
+          onValueChange={(next) => updateParam("active", next === "inactive" ? "false" : "all")}
+          activeCount={shownCounts.active}
+          inactiveCount={shownCounts.inactive}
+        />
+
         {/* Filter bar */}
         <div className="flex flex-wrap items-end gap-3">
           <div className="w-full space-y-1 sm:w-[300px]">
-            <Label htmlFor={`${idPrefix}-filter-search`}>{t("filterName")}</Label>
             <div className="relative">
               <Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
               <Input
                 id={`${idPrefix}-filter-search`}
-                placeholder={t("filterNamePlaceholder2")}
+                aria-label={statusT("searchPlaceholder", { many: words.many })}
+                placeholder={statusT("searchPlaceholder", { many: words.many })}
                 value={searchInput}
                 onChange={(e) => handleSearchInputChange(e.target.value)}
                 className="bg-background pl-9"
@@ -1111,44 +1185,25 @@ export function PhaseECatalogCrudPage({
               </Select>
             </div>
           )}
-          <div className="w-full space-y-1 sm:w-[200px]">
-            <Label htmlFor={`${idPrefix}-filter-status`}>{t("filterStatus")}</Label>
-            <Select
-              value={currentStatusFilter}
-              onValueChange={(v) => updateParam("active", v)}
-            >
-              <SelectTrigger id={`${idPrefix}-filter-status`} className="bg-background">
-                <SelectValue placeholder={t("filterStatus")} />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="all">{t("statusAll")}</SelectItem>
-                <SelectItem value="true">{t("statusActive")}</SelectItem>
-                <SelectItem value="false">{t("statusInactive")}</SelectItem>
-              </SelectContent>
-            </Select>
-          </div>
         </div>
 
         {/* Table / empty state */}
         {items.length === 0 ? (
-          <EmptyState
+          <CatalogEmpty
+            status={status}
+            words={words}
             icon={emptyIcon}
-            title={hasActiveFilters ? t("noResults") : t("emptyTitle", { entity: entityLabel.toLowerCase() })}
-            description={
-              hasActiveFilters
-                ? t("noResultsDesc", { entity: entityLabel.toLowerCase() })
-                : t("emptyDesc")
-            }
-          >
-            {canCreate && !hasActiveFilters && (
-              <Button onClick={() => handleCreateOpen(true)}>
-                <Plus className="size-4" />
-                {t("create", { entity: entityLabel.toLowerCase() })}
-              </Button>
-            )}
-          </EmptyState>
+            query={currentSearch}
+            filtered={hasActiveFilters && !currentSearch}
+            onClearSearch={() => {
+              setSearchInput("");
+              updateParam("search", "", "replace");
+            }}
+            create={canCreate && !hasActiveFilters && status === "active" ? createButton : undefined}
+          />
         ) : (
           <>
+            <div className="hidden md:block">
             <DataTableShell>
               <Table>
                 <TableHeader>
@@ -1166,7 +1221,6 @@ export function PhaseECatalogCrudPage({
                     {isMasterHonorsCrud && (
                       <TableHead className="hidden xl:table-cell">{masterHonorsT("colRulesSummary")}</TableHead>
                     )}
-                    <TableHead>{t("colStatus")}</TableHead>
                     {(canEdit || canDelete || detailPathPrefix) && (
                       <RowActionsHead />
                     )}
@@ -1174,13 +1228,15 @@ export function PhaseECatalogCrudPage({
                 </TableHeader>
                 <TableBody>
                   {items.map((item, idx) => {
-                    const itemId = getItemId(item);
-                    const itemName = getItemName(item);
+                    const itemId = readId(item);
+                    const itemName = itemNameOf(item);
                     const rowKey = itemId ? `row-${itemId}` : `row-idx-${(safePage - 1) * safeLimit + idx}`;
 
                     return (
                       <TableRow key={rowKey}>
-                        <TableCell className="max-w-[280px] whitespace-normal font-medium">
+                        <TableCell
+                          className={`max-w-[280px] whitespace-normal font-medium ${status === "inactive" ? "text-muted-foreground" : ""}`}
+                        >
                           {(pageEditing?.basePath ?? detailPathPrefix) && itemId ? (
                             <Link
                               href={`${pageEditing?.basePath ?? detailPathPrefix}/${itemId}`}
@@ -1258,55 +1314,9 @@ export function PhaseECatalogCrudPage({
                             })()}
                           </TableCell>
                         ) : null}
-                        <TableCell>
-                          {item.active === false ? <StatusBadge intent={flagStatusIntent(false)} label={t("statusInactive")} size="sm" /> : null}
-                        </TableCell>
                         {(canEdit || canDelete || detailPathPrefix) && (
                           <TableCell>
-                            <RowActions
-                              label={itemName}
-                              actions={[
-                                {
-                                  label: t("viewDetail"),
-                                  icon: Eye,
-                                  href: `${detailPathPrefix}/${itemId}`,
-                                  hidden: !(detailPathPrefix && itemId),
-                                },
-                                pageEditing && itemId
-                                  ? {
-                                      label: t("edit"),
-                                      icon: Pencil,
-                                      href: `${pageEditing.basePath}/${itemId}`,
-                                      hidden: !canEdit,
-                                    }
-                                  : {
-                                      label: t("edit"),
-                                      icon: Pencil,
-                                      onSelect: () => handleEditOpen(item),
-                                      hidden: !canEdit,
-                                      disabled: !itemId,
-                                    },
-                                {
-                                  label: masterHonorsT("recalculateNow"),
-                                  icon: RefreshCcw,
-                                  onSelect: () => {
-                                    const recalculateForm = document.getElementById(
-                                      `recalculate-master-honor-${itemId}`,
-                                    ) as HTMLFormElement | null;
-                                    recalculateForm?.requestSubmit();
-                                  },
-                                  hidden: !(hasRecalculateAction && canEdit && itemId),
-                                },
-                                {
-                                  label: `${t("delete")}…`,
-                                  icon: Trash2,
-                                  destructive: true,
-                                  onSelect: () => setDeleteItem(item),
-                                  hidden: !canDelete,
-                                  disabled: !itemId,
-                                },
-                              ]}
-                            />
+                            <RowActions label={itemName} actions={rowActionsFor(item)} />
                             {itemId && hasRecalculateAction ? (
                               <form
                                 id={`recalculate-master-honor-${itemId}`}
@@ -1324,6 +1334,9 @@ export function PhaseECatalogCrudPage({
                 </TableBody>
               </Table>
             </DataTableShell>
+            </div>
+
+            <CatalogMobileList label={statusT("listOf", { many: words.many })} items={mobileItems} />
 
             <DataTablePagination
               page={safePage}
@@ -1356,8 +1369,6 @@ export function PhaseECatalogCrudPage({
                 <CatalogFormFields
                   idPrefix={`${idPrefix}-create`}
                   includeDescription={includeDescription}
-                  activeChecked={createActiveChecked}
-                  onActiveChange={setCreateActiveChecked}
                   translations={createTranslations}
                   onTranslationsChange={setCreateTranslations}
                   entityLabel={entityLabel}
@@ -1395,7 +1406,7 @@ export function PhaseECatalogCrudPage({
             </DialogHeader>
             <form action={updateFormAction} className={dialogFormClass}>
               <div className={dialogFormBodyClass}>
-                <input type="hidden" name="id" value={String(getItemId(editItem) ?? "")} />
+                <input type="hidden" name="id" value={String(readId(editItem) ?? "")} />
                 {updateState.error && (
                   <div className="rounded-md bg-destructive/10 px-3 py-2 text-sm text-destructive">
                     {updateState.error}
@@ -1405,8 +1416,6 @@ export function PhaseECatalogCrudPage({
                   idPrefix={`${idPrefix}-edit`}
                   item={editItem}
                   includeDescription={includeDescription}
-                  activeChecked={editActiveChecked}
-                  onActiveChange={setEditActiveChecked}
                   translations={editTranslations}
                   onTranslationsChange={setEditTranslations}
                   entityLabel={entityLabel}
@@ -1432,34 +1441,7 @@ export function PhaseECatalogCrudPage({
         </Dialog>
       )}
 
-      {/* Delete dialog */}
-      {canDelete && deleteItem && (
-        <AlertDialog
-          open={!!deleteItem}
-          onOpenChange={(open) => { if (!open) setDeleteItem(null); }}
-        >
-          <AlertDialogContent>
-            <AlertDialogHeader>
-              <AlertDialogTitle>
-                {t("deleteDialogTitle", { entity: entityLabel.toLowerCase() })}
-              </AlertDialogTitle>
-              <AlertDialogDescription>
-                {t("deleteDialogDesc", { name: getItemName(deleteItem) })}
-              </AlertDialogDescription>
-            </AlertDialogHeader>
-            <AlertDialogFooter>
-              <AlertDialogCancel>{t("cancel")}</AlertDialogCancel>
-              <form action={deleteFormAction} className="space-y-2">
-                <input type="hidden" name="id" value={String(getItemId(deleteItem) ?? "")} />
-                {deleteState.error && (
-                  <p className="text-xs text-destructive">{deleteState.error}</p>
-                )}
-                <DeleteButton />
-              </form>
-            </AlertDialogFooter>
-          </AlertDialogContent>
-        </AlertDialog>
-      )}
+      {statusFlow.dialogs}
 
       {recalculateState.error ? (
         <p className="rounded-md border border-destructive/40 bg-destructive/10 px-4 py-2 text-sm text-destructive">

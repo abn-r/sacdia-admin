@@ -1,39 +1,24 @@
 "use client";
 
 import type { ColumnDef } from "@tanstack/react-table";
-import { Pencil, Trash2 } from "lucide-react";
 
-import { StatusBadge } from "@/components/ui/status-badge";
-import { flagStatusIntent } from "@/lib/status/flag-status";
-import { RowActions } from "@/components/shared/row-actions";
+import { getStatusColumns, type CatalogStatusColumnsOptions } from "@/components/catalogs/shared/catalog-status-columns";
 import type { AdminDivision } from "@/lib/catalogs/divisions/types";
 
 export type DivisionColumnLabels = {
   code: string;
   name: string;
   abbreviation: string;
-  status: string;
-  actions: string;
-  active: string;
-  inactive: string;
-  edit: string;
-  delete: string;
 };
 
 type DivisionColumnsOptions = {
   labels: DivisionColumnLabels;
-  canEdit: boolean;
-  canDelete: boolean;
-  onEdit: (division: AdminDivision) => void;
-  onDelete: (division: AdminDivision) => void;
+  statusColumns: CatalogStatusColumnsOptions<AdminDivision>;
 };
 
 export function getDivisionColumns({
   labels,
-  canEdit,
-  canDelete,
-  onEdit,
-  onDelete,
+  statusColumns,
 }: DivisionColumnsOptions): ColumnDef<AdminDivision>[] {
   return [
     {
@@ -56,47 +41,6 @@ export function getDivisionColumns({
       accessorKey: "abbreviation",
       header: () => labels.abbreviation,
     },
-    {
-      accessorKey: "active",
-      header: () => labels.status,
-      cell: ({ row }) =>
-        row.original.active ? null : (
-          <StatusBadge intent={flagStatusIntent(false)} label={labels.inactive} />
-        ),
-      filterFn: (row, _columnId, filterValue) => {
-        if (!filterValue || filterValue === "all") return true;
-        if (filterValue === "active") return row.original.active;
-        if (filterValue === "inactive") return !row.original.active;
-        return true;
-      },
-    },
-    {
-      id: "actions",
-      header: () => <span className="sr-only">{labels.actions}</span>,
-            cell: ({ row }) => {
-        const division = row.original;
-
-        return (
-          <RowActions
-            label={division.name}
-            actions={[
-              {
-                label: labels.edit,
-                icon: Pencil,
-                onSelect: () => onEdit(division),
-                hidden: !canEdit,
-              },
-              {
-                label: `${labels.delete}…`,
-                icon: Trash2,
-                destructive: true,
-                onSelect: () => onDelete(division),
-                hidden: !canDelete,
-              },
-            ]}
-          />
-        );
-      },
-    },
+    ...getStatusColumns(statusColumns),
   ];
 }
