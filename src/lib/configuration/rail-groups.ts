@@ -8,11 +8,11 @@
  * the same frame so the rail follows the user across them.
  */
 
-export type ConfigurationRailGroupId = "investiture" | "evaluation" | "system";
+export type ConfigurationRailGroupId = "summary" | "investiture" | "evaluation" | "system";
 
 export type ConfigurationRailItemId =
+  | "summary"
   | "investitureWindow"
-  | "districtPastors"
   | "evidenceTemplates"
   | "scoringCategories"
   | "roleRequirements"
@@ -33,23 +33,25 @@ export interface ConfigurationRailGroupDef {
 }
 
 export const INVESTITURE_SETTINGS_URL = "/dashboard/configuration/investiture";
+export const CONFIGURATION_SUMMARY_URL = "/dashboard/configuration";
 
 export const CONFIGURATION_RAIL_GROUPS: readonly ConfigurationRailGroupDef[] = [
+  // The index is the Resumen now: first, with no group title.
+  { id: "summary", entries: [{ id: "summary", url: CONFIGURATION_SUMMARY_URL }] },
   {
     id: "investiture",
     entries: [
+      // Window and pastors are one screen (V2).
       { id: "investitureWindow", url: INVESTITURE_SETTINGS_URL },
-      // Same screen as the window: districts and pastors are its second section.
-      { id: "districtPastors", url: INVESTITURE_SETTINGS_URL, hash: "pastors" },
       { id: "evidenceTemplates", url: "/dashboard/clubs/evidence-folders/templates" },
     ],
   },
   {
     id: "evaluation",
     entries: [
+      { id: "achievements", url: "/dashboard/configuration/achievements" },
       { id: "scoringCategories", url: "/dashboard/settings/scoring-categories" },
       { id: "roleRequirements", url: "/dashboard/role-requirements" },
-      { id: "achievements", url: "/dashboard/configuration/achievements" },
     ],
   },
   {
@@ -61,6 +63,10 @@ export const CONFIGURATION_RAIL_GROUPS: readonly ConfigurationRailGroupDef[] = [
 export interface ConfigurationRailItem {
   href: string;
   label: string;
+  /** Number shown at the right of the item (active achievements, districts without a pastor…). */
+  count?: number;
+  /** The count is something to look at, not a total. */
+  warn?: boolean;
 }
 
 export interface ConfigurationRailGroup {
@@ -72,8 +78,11 @@ export interface BuildConfigurationRailOptions {
   /** True when the user may open that screen (same predicate as the page gate). */
   canOpen: (entry: ConfigurationRailEntry) => boolean;
   itemLabel: (id: ConfigurationRailItemId) => string;
+  /** The summary group has no title: return "". */
   groupLabel: (id: ConfigurationRailGroupId) => string;
   groups?: readonly ConfigurationRailGroupDef[];
+  /** Counts per item; an item without an entry shows none. */
+  counts?: Partial<Record<ConfigurationRailItemId, { count: number; warn?: boolean }>>;
 }
 
 /** Rail groups limited to what the user can open; empty groups are dropped. */
@@ -82,15 +91,18 @@ export function buildConfigurationRailGroups({
   itemLabel,
   groupLabel,
   groups = CONFIGURATION_RAIL_GROUPS,
+  counts = {},
 }: BuildConfigurationRailOptions): ConfigurationRailGroup[] {
   const result: ConfigurationRailGroup[] = [];
   for (const group of groups) {
     const items: ConfigurationRailItem[] = [];
     for (const entry of group.entries) {
       if (!canOpen(entry)) continue;
+      const count = counts[entry.id];
       items.push({
         href: entry.hash ? `${entry.url}#${entry.hash}` : entry.url,
         label: itemLabel(entry.id),
+        ...(count ? { count: count.count, ...(count.warn ? { warn: true } : {}) } : {}),
       });
     }
     if (items.length > 0) result.push({ label: groupLabel(group.id), items });
@@ -98,9 +110,9 @@ export function buildConfigurationRailGroups({
   return result;
 }
 
-/** Destination of the index route: the first screen the user can open. */
+/** First screen the user can open after the Resumen (used when the Resumen itself is not visible). */
 export function firstVisibleConfigurationHref(
   groups: readonly ConfigurationRailGroup[],
 ): string | null {
-  return groups[0]?.items[0]?.href ?? null;
+  return groups.flatMap((group) => group.items).find((item) => item.href !== CONFIGURATION_SUMMARY_URL)?.href ?? null;
 }

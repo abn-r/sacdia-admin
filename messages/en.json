@@ -56,35 +56,251 @@
     },
     "configuration": {
       "rail": {
-        "description": "Settings for your field and system parameters.",
+        "description": "Settings that change how SACDIA works. Each one says what it does before you save it.",
         "ariaLabel": "Configuration sections",
         "emptyTitle": "No settings available",
         "emptyDescription": "Your account has no access to any configuration section.",
         "groups": {
-          "investiture": "Investitures and evidence",
+          "summary": "Overview",
+          "investiture": "Investiture",
           "evaluation": "Evaluation",
           "system": "System"
         },
         "items": {
-          "investitureWindow": "Investiture window",
-          "districtPastors": "Pastors by district",
-          "evidenceTemplates": "Evidence templates",
+          "summary": "Overview",
+          "investitureWindow": "Window and pastors",
+          "evidenceTemplates": "Folder templates",
+          "achievements": "Achievements",
           "scoringCategories": "Scoring categories",
           "roleRequirements": "Role requirements",
-          "achievements": "Achievements",
           "variables": "Variables"
         }
       },
       "variables": {
-        "description": "Global parameters. Super administration only.",
-        "invalid": "Fix the highlighted values before saving.",
-        "saved": "{count, plural, one {# variable saved} other {# variables saved}}",
-        "saveFailed": "Could not save: {keys}. {detail}",
-        "unexpected": "An unexpected error occurred.",
+        "title": "Variables",
+        "description": "Global parameters. Each one says what it does before you save it.",
+        "searchPlaceholder": "Search a variable",
+        "noMatch": {
+          "title": "Nothing matches",
+          "description": "Try another word."
+        },
+        "topics": {
+          "investiture": "Investiture",
+          "reports": "Reports",
+          "ranking": "Annual progress",
+          "membership": "Membership",
+          "finance": "Payment orders",
+          "notifications": "Notices",
+          "other": "Other"
+        },
+        "topicCount": "{count, plural, one {# variable} other {# variables}}",
+        "dormant": {
+          "off": "No effect while «{name}» is off.",
+          "notTopN": "No effect while «{name}» does not show the top members."
+        },
+        "review": {
+          "title": "Save «{name}»?",
+          "body": "Review the change before saving it.",
+          "highImpact": "This changes behavior for everyone in SACDIA."
+        },
+        "save": "Save",
+        "saved": "«{name}» saved.",
+        "saveFailed": "It could not be saved.",
+        "undo": "Undo",
+        "values": {
+          "on": "On",
+          "off": "Off",
+          "noFields": "No field",
+          "perType": "By notice type"
+        },
+        "openInNotifications": "Change in Notifications",
+        "onSave": "On save:",
+        "readOnly": "Read only.",
+        "readers": {
+          "cron": "Automatic task",
+          "panel": "This panel",
+          "app": "The app"
+        },
+        "lastChange": "Last change: {actor}, {date}",
+        "someone": "someone",
+        "neverChanged": "Never changed",
+        "history": {
+          "open": "See earlier changes",
+          "count": "{count, plural, one {# earlier change} other {# earlier changes}}",
+          "title": "Earlier changes",
+          "error": "The history could not be loaded.",
+          "retry": "Retry",
+          "empty": "There are no earlier changes yet.",
+          "someone": "someone",
+          "none": "(empty)"
+        },
         "errors": {
           "required": "The value cannot be empty.",
           "number": "Enter a valid number.",
-          "json": "The JSON is not valid."
+          "integer": "Enter a whole number.",
+          "range": "It must be between {min} and {max}.",
+          "option": "Pick one of the options.",
+          "json": "The JSON is not valid.",
+          "fieldList": "Pick at least one valid field."
+        },
+        "units": {
+          "percent": "%",
+          "days": "days",
+          "minutes": "minutes"
+        },
+        "catalog": {
+          "activity_reminder_minutes_before": {
+            "label": "Notice before an activity",
+            "unit": "minutes",
+            "effect": "The app sends a notice <b>{value} minutes</b> before an activity starts."
+          },
+          "camporee_orders_expiry_days": {
+            "label": "Days until a camporee order expires",
+            "unit": "days",
+            "effect": "A camporee payment order without a receipt cancels itself after <b>{value} days</b>."
+          },
+          "field_payment_orders_expiry_days": {
+            "label": "Days until an order without receipt expires",
+            "unit": "days",
+            "effect": "A payment order issued without a receipt cancels itself after <b>{value} days</b>."
+          },
+          "field_payment_orders_v1": {
+            "label": "Fields with camporee payment orders",
+            "effect": "{count, plural, =0 {<b>No field</b> charges camporees with payment orders.} one {Only <b>1 field</b> charges camporees with payment orders.} other {Only <b># fields</b> charge camporees with payment orders.}} Insurance no longer depends on this list."
+          },
+          "investiture_min_approval_percentage": {
+            "label": "Approved requirements to be eligible",
+            "unit": "%",
+            "effect": "A member is eligible for investiture when at least <b>{value} %</b> of the requirements of their class are approved."
+          },
+          "member_ranking_member_visibility": {
+            "label": "What each member sees in the app",
+            "options": {
+              "self_only": "Only their own progress",
+              "self_and_top_n": "Their progress and the top of their club",
+              "hidden": "Nothing"
+            },
+            "effect": {
+              "self_only": "Each member sees <b>only their own progress</b>.",
+              "self_and_top_n": "Each member sees their progress <b>and the top of their club</b>.",
+              "hidden": "Members <b>do not see</b> progress in the app."
+            }
+          },
+          "member_ranking_recalculation_enabled": {
+            "label": "Recalculate member progress",
+            "effectOn": "Every night the progress of each member and each section is recalculated.",
+            "effectOff": "<b>Off:</b> member and section progress is not recalculated."
+          },
+          "member_ranking_top_n": {
+            "label": "How many top members are shown",
+            "unit": "members",
+            "effect": "If the app shows the top of the club, it shows <b>{value}</b>."
+          },
+          "membership_pending_timeout_days": {
+            "label": "Days before a request expires",
+            "unit": "days",
+            "effect": "A membership request with no answer expires after <b>{value} days</b>."
+          },
+          "notifications_category_settings": {
+            "label": "Notices by type",
+            "effect": "Which notice types reach the phone and which come on by default. It is changed from Notifications."
+          },
+          "ranking_activities_registered_target": {
+            "label": "Registered activities goal",
+            "unit": "activities",
+            "effect": "A club meets its activities goal by registering <b>{value}</b> in the year."
+          },
+          "ranking_recalculation_enabled": {
+            "label": "Recalculate club Annual progress",
+            "effectOn": "Every night the «Annual progress» task recalculates club progress.",
+            "effectOff": "<b>Off:</b> club Annual progress stays at its last calculation."
+          },
+          "reports_annual_auto_generate_enabled": {
+            "label": "Freeze annual reports automatically",
+            "effectOn": "When the ecclesiastical year closes, the task freezes the annual report once the grace period passes.",
+            "effectOff": "<b>Off:</b> annual reports stay open until someone freezes them."
+          },
+          "reports_auto_generate_day": {
+            "label": "Day of the month to generate them",
+            "unit": "of each month",
+            "effect": "Each month's report is due and built on day <b>{value}</b> of the following month; it also marks which reports arrived on time."
+          },
+          "reports_auto_generate_enabled": {
+            "label": "Generate monthly reports automatically",
+            "effectOn": "Each month the «Monthly reports» task builds the report of the clubs that did not do it.",
+            "effectOff": "<b>Off:</b> nobody builds the missing reports; each club does it by hand."
+          },
+          "reports_periodic_freeze_grace_days": {
+            "label": "Grace period before freezing",
+            "unit": "days",
+            "effect": "A quarterly or annual report is frozen <b>{value} days</b> after its period ends."
+          },
+          "reports_quarterly_auto_generate_enabled": {
+            "label": "Freeze quarterly reports automatically",
+            "effectOn": "When each quarter closes, the task freezes its report once the grace period passes.",
+            "effectOff": "<b>Off:</b> quarterly reports stay open until someone freezes them."
+          },
+          "reports_reminders_enabled": {
+            "label": "Report reminders",
+            "effectOn": "Clubs get a reminder when their report is about to be due.",
+            "effectOff": "<b>Off:</b> nobody gets report reminders."
+          },
+          "scoring_category_max_points_cap": {
+            "label": "Points cap per category",
+            "unit": "points",
+            "effect": "No scoring category can be worth more than <b>{value} points</b> per week."
+          }
+        }
+      },
+      "summary": {
+        "title": "Overview",
+        "subtitle": "Today is {date}. One line for each area you can open.",
+        "emptyTitle": "No areas available",
+        "emptyDescription": "Your account has no access to any configuration section.",
+        "failed": "This area could not be read. Try again.",
+        "readersLabel": "Used by:",
+        "readers": {
+          "clubsAsk": "Clubs when asking for investiture",
+          "pastorsAuthorize": "Pastors when authorizing",
+          "appAchievements": "App: achievements",
+          "cron": "Automatic tasks",
+          "panel": "This panel",
+          "app": "The app"
+        },
+        "investiture": {
+          "title": "Window and pastors",
+          "none": "There are no local fields yet.",
+          "many": "{count} local fields; open it to see each one.",
+          "windowFailed": "the window could not be read",
+          "defaultDates": "(default dates)",
+          "withoutPastor": "{count, plural, one {# district without a pastor} other {# districts without a pastor}}",
+          "andMore": "{names} and {count} more",
+          "allWithPastor": "every district has a pastor",
+          "stalePastors": "{count, plural, one {# pastor can no longer authorize} other {# pastors can no longer authorize}}",
+          "phase": {
+            "before": "the window opens in {days, plural, one {# day} other {# days}}",
+            "open": "the window is open and closes in {days, plural, one {# day} other {# days}}",
+            "openLastDay": "the window is open and today is its last day",
+            "after": "the window has closed",
+            "unset": "there is no window"
+          }
+        },
+        "achievements": {
+          "title": "Achievements",
+          "line": "<b>{active}</b> on and {inactive} off. {hasTop, select, yes {The one most members have is «{name}»: {count, plural, one {# member} other {# members}}.} other {Nobody has earned one yet.}}"
+        },
+        "variables": {
+          "title": "Variables",
+          "total": "{count, plural, one {# variable} other {# variables}}",
+          "lastChange": "Last change: {actor}, {date}",
+          "someone": "someone",
+          "noChanges": "No changes recorded"
+        },
+        "outside": {
+          "lead": "Outside this section:",
+          "evidenceTemplates": "Folder templates",
+          "scoringCategories": "Scoring categories",
+          "roleRequirements": "Role requirements"
         }
       }
     },
@@ -4796,9 +5012,8 @@
         }
       },
       "settings": {
-        "title": "Investitures",
-        "description": "Who authorizes and when the Field receives requests.",
-        "breadcrumbGroup": "Settings",
+        "title": "Window and pastors",
+        "description": "When a field's clubs can request investiture, and which district pastor authorizes it besides the field.",
         "selectField": {
           "title": "Choose a Field",
           "description": "Choose a Field to see its window and the pastors of its districts."
@@ -9157,7 +9372,8 @@
       "delete_category_failed": "The category could not be deleted",
       "create_achievement_failed": "The achievement could not be created",
       "update_achievement_failed": "The achievement could not be updated",
-      "delete_achievement_failed": "The achievement could not be deleted"
+      "delete_achievement_failed": "The achievement could not be deleted",
+      "category_has_active": "This category has achievements that are on. Turn them off or move them before deleting it."
     },
     "validation": {
       "category_name_required": "The category name is required",
@@ -9458,6 +9674,226 @@
         "actionEdit": "Edit",
         "actionDelete": "Deactivate"
       }
+    },
+    "rule": {
+      "and": "and",
+      "types": {
+        "THRESHOLD": "Reach a number",
+        "STREAK": "Streak",
+        "COMPOUND": "Several conditions",
+        "MILESTONE": "A milestone",
+        "COLLECTION": "Collection"
+      },
+      "typeOptions": {
+        "THRESHOLD": "Reach a number",
+        "COMPOUND": "Several conditions at once",
+        "STREAK": "Streak of weeks",
+        "COLLECTION": "Collection of categories",
+        "MILESTONE": "A milestone"
+      },
+      "events": {
+        "activity_attended": "Attends an activity",
+        "honor_started": "Starts a specialty",
+        "honor_validated": "Gets a specialty validated",
+        "class_started": "Enrolls in a class",
+        "class_completed": "Completes an investiture",
+        "camporee_participated": "Takes part in a camporee",
+        "member_of_month_awarded": "Is Member of the Month"
+      },
+      "units": {
+        "activity_attended": "{count, plural, one {activity} other {activities}}",
+        "honor_started": "{count, plural, one {specialty} other {specialties}}",
+        "honor_validated": "{count, plural, one {specialty} other {specialties}}",
+        "class_started": "{count, plural, one {class} other {classes}}",
+        "class_completed": "{count, plural, one {investiture} other {investitures}}",
+        "camporee_participated": "{count, plural, one {camporee} other {camporees}}",
+        "member_of_month_awarded": "{count, plural, one {time} other {times}}"
+      },
+      "words": {
+        "activity_attended": "Attend {count, plural, one {# activity} other {# activities}}",
+        "honor_started": "Start {count, plural, one {# specialty} other {# specialties}}",
+        "honor_validated": "Get {count, plural, one {# specialty} other {# specialties}} validated",
+        "class_started": "Enroll in {count, plural, one {# class} other {# classes}}",
+        "class_completed": "Complete {count, plural, one {# investiture} other {# investitures}}",
+        "camporee_participated": "Take part in {count, plural, one {# camporee} other {# camporees}}",
+        "member_of_month_awarded": "Be Member of the Month {count, plural, one {# time} other {# times}}"
+      },
+      "streak": {
+        "day": "Attend activities {count, plural, one {# day in a row} other {# days in a row}}",
+        "week": "Attend activities {count, plural, one {# week in a row} other {# weeks in a row}}",
+        "month": "Attend activities {count, plural, one {# month in a row} other {# months in a row}}"
+      },
+      "distinct": "Earn specialties in {count, plural, one {# different category} other {# different categories}}",
+      "milestone": "Be recognized as Member of the Month",
+      "withClub": "{base} as {club}",
+      "clubTypeOther": "club type {id}",
+      "clubTypes": {
+        "1": "Adventurers",
+        "2": "Pathfinders",
+        "3": "Master Guides"
+      }
+    },
+    "screen": {
+      "title": "Achievements",
+      "description": "<b>{count}</b> achievements are on. Each row says how it is earned and how many members have it.",
+      "categories": "Categories",
+      "new": "New achievement",
+      "tabsLabel": "Achievement status",
+      "tabs": {
+        "on": "On",
+        "off": "Off"
+      },
+      "searchPlaceholder": "Search an achievement",
+      "noCategory": "No category",
+      "empty": {
+        "title": "There are no achievements yet",
+        "description": "Create the first one so members can start earning them."
+      },
+      "noneOff": {
+        "title": "No achievements are off",
+        "description": "The ones you turn off will show up here."
+      },
+      "noMatch": {
+        "title": "Nothing matches",
+        "description": "Try another word."
+      },
+      "secret": "secret",
+      "noRule": "No rule",
+      "moreConditions": "{count, plural, one {and # more condition} other {and # more conditions}}",
+      "after": "after «{name}»",
+      "points": "{count} pts",
+      "haveIt": "have it",
+      "inProgress": "{count} in progress",
+      "turnedOn": "«{name}» turned on.",
+      "turnedOff": "«{name}» turned off.",
+      "turnOffDialog": {
+        "title": "Turn off «{name}»?",
+        "nobody": "Nobody will be able to earn it while it is off.",
+        "holders": "{count, plural, one {The member who already has it keeps it and their {points} points.} other {The {count} who already have it keep it and their {points} points.}}",
+        "dependents": "These achievements require it first and could not be earned: {names}.",
+        "confirm": "Turn off"
+      }
+    },
+    "sheet": {
+      "context": "Achievement in {category}",
+      "noCategory": "No category",
+      "sub": "{tier} · {points} pts{secret, select, yes { · secret} other {}}{off, select, yes { · off} other {}}",
+      "noDescription": "No description.",
+      "how": "How it is earned",
+      "noRule": "This achievement has no readable rule.",
+      "allOf": "All of this must be met:",
+      "needsBefore": "They must have «{name}» first.",
+      "askedBefore": "Required first by: {names}.",
+      "who": "Who has it",
+      "facts": {
+        "earned": "Already have it",
+        "inProgress": "In progress",
+        "type": "Type",
+        "points": "Points"
+      },
+      "members": "{count, plural, one {# member} other {# members}}",
+      "nobody": "Nobody",
+      "pointsNote": "{points} points when earned",
+      "app": {
+        "title": "How a member sees it",
+        "secretTitle": "Secret achievement",
+        "earned": "+{points} points",
+        "captionEarned": "When they earn it",
+        "captionProgress": "While in progress"
+      },
+      "readOnly": "Read only: your account cannot change achievements.",
+      "turnOff": "Turn off",
+      "turnOn": "Turn on",
+      "edit": "Edit"
+    },
+    "categoriesSheet": {
+      "title": "Categories",
+      "description": "Order them as the member sees them in the app.",
+      "empty": "There are no categories yet.",
+      "activeCount": "{count, plural, one {# achievement on} other {# achievements on}}",
+      "moveUp": "Move {name} up",
+      "edit": "Edit {name}",
+      "remove": "Delete {name}",
+      "new": "New category",
+      "note": "A category with achievements that are on cannot be deleted.",
+      "blocked": "«{name}» has {count, plural, one {# achievement on} other {# achievements on}}. Turn them off or move them first.",
+      "removed": "«{name}» deleted.",
+      "confirm": {
+        "title": "Delete «{name}»?",
+        "body": "The category is removed from the list. This cannot be undone.",
+        "action": "Delete"
+      }
+    },
+    "form": {
+      "createAria": "New achievement",
+      "editAria": "Edit achievement",
+      "steps": {
+        "what": "What it is",
+        "how": "How it is earned"
+      },
+      "fields": {
+        "name": "Name",
+        "description": "Description",
+        "category": "Category",
+        "categoryPlaceholder": "Pick a category",
+        "tier": "Tier",
+        "points": "Points",
+        "type": "Rule type",
+        "prerequisite": "Must have first",
+        "nothingBefore": "Nothing before it",
+        "secret": "Secret achievement",
+        "secretHint": "Shown as «Secret achievement» until the member earns it."
+      },
+      "errors": {
+        "nameRequired": "Enter a name.",
+        "nameTaken": "An achievement with that name already exists.",
+        "points": "Enter 1 to 500 points.",
+        "target": "Enter a number greater than 0.",
+        "event": "Pick what has to happen."
+      },
+      "image": {
+        "title": "Badge",
+        "current": "This image is used.",
+        "none": "No image: the tier medal is drawn.",
+        "hint": "PNG or WebP, up to 2 MB.",
+        "input": "Badge image",
+        "upload": "Upload image",
+        "change": "Change image",
+        "typeError": "Use a PNG or WebP image.",
+        "sizeError": "The image is larger than 2 MB."
+      },
+      "imageFailed": "The achievement was saved, but the image could not be uploaded.",
+      "conditions": {
+        "label": "Conditions",
+        "add": "Add condition",
+        "sentence": "It is earned by <b>{sentence}</b>.",
+        "event": "What has to happen",
+        "eventPlaceholder": "Pick what happens",
+        "atLeast": "at least",
+        "howMany": "How many times",
+        "club": "Club type",
+        "anyClub": "Any club",
+        "ofClub": "As {club}",
+        "remove": "Remove condition {index}",
+        "milestone": "It is earned by being Member of the Month.",
+        "streakBefore": "Attend activities",
+        "streakAfter": "weeks in a row",
+        "streakWeeks": "Weeks in a row",
+        "distinctBefore": "Earn specialties in",
+        "distinctAfter": "different categories",
+        "distinctCategories": "Different categories",
+        "inARow": "In a row",
+        "streakUnits": {
+          "day": "{count, plural, one {day in a row} other {days in a row}}",
+          "week": "{count, plural, one {week in a row} other {weeks in a row}}",
+          "month": "{count, plural, one {month in a row} other {months in a row}}"
+        }
+      },
+      "keepers": "{count, plural, one {The {formatted} who already has it keeps it.} other {The {formatted} who already have it keep it.}}",
+      "cancel": "Cancel",
+      "next": "Next",
+      "submitCreate": "Create achievement",
+      "submitEdit": "Save changes"
     }
   },
   "camporees": {
@@ -16658,7 +17094,23 @@
         "required": "Enter a valid date.",
         "startAfterEnd": "The start cannot be later than the end.",
         "outsideYear": "The date must be within the ecclesiastical year ({start} to {end}).",
-        "saved": "Window saved."
+        "saved": "Window saved.",
+        "today": "Today",
+        "phase": {
+          "before": "The window opens in {days, plural, one {# day} other {# days}}.",
+          "open": "The window is open until {end}; {days, plural, one {# day} other {# days}} left.",
+          "openLastDay": "The window is open and today is its last day ({end}).",
+          "after": "The window closed on {end}.",
+          "unset": "No window is configured yet."
+        },
+        "confirm": {
+          "openTitle": "Open the window today?",
+          "openBody": "From today clubs can ask for investiture until {end}.",
+          "openAction": "Open the window",
+          "closeTitle": "Close the window today?",
+          "closeBody": "From today nobody can ask for or authorize investitures in this field.",
+          "closeAction": "Close the window"
+        }
       }
     },
     "pastors": {
@@ -16681,7 +17133,13 @@
         "save": "Save quota",
         "saving": "Saving…",
         "saved": "Quota saved.",
-        "invalid": "Enter a whole number greater than or equal to 0."
+        "invalid": "Enter a whole number greater than or equal to 0.",
+        "change": "Change quota",
+        "dialogTitle": "Pastors per district",
+        "dialogSub": "It applies to every district in SACDIA.",
+        "mustBePositive": "Enter a whole number greater than 0.",
+        "conflict": "A district already has {count} pastors: remove one before lowering the quota.",
+        "cancel": "Cancel"
       },
       "district": {
         "count": "{count}/{slots} pastors",
@@ -16706,7 +17164,10 @@
         "cancel": "Cancel",
         "confirm": "Remove",
         "removing": "Removing…",
-        "removed": "Pastor removed."
+        "removed": "Pastor removed.",
+        "clubs": "The district has {count, plural, one {# club} other {# clubs}}.",
+        "waiting": "{count, plural, one {# request is} other {# requests are}} waiting for a pastor.",
+        "leavesEmpty": "{district} is left without a pastor who authorizes."
       },
       "assignDialog": {
         "title": "Assign pastor to {district}",
@@ -16723,7 +17184,10 @@
         "assign": "Assign",
         "assigning": "Assigning…",
         "assigned": "Pastor assigned."
-      }
+      },
+      "forbiddenQuiet": "The pastors of each district are assigned by the leadership of their field; they are not shown here.",
+      "withoutPastor": "{count, plural, one {# district has no pastor to authorize: {names}. It comes first.} other {# districts have no pastor to authorize: {names}. They come first.}}",
+      "andMore": "{names} and {count} more"
     }
   },
   "familyAccess": {

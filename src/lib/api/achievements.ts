@@ -131,7 +131,7 @@ export type AchievementPayload = {
   repeatable?: boolean;
   max_repeats?: number;
   category_id?: number;
-  prerequisite_id?: number;
+  prerequisite_id?: number | null;
   criteria: AchievementCriteria;
   active?: boolean;
 };
@@ -215,6 +215,24 @@ export async function updateAchievement(achievementId: number, payload: Partial<
 export async function deleteAchievement(achievementId: number) {
   return apiRequest(`/admin/achievements/${achievementId}`, {
     method: "DELETE",
+  });
+}
+
+/** GET /admin/achievements/events — the event names an achievement rule can use (the API rejects any other). */
+export async function listAchievementEvents(): Promise<string[]> {
+  const payload = await apiRequest<unknown>("/admin/achievements/events");
+  const data = unwrapApiData<unknown>(payload);
+  const list = Array.isArray(data)
+    ? data
+    : data && typeof data === "object" && Array.isArray((data as { events?: unknown }).events)
+      ? (data as { events: unknown[] }).events
+      : [];
+  return list.flatMap((item) => {
+    if (typeof item === "string") return [item];
+    if (item && typeof item === "object" && typeof (item as { name?: unknown }).name === "string") {
+      return [(item as { name: string }).name];
+    }
+    return [];
   });
 }
 

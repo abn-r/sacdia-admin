@@ -90,30 +90,246 @@ export interface IntlMessages {
         emptyTitle: string;
         emptyDescription: string;
         groups: {
+          summary: string;
           investiture: string;
           evaluation: string;
           system: string;
         };
         items: {
+          summary: string;
           investitureWindow: string;
-          districtPastors: string;
           evidenceTemplates: string;
+          achievements: string;
           scoringCategories: string;
           roleRequirements: string;
-          achievements: string;
           variables: string;
         };
       };
       variables: {
+        title: string;
         description: string;
-        invalid: string;
+        searchPlaceholder: string;
+        noMatch: {
+          title: string;
+          description: string;
+        };
+        topics: {
+          investiture: string;
+          reports: string;
+          ranking: string;
+          membership: string;
+          finance: string;
+          notifications: string;
+          other: string;
+        };
+        topicCount: string;
+        dormant: {
+          off: string;
+          notTopN: string;
+        };
+        review: {
+          title: string;
+          body: string;
+          highImpact: string;
+        };
+        save: string;
         saved: string;
         saveFailed: string;
-        unexpected: string;
+        undo: string;
+        values: {
+          on: string;
+          off: string;
+          noFields: string;
+          perType: string;
+        };
+        openInNotifications: string;
+        onSave: string;
+        readOnly: string;
+        readers: {
+          cron: string;
+          panel: string;
+          app: string;
+        };
+        lastChange: string;
+        someone: string;
+        neverChanged: string;
+        history: {
+          open: string;
+          count: string;
+          title: string;
+          error: string;
+          retry: string;
+          empty: string;
+          someone: string;
+          none: string;
+        };
         errors: {
           required: string;
           number: string;
+          integer: string;
+          range: string;
+          option: string;
           json: string;
+          fieldList: string;
+        };
+        units: {
+          percent: string;
+          days: string;
+          minutes: string;
+        };
+        catalog: {
+          activity_reminder_minutes_before: {
+            label: string;
+            unit: string;
+            effect: string;
+          };
+          camporee_orders_expiry_days: {
+            label: string;
+            unit: string;
+            effect: string;
+          };
+          field_payment_orders_expiry_days: {
+            label: string;
+            unit: string;
+            effect: string;
+          };
+          field_payment_orders_v1: {
+            label: string;
+            effect: string;
+          };
+          investiture_min_approval_percentage: {
+            label: string;
+            unit: string;
+            effect: string;
+          };
+          member_ranking_member_visibility: {
+            label: string;
+            options: {
+              self_only: string;
+              self_and_top_n: string;
+              hidden: string;
+            };
+            effect: {
+              self_only: string;
+              self_and_top_n: string;
+              hidden: string;
+            };
+          };
+          member_ranking_recalculation_enabled: {
+            label: string;
+            effectOn: string;
+            effectOff: string;
+          };
+          member_ranking_top_n: {
+            label: string;
+            unit: string;
+            effect: string;
+          };
+          membership_pending_timeout_days: {
+            label: string;
+            unit: string;
+            effect: string;
+          };
+          notifications_category_settings: {
+            label: string;
+            effect: string;
+          };
+          ranking_activities_registered_target: {
+            label: string;
+            unit: string;
+            effect: string;
+          };
+          ranking_recalculation_enabled: {
+            label: string;
+            effectOn: string;
+            effectOff: string;
+          };
+          reports_annual_auto_generate_enabled: {
+            label: string;
+            effectOn: string;
+            effectOff: string;
+          };
+          reports_auto_generate_day: {
+            label: string;
+            unit: string;
+            effect: string;
+          };
+          reports_auto_generate_enabled: {
+            label: string;
+            effectOn: string;
+            effectOff: string;
+          };
+          reports_periodic_freeze_grace_days: {
+            label: string;
+            unit: string;
+            effect: string;
+          };
+          reports_quarterly_auto_generate_enabled: {
+            label: string;
+            effectOn: string;
+            effectOff: string;
+          };
+          reports_reminders_enabled: {
+            label: string;
+            effectOn: string;
+            effectOff: string;
+          };
+          scoring_category_max_points_cap: {
+            label: string;
+            unit: string;
+            effect: string;
+          };
+        };
+      };
+      summary: {
+        title: string;
+        subtitle: string;
+        emptyTitle: string;
+        emptyDescription: string;
+        failed: string;
+        readersLabel: string;
+        readers: {
+          clubsAsk: string;
+          pastorsAuthorize: string;
+          appAchievements: string;
+          cron: string;
+          panel: string;
+          app: string;
+        };
+        investiture: {
+          title: string;
+          none: string;
+          many: string;
+          windowFailed: string;
+          defaultDates: string;
+          withoutPastor: string;
+          andMore: string;
+          allWithPastor: string;
+          stalePastors: string;
+          phase: {
+            before: string;
+            open: string;
+            openLastDay: string;
+            after: string;
+            unset: string;
+          };
+        };
+        achievements: {
+          title: string;
+          line: string;
+        };
+        variables: {
+          title: string;
+          total: string;
+          lastChange: string;
+          someone: string;
+          noChanges: string;
+        };
+        outside: {
+          lead: string;
+          evidenceTemplates: string;
+          scoringCategories: string;
+          roleRequirements: string;
         };
       };
     };
@@ -4828,7 +5044,6 @@ export interface IntlMessages {
       settings: {
         title: string;
         description: string;
-        breadcrumbGroup: string;
         selectField: {
           title: string;
           description: string;
@@ -9188,6 +9403,7 @@ export interface IntlMessages {
       create_achievement_failed: string;
       update_achievement_failed: string;
       delete_achievement_failed: string;
+      category_has_active: string;
     };
     validation: {
       category_name_required: string;
@@ -9488,6 +9704,226 @@ export interface IntlMessages {
         actionEdit: string;
         actionDelete: string;
       };
+    };
+    rule: {
+      and: string;
+      types: {
+        THRESHOLD: string;
+        STREAK: string;
+        COMPOUND: string;
+        MILESTONE: string;
+        COLLECTION: string;
+      };
+      typeOptions: {
+        THRESHOLD: string;
+        COMPOUND: string;
+        STREAK: string;
+        COLLECTION: string;
+        MILESTONE: string;
+      };
+      events: {
+        activity_attended: string;
+        honor_started: string;
+        honor_validated: string;
+        class_started: string;
+        class_completed: string;
+        camporee_participated: string;
+        member_of_month_awarded: string;
+      };
+      units: {
+        activity_attended: string;
+        honor_started: string;
+        honor_validated: string;
+        class_started: string;
+        class_completed: string;
+        camporee_participated: string;
+        member_of_month_awarded: string;
+      };
+      words: {
+        activity_attended: string;
+        honor_started: string;
+        honor_validated: string;
+        class_started: string;
+        class_completed: string;
+        camporee_participated: string;
+        member_of_month_awarded: string;
+      };
+      streak: {
+        day: string;
+        week: string;
+        month: string;
+      };
+      distinct: string;
+      milestone: string;
+      withClub: string;
+      clubTypeOther: string;
+      clubTypes: {
+        "1": string;
+        "2": string;
+        "3": string;
+      };
+    };
+    screen: {
+      title: string;
+      description: string;
+      categories: string;
+      new: string;
+      tabsLabel: string;
+      tabs: {
+        on: string;
+        off: string;
+      };
+      searchPlaceholder: string;
+      noCategory: string;
+      empty: {
+        title: string;
+        description: string;
+      };
+      noneOff: {
+        title: string;
+        description: string;
+      };
+      noMatch: {
+        title: string;
+        description: string;
+      };
+      secret: string;
+      noRule: string;
+      moreConditions: string;
+      after: string;
+      points: string;
+      haveIt: string;
+      inProgress: string;
+      turnedOn: string;
+      turnedOff: string;
+      turnOffDialog: {
+        title: string;
+        nobody: string;
+        holders: string;
+        dependents: string;
+        confirm: string;
+      };
+    };
+    sheet: {
+      context: string;
+      noCategory: string;
+      sub: string;
+      noDescription: string;
+      how: string;
+      noRule: string;
+      allOf: string;
+      needsBefore: string;
+      askedBefore: string;
+      who: string;
+      facts: {
+        earned: string;
+        inProgress: string;
+        type: string;
+        points: string;
+      };
+      members: string;
+      nobody: string;
+      pointsNote: string;
+      app: {
+        title: string;
+        secretTitle: string;
+        earned: string;
+        captionEarned: string;
+        captionProgress: string;
+      };
+      readOnly: string;
+      turnOff: string;
+      turnOn: string;
+      edit: string;
+    };
+    categoriesSheet: {
+      title: string;
+      description: string;
+      empty: string;
+      activeCount: string;
+      moveUp: string;
+      edit: string;
+      remove: string;
+      new: string;
+      note: string;
+      blocked: string;
+      removed: string;
+      confirm: {
+        title: string;
+        body: string;
+        action: string;
+      };
+    };
+    form: {
+      createAria: string;
+      editAria: string;
+      steps: {
+        what: string;
+        how: string;
+      };
+      fields: {
+        name: string;
+        description: string;
+        category: string;
+        categoryPlaceholder: string;
+        tier: string;
+        points: string;
+        type: string;
+        prerequisite: string;
+        nothingBefore: string;
+        secret: string;
+        secretHint: string;
+      };
+      errors: {
+        nameRequired: string;
+        nameTaken: string;
+        points: string;
+        target: string;
+        event: string;
+      };
+      image: {
+        title: string;
+        current: string;
+        none: string;
+        hint: string;
+        input: string;
+        upload: string;
+        change: string;
+        typeError: string;
+        sizeError: string;
+      };
+      imageFailed: string;
+      conditions: {
+        label: string;
+        add: string;
+        sentence: string;
+        event: string;
+        eventPlaceholder: string;
+        atLeast: string;
+        howMany: string;
+        club: string;
+        anyClub: string;
+        ofClub: string;
+        remove: string;
+        milestone: string;
+        streakBefore: string;
+        streakAfter: string;
+        streakWeeks: string;
+        distinctBefore: string;
+        distinctAfter: string;
+        distinctCategories: string;
+        inARow: string;
+        streakUnits: {
+          day: string;
+          week: string;
+          month: string;
+        };
+      };
+      keepers: string;
+      cancel: string;
+      next: string;
+      submitCreate: string;
+      submitEdit: string;
     };
   };
   camporees: {
@@ -16689,6 +17125,22 @@ export interface IntlMessages {
         startAfterEnd: string;
         outsideYear: string;
         saved: string;
+        today: string;
+        phase: {
+          before: string;
+          open: string;
+          openLastDay: string;
+          after: string;
+          unset: string;
+        };
+        confirm: {
+          openTitle: string;
+          openBody: string;
+          openAction: string;
+          closeTitle: string;
+          closeBody: string;
+          closeAction: string;
+        };
       };
     };
     pastors: {
@@ -16712,6 +17164,12 @@ export interface IntlMessages {
         saving: string;
         saved: string;
         invalid: string;
+        change: string;
+        dialogTitle: string;
+        dialogSub: string;
+        mustBePositive: string;
+        conflict: string;
+        cancel: string;
       };
       district: {
         count: string;
@@ -16737,6 +17195,9 @@ export interface IntlMessages {
         confirm: string;
         removing: string;
         removed: string;
+        clubs: string;
+        waiting: string;
+        leavesEmpty: string;
       };
       assignDialog: {
         title: string;
@@ -16754,6 +17215,9 @@ export interface IntlMessages {
         assigning: string;
         assigned: string;
       };
+      forbiddenQuiet: string;
+      withoutPastor: string;
+      andMore: string;
     };
   };
   familyAccess: {

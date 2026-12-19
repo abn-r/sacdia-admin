@@ -35,7 +35,7 @@ describe("dashboard page titles", () => {
     // Needs the admin.roles fragment merged into messages/es.json.
     ["roles", rolesMetadata, "Roles y permisos"],
     ["audit", auditMetadata, "Auditoría"],
-    ["investiture settings", investitureSettingsMetadata, "Investiduras"],
+    ["investiture settings", investitureSettingsMetadata, "Ventana y pastores"],
     ["users list", usersMetadata, "Usuarios"],
     ["finances", financesMetadata, messages.finances.page.title],
     ["catalog allergies", allergiesMetadata, messages.catalogs.pages.allergies.title],

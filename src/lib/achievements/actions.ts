@@ -3,7 +3,9 @@
 import { revalidatePath } from "next/cache";
 import { getTranslations } from "next-intl/server";
 import { getActionErrorMessage } from "@/lib/api/action-error";
+import { unwrapApiData } from "@/lib/api/unwrap";
 import {
+  listAchievementsAdmin,
   createAchievementCategory,
   updateAchievementCategory,
   deleteAchievementCategory,
@@ -28,6 +30,8 @@ const ACHIEVEMENTS_PATH = "/dashboard/configuration/achievements";
 export type AchievementActionState = {
   /** True when the mutation succeeded; the client shows the toast and closes the form. */
   ok?: boolean;
+  /** Id of the achievement the mutation created or changed (the form uploads the badge image with it). */
+  achievementId?: number;
   error?: string;
   /** HTML `name` of the form input the error belongs to. */
   field?: string;
@@ -68,6 +72,16 @@ function parseNumber(formData: FormData, fieldName: string): number | null {
   const parsed = Number(raw);
   if (!Number.isFinite(parsed)) return null;
   return parsed;
+}
+
+function hasItems(payload: unknown): boolean {
+  const data = unwrapApiData<unknown>(payload);
+  if (Array.isArray(data)) return data.length > 0;
+  if (data && typeof data === "object") {
+    const inner = (data as { data?: unknown; items?: unknown }).data ?? (data as { items?: unknown }).items;
+    if (Array.isArray(inner)) return inner.length > 0;
+  }
+  return false;
 }
 
 // ─── Category Actions ─────────────────────────────────────────────────────────
@@ -151,6 +165,9 @@ export async function deleteAchievementCategoryAction(
   if (!categoryId) return { error: t("validation.category_delete_not_identified") };
 
   try {
+    // A category with active achievements cannot go: its members would lose their group in the app.
+    const active = await listAchievementsAdmin({ categoryId, active: true, limit: 1 });
+    if (hasItems(active)) return { error: t("errors.category_has_active") };
     await deleteAchievementCategory(categoryId);
   } catch (error) {
     return {
@@ -179,8 +196,8 @@ function buildAchievementPayload(
   const tier = readString(formData, "tier") as AchievementTier;
   if (!tier) throw new AchievementFieldError(t("validation.tier_required"), "tier");
 
-  const scope = readString(formData, "scope") as AchievementScope;
-  if (!scope) throw new AchievementFieldError(t("validation.scope_required"), "scope");
+  // The form no longer shows the scope (it had no effect); the API still requires one.
+  const scope = (readString(formData, "scope") || "GLOBAL") as AchievementScope;
 
   const points = parsePositiveNumber(formData, "points");
   if (points === null) throw new AchievementFieldError(t("validation.points_positive"), "points");
@@ -210,7 +227,8 @@ function buildAchievementPayload(
     repeatable,
     max_repeats: repeatable && max_repeats ? max_repeats : undefined,
     category_id: category_id ?? undefined,
-    prerequisite_id: prerequisite_id ?? undefined,
+    // The form always posts the field; empty means «Nada antes», so the API must clear it.
+    prerequisite_id: formData.has("prerequisite_id") ? (prerequisite_id ?? null) : undefined,
     active: formData.has("active") ? parseBool(formData, "active") : true,
   };
 }
@@ -225,9 +243,13 @@ export async function createAchievementAction(
 
   const categoryId = parsePositiveNumber(formData, "category_id");
 
+  let createdId: number | undefined;
   try {
     const payload = buildAchievementPayload(t, formData);
-    await createAchievement(payload);
+    const created = unwrapApiData<{ achievement_id?: number } | null>(
+      await createAchievement(payload),
+    );
+    createdId = created?.achievement_id;
   } catch (error) {
     return {
       ...(error instanceof AchievementFieldError ? { field: error.field } : {}),
@@ -242,7 +264,7 @@ export async function createAchievementAction(
     : ACHIEVEMENTS_PATH;
 
   revalidatePath(redirectPath);
-  return { ok: true };
+  return { ok: true, ...(createdId ? { achievementId: createdId } : {}) };
 }
 
 export async function updateAchievementAction(
@@ -275,7 +297,7 @@ export async function updateAchievementAction(
     : ACHIEVEMENTS_PATH;
 
   revalidatePath(redirectPath);
-  return { ok: true };
+  return { ok: true, achievementId };
 }
 
 export async function deleteAchievementAction(
@@ -306,5 +328,65 @@ export async function deleteAchievementAction(
     : ACHIEVEMENTS_PATH;
 
   revalidatePath(redirectPath);
+  return { ok: true };
+}
+
+// ─── Turn on / off and reorder (Logros V2) ────────────────────────────────────
+
+/** Turn an achievement on or off. Off: nobody can earn it and its points stop counting. */
+export async function setAchievementActiveAction(
+  achievementId: number,
+  active: boolean,
+): Promise<AchievementActionState> {
+  const gate = await requireCapability("admin-system-achievements", "manage");
+  if (!gate.ok) return { error: gate.error };
+  const t = await getTranslations("achievements");
+
+  if (!Number.isInteger(achievementId) || achievementId <= 0) {
+    return { error: t("validation.achievement_edit_not_identified") };
+  }
+
+  try {
+    await updateAchievement(achievementId, { active });
+  } catch (error) {
+    return {
+      error: getActionErrorMessage(error, t("errors.update_achievement_failed"), {
+        endpointLabel: `/achievements/${achievementId}`,
+      }),
+    };
+  }
+
+  revalidatePath(ACHIEVEMENTS_PATH);
+  return { ok: true, achievementId };
+}
+
+/**
+ * Save the order of the categories: `orderedIds` is the new order; only the
+ * categories whose position changed are written.
+ */
+export async function reorderAchievementCategoriesAction(
+  orderedIds: number[],
+  previousIds: number[],
+): Promise<AchievementActionState> {
+  const gate = await requireCapability("admin-system-achievements", "manage");
+  if (!gate.ok) return { error: gate.error };
+  const t = await getTranslations("achievements");
+
+  const moved = orderedIds.filter((id, index) => previousIds[index] !== id);
+  try {
+    await Promise.all(
+      moved.map((id) =>
+        updateAchievementCategory(id, { display_order: orderedIds.indexOf(id) + 1 }),
+      ),
+    );
+  } catch (error) {
+    return {
+      error: getActionErrorMessage(error, t("errors.update_category_failed"), {
+        endpointLabel: "/achievement-categories",
+      }),
+    };
+  }
+
+  revalidatePath(ACHIEVEMENTS_PATH);
   return { ok: true };
 }

@@ -13,6 +13,7 @@ global.ResizeObserver = class ResizeObserver {
 const mockGetAchievementById = vi.fn();
 const mockListAchievementsAdmin = vi.fn();
 const mockListCategoriesAdmin = vi.fn();
+const mockListEvents = vi.fn();
 
 vi.mock("next/navigation", async () => ({
   notFound: () => {
@@ -33,6 +34,7 @@ vi.mock("@/lib/api/achievements", async (importOriginal) => {
     getAchievementById: (...args: unknown[]) => mockGetAchievementById(...args),
     listAchievementsAdmin: (...args: unknown[]) => mockListAchievementsAdmin(...args),
     listAchievementCategoriesAdmin: (...args: unknown[]) => mockListCategoriesAdmin(...args),
+    listAchievementEvents: (...args: unknown[]) => mockListEvents(...args),
   };
 });
 
@@ -47,7 +49,7 @@ const ACHIEVEMENT = {
   scope: "GLOBAL",
   tier: "GOLD",
   points: 50,
-  criteria: { event: "camp.completed", operator: "gte", target: 10 },
+  criteria: { event: "activity.attended", operator: "gte", target: 10 },
   secret: false,
   repeatable: false,
   max_repeats: null,
@@ -58,6 +60,7 @@ const ACHIEVEMENT = {
 
 describe("loadEditAchievementFormData", () => {
   beforeEach(() => {
+    mockListEvents.mockResolvedValue(["activity.attended", "honor.validated"]);
     mockListCategoriesAdmin.mockResolvedValue({
       status: "success",
       data: [{ achievement_category_id: 3, name: "Campamentos" }],
@@ -104,6 +107,8 @@ describe("loadEditAchievementFormData", () => {
           categoryId={data.categoryId}
           categories={data.categories}
           allAchievements={data.allAchievements}
+          events={data.events}
+          earnedCount={data.earnedCount}
           formAction={async () => ({})}
           actionState={{}}
         />
@@ -114,5 +119,18 @@ describe("loadEditAchievementFormData", () => {
     expect(document.getElementById("ach-description")).toHaveValue(
       "Completa diez campamentos",
     );
+  });
+
+  it("offers only the events the API lists", async () => {
+    mockGetAchievementById.mockResolvedValue({ status: "success", data: ACHIEVEMENT });
+    const data = await loadEditAchievementFormData("3", "29");
+    expect(data.events).toEqual(["activity.attended", "honor.validated"]);
+  });
+
+  it("falls back to the seven registered events when the list fails", async () => {
+    mockListEvents.mockRejectedValue(new Error("down"));
+    mockGetAchievementById.mockResolvedValue({ status: "success", data: ACHIEVEMENT });
+    const data = await loadEditAchievementFormData("3", "29");
+    expect(data.events).toHaveLength(7);
   });
 });

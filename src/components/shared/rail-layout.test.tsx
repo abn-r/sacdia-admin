@@ -2,8 +2,9 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { cleanup, render, screen } from "@testing-library/react";
 import { NextIntlClientProvider } from "next-intl";
 
+const pathnameMock = vi.hoisted(() => ({ value: "/dashboard/catalogs/roles/12" }));
 vi.mock("next/navigation", () => ({
-  usePathname: () => "/dashboard/catalogs/roles/12",
+  usePathname: () => pathnameMock.value,
   useRouter: () => ({ push: vi.fn() }),
 }));
 
@@ -60,5 +61,35 @@ describe("RailLayout", () => {
     await userEvent.setup().click(screen.getByRole("combobox", { name: "Ir a sección" }));
     expect(await screen.findByRole("option", { name: "Alergias · 107" })).toBeInTheDocument();
     expect(screen.getByRole("option", { name: "Uniones a iglesias" })).toBeInTheDocument();
+  });
+
+  it("lights only the longest match, draws warn counts and skips the title of an untitled group", () => {
+    pathnameMock.value = "/dashboard/configuration/achievements";
+    render(
+      <NextIntlClientProvider locale="es" messages={{ shared: { kit: { rail: { navLabel: "Secciones", select: "Ir a sección" } } } }}>
+        <RailLayout
+          ariaLabel="Configuración"
+          groups={[
+            { label: "", items: [{ href: "/dashboard/configuration", label: "Resumen" }] },
+            {
+              label: "Evaluación",
+              items: [{ href: "/dashboard/configuration/achievements", label: "Logros", count: 24 }],
+            },
+            {
+              label: "Sistema",
+              items: [{ href: "/dashboard/configuration/variables", label: "Variables", count: 2, warn: true }],
+            },
+          ]}
+        >
+          <p>Contenido</p>
+        </RailLayout>
+      </NextIntlClientProvider>,
+    );
+    expect(screen.getByRole("link", { name: "Logros 24" })).toHaveAttribute("aria-current", "page");
+    expect(screen.getByRole("link", { name: "Resumen" })).not.toHaveAttribute("aria-current");
+    expect(screen.getByText("2").className).toContain("text-warning");
+    expect(screen.getByText("24").className).not.toContain("text-warning");
+    expect(screen.queryAllByRole("heading", { level: 6 })).toHaveLength(2);
+    pathnameMock.value = "/dashboard/catalogs/roles/12";
   });
 });

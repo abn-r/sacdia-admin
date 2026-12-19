@@ -6,7 +6,6 @@ import {
   type SettingsLoadError,
 } from "@/components/investiture-config/investiture-settings-client-page";
 import { getInvestitureRequestErrorMessage } from "@/components/investiture-requests/investiture-request-errors";
-import { LocalFieldPicker } from "@/components/local-field-config/local-field-picker";
 import { ApiError } from "@/lib/api/client";
 import {
   getActiveEcclesiasticalYearId,
@@ -166,14 +165,13 @@ export default async function InvestitureSettingsPage({
       quota={quota}
       quotaError={quotaResult?.error ?? null}
       localFieldPicker={
-        canPickField ? (
-          <LocalFieldPicker
-            currentLocalFieldId={localFieldId}
-            localFields={localFields}
-            label={tPage("localFieldLabel")}
-            placeholder={tPage("localFieldPlaceholder")}
-          />
-        ) : null
+        canPickField
+          ? {
+              localFields,
+              label: tPage("localFieldLabel"),
+              placeholder: tPage("localFieldPlaceholder"),
+            }
+          : null
       }
     />
   );

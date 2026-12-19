@@ -1,45 +1,74 @@
 import type { Metadata } from "next";
-import { Settings2 } from "lucide-react";
 import { getTranslations } from "next-intl/server";
-import { PageHeader } from "@/components/shared/page-header";
-import { EndpointErrorBanner } from "@/components/shared/endpoint-error-banner";
+import { ErrorState } from "@/components/shared/error-state";
 import { EmptyState } from "@/components/shared/empty-state";
-import { VariablesForm } from "@/components/system-config/variables-form";
-import { getSystemConfigs, type SystemConfig } from "@/lib/api/system-config";
+import { PageAccessForbidden } from "@/components/shared/page-access-forbidden";
+import { VariablesScreen } from "@/components/system-config/variables-screen";
 import { ApiError } from "@/lib/api/client";
+import { getSystemConfigs, type SystemConfig } from "@/lib/api/system-config";
+import { getAuthUserDisplayName } from "@/lib/auth/display-name";
+import { canAccessDashboardPath } from "@/lib/auth/require-page-access";
 import { requireAdminUser } from "@/lib/auth/session";
+import { listLocalFieldsForTerritory } from "@/lib/auth/territory-scope";
+import { Settings2 } from "lucide-react";
+
+const VARIABLES_PATH = "/dashboard/configuration/variables";
 
 export async function generateMetadata(): Promise<Metadata> {
-  const t = await getTranslations("settings.pages.root");
-  return { title: t("title") };
+  const t = await getTranslations("admin.configuration.rail");
+  return { title: t("items.variables") };
 }
 
+/**
+ * Variables (V2). The API publishes each variable's type, range, topic and who
+ * reads it; the screen turns that into one row per variable with its effect in
+ * words. Whoever can open the screen can save (the API checks the same role).
+ */
 export default async function ConfigurationVariablesPage() {
-  await requireAdminUser();
+  const user = await requireAdminUser();
+  if (!canAccessDashboardPath(user, VARIABLES_PATH)) return <PageAccessForbidden />;
   const t = await getTranslations("settings.pages.root");
-  const tVars = await getTranslations("admin.configuration.variables");
-  const tRail = await getTranslations("admin.configuration.rail");
 
   let configs: SystemConfig[] = [];
-  let loadError: string | null = null;
-
+  let failed: ApiError | Error | null = null;
   try {
     configs = await getSystemConfigs();
   } catch (error) {
-    loadError = error instanceof ApiError ? error.message : t("loadFailed");
+    failed = error instanceof Error ? error : new Error(t("loadFailed"));
+  }
+
+  if (failed) {
+    return (
+      <ErrorState
+        variant="inline"
+        retry
+        kind={failed instanceof ApiError && failed.status === 403 ? "forbidden" : "error"}
+        description={failed instanceof ApiError ? failed.message : undefined}
+      />
+    );
+  }
+
+  if (configs.length === 0) {
+    return <EmptyState icon={Settings2} title={t("emptyTitle")} description={t("emptyDescription")} />;
+  }
+
+  let fields: { id: number; name: string }[] = [];
+  try {
+    fields = (await listLocalFieldsForTerritory(user)).map((field) => ({
+      id: field.local_field_id,
+      name: field.name,
+    }));
+  } catch {
+    // The field list only feeds the field-list variable; the rest of the screen still works.
   }
 
   return (
-    <div className="space-y-6">
-      <PageHeader title={tRail("items.variables")} description={tVars("description")} />
-
-      {loadError ? <EndpointErrorBanner state="missing" detail={loadError} /> : null}
-
-      {!loadError && configs.length === 0 ? (
-        <EmptyState icon={Settings2} title={t("emptyTitle")} description={t("emptyDescription")} />
-      ) : null}
-
-      {!loadError && configs.length > 0 ? <VariablesForm initialConfigs={configs} /> : null}
-    </div>
+    <VariablesScreen
+      initialConfigs={configs}
+      fields={fields}
+      canWrite
+      currentUserId={user.id}
+      currentUserName={getAuthUserDisplayName(user)}
+    />
   );
 }

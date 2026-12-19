@@ -31,7 +31,7 @@ export default async function EditAchievementModal({ params }: { params: Params 
   }
 
   const data = await loadEditAchievementFormData(categoryIdRaw, achievementIdRaw);
-  const listHref = achievementsListHref(data.categoryId);
+  const listHref = achievementsListHref();
 
   return (
     <RouteFormModal
@@ -52,6 +52,8 @@ export default async function EditAchievementModal({ params }: { params: Params 
           categoryId={data.categoryId}
           categories={data.categories}
           allAchievements={data.allAchievements}
+          events={data.events}
+          earnedCount={data.earnedCount}
           formAction={updateAchievementAction}
           actionState={{}}
           cancelHref={listHref}

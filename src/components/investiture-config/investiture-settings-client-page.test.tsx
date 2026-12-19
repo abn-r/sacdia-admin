@@ -83,6 +83,12 @@ const windowEditable: InvestitureWindow = {
   can_edit: true,
 };
 
+const windowPast: InvestitureWindow = {
+  ...windowEditable,
+  start_date: "2026-01-10",
+  end_date: "2026-02-15",
+};
+
 const quotaReader: PastorQuota = { slots: 2, configured: true, can_edit: false };
 const quotaEditor: PastorQuota = { slots: 2, configured: true, can_edit: true };
 
@@ -116,11 +122,10 @@ describe("InvestitureSettingsClientPage", () => {
   });
   afterEach(() => cleanup());
 
-  it("puts the window and the pastors in one screen whose breadcrumb says Configuración > Investiduras", () => {
+  it("puts the window and the pastors in one screen titled Ventana y pastores", () => {
     renderPage();
 
-    expect(screen.getByRole("heading", { level: 1, name: "Investiduras" })).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Configuración" })).toHaveAttribute("href", "/dashboard/configuration");
+    expect(screen.getByRole("heading", { level: 2, name: "Ventana y pastores" })).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "Ventana de solicitudes" })).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "Pastores por distrito" })).toBeInTheDocument();
     expect(screen.queryByText("Autorización de investiduras")).not.toBeInTheDocument();
@@ -136,25 +141,46 @@ describe("InvestitureSettingsClientPage", () => {
   describe("window", () => {
     it("saves only when dirty, through the single save bar", async () => {
       const user = userEvent.setup();
-      mockUpdateWindow.mockResolvedValue({ ...windowEditable, end_date: "2026-12-20" });
-      renderPage();
+      mockUpdateWindow.mockResolvedValue({ ...windowPast, end_date: "2026-02-20" });
+      renderPage({ window: windowPast });
 
       const save = screen.getByRole("button", { name: "Guardar" });
       expect(save).toBeDisabled();
 
       const end = screen.getByLabelText("Fin");
       await user.clear(end);
-      await user.type(end, "2026-12-20");
+      await user.type(end, "2026-02-20");
       expect(save).toBeEnabled();
       await user.click(save);
 
       await waitFor(() =>
         expect(mockUpdateWindow).toHaveBeenCalledWith(3, 7, {
-          start_date: "2026-09-01",
-          end_date: "2026-12-20",
+          start_date: "2026-01-10",
+          end_date: "2026-02-20",
         }),
       );
       expect(mockToast.success).toHaveBeenCalled();
+    });
+
+    it("asks before a save that opens the window today", async () => {
+      vi.useFakeTimers({ toFake: ["Date"], now: new Date("2026-06-10T18:00:00Z") });
+      try {
+        const user = userEvent.setup();
+        mockUpdateWindow.mockResolvedValue(windowEditable);
+        renderPage({ window: { ...windowEditable, start_date: "2026-07-01", end_date: "2026-08-01" } });
+
+        const start = screen.getByLabelText("Inicio");
+        await user.clear(start);
+        await user.type(start, "2026-06-01");
+        await user.click(screen.getByRole("button", { name: "Guardar" }));
+
+        const dialog = await screen.findByRole("alertdialog");
+        expect(mockUpdateWindow).not.toHaveBeenCalled();
+        await user.click(within(dialog).getByRole("button", { name: "Abrir la ventana" }));
+        await waitFor(() => expect(mockUpdateWindow).toHaveBeenCalled());
+      } finally {
+        vi.useRealTimers();
+      }
     });
 
     it("rejects a start after the end without calling the API", async () => {
@@ -294,17 +320,152 @@ describe("InvestitureSettingsClientPage", () => {
     it("lets super-admin change the quota, but not assign or remove", async () => {
       const user = userEvent.setup();
       mockUpdateQuota.mockResolvedValue({ ...quotaEditor, slots: 3 });
-      renderPage({ quota: quotaEditor });
+      renderPage({
+        quota: quotaEditor,
+        districts: [
+          entry({ list: { districlub_type_id: 5, slots: 2, can_assign: false, pastors: [pastor()] } }),
+        ],
+      });
 
       expect(screen.queryByRole("button", { name: /Asignar pastor a/ })).not.toBeInTheDocument();
       expect(screen.queryByRole("button", { name: /Quitar a/ })).not.toBeInTheDocument();
 
-      const input = screen.getByLabelText("Cupo de pastores por distrito");
+      await user.click(screen.getByRole("button", { name: "Cambiar cupo" }));
+      const dialog = await screen.findByRole("dialog");
+      const input = within(dialog).getByLabelText("Cupo");
+      await user.clear(input);
+      await user.type(input, "0");
+      await user.click(within(dialog).getByRole("button", { name: "Guardar cupo" }));
+      expect(await within(dialog).findByRole("alert")).toHaveTextContent("mayor que 0");
+      expect(mockUpdateQuota).not.toHaveBeenCalled();
+
       await user.clear(input);
       await user.type(input, "3");
-      await user.click(screen.getByRole("button", { name: "Guardar cupo" }));
+      await user.click(within(dialog).getByRole("button", { name: "Guardar cupo" }));
 
       await waitFor(() => expect(mockUpdateQuota).toHaveBeenCalledWith(3));
     });
+
+    it("lists the districts without a pastor first and says so", () => {
+      renderPage({
+        districts: [
+          entry({ districtId: 1, name: "Con pastor" }),
+          entry({
+            districtId: 2,
+            name: "Sin nadie",
+            list: { districlub_type_id: 2, slots: 2, can_assign: true, pastors: [] },
+          }),
+        ],
+      });
+
+      const names = screen.getAllByText(/Con pastor|Sin nadie/).map((node) => node.textContent);
+      expect(names.indexOf("Sin nadie")).toBeLessThan(names.indexOf("Con pastor"));
+      expect(screen.getByText(/no tiene pastor que autorice: Sin nadie/)).toBeInTheDocument();
+    });
+
+    it("fails closed: no manage buttons when the quota could not be read", () => {
+      renderPage({ quota: null, quotaError: { status: 500, message: "boom" } });
+
+      expect(screen.queryByRole("button", { name: /Asignar pastor a/ })).not.toBeInTheDocument();
+      expect(screen.queryByRole("button", { name: /Quitar a/ })).not.toBeInTheDocument();
+    });
+
+    it("shows a quiet line, not an error, when the pastor endpoints answer 403", () => {
+      renderPage({
+        districts: [],
+        districtsError: { status: 403, message: "Forbidden" },
+        quota: null,
+        quotaError: { status: 403, message: "Forbidden" },
+      });
+
+      expect(
+        screen.getByText(
+          "Los pastores de cada distrito los asigna la dirección de su campo; aquí no se ven.",
+        ),
+      ).toBeInTheDocument();
+      expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+    });
+  });
+
+  describe("districts without a pastor warning", () => {
+    function noPastorEntries(count: number): DistrictPastorsEntry[] {
+      return Array.from({ length: count }, (_, i) =>
+        entry({
+          districtId: 100 + i,
+          name: `Distrito ${String.fromCharCode(65 + i)}`,
+          list: { districlub_type_id: 100 + i, slots: 2, can_assign: true, pastors: [] },
+        }),
+      );
+    }
+
+    it("lists every district name when 4 or fewer lack a pastor", () => {
+      renderPage({ districts: noPastorEntries(4) });
+
+      const warning = screen.getByText(/distritos no tienen pastor que autorice/);
+      expect(warning).toHaveTextContent("Distrito A, Distrito B, Distrito C, Distrito D");
+      expect(warning).not.toHaveTextContent(/y \d+ más/);
+    });
+
+    it("shows the first 3 names and «y N más» when more than 4 lack a pastor", () => {
+      renderPage({ districts: noPastorEntries(6) });
+
+      const warning = screen.getByText(/distritos no tienen pastor que autorice/);
+      expect(warning).toHaveTextContent("Distrito A, Distrito B, Distrito C y 3 más");
+      expect(warning).not.toHaveTextContent("Distrito D");
+    });
+  });
+
+  describe("year bar", () => {
+    function labels(container: HTMLElement) {
+      const bar = container.querySelector('[aria-hidden="true"].space-y-1');
+      const spans = bar?.querySelectorAll(".relative.flex > span") ?? [];
+      return Array.from(spans);
+    }
+
+    function withToday(iso: string, run: () => void) {
+      vi.useFakeTimers({ toFake: ["Date"], now: new Date(`${iso}T18:00:00Z`) });
+      try {
+        run();
+      } finally {
+        vi.useRealTimers();
+      }
+    }
+
+    it("hides the start date label when Hoy is within 16% of the start", () => {
+      withToday("2026-01-10", () => {
+        const { container } = renderPage();
+        const [start, today, end] = labels(container);
+        expect(start).toHaveClass("invisible");
+        expect(today).toHaveTextContent("Hoy");
+        expect(end).not.toHaveClass("invisible");
+      });
+    });
+
+    it("hides the end date label when Hoy is within 16% of the end", () => {
+      withToday("2026-12-25", () => {
+        const { container } = renderPage();
+        const [start, today, end] = labels(container);
+        expect(start).not.toHaveClass("invisible");
+        expect(today).toHaveTextContent("Hoy");
+        expect(end).toHaveClass("invisible");
+      });
+    });
+
+    it("keeps both edge labels when Hoy is in the middle of the year", () => {
+      withToday("2026-07-01", () => {
+        const { container } = renderPage();
+        const [start, , end] = labels(container);
+        expect(start).not.toHaveClass("invisible");
+        expect(end).not.toHaveClass("invisible");
+      });
+    });
+  });
+
+  it("has no h1 and no breadcrumb: the header is an h2", () => {
+    renderPage();
+
+    expect(screen.queryByRole("heading", { level: 1 })).not.toBeInTheDocument();
+    expect(screen.queryByRole("navigation", { name: /breadcrumb|migas/i })).not.toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 2, name: "Ventana y pastores" })).toBeInTheDocument();
   });
 });
