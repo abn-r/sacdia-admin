@@ -12,6 +12,7 @@ import {
   createAchievement,
   updateAchievement,
   deleteAchievement,
+  triggerRetroactiveEvaluation,
   type AchievementCategoryPayload,
   type AchievementPayload,
   type AchievementType,
@@ -358,6 +359,36 @@ export async function setAchievementActiveAction(
 
   revalidatePath(ACHIEVEMENTS_PATH);
   return { ok: true, achievementId };
+}
+
+/** Queue the evaluation of the active members who may already meet the rule (no notification). */
+export async function retroactiveAchievementAction(
+  achievementId: number,
+): Promise<{ ok?: boolean; usersQueued?: number; error?: string }> {
+  const gate = await requireCapability("admin-system-achievements", "manage");
+  if (!gate.ok) return { error: gate.error };
+  const t = await getTranslations("achievements");
+
+  if (!Number.isInteger(achievementId) || achievementId <= 0) {
+    return { error: t("validation.achievement_edit_not_identified") };
+  }
+
+  let usersQueued: number;
+  try {
+    usersQueued = (await triggerRetroactiveEvaluation(achievementId)).users_queued;
+  } catch (error) {
+    return {
+      error: getActionErrorMessage(error, t("errors.retroactive_failed"), {
+        endpointLabel: `/admin/achievements/retroactive/${achievementId}`,
+      }),
+    };
+  }
+
+  // The server answers 0 when it has no Redis queue: nothing was started.
+  if (usersQueued === 0) return { error: t("errors.retroactive_no_queue") };
+
+  revalidatePath(ACHIEVEMENTS_PATH);
+  return { ok: true, usersQueued };
 }
 
 /**

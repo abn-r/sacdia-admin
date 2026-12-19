@@ -9373,7 +9373,9 @@
       "create_achievement_failed": "The achievement could not be created",
       "update_achievement_failed": "The achievement could not be updated",
       "delete_achievement_failed": "The achievement could not be deleted",
-      "category_has_active": "This category has achievements that are on. Turn them off or move them before deleting it."
+      "category_has_active": "This category has achievements that are on. Turn them off or move them before deleting it.",
+      "retroactive_failed": "The check could not be started.",
+      "retroactive_no_queue": "The server's task queue is not active; the check did not start."
     },
     "validation": {
       "category_name_required": "The category name is required",
@@ -9804,7 +9806,16 @@
       "readOnly": "Read only: your account cannot change achievements.",
       "turnOff": "Turn off",
       "turnOn": "Turn on",
-      "edit": "Edit"
+      "edit": "Edit",
+      "retroactive": {
+        "hint": "Did anyone already meet the rule before it existed or was corrected? Check it here.",
+        "button": "Check who already meets it",
+        "title": "Check who already meets “{name}”?",
+        "body": "Every active member who doesn't have it yet is checked. Anyone who already meets the rule receives it without a notice. It takes a few minutes.",
+        "cancel": "Cancel",
+        "confirm": "Check",
+        "done": "Checking {count, plural, one {# member} other {# members}}. The achievements appear in a few minutes."
+      }
     },
     "categoriesSheet": {
       "title": "Categories",

@@ -9404,6 +9404,8 @@ export interface IntlMessages {
       update_achievement_failed: string;
       delete_achievement_failed: string;
       category_has_active: string;
+      retroactive_failed: string;
+      retroactive_no_queue: string;
     };
     validation: {
       category_name_required: string;
@@ -9835,6 +9837,15 @@ export interface IntlMessages {
       turnOff: string;
       turnOn: string;
       edit: string;
+      retroactive: {
+        hint: string;
+        button: string;
+        title: string;
+        body: string;
+        cancel: string;
+        confirm: string;
+        done: string;
+      };
     };
     categoriesSheet: {
       title: string;

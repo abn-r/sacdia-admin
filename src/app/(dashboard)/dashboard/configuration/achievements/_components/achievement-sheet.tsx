@@ -1,9 +1,20 @@
 "use client";
 
 import Link from "next/link";
+import { useState, useTransition } from "react";
+import { toast } from "sonner";
 import { useTranslations } from "next-intl";
-import { Power } from "lucide-react";
+import { Power, ListChecks } from "lucide-react";
 
+import {
+  AlertDialog,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
 import {
   Sheet,
@@ -12,6 +23,7 @@ import {
   SheetHeader,
   SheetTitle,
 } from "@/components/ui/sheet";
+import { retroactiveAchievementAction } from "@/lib/achievements/actions";
 import { parseCriteria } from "@/lib/achievements/rules";
 import { editAchievementHref } from "@/lib/achievements/routes";
 import type { AchievementRow, CategoryRow } from "@/lib/achievements/admin-list";
@@ -94,6 +106,17 @@ export function AchievementSheet({
   const tTier = useTranslations("achievements.cards.preview.tierLabels");
   const tType = useTranslations("achievements.rule.types");
   const words = useRuleWords();
+  const [reviewOpen, setReviewOpen] = useState(false);
+  const [reviewing, startReview] = useTransition();
+
+  function runReview(target: AchievementRow) {
+    startReview(async () => {
+      const result = await retroactiveAchievementAction(target.id);
+      if (result.ok) toast.success(t("retroactive.done", { count: result.usersQueued ?? 0 }));
+      else toast.error(result.error ?? "");
+      setReviewOpen(false);
+    });
+  }
 
   return (
     <Sheet open={row !== null} onOpenChange={(open) => (open ? undefined : onClose())}>
@@ -157,6 +180,29 @@ export function AchievementSheet({
                   <Fact label={t("facts.type")} value={tType(row.type)} />
                   <Fact label={t("facts.points")} value={t("pointsNote", { points: row.points })} />
                 </dl>
+                {canManage && row.active ? (
+                  <div className="space-y-2 pt-1">
+                    <p className="text-muted-foreground text-sm">{t("retroactive.hint")}</p>
+                    <Button type="button" variant="outline" size="sm" onClick={() => setReviewOpen(true)}>
+                      <ListChecks aria-hidden="true" />
+                      {t("retroactive.button")}
+                    </Button>
+                    <AlertDialog open={reviewOpen} onOpenChange={(open) => (reviewing ? undefined : setReviewOpen(open))}>
+                      <AlertDialogContent>
+                        <AlertDialogHeader>
+                          <AlertDialogTitle>{t("retroactive.title", { name: row.name })}</AlertDialogTitle>
+                          <AlertDialogDescription>{t("retroactive.body")}</AlertDialogDescription>
+                        </AlertDialogHeader>
+                        <AlertDialogFooter>
+                          <AlertDialogCancel disabled={reviewing}>{t("retroactive.cancel")}</AlertDialogCancel>
+                          <Button type="button" loading={reviewing} onClick={() => runReview(row)}>
+                            {t("retroactive.confirm")}
+                          </Button>
+                        </AlertDialogFooter>
+                      </AlertDialogContent>
+                    </AlertDialog>
+                  </div>
+                ) : null}
               </section>
 
               <section className="space-y-2">
