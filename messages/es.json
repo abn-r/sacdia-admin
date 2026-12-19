@@ -9373,7 +9373,9 @@
       "create_achievement_failed": "No se pudo crear el logro",
       "update_achievement_failed": "No se pudo actualizar el logro",
       "delete_achievement_failed": "No se pudo eliminar el logro",
-      "category_has_active": "Esta categoría tiene logros prendidos. Apágalos o muévelos antes de eliminarla."
+      "category_has_active": "Esta categoría tiene logros prendidos. Apágalos o muévelos antes de eliminarla.",
+      "retroactive_failed": "No se pudo iniciar la revisión.",
+      "retroactive_no_queue": "El servidor no tiene la cola de tareas activa; la revisión no empezó."
     },
     "validation": {
       "category_name_required": "El nombre de la categoría es obligatorio",
@@ -9804,7 +9806,16 @@
       "readOnly": "Solo lectura: tu cuenta no puede cambiar logros.",
       "turnOff": "Apagar",
       "turnOn": "Prender",
-      "edit": "Editar"
+      "edit": "Editar",
+      "retroactive": {
+        "hint": "¿Alguien ya cumplía la regla antes de que existiera o se corrigiera? Revísalo aquí.",
+        "button": "Revisar quién ya lo cumple",
+        "title": "¿Revisar quién ya cumple «{name}»?",
+        "body": "Se revisa a cada miembro activo que todavía no lo tiene. Quien ya cumpla la regla lo recibe sin aviso. Tarda unos minutos.",
+        "cancel": "Cancelar",
+        "confirm": "Revisar",
+        "done": "Revisando a {count, plural, one {# miembro} other {# miembros}}. Los logros aparecen en unos minutos."
+      }
     },
     "categoriesSheet": {
       "title": "Categorías",
