@@ -9373,7 +9373,9 @@
       "create_achievement_failed": "Não foi possível criar a conquista",
       "update_achievement_failed": "Não foi possível atualizar a conquista",
       "delete_achievement_failed": "Não foi possível excluir a conquista",
-      "category_has_active": "Esta categoria tem conquistas ligadas. Desligue-as ou mova-as antes de excluí-la."
+      "category_has_active": "Esta categoria tem conquistas ligadas. Desligue-as ou mova-as antes de excluí-la.",
+      "retroactive_failed": "Não foi possível iniciar a conferência.",
+      "retroactive_no_queue": "A fila de tarefas do servidor não está ativa; a conferência não começou."
     },
     "validation": {
       "category_name_required": "O nome da categoria é obrigatório",
@@ -9804,7 +9806,16 @@
       "readOnly": "Somente leitura: sua conta não pode alterar conquistas.",
       "turnOff": "Desligar",
       "turnOn": "Ligar",
-      "edit": "Editar"
+      "edit": "Editar",
+      "retroactive": {
+        "hint": "Alguém já cumpria a regra antes de ela existir ou ser corrigida? Confira aqui.",
+        "button": "Conferir quem já cumpre",
+        "title": "Conferir quem já cumpre «{name}»?",
+        "body": "Cada membro ativo que ainda não a tem é conferido. Quem já cumpre a regra a recebe sem aviso. Leva alguns minutos.",
+        "cancel": "Cancelar",
+        "confirm": "Conferir",
+        "done": "Conferindo {count, plural, one {# membro} other {# membros}}. As conquistas aparecem em alguns minutos."
+      }
     },
     "categoriesSheet": {
       "title": "Categorias",

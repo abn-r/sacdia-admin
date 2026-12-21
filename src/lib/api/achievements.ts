@@ -270,9 +270,11 @@ export async function uploadAchievementImage(
   };
 }
 
-export async function triggerRetroactiveEvaluation(achievementId: number) {
-  return apiRequestFromClient<{ message: string; processed: number }>(
-    `/admin/achievements/retroactive/${achievementId}`,
-    { method: "POST" },
-  );
+/** Queue the evaluation of every active member who has not completed the achievement. */
+export async function triggerRetroactiveEvaluation(achievementId: number): Promise<{ users_queued: number }> {
+  const payload = await apiRequest<unknown>(`/admin/achievements/retroactive/${achievementId}`, {
+    method: "POST",
+  });
+  const data = unwrapApiData<{ users_queued?: number } | null>(payload);
+  return { users_queued: typeof data?.users_queued === "number" ? data.users_queued : 0 };
 }

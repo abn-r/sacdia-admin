@@ -6,6 +6,7 @@ import messages from "@/../messages/es.json";
 import type { AchievementRow, CategoryRow } from "@/lib/achievements/admin-list";
 
 const mockSetActive = vi.hoisted(() => vi.fn());
+const mockRetro = vi.hoisted(() => vi.fn());
 const mockRefresh = vi.hoisted(() => vi.fn());
 const mockToast = vi.hoisted(() => ({ success: vi.fn(), error: vi.fn() }));
 
@@ -16,6 +17,7 @@ vi.mock("next/navigation", () => ({
 vi.mock("@/lib/achievements/actions", async (orig) => ({
   ...(await orig<typeof import("@/lib/achievements/actions")>()),
   setAchievementActiveAction: (...args: unknown[]) => mockSetActive(...args),
+  retroactiveAchievementAction: (...args: unknown[]) => mockRetro(...args),
 }));
 
 global.ResizeObserver = class ResizeObserver {
@@ -91,6 +93,9 @@ describe("AchievementsScreen", () => {
   beforeEach(() => {
     mockSetActive.mockReset().mockResolvedValue({ ok: true });
     mockRefresh.mockReset();
+    mockRetro.mockReset().mockResolvedValue({ ok: true, usersQueued: 5 });
+    mockToast.success.mockReset();
+    mockToast.error.mockReset();
   });
   afterEach(() => cleanup());
 
@@ -138,5 +143,57 @@ describe("AchievementsScreen", () => {
     await user.click(screen.getByText("Primer Paso"));
     const sheet = await screen.findByRole("dialog");
     expect(within(sheet).queryByRole("button", { name: "Apagar" })).not.toBeInTheDocument();
+  });
+
+  describe("retroactive review", () => {
+    const BUTTON = { name: "Revisar quién ya lo cumple" };
+
+    it("shows the button for an active achievement when the user can manage", async () => {
+      const user = userEvent.setup();
+      renderScreen();
+      await user.click(screen.getByText("Primer Paso"));
+      expect(within(await screen.findByRole("dialog")).getByRole("button", BUTTON)).toBeInTheDocument();
+    });
+
+    it("hides it without the capability", async () => {
+      const user = userEvent.setup();
+      renderScreen(false);
+      await user.click(screen.getByText("Primer Paso"));
+      expect(within(await screen.findByRole("dialog")).queryByRole("button", BUTTON)).not.toBeInTheDocument();
+    });
+
+    it("hides it for an inactive achievement", async () => {
+      const user = userEvent.setup();
+      renderScreen();
+      await user.click(screen.getByRole("tab", { name: /Apagados/ }));
+      await user.click(screen.getByText("Constancia de invierno"));
+      expect(within(await screen.findByRole("dialog")).queryByRole("button", BUTTON)).not.toBeInTheDocument();
+    });
+
+    it("asks first, then runs the review and toasts the count", async () => {
+      const user = userEvent.setup();
+      renderScreen();
+      await user.click(screen.getByText("Primer Paso"));
+      await user.click(within(await screen.findByRole("dialog")).getByRole("button", BUTTON));
+
+      const confirm = await screen.findByRole("alertdialog");
+      expect(mockRetro).not.toHaveBeenCalled();
+      await user.click(within(confirm).getByRole("button", { name: "Revisar" }));
+
+      await waitFor(() => expect(mockRetro).toHaveBeenCalledWith(1));
+      await waitFor(() =>
+        expect(mockToast.success).toHaveBeenCalledWith(expect.stringContaining("Revisando a 5 miembros")),
+      );
+    });
+
+    it("toasts the error the action returns", async () => {
+      mockRetro.mockResolvedValue({ error: "sin cola" });
+      const user = userEvent.setup();
+      renderScreen();
+      await user.click(screen.getByText("Primer Paso"));
+      await user.click(within(await screen.findByRole("dialog")).getByRole("button", BUTTON));
+      await user.click(within(await screen.findByRole("alertdialog")).getByRole("button", { name: "Revisar" }));
+      await waitFor(() => expect(mockToast.error).toHaveBeenCalledWith("sin cola"));
+    });
   });
 });

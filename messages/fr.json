@@ -9373,7 +9373,9 @@
       "create_achievement_failed": "Impossible de créer la réalisation",
       "update_achievement_failed": "Impossible de mettre à jour la réalisation",
       "delete_achievement_failed": "Impossible de supprimer la réalisation",
-      "category_has_active": "Cette catégorie contient des réussites activées. Désactivez-les ou déplacez-les avant de la supprimer."
+      "category_has_active": "Cette catégorie contient des réussites activées. Désactivez-les ou déplacez-les avant de la supprimer.",
+      "retroactive_failed": "Impossible de lancer la vérification.",
+      "retroactive_no_queue": "La file de tâches du serveur n'est pas active ; la vérification n'a pas démarré."
     },
     "validation": {
       "category_name_required": "Le nom de la catégorie est obligatoire",
@@ -9804,7 +9806,16 @@
       "readOnly": "Lecture seule : votre compte ne peut pas modifier les réussites.",
       "turnOff": "Désactiver",
       "turnOn": "Activer",
-      "edit": "Modifier"
+      "edit": "Modifier",
+      "retroactive": {
+        "hint": "Quelqu'un remplissait-il déjà la règle avant qu'elle n'existe ou qu'elle soit corrigée ? Vérifiez-le ici.",
+        "button": "Vérifier qui remplit déjà la règle",
+        "title": "Vérifier qui remplit déjà « {name} » ?",
+        "body": "Chaque membre actif qui ne l'a pas encore est vérifié. Celui qui remplit déjà la règle la reçoit sans notification. Cela prend quelques minutes.",
+        "cancel": "Annuler",
+        "confirm": "Vérifier",
+        "done": "Vérification de {count, plural, one {# membre} other {# membres}} en cours. Les réussites apparaissent dans quelques minutes."
+      }
     },
     "categoriesSheet": {
       "title": "Catégories",
