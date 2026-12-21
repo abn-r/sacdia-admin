@@ -5,6 +5,7 @@ import userEvent from "@testing-library/user-event";
 import { NextIntlClientProvider } from "next-intl";
 import messages from "../../../messages/es.json";
 import { RolesWorkspace } from "@/components/rbac/roles-workspace";
+import { mockTabRowLayout } from "@/hooks/testing/mock-tab-row-layout";
 import { clearRoleDrafts } from "@/lib/rbac/role-drafts";
 import type { Permission, Role } from "@/lib/rbac/types";
 
@@ -441,5 +442,46 @@ describe("RolesWorkspace", () => {
     await user.click(list().getByRole("radio", { name: /Globales/ }));
     expect(list().queryByRole("button", { name: /Tesorero/ })).toBeNull();
     expect(list().getByRole("button", { name: /Administrador/ })).toBeInTheDocument();
+  });
+});
+
+// Three 120px pane tabs 4px apart in a 200px row: 368px of tabs.
+describe("RolesWorkspace pane tabs on a narrow screen", () => {
+  let restore: () => void;
+  beforeEach(() => {
+    clearRoleDrafts();
+    mocks.holders.mockResolvedValue({ ok: true, data: { items: [], total: 0, page: 1, limit: 20 } });
+    mocks.history.mockResolvedValue({ ok: true, data: { items: [], total: 0, page: 1, limit: 20 } });
+    restore = mockTabRowLayout({ listWidth: 200, tabWidth: 120, gap: 4 });
+  });
+  afterEach(() => {
+    cleanup();
+    restore();
+    vi.clearAllMocks();
+  });
+
+  it("scrolls inside its row instead of squeezing the tabs, fading the clipped end", () => {
+    renderWs();
+    const tabs = screen.getByRole("tablist");
+    expect(tabs).toHaveClass("overflow-x-auto");
+    for (const tab of within(tabs).getAllByRole("tab")) expect(tab).toHaveClass("shrink-0", "whitespace-nowrap");
+    expect(tabs).toHaveAttribute("data-overflow-end");
+    expect(tabs.style.maskImage).toContain("linear-gradient");
+    expect(tabs.scrollLeft).toBe(0);
+  });
+
+  it("opens with the active pane in view", () => {
+    renderWs({ initialPane: "history" });
+    // "Cambios" spans 248–368px; it must end 24px before the 200px edge.
+    expect(screen.getByRole("tablist").scrollLeft).toBe(368 + 24 - 200);
+  });
+
+  it("brings the chosen pane into view", async () => {
+    const user = userEvent.setup();
+    renderWs();
+    await user.click(screen.getByRole("tab", { name: /Cambios/ }));
+    expect(screen.getByRole("tablist").scrollLeft).toBe(368 + 24 - 200);
+    await user.click(screen.getByRole("tab", { name: /Permisos/ }));
+    expect(screen.getByRole("tablist").scrollLeft).toBe(0);
   });
 });

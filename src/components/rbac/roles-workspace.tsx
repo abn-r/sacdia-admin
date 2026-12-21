@@ -18,6 +18,7 @@ import { RoleHoldersPane } from "@/components/rbac/role-holders-pane";
 import { RolePermissionsPane } from "@/components/rbac/role-permissions-pane";
 import { RoleReviewDialog } from "@/components/rbac/role-review-dialog";
 import { useShortDate } from "@/components/rbac/use-permission-labels";
+import { useOverflowTabs } from "@/hooks/use-overflow-tabs";
 import { useRoleLabel } from "@/lib/auth/role-labels";
 import { setRolePermissionsAction } from "@/lib/rbac/actions";
 import { activePermissionMap } from "@/lib/rbac/role-permission-diff";
@@ -89,6 +90,8 @@ export function RolesWorkspace({
     () => (roles.some((r) => r.role_id === initialRoleId) ? initialRoleId : sorted[0]?.role_id) ?? "",
   );
   const [pane, setPane] = useState<RolePane>(initialPane);
+  // The detail panes scroll sideways when a phone cuts their tab row.
+  const paneTabs = useOverflowTabs(pane, 3);
   const [compareId, setCompareId] = useState(
     initialCompareId && roles.some((r) => r.role_id === initialCompareId) ? initialCompareId : "",
   );
@@ -438,25 +441,33 @@ export function RolesWorkspace({
           ) : null}
           {editing ? <p className="font-medium text-primary text-sm">{t("detail.editing")}</p> : null}
 
-          <div role="tablist" aria-label={name} className="flex gap-1 border-b">
-            {panes.map(([value, label, count]) => (
-              <button
-                key={value}
-                type="button"
-                role="tab"
-                aria-selected={pane === value}
-                onClick={() => setPane(value)}
-                className={cn(
-                  "-mb-px inline-flex h-9 items-center gap-1.5 border-b-2 px-3 font-medium text-sm outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50",
-                  pane === value
-                    ? "border-primary text-foreground"
-                    : "border-transparent text-muted-foreground hover:text-foreground",
-                )}
-              >
-                {label}
-                {count !== null ? <span className="text-muted-foreground text-xs tabular-nums">{count}</span> : null}
-              </button>
-            ))}
+          {/* The rule sits on the wrapper so the edge fade clips the tabs, not the line. */}
+          <div className="min-w-0 border-b">
+            <div
+              {...paneTabs}
+              role="tablist"
+              aria-label={name}
+              className="-mb-px flex gap-1 overflow-x-auto overscroll-x-contain"
+            >
+              {panes.map(([value, label, count]) => (
+                <button
+                  key={value}
+                  type="button"
+                  role="tab"
+                  aria-selected={pane === value}
+                  onClick={() => setPane(value)}
+                  className={cn(
+                    "inline-flex h-9 shrink-0 items-center gap-1.5 whitespace-nowrap border-b-2 px-3 font-medium text-sm outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50",
+                    pane === value
+                      ? "border-primary text-foreground"
+                      : "border-transparent text-muted-foreground hover:text-foreground",
+                  )}
+                >
+                  {label}
+                  {count !== null ? <span className="text-muted-foreground text-xs tabular-nums">{count}</span> : null}
+                </button>
+              ))}
+            </div>
           </div>
 
           <div role="tabpanel" className="min-w-0">
