@@ -1,9 +1,13 @@
 "use client";
 
-import { useCallback } from "react";
+import { useCallback, useEffect } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { AlertCircle } from "lucide-react";
+import { useEdgeFade } from "@/hooks/use-edge-fade";
 import { cn } from "@/lib/utils";
+
+/** Room kept beside the active tab so it never sits under the edge fade. */
+const ACTIVE_TAB_INSET = 24;
 
 export interface UrlTabItem {
   value: string;
@@ -30,6 +34,21 @@ export interface UrlTabsProps {
   value?: string;
 }
 
+/** Scrolls the tab row just enough to show the active tab clear of the fade. */
+function revealActiveTab(list: HTMLElement) {
+  const tab = list.querySelector<HTMLElement>('[role="tab"][aria-selected="true"]');
+  if (!tab) return;
+  const box = list.getBoundingClientRect();
+  const rect = tab.getBoundingClientRect();
+  const start = rect.left - box.left + list.scrollLeft;
+  const end = start + rect.width;
+  if (start - ACTIVE_TAB_INSET < list.scrollLeft) {
+    list.scrollLeft = Math.max(0, start - ACTIVE_TAB_INSET);
+  } else if (end + ACTIVE_TAB_INSET > list.scrollLeft + list.clientWidth) {
+    list.scrollLeft = end + ACTIVE_TAB_INSET - list.clientWidth;
+  }
+}
+
 /** Active value of a URL-driven tab group, for rendering the matching content. */
 export function useUrlTab(param = "tab", defaultValue: string): string {
   const searchParams = useSearchParams();
@@ -42,6 +61,20 @@ export function UrlTabs({ param = "tab", tabs, defaultValue, className, ariaLabe
   const searchParams = useSearchParams();
   const fromUrl = useUrlTab(param, defaultValue);
   const active = value ?? fromUrl;
+  const { attach, element, edges, style } = useEdgeFade();
+
+  // On a narrow screen the row scrolls sideways: keep the active tab in view,
+  // again when a tab resizes (counts arrive after the first paint).
+  const tabCount = tabs.length;
+  useEffect(() => {
+    if (!element || tabCount === 0) return;
+    revealActiveTab(element);
+    if (typeof ResizeObserver === "undefined") return;
+    const observer = new ResizeObserver(() => revealActiveTab(element));
+    observer.observe(element);
+    for (const tab of element.children) observer.observe(tab);
+    return () => observer.disconnect();
+  }, [element, active, tabCount]);
 
   const select = useCallback(
     (tab: UrlTabItem) => {
@@ -59,48 +92,55 @@ export function UrlTabs({ param = "tab", tabs, defaultValue, className, ariaLabe
   );
 
   return (
-    <div
-      role="tablist"
-      aria-label={ariaLabel}
-      className={cn("flex items-center gap-1 overflow-x-auto border-b", className)}
-    >
-      {tabs.map((tab) => {
-        const isActive = tab.value === active;
-        return (
-          <button
-            key={tab.value}
-            type="button"
-            role="tab"
-            aria-selected={isActive}
-            onClick={() => select(tab)}
-            className={cn(
-              "-mb-px inline-flex h-9 shrink-0 items-center gap-1.5 whitespace-nowrap border-b-2 px-3 font-medium text-sm outline-none transition-colors focus-visible:ring-[3px] focus-visible:ring-ring/50",
-              isActive
-                ? "border-primary text-foreground"
-                : "border-transparent text-muted-foreground hover:text-foreground",
-            )}
-          >
-            {tab.label}
-            {tab.alertLabel !== undefined && (
-              <AlertCircle role="img" aria-label={tab.alertLabel} className="size-3.5 text-warning" />
-            )}
-            {tab.count !== undefined && (
-              <span
-                className={cn(
-                  "rounded-full px-1.5 font-medium text-2xs tabular-nums leading-5",
-                  tab.countTone === "destructive"
-                    ? "bg-destructive/10 text-destructive"
-                    : isActive
-                      ? "bg-primary-soft text-primary-soft-foreground"
-                      : "bg-muted text-muted-foreground",
-                )}
-              >
-                {tab.count}
-              </span>
-            )}
-          </button>
-        );
-      })}
+    // The rule sits on the wrapper so the edge fade clips the tabs, not the line.
+    <div className={cn("min-w-0 border-b", className)}>
+      <div
+        ref={attach}
+        role="tablist"
+        aria-label={ariaLabel}
+        data-overflow-start={edges.start || undefined}
+        data-overflow-end={edges.end || undefined}
+        style={style}
+        className="-mb-px flex items-center gap-1 overflow-x-auto overscroll-x-contain"
+      >
+        {tabs.map((tab) => {
+          const isActive = tab.value === active;
+          return (
+            <button
+              key={tab.value}
+              type="button"
+              role="tab"
+              aria-selected={isActive}
+              onClick={() => select(tab)}
+              className={cn(
+                "inline-flex h-9 shrink-0 items-center gap-1.5 whitespace-nowrap border-b-2 px-3 font-medium text-sm outline-none transition-colors focus-visible:ring-[3px] focus-visible:ring-ring/50",
+                isActive
+                  ? "border-primary text-foreground"
+                  : "border-transparent text-muted-foreground hover:text-foreground",
+              )}
+            >
+              {tab.label}
+              {tab.alertLabel !== undefined && (
+                <AlertCircle role="img" aria-label={tab.alertLabel} className="size-3.5 text-warning" />
+              )}
+              {tab.count !== undefined && (
+                <span
+                  className={cn(
+                    "rounded-full px-1.5 font-medium text-2xs tabular-nums leading-5",
+                    tab.countTone === "destructive"
+                      ? "bg-destructive/10 text-destructive"
+                      : isActive
+                        ? "bg-primary-soft text-primary-soft-foreground"
+                        : "bg-muted text-muted-foreground",
+                  )}
+                >
+                  {tab.count}
+                </span>
+              )}
+            </button>
+          );
+        })}
+      </div>
     </div>
   );
 }
