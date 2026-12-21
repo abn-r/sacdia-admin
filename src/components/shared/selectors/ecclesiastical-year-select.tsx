@@ -70,35 +70,38 @@ export function EcclesiasticalYearSelect({
   const [open, setOpen] = useState(false);
   const [hasOpened, setHasOpened] = useState(false);
   const [fetchedYears, setFetchedYears] = useState<EcclesiasticalYear[]>([]);
-  const [loading, setLoading] = useState(false);
-  const [fetchError, setFetchError] = useState<Error | null>(null);
+  // Whether the request has finished, and how. Loading and error derive from
+  // it during render, so the effect only sets state once the request settles.
+  const [settled, setSettled] = useState<{ error: Error | null } | null>(null);
+
+  const shouldFetch = externalYears === undefined && (hasOpened || value != null);
 
   useEffect(() => {
-    if (externalYears !== undefined) return;
-    if (!hasOpened && value == null) return;
+    if (!shouldFetch) return;
 
     let cancelled = false;
-    setLoading(true);
-    setFetchError(null);
 
     listEcclesiasticalYears()
       .then((data) => {
         if (cancelled) return;
         onYearsLoaded?.(data);
         setFetchedYears(data);
+        setSettled({ error: null });
       })
       .catch((error) => {
         if (cancelled) return;
-        setFetchError(error instanceof Error ? error : new Error(t("loadError")));
-      })
-      .finally(() => {
-        if (!cancelled) setLoading(false);
+        setSettled({
+          error: error instanceof Error ? error : new Error(t("loadError")),
+        });
       });
 
     return () => {
       cancelled = true;
     };
-  }, [externalYears, hasOpened, onYearsLoaded, t, value]);
+  }, [onYearsLoaded, shouldFetch, t]);
+
+  const loading = shouldFetch && settled === null;
+  const fetchError = shouldFetch ? (settled?.error ?? null) : null;
 
   const allYears: EcclesiasticalYear[] = externalYears ?? fetchedYears;
 
