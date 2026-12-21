@@ -101,8 +101,11 @@ export function ClubSectionSelect({
   const [hasOpened, setHasOpened] = useState(false);
   const previousClubId = useRef<number | null>(clubId ?? null);
   const [fetchedSections, setFetchedSections] = useState<ClubSectionListItem[]>([]);
-  const [loading, setLoading] = useState(false);
-  const [fetchError, setFetchError] = useState<Error | null>(null);
+  // Which request last finished, and how. Loading and error derive from it
+  // during render, so the effect only sets state once the request settles.
+  const [settled, setSettled] = useState<{ key: string; error: Error | null } | null>(
+    null,
+  );
 
   // Reset value when clubId changes after the initial mount.
   // This preserves URL-hydrated default section values in GET filter forms.
@@ -116,34 +119,38 @@ export function ClubSectionSelect({
 
   const isDisabled = disabled || clubId == null;
 
+  const requestKey =
+    clubId != null && (hasOpened || value != null)
+      ? `${clubId}:${activeOnly === false ? "all" : "active"}`
+      : null;
+
   useEffect(() => {
-    if (!hasOpened && value == null) return;
-    if (clubId == null) {
-      setFetchedSections([]);
-      return;
-    }
+    if (requestKey === null || clubId == null) return;
 
     let cancelled = false;
-    setLoading(true);
-    setFetchError(null);
 
     listClubSections(clubId, { includeInactive: activeOnly === false })
       .then((payload) => {
         if (cancelled) return;
         setFetchedSections(parseSectionList(payload));
+        setSettled({ key: requestKey, error: null });
       })
       .catch((error) => {
         if (cancelled) return;
-        setFetchError(error instanceof Error ? error : new Error(t("loadError")));
-      })
-      .finally(() => {
-        if (!cancelled) setLoading(false);
+        setSettled({
+          key: requestKey,
+          error: error instanceof Error ? error : new Error(t("loadError")),
+        });
       });
 
     return () => {
       cancelled = true;
     };
-  }, [clubId, hasOpened, t, value, activeOnly]);
+  }, [activeOnly, clubId, requestKey, t]);
+
+  const loading = requestKey !== null && settled?.key !== requestKey;
+  const fetchError =
+    requestKey !== null && settled?.key === requestKey ? settled.error : null;
 
   // Resolve the effective club_type_id filter (sectionTypeKey takes precedence).
   const effectiveClubTypeId: number | undefined =
@@ -152,7 +159,8 @@ export function ClubSectionSelect({
       : clubTypeId;
 
   // Apply optional filters.
-  const sections: ClubSectionListItem[] = fetchedSections.filter((s) => {
+  // Without a club there is nothing to list, whatever an earlier club loaded.
+  const sections: ClubSectionListItem[] = (clubId == null ? [] : fetchedSections).filter((s) => {
     if (activeOnly && s.active === false) return false;
     if (effectiveClubTypeId !== undefined && s.club_type_id !== effectiveClubTypeId) return false;
     return true;

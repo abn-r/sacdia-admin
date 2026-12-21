@@ -40,6 +40,11 @@ function parseClubList(payload: unknown): ClubListItem[] {
   return [];
 }
 
+interface SettledRequest {
+  key: string;
+  error: Error | null;
+}
+
 // ─── Props ────────────────────────────────────────────────────────────────────
 
 export interface ClubSelectProps {
@@ -79,16 +84,19 @@ export function ClubSelect({
   // Lazy load: only enable the query once the popover has been opened at least once.
   const [hasOpened, setHasOpened] = useState(false);
   const [fetchedClubs, setFetchedClubs] = useState<ClubListItem[]>([]);
-  const [loading, setLoading] = useState(false);
-  const [fetchError, setFetchError] = useState<Error | null>(null);
+  // Which request last finished, and how. Loading and error derive from it
+  // during render, so the effect only sets state once the request settles.
+  const [settled, setSettled] = useState<SettledRequest | null>(null);
+
+  const requestKey =
+    externalClubs === undefined && (hasOpened || value != null)
+      ? JSON.stringify([localFieldId, districtId, churchId, activeOnly])
+      : null;
 
   useEffect(() => {
-    if (externalClubs !== undefined) return;
-    if (!hasOpened && value == null) return;
+    if (requestKey === null) return;
 
     let cancelled = false;
-    setLoading(true);
-    setFetchError(null);
 
     listClubs({
       localFieldId,
@@ -103,13 +111,14 @@ export function ClubSelect({
         const clubs = parseClubList(payload);
         onClubsLoaded?.(clubs);
         setFetchedClubs(clubs);
+        setSettled({ key: requestKey, error: null });
       })
       .catch((error) => {
         if (cancelled) return;
-        setFetchError(error instanceof Error ? error : new Error(t("loadError")));
-      })
-      .finally(() => {
-        if (!cancelled) setLoading(false);
+        setSettled({
+          key: requestKey,
+          error: error instanceof Error ? error : new Error(t("loadError")),
+        });
       });
 
     return () => {
@@ -119,13 +128,15 @@ export function ClubSelect({
     activeOnly,
     churchId,
     districtId,
-    externalClubs,
-    hasOpened,
     localFieldId,
     onClubsLoaded,
+    requestKey,
     t,
-    value,
   ]);
+
+  const loading = requestKey !== null && settled?.key !== requestKey;
+  const fetchError =
+    requestKey !== null && settled?.key === requestKey ? settled.error : null;
 
   const clubs: ClubListItem[] = externalClubs ?? fetchedClubs;
 

@@ -75,16 +75,19 @@ export function MemberCombobox({
   // and only when no external list was provided.
   const [hasOpened, setHasOpened] = useState(false);
   const [fetchedMembers, setFetchedMembers] = useState<ClubSectionMember[]>([]);
-  const [loading, setLoading] = useState(false);
-  const [fetchError, setFetchError] = useState<Error | null>(null);
+  // Which request last finished, and how. Loading and error derive from it
+  // during render, so the effect only sets state once the request settles.
+  const [settled, setSettled] = useState<{ key: string; error: Error | null } | null>(
+    null,
+  );
+
+  const requestKey =
+    externalMembers === undefined && hasOpened ? `${clubId}:${sectionId ?? ""}` : null;
 
   useEffect(() => {
-    if (externalMembers !== undefined) return;
-    if (!hasOpened) return;
+    if (requestKey === null) return;
 
     let cancelled = false;
-    setLoading(true);
-    setFetchError(null);
 
     const loadMembers = sectionId
       ? listNormalizedClubSectionMembers(clubId, sectionId, { active: true })
@@ -95,19 +98,24 @@ export function MemberCombobox({
         if (cancelled) return;
         onMembersLoaded?.(data);
         setFetchedMembers(data);
+        setSettled({ key: requestKey, error: null });
       })
       .catch((error) => {
         if (cancelled) return;
-        setFetchError(error instanceof Error ? error : new Error(t("loadError")));
-      })
-      .finally(() => {
-        if (!cancelled) setLoading(false);
+        setSettled({
+          key: requestKey,
+          error: error instanceof Error ? error : new Error(t("loadError")),
+        });
       });
 
     return () => {
       cancelled = true;
     };
-  }, [clubId, externalMembers, hasOpened, onMembersLoaded, sectionId, t]);
+  }, [clubId, onMembersLoaded, requestKey, sectionId, t]);
+
+  const loading = requestKey !== null && settled?.key !== requestKey;
+  const fetchError =
+    requestKey !== null && settled?.key === requestKey ? settled.error : null;
 
   const members: ClubSectionMember[] = externalMembers ?? fetchedMembers;
   const error = fetchError

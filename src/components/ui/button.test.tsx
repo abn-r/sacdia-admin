@@ -40,7 +40,7 @@ describe("Button loading", () => {
   it("ignores loading with asChild because Slot needs a single child", () => {
     render(
       <Button asChild loading>
-        <a href="/dashboard">Ir</a>
+        <a href="#destino">Ir</a>
       </Button>,
     );
     const link = screen.getByRole("link", { name: "Ir" });
