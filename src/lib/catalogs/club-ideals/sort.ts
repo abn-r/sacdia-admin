@@ -167,12 +167,12 @@ export function deriveClassOptionsFromSectionModules(
   clubTypes: AdminClubType[],
 ): ClassModuleParentOption[] {
   const byId = new Map<number, ClassModuleParentOption>();
-  for (const module of modules) {
-    if (!byId.has(module.class_id)) {
-      byId.set(module.class_id, {
-        class_id: module.class_id,
-        name: module.class_name,
-        club_type_id: module.club_type_id,
+  for (const entry of modules) {
+    if (!byId.has(entry.class_id)) {
+      byId.set(entry.class_id, {
+        class_id: entry.class_id,
+        name: entry.class_name,
+        club_type_id: entry.club_type_id,
       });
     }
   }

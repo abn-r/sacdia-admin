@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useFormStatus } from "react-dom";
 import { useLocale, useTranslations } from "next-intl";
 import { useSaveFeedback } from "@/components/catalogs/shared/use-save-feedback";
@@ -87,7 +87,10 @@ export function LocalFieldFormDialog({
   const [unionId, setUnionId] = useState("");
   const [timezone, setTimezone] = useState(DEFAULT_LOCAL_FIELD_TIMEZONE);
 
-  useEffect(() => {
+  // Reset the form each time the dialog opens or its record changes while open.
+  const [syncedFor, setSyncedFor] = useState<{ open: typeof open; localField: typeof localField; presetUnionId: typeof presetUnionId } | null>(null);
+  if (!syncedFor || syncedFor.open !== open || syncedFor.localField !== localField || syncedFor.presetUnionId !== presetUnionId) {
+    setSyncedFor({ open, localField, presetUnionId });
     if (open) {
       discard();
       setTranslations(toCatalogTranslations(localField?.translations));
@@ -97,7 +100,7 @@ export function LocalFieldFormDialog({
       // A field without a zone opens with the default so saving fixes it.
       setTimezone(localField?.timezone ?? DEFAULT_LOCAL_FIELD_TIMEZONE);
     }
-  }, [open, localField, presetUnionId, discard]);
+  }
 
   useSaveFeedback({
     state,

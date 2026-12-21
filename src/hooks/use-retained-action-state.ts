@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useCallback, useEffect, useRef, useState } from "react";
+import { useActionState, useCallback, useState } from "react";
 
 /** Text values of a submitted form, keyed by input name. */
 export type SubmittedValues = Record<string, string>;
@@ -52,12 +52,9 @@ export function useRetainedActionState<S extends { error?: string }>(
     initialState as Awaited<Retained<S>>,
   );
 
-  const latest = useRef(state);
-  useEffect(() => {
-    latest.current = state;
-  });
   const [discarded, setDiscarded] = useState<Retained<S> | null>(null);
-  const discard = useCallback(() => setDiscarded(latest.current), []);
+  // Render-safe (no ref read): callable while the form syncs on open.
+  const discard = useCallback(() => setDiscarded(state), [state]);
 
   const values = state === discarded ? undefined : state.submitted;
 
