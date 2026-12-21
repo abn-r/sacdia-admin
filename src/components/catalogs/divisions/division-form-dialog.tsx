@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useActionState } from "react";
 import { useFormStatus } from "react-dom";
 import { useTranslations } from "next-intl";
@@ -54,11 +54,14 @@ export function DivisionFormDialog({ open, onOpenChange, mode, division }: Divis
   const [state, formAction] = useActionState(action, initialState);
   const [translations, setTranslations] = useState<CatalogTranslation[]>([]);
 
-  useEffect(() => {
+  // Reset the form each time the dialog opens or its record changes while open.
+  const [syncedFor, setSyncedFor] = useState<{ open: typeof open; division: typeof division } | null>(null);
+  if (!syncedFor || syncedFor.open !== open || syncedFor.division !== division) {
+    setSyncedFor({ open, division });
     if (open) {
       setTranslations(toCatalogTranslations(division?.translations));
     }
-  }, [open, division]);
+  }
 
   useSaveFeedback({
     state,

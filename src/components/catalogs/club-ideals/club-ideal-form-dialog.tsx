@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useActionState } from "react";
 import { useFormStatus } from "react-dom";
 import { useTranslations } from "next-intl";
@@ -72,12 +72,15 @@ export function ClubIdealFormDialog({
   const [translations, setTranslations] = useState<CatalogTranslation[]>([]);
   const [clubTypeId, setClubTypeId] = useState("");
 
-  useEffect(() => {
+  // Reset the form each time the dialog opens or its record changes while open.
+  const [syncedFor, setSyncedFor] = useState<{ open: typeof open; clubIdeal: typeof clubIdeal } | null>(null);
+  if (!syncedFor || syncedFor.open !== open || syncedFor.clubIdeal !== clubIdeal) {
+    setSyncedFor({ open, clubIdeal });
     if (open) {
       setTranslations(toCatalogTranslations(clubIdeal?.translations));
       setClubTypeId(clubIdeal?.club_type_id ? String(clubIdeal.club_type_id) : "");
     }
-  }, [open, clubIdeal]);
+  }
 
   useSaveFeedback({
     state,

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useFormStatus } from "react-dom";
 import { useTranslations } from "next-intl";
 import { useSaveFeedback } from "@/components/catalogs/shared/use-save-feedback";
@@ -55,12 +55,15 @@ export function CountryFormDialog({ open, onOpenChange, mode, country }: Country
   const { state, formAction, values, discard } = useRetainedActionState(action, initialState);
   const [translations, setTranslations] = useState<CatalogTranslation[]>([]);
 
-  useEffect(() => {
+  // Reset the form each time the dialog opens or its record changes while open.
+  const [syncedFor, setSyncedFor] = useState<{ open: typeof open; country: typeof country } | null>(null);
+  if (!syncedFor || syncedFor.open !== open || syncedFor.country !== country) {
+    setSyncedFor({ open, country });
     if (open) {
       discard();
       setTranslations(toCatalogTranslations(country?.translations));
     }
-  }, [open, country, discard]);
+  }
 
   useSaveFeedback({
     state,

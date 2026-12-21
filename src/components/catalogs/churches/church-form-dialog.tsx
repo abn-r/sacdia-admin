@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useFormStatus } from "react-dom";
 import { useTranslations } from "next-intl";
 import { useSaveFeedback } from "@/components/catalogs/shared/use-save-feedback";
@@ -77,7 +77,10 @@ export function ChurchFormDialog({
   const [translations, setTranslations] = useState<CatalogTranslation[]>([]);
   const [districtId, setDistrictId] = useState("");
 
-  useEffect(() => {
+  // Reset the form each time the dialog opens or its record changes while open.
+  const [syncedFor, setSyncedFor] = useState<{ open: typeof open; church: typeof church; presetDistrictId: typeof presetDistrictId } | null>(null);
+  if (!syncedFor || syncedFor.open !== open || syncedFor.church !== church || syncedFor.presetDistrictId !== presetDistrictId) {
+    setSyncedFor({ open, church, presetDistrictId });
     if (open) {
       discard();
       setTranslations(toCatalogTranslations(church?.translations));
@@ -85,7 +88,7 @@ export function ChurchFormDialog({
         church?.district_id ? String(church.district_id) : presetDistrictId ? String(presetDistrictId) : "",
       );
     }
-  }, [open, church, presetDistrictId, discard]);
+  }
 
   useSaveFeedback({
     state,

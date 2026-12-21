@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useFormStatus } from "react-dom";
 import { useTranslations } from "next-intl";
 import { useSaveFeedback } from "@/components/catalogs/shared/use-save-feedback";
@@ -77,7 +77,10 @@ export function DistrictFormDialog({
   const [translations, setTranslations] = useState<CatalogTranslation[]>([]);
   const [localFieldId, setLocalFieldId] = useState("");
 
-  useEffect(() => {
+  // Reset the form each time the dialog opens or its record changes while open.
+  const [syncedFor, setSyncedFor] = useState<{ open: typeof open; district: typeof district; presetLocalFieldId: typeof presetLocalFieldId } | null>(null);
+  if (!syncedFor || syncedFor.open !== open || syncedFor.district !== district || syncedFor.presetLocalFieldId !== presetLocalFieldId) {
+    setSyncedFor({ open, district, presetLocalFieldId });
     if (open) {
       discard();
       setTranslations(toCatalogTranslations(district?.translations));
@@ -89,7 +92,7 @@ export function DistrictFormDialog({
             : "",
       );
     }
-  }, [open, district, presetLocalFieldId, discard]);
+  }
 
   useSaveFeedback({
     state,

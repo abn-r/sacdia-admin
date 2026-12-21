@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useFormStatus } from "react-dom";
 import { useTranslations } from "next-intl";
 import { useSaveFeedback } from "@/components/catalogs/shared/use-save-feedback";
@@ -60,12 +60,15 @@ export function ClubTypeFormDialog({
   const { state, formAction, values, discard } = useRetainedActionState(action, initialState);
   const [translations, setTranslations] = useState<CatalogTranslation[]>([]);
 
-  useEffect(() => {
+  // Reset the form each time the dialog opens or its record changes while open.
+  const [syncedFor, setSyncedFor] = useState<{ open: typeof open; clubType: typeof clubType } | null>(null);
+  if (!syncedFor || syncedFor.open !== open || syncedFor.clubType !== clubType) {
+    setSyncedFor({ open, clubType });
     if (open) {
       discard();
       setTranslations(toCatalogTranslations(clubType?.translations));
     }
-  }, [open, clubType, discard]);
+  }
 
   useSaveFeedback({
     state,

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useFormStatus } from "react-dom";
 import { useTranslations } from "next-intl";
 import { useSaveFeedback } from "@/components/catalogs/shared/use-save-feedback";
@@ -77,14 +77,17 @@ export function UnionFormDialog({
   const [countryId, setCountryId] = useState("");
   const [divisionId, setDivisionId] = useState("");
 
-  useEffect(() => {
+  // Reset the form each time the dialog opens or its record changes while open.
+  const [syncedFor, setSyncedFor] = useState<{ open: typeof open; union: typeof union } | null>(null);
+  if (!syncedFor || syncedFor.open !== open || syncedFor.union !== union) {
+    setSyncedFor({ open, union });
     if (open) {
       discard();
       setTranslations(toCatalogTranslations(union?.translations));
       setCountryId(union?.country_id ? String(union.country_id) : "");
       setDivisionId(union?.division_id ? String(union.division_id) : "");
     }
-  }, [open, union, discard]);
+  }
 
   useSaveFeedback({
     state,
