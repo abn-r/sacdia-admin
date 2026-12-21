@@ -1,12 +1,19 @@
 import { act, cleanup, render, screen } from "@testing-library/react";
+import { useEffect } from "react";
 import { afterEach, describe, expect, it } from "vitest";
 
 import { useFormSteps } from "./use-form-steps";
 
-let api: ReturnType<typeof useFormSteps>;
+let api: FormStepsApi;
 
-function Harness() {
-  api = useFormSteps(2);
+type FormStepsApi = ReturnType<typeof useFormSteps>;
+
+// Hands the hook's latest value to the test after each commit, so render stays pure.
+function Harness({ onApi }: { onApi: (next: FormStepsApi) => void }) {
+  const api = useFormSteps(2);
+  useEffect(() => {
+    onApi(api);
+  });
   return (
     <form noValidate>
       <div ref={api.stepRef(0)} hidden={api.step !== 0} data-testid="step-0">
@@ -23,6 +30,16 @@ function Harness() {
   );
 }
 
+function renderHarness() {
+  render(
+    <Harness
+      onApi={(next) => {
+        api = next;
+      }}
+    />,
+  );
+}
+
 async function flushFrame() {
   await act(async () => {
     await new Promise((resolve) => requestAnimationFrame(() => resolve(null)));
@@ -33,7 +50,7 @@ describe("useFormSteps.goToField", () => {
   afterEach(cleanup);
 
   it("switches to the step holding the field and focuses it", async () => {
-    render(<Harness />);
+    renderHarness();
     expect(api.step).toBe(0);
 
     let found = false;
@@ -49,7 +66,7 @@ describe("useFormSteps.goToField", () => {
   });
 
   it("falls back to the element id", async () => {
-    render(<Harness />);
+    renderHarness();
     act(() => {
       api.goToField("event_type_id");
     });
@@ -60,7 +77,7 @@ describe("useFormSteps.goToField", () => {
   });
 
   it("focuses a visible sibling for hidden inputs", async () => {
-    render(<Harness />);
+    renderHarness();
     act(() => {
       api.goToField("mode");
     });
@@ -71,7 +88,7 @@ describe("useFormSteps.goToField", () => {
   });
 
   it("returns false and keeps the step for unknown fields", () => {
-    render(<Harness />);
+    renderHarness();
     let found = true;
     act(() => {
       found = api.goToField("nope");

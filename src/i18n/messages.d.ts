@@ -3718,8 +3718,7 @@ export interface IntlMessages {
         saveFailed: string;
       };
     };
-    community: {
-    };
+    community: Record<never, never>;
   };
   ops: {
     club: {
