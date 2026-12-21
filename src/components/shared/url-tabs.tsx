@@ -1,13 +1,10 @@
 "use client";
 
-import { useCallback, useEffect } from "react";
+import { useCallback } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { AlertCircle } from "lucide-react";
-import { useEdgeFade } from "@/hooks/use-edge-fade";
+import { useOverflowTabs } from "@/hooks/use-overflow-tabs";
 import { cn } from "@/lib/utils";
-
-/** Room kept beside the active tab so it never sits under the edge fade. */
-const ACTIVE_TAB_INSET = 24;
 
 export interface UrlTabItem {
   value: string;
@@ -34,21 +31,6 @@ export interface UrlTabsProps {
   value?: string;
 }
 
-/** Scrolls the tab row just enough to show the active tab clear of the fade. */
-function revealActiveTab(list: HTMLElement) {
-  const tab = list.querySelector<HTMLElement>('[role="tab"][aria-selected="true"]');
-  if (!tab) return;
-  const box = list.getBoundingClientRect();
-  const rect = tab.getBoundingClientRect();
-  const start = rect.left - box.left + list.scrollLeft;
-  const end = start + rect.width;
-  if (start - ACTIVE_TAB_INSET < list.scrollLeft) {
-    list.scrollLeft = Math.max(0, start - ACTIVE_TAB_INSET);
-  } else if (end + ACTIVE_TAB_INSET > list.scrollLeft + list.clientWidth) {
-    list.scrollLeft = end + ACTIVE_TAB_INSET - list.clientWidth;
-  }
-}
-
 /** Active value of a URL-driven tab group, for rendering the matching content. */
 export function useUrlTab(param = "tab", defaultValue: string): string {
   const searchParams = useSearchParams();
@@ -61,20 +43,9 @@ export function UrlTabs({ param = "tab", tabs, defaultValue, className, ariaLabe
   const searchParams = useSearchParams();
   const fromUrl = useUrlTab(param, defaultValue);
   const active = value ?? fromUrl;
-  const { attach, element, edges, style } = useEdgeFade();
-
-  // On a narrow screen the row scrolls sideways: keep the active tab in view,
-  // again when a tab resizes (counts arrive after the first paint).
-  const tabCount = tabs.length;
-  useEffect(() => {
-    if (!element || tabCount === 0) return;
-    revealActiveTab(element);
-    if (typeof ResizeObserver === "undefined") return;
-    const observer = new ResizeObserver(() => revealActiveTab(element));
-    observer.observe(element);
-    for (const tab of element.children) observer.observe(tab);
-    return () => observer.disconnect();
-  }, [element, active, tabCount]);
+  // On a narrow screen the row scrolls sideways with a fading edge, keeping the
+  // active tab in view.
+  const tabRow = useOverflowTabs(active, tabs.length);
 
   const select = useCallback(
     (tab: UrlTabItem) => {
@@ -95,12 +66,9 @@ export function UrlTabs({ param = "tab", tabs, defaultValue, className, ariaLabe
     // The rule sits on the wrapper so the edge fade clips the tabs, not the line.
     <div className={cn("min-w-0 border-b", className)}>
       <div
-        ref={attach}
+        {...tabRow}
         role="tablist"
         aria-label={ariaLabel}
-        data-overflow-start={edges.start || undefined}
-        data-overflow-end={edges.end || undefined}
-        style={style}
         className="-mb-px flex items-center gap-1 overflow-x-auto overscroll-x-contain"
       >
         {tabs.map((tab) => {
