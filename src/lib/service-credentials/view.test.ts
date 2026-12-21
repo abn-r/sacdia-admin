@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it } from "vitest";
 
 import {
   currentYearState,
@@ -27,7 +27,26 @@ describe("calendar days", () => {
   it("compares date-only strings without a local offset", () => {
     expect(daysUntil("2026-12-29", "2026-12-17")).toBe(12);
     expect(daysUntil("2026-12-02", "2026-12-17")).toBe(-15);
-    expect(daysAgo("2026-12-02T23:59:00Z", "2026-12-17")).toBe(15);
+    expect(daysAgo("2026-12-02", "2026-12-17")).toBe(15);
+  });
+});
+
+describe("daysAgo with an instant", () => {
+  const zone = process.env.TZ;
+  afterEach(() => {
+    process.env.TZ = zone;
+  });
+
+  it("reads the instant in the local calendar, the same as today", () => {
+    process.env.TZ = "America/Mexico_City";
+    // 19:30 local on 27 Nov is already 28 Nov in UTC: still 20 local days to 17 Dec.
+    expect(daysAgo("2026-11-28T01:30:00Z", "2026-12-17")).toBe(20);
+    expect(daysAgo("2026-12-17T01:30:00Z", "2026-12-16")).toBe(0);
+  });
+
+  it("east of UTC the local date can be the day after the UTC date", () => {
+    process.env.TZ = "Asia/Tokyo";
+    expect(daysAgo("2026-12-02T23:59:00Z", "2026-12-17")).toBe(14);
   });
 });
 
