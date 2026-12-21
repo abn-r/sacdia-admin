@@ -1,6 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 
+import { mockTabRowLayout } from "@/hooks/testing/mock-tab-row-layout";
+
 const replace = vi.fn();
 let search = "club=3&tab=pending";
 vi.mock("next/navigation", () => ({
@@ -50,36 +52,14 @@ describe("UrlTabs", () => {
       { value: "done", label: "Terminadas", count: 5 },
     ];
     // jsdom has no layout: the tablist is 200px wide and each tab 120px.
-    const scrollLeft = new WeakMap<Element, number>();
-    const restore: Array<() => void> = [];
-    const isList = (el: Element) => el.getAttribute("role") === "tablist";
-    const define = (name: "clientWidth" | "scrollWidth" | "scrollLeft", descriptor: PropertyDescriptor) => {
-      const original = Object.getOwnPropertyDescriptor(Element.prototype, name);
-      Object.defineProperty(HTMLElement.prototype, name, { configurable: true, ...descriptor });
-      restore.push(() => {
-        delete (HTMLElement.prototype as unknown as Record<string, unknown>)[name];
-        if (original) Object.defineProperty(Element.prototype, name, original);
-      });
-    };
-
+    let restoreLayout: () => void;
     beforeEach(() => {
-      define("clientWidth", { get(this: Element) { return isList(this) ? 200 : 120; } });
-      define("scrollWidth", { get(this: Element) { return isList(this) ? 364 : 120; } });
-      define("scrollLeft", {
-        get(this: Element) { return scrollLeft.get(this) ?? 0; },
-        set(this: Element, value: number) { scrollLeft.set(this, value); },
-      });
-      const rect = vi.spyOn(HTMLElement.prototype, "getBoundingClientRect");
-      rect.mockImplementation(function (this: HTMLElement) {
-        const list = this.closest('[role="tablist"]');
-        const left = isList(this) || !list ? 0 : [...list.children].indexOf(this) * 122 - (scrollLeft.get(list) ?? 0);
-        return DOMRect.fromRect({ x: left, y: 0, width: isList(this) ? 200 : 120, height: 36 });
-      });
-      restore.push(() => rect.mockRestore());
+      restoreLayout = mockTabRowLayout();
     });
 
     afterEach(() => {
-      while (restore.length) restore.pop()?.();
+      restoreLayout();
+      vi.unstubAllGlobals();
     });
 
     it("fades the clipped end so the last tab reads as more", () => {
@@ -110,7 +90,6 @@ describe("UrlTabs", () => {
           disconnect() {}
         },
       );
-      restore.push(() => vi.unstubAllGlobals());
       search = "tab=done";
       render(<UrlTabs tabs={overflowTabs} defaultValue="pending" />);
       const list = screen.getByRole("tablist");
