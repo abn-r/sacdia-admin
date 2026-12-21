@@ -2,6 +2,8 @@
  * Pure rules of the «Constancias de consejería» screen: waiting days, validity
  * of an approval and the ecclesiastical year in force. Calendar dates travel as
  * `YYYY-MM-DD` and are compared as such, so the local offset never moves a day.
+ * An instant is first read as a date in the browser's local calendar, the same
+ * calendar `today` comes from.
  */
 import {
   SERVICE_CREDENTIAL_EXPIRING_DAYS,
@@ -33,9 +35,18 @@ export function daysUntil(dateOnly: string, today: string): number {
   return Math.round((calendarMs(dateOnly) - calendarMs(today)) / DAY_MS);
 }
 
-/** Calendar days from a past `dateOnly` or instant to `today`. */
+/** Local calendar date (YYYY-MM-DD) of an instant; a date-only string is kept. */
+function localCalendarDate(dateOrInstant: string): string {
+  if (/^\d{4}-\d{2}-\d{2}$/.test(dateOrInstant)) return dateOrInstant;
+  const instant = new Date(dateOrInstant);
+  if (Number.isNaN(instant.getTime())) return dateOrInstant;
+  const pad = (n: number) => String(n).padStart(2, "0");
+  return `${instant.getFullYear()}-${pad(instant.getMonth() + 1)}-${pad(instant.getDate())}`;
+}
+
+/** Calendar days from a past `dateOnly` or instant to `today` (local calendar). */
 export function daysAgo(dateOrInstant: string, today: string): number {
-  return Math.max(0, Math.round((calendarMs(today) - calendarMs(dateOrInstant)) / DAY_MS));
+  return Math.max(0, Math.round((calendarMs(today) - calendarMs(localCalendarDate(dateOrInstant))) / DAY_MS));
 }
 
 export type ValidityState = {
