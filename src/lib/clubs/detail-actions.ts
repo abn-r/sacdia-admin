@@ -3,6 +3,8 @@
 import { revalidatePath } from "next/cache";
 import { getTranslations } from "next-intl/server";
 import { getActionErrorMessage } from "@/lib/api/action-error";
+import { ApiError } from "@/lib/api/client";
+import { apiErrorCode } from "@/lib/api/error-code";
 import {
   createClassCounselorAssignment,
   createClubRoleAssignment,
@@ -17,6 +19,7 @@ import {
 import { requireCapability } from "@/lib/auth/require-capability";
 import { unwrapApiData } from "@/lib/api/unwrap";
 import { isMasterGuidesClubType } from "@/lib/clubs/club-type";
+import { todayInDisplayZone } from "@/lib/format-locale";
 
 export type DetailActionState = {
   ok?: boolean;
@@ -47,7 +50,7 @@ export async function assignClubRoleAction(
     const userId = readString(formData, "user_id");
     const roleId = readString(formData, "role_id");
     const yearId = Number(readString(formData, "ecclesiastical_year_id"));
-    const startDate = readString(formData, "start_date") || new Date().toISOString().slice(0, 10);
+    const startDate = readString(formData, "start_date") || todayInDisplayZone();
 
     if (!clubId || !sectionId || !userId || !roleId || !yearId) {
       return { error: t("missingFields") };
@@ -87,6 +90,18 @@ export async function revokeClubRoleAction(
   }
 }
 
+/** The person has no role in the section yet, or one that cannot take a class. */
+const COUNSELOR_ROLE_MISSING_CODES = new Set([
+  "CLASS_COUNSELOR_ROLE_ASSIGNMENT_REQUIRED",
+  "CLASS_COUNSELOR_ROLE_NOT_ASSIGNABLE",
+]);
+
+/**
+ * Gives a class to a counselor. A class can only go to someone who already is
+ * counselor (or secretary) of the section, so whoever is not gets the role
+ * first. The class is tried first: a retry after a class error does not ask
+ * for the role twice.
+ */
 export async function assignClassCounselorAction(
   _prev: DetailActionState,
   formData: FormData,
@@ -106,12 +121,27 @@ export async function assignClassCounselorAction(
       return { error: t("missingFields") };
     }
 
-    await createClassCounselorAssignment(clubId, sectionId, {
-      user_id: userId,
-      class_id: classId,
-      ecclesiastical_year_id: yearId || undefined,
-      responsibility_type: responsibility || "primary",
-    });
+    const giveClass = () =>
+      createClassCounselorAssignment(clubId, sectionId, {
+        user_id: userId,
+        class_id: classId,
+        ecclesiastical_year_id: yearId || undefined,
+        responsibility_type: responsibility || "primary",
+      });
+    const roleId = readString(formData, "role_id");
+    try {
+      await giveClass();
+    } catch (error) {
+      const code = error instanceof ApiError ? apiErrorCode(error) : undefined;
+      if (!roleId || !yearId || !code || !COUNSELOR_ROLE_MISSING_CODES.has(code)) throw error;
+      await createClubRoleAssignment(clubId, sectionId, {
+        user_id: userId,
+        role_id: roleId,
+        ecclesiastical_year_id: yearId,
+        start_date: readString(formData, "start_date") || todayInDisplayZone(),
+      });
+      await giveClass();
+    }
 
     revalidatePath(buildClubPath(clubId, "roles"));
     return { ok: true, success: t("counselorAssigned") };

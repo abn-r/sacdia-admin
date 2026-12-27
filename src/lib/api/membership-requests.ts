@@ -96,6 +96,12 @@ export type MembershipRequest = {
    * confirmation. Absent on old servers (treat as false).
    */
   age_confirmation_required?: boolean;
+  /**
+   * true for someone who is ALREADY an active member and only has the guardian
+   * form left to verify: there is nothing to approve or reject, and the row
+   * does not expire (`expires_at` / `effective_expires_at` are null).
+   */
+  consent_only?: boolean;
 };
 
 /**
@@ -404,6 +410,24 @@ export async function getConsentEvidence(
     `${consentBase(clubSectionId, assignmentId)}/consent-evidence`,
   );
   return unwrapApiData<ConsentEvidence>(res);
+}
+
+/**
+ * POST .../:assignmentId/return-consent
+ * Returns a wrong signed form: it stops being the current one and the guardian
+ * is told the reason (5–500 characters) so they can upload another. Neither the
+ * request nor the membership changes.
+ */
+export async function returnConsent(
+  clubSectionId: number,
+  assignmentId: string,
+  reason: string,
+): Promise<{ guardianship_id: string; returned_at: string }> {
+  const res = await apiRequestFromClient<unknown>(
+    `${consentBase(clubSectionId, assignmentId)}/return-consent`,
+    { method: "POST", body: { reason } },
+  );
+  return unwrapApiData<{ guardianship_id: string; returned_at: string }>(res);
 }
 
 /**

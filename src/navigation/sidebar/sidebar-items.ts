@@ -30,7 +30,6 @@ import {
   Tent,
   Trophy,
   User,
-  UserPlus,
   Users,
   type LucideIcon,
 } from "lucide-react";
@@ -119,7 +118,6 @@ export const sidebarItems: NavGroup[] = [
         icon: ArrowUpDown,
         subItems: [
           { id: "requests-transfers", title: "Traslados", url: "/dashboard/requests/transfers", icon: ArrowUpDown, activeMatch: "prefix" },
-          { id: "requests-assignments", title: "Asignaciones", url: "/dashboard/requests/assignments", icon: UserPlus, activeMatch: "prefix" },
           { id: "requests-membership", title: "Membresía", url: "/dashboard/requests/membership", icon: Users, activeMatch: "prefix" },
           { id: "club-enrollments-review", title: "Registros anuales", url: "/dashboard/club-enrollments", icon: ClipboardList, activeMatch: "prefix" },
         ],

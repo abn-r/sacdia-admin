@@ -132,6 +132,14 @@ export function rankChildrenByGap(
     );
 }
 
+/**
+ * Sections that have not sent the month's report. Drafts and generated ones
+ * count: `missing_sections` only means «no record at all».
+ */
+export function reportsNotSent(reports: Pick<DashboardMetrics["monthly_reports"], "expected_sections" | "submitted_sections">): number {
+  return Math.max(0, reports.expected_sections - reports.submitted_sections);
+}
+
 /** A club on Inicio: does not operate, owes reports for the month, or is up to date. */
 export type ClubHomeState = "nonOperational" | "missingReport" | "ok";
 
@@ -142,7 +150,7 @@ export function clubHomeState(
   if (club.operations.operational_clubs === 0 && club.operations.non_operational_clubs > 0) {
     return "nonOperational";
   }
-  if (hasReportingMonth && club.monthly_reports.missing_sections > 0) return "missingReport";
+  if (hasReportingMonth && reportsNotSent(club.monthly_reports) > 0) return "missingReport";
   return "ok";
 }
 
@@ -157,7 +165,7 @@ export function rankClubs(clubs: OperationsDashboardChild[], hasReportingMonth: 
     .sort(
       (a, b) =>
         CLUB_STATE_ORDER[a.state] - CLUB_STATE_ORDER[b.state] ||
-        b.club.monthly_reports.missing_sections - a.club.monthly_reports.missing_sections ||
+        reportsNotSent(b.club.monthly_reports) - reportsNotSent(a.club.monthly_reports) ||
         a.club.name.localeCompare(b.club.name, "es"),
     );
 }

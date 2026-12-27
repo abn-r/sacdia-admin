@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { SCOPE_COOKIE } from "@/hooks/use-remembered-scope";
 import { CLUB_PARAM, SECTION_PARAM, readScopeCookieValue } from "./scope";
@@ -54,6 +54,9 @@ export function useClubContext(): {
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
+  // The page stays mounted under a route modal, and then the URL belongs to the
+  // modal: writing the remembered club there would name another club.
+  const [ownPath] = useState(pathname);
   const urlClub = searchParams?.get(CLUB_PARAM) ?? null;
   const urlSection = searchParams?.get(SECTION_PARAM) ?? null;
   const replace = useCallback(
@@ -72,11 +75,11 @@ export function useClubContext(): {
 
   // Cookie-remembered choice goes to the URL when the page was opened without one.
   useEffect(() => {
-    if (urlClub !== null) return;
+    if (urlClub !== null || pathname !== ownPath) return;
     const raw = rawCookie();
     const club = readScopeCookieValue(raw, CLUB_PARAM);
     if (club) replace(club, readScopeCookieValue(raw, SECTION_PARAM));
-  }, [urlClub, replace]);
+  }, [urlClub, replace, pathname, ownPath]);
 
   const select = useCallback(
     (clubId: number | null, sectionId: number | null) => {

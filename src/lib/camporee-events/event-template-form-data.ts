@@ -1,5 +1,6 @@
 import { notFound, redirect } from "next/navigation";
 import type { AuthUser } from "@/lib/auth/types";
+import { isCamporeeReadOnly } from "@/lib/camporees/territory";
 import { canCapability } from "@/lib/auth/screen-catalog";
 import { resolveAdminTerritoryScope, type AdminTerritoryScope } from "@/lib/auth/territory-scope";
 import {
@@ -244,7 +245,7 @@ function toTemplateRecord(raw: unknown): CamporeeEventTemplate | null {
 export async function loadCreateEventTemplateFormData(
   user: AuthUser,
 ): Promise<EventTemplateFormDataResult> {
-  if (!canCapability(user, "campamentos-plantillas", "create")) {
+  if (!canCapability(user, "campamentos-plantillas", "create") || isCamporeeReadOnly(user)) {
     return { status: "forbidden" };
   }
 
@@ -280,7 +281,7 @@ export async function loadEditEventTemplateFormData(
   user: AuthUser,
   idParam: string,
 ): Promise<EventTemplateFormDataResult> {
-  if (!canCapability(user, "campamentos-plantillas", "update")) {
+  if (!canCapability(user, "campamentos-plantillas", "update") || isCamporeeReadOnly(user)) {
     return { status: "forbidden" };
   }
 

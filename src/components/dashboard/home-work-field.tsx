@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ArrowDown, ArrowRight } from "lucide-react";
-import { useFormatter, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
+import { useFormatNumber } from "@/lib/format-locale";
 
 import { HomeQueueLines } from "@/components/dashboard/home-queue-line";
 import {
@@ -29,7 +30,7 @@ export function HomeWorkField({ queues, variant }: { queues: HomeQueues; variant
   const t = useTranslations("dashboardHub.home.work");
   const tGroups = useTranslations("dashboardHub.home.queues.groups");
   const tNames = useTranslations("dashboardHub.home.queues.names");
-  const format = useFormatter();
+  const formatNumber = useFormatNumber();
 
   const queueCount = queues.rows.length;
   const open = queues.rows.filter((row) => row.count > 0);
@@ -44,21 +45,21 @@ export function HomeWorkField({ queues, variant }: { queues: HomeQueues; variant
       <StackedBar
         segments={segments}
         ariaLabel={t("barLabel", {
-          groups: segments.map((segment) => `${segment.label} ${format.number(segment.value)}`).join(", "),
+          groups: segments.map((segment) => `${segment.label} ${formatNumber(segment.value)}`).join(", "),
         })}
       />
     ) : undefined;
   const legend =
     queues.total > 0 ? (
       <BarLegend
-        items={segments.map((segment) => ({ ...segment, value: format.number(segment.value) }))}
+        items={segments.map((segment) => ({ ...segment, value: formatNumber(segment.value) }))}
       />
     ) : undefined;
   const lead =
     queueCount === 0
       ? undefined
       : {
-          value: format.number(queues.total),
+          value: formatNumber(queues.total),
           text:
             queues.total > 0
               ? t("lead", { count: queues.total, open: open.length, queues: queueCount })
@@ -67,7 +68,7 @@ export function HomeWorkField({ queues, variant }: { queues: HomeQueues; variant
   const startButton = queues.first ? (
     <Button asChild className="min-h-10 w-full whitespace-normal sm:w-auto">
       <Link href={queues.first.href}>
-        {t("start", { queue: tNames(queues.first.id) })}
+        {t("start", { queue: tNames(queues.first.nameKey) })}
         <ArrowRight aria-hidden />
       </Link>
     </Button>

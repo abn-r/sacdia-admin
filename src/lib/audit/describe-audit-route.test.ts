@@ -1,4 +1,10 @@
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
+import en from "../../../messages/en.json";
+import es from "../../../messages/es.json";
+import fr from "../../../messages/fr.json";
+import ptBR from "../../../messages/pt-BR.json";
 import { auditRawRoute, describeAuditRoute, genericAuditVerb, parseAuditRequest, hasAuditEntityId, shortAuditId } from "./describe-audit-route";
 
 describe("describeAuditRoute", () => {
@@ -166,3 +172,50 @@ describe("routes without a rule and ids", () => {
     expect(auditRawRoute(req("POST /api/v1/evidence-review/honor/37/approve"))).toBe("POST /evidence-review/honor/37/approve");
   });
 });
+
+describe("write routes of the backend have a label", () => {
+  const cases: Array<[string, string]> = [
+    ["POST /api/v1/clubs/13/units", "unitCreated"],
+    ["PUT /api/v1/camporee-events/33/rubrics", "camporeeRubricsSaved"],
+    ["DELETE /api/v1/users/[REDACTED]/honors/685", "userHonorAbandoned"],
+    ["PATCH /api/v1/admin/allergies/3", "allergyUpdated"],
+    ["DELETE /api/v1/admin/churches/3", "churchDeactivated"],
+    ["POST /api/v1/admin/notifications/sends/all", "notificationSentToAll"],
+    ["POST /api/v1/camporees/union", "camporeeUnionCreated"],
+    ["DELETE /api/v1/camporees/union/4", "camporeeDeactivated"],
+    ["PATCH /api/v1/camporees/union/4/members/9/approve", "camporeeMemberApproved"],
+    ["PATCH /api/v1/camporees/payments/8/approve", "camporeePaymentApproved"],
+    ["PATCH /api/v1/notifications/read-all", "notificationsAllRead"],
+    ["POST /api/v1/materials/orders/MAT-12/approve", "materialOrderApproved"],
+    ["POST /api/v1/club-sections/3/membership-requests/9/verify-consent", "consentVerified"],
+    ["POST /api/v1/annual-folders/rankings/recalculate", "annualProgressRecalculated"],
+    ["POST /api/v1/auth/oauth/google/token", "socialSignIn"],
+    ["POST /api/v1/investiture/enrollments/bulk-approve", "legacyInvestitureAttempted"],
+  ];
+
+  it.each(cases)("maps %s", (summary, routeKey) => {
+    expect(describeAuditRoute({ summary })?.routeKey).toBe(routeKey);
+  });
+
+  it("has a label in the 4 languages for every key used by a rule", () => {
+    const source = readFileSync(resolve(__dirname, "describe-audit-route.ts"), "utf8");
+    const union = source.split("export type AuditRouteKey")[1]!.split(";")[0]!;
+    const keys = [...union.matchAll(/"(\w+)"/g)].map((match) => match[1]!);
+    expect(keys.length).toBeGreaterThan(400);
+    for (const messages of [es, en, fr, ptBR]) {
+      const labels = findRoutes(messages)!;
+      expect(keys.filter((key) => !labels[key])).toEqual([]);
+    }
+  });
+});
+
+/** The message block that holds the route labels. */
+function findRoutes(node: unknown): Record<string, string> | null {
+  if (!node || typeof node !== "object") return null;
+  if ("userHonorStarted" in node) return node as Record<string, string>;
+  for (const child of Object.values(node)) {
+    const found = findRoutes(child);
+    if (found) return found;
+  }
+  return null;
+}

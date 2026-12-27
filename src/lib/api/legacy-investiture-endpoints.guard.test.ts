@@ -15,6 +15,9 @@ const FORBIDDEN = [
   /\/dashboard\/enrollments(?![\w-])/, // pantalla borrada en A2: ningún enlace, atajo ni botón vuelve a ella
 ];
 
+// Names old audit records for people; it never calls the routes it lists.
+const LABELS_ONLY = new Set(["lib/audit/describe-audit-route.ts"]);
+
 function isForbidden(line: string): boolean {
   return FORBIDDEN.some((pattern) => pattern.test(line));
 }
@@ -31,6 +34,7 @@ describe("fase 8 — el panel no llama la vía anterior", () => {
   it("no source file calls a retired endpoint", () => {
     const offenders: string[] = [];
     for (const path of files(SRC)) {
+      if (LABELS_ONLY.has(relative(SRC, path))) continue;
       readFileSync(path, "utf8")
         .split("\n")
         .forEach((line, index) => {

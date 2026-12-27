@@ -14,9 +14,18 @@ export type InventoryErrorKey =
 /** Machine code of an inventory error (`code`, `details.code` or `error.code`). */
 export const inventoryErrorCode = materialsErrorCode;
 
-/** 403 `ADMIN_USER_SCOPE_MISSING`: an account without a territory. */
+/**
+ * An account without a territory. `INVENTORY_TERRITORY_REQUIRED` is the case of a
+ * role that never has one (a coordinator) holding a loose `inventory:read`.
+ */
+const SCOPE_MISSING_CODES = new Set(["ADMIN_USER_SCOPE_MISSING", "INVENTORY_TERRITORY_REQUIRED"]);
+
+function isScopeMissingCode(code: string | null | undefined): boolean {
+  return code != null && SCOPE_MISSING_CODES.has(code);
+}
+
 export function isInventoryScopeMissing(error: unknown): boolean {
-  return error instanceof ApiError && error.status === 403 && inventoryErrorCode(error) === "ADMIN_USER_SCOPE_MISSING";
+  return error instanceof ApiError && error.status === 403 && isScopeMissingCode(inventoryErrorCode(error));
 }
 
 /** 404 of a club page (`CLUB_NOT_FOUND`, or any 404 when production drops the code). */
@@ -29,7 +38,7 @@ export function describeInventoryError(error: unknown): InventoryErrorKey {
   if (!(error instanceof ApiError)) return "generic";
   const code = inventoryErrorCode(error);
   if (code === "INVENTORY_TERRITORY_READ_ONLY") return "territoryReadOnly";
-  if (code === "ADMIN_USER_SCOPE_MISSING") return "scopeMissing";
+  if (isScopeMissingCode(code)) return "scopeMissing";
   if (error.status === 404) return "notFound";
   if (error.status === 401 || error.status === 403) return "forbidden";
   if (error.status === 400 || error.status === 422) return "invalid";

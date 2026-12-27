@@ -219,16 +219,10 @@ export const clubsScreens: ScreenDefinition[] = [
     ],
   },
 
-  // Approve / reject: POST requests/transfers|assignments/:id/review needs
+  // Approve / reject: POST requests/transfers/:id/review needs
   // requests:review. Coordinators and pastors read the list without it.
   {
     ...viewOnlyScreen("requests-transfers", { permissions: [REQUESTS_READ] }),
-    capabilities: [
-      { id: "review", kind: "button", gate: { permissions: [REQUESTS_REVIEW] } },
-    ],
-  },
-  {
-    ...viewOnlyScreen("requests-assignments", { permissions: [REQUESTS_READ] }),
     capabilities: [
       { id: "review", kind: "button", gate: { permissions: [REQUESTS_REVIEW] } },
     ],

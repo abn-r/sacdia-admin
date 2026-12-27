@@ -57,7 +57,7 @@ export function formatEcclesiasticalYearLabel(
     const startYear = Number(/^(\d{4})/.exec(year.start_date)?.[1] ?? Number.NaN);
     const endYear = Number(/^(\d{4})/.exec(year.end_date)?.[1] ?? Number.NaN);
     if (Number.isNaN(startYear) || Number.isNaN(endYear)) return "—";
-    return `${startYear}–${endYear}`;
+    return startYear === endYear ? `${startYear}` : `${startYear}–${endYear}`;
   } catch {
     return "—";
   }

@@ -39,6 +39,59 @@ export function auditInitials(name: string | null | undefined): string {
     .join("");
 }
 
+// ── Old English summaries ────────────────────────────────────────────────────
+
+/** The third item names the captured group; ids are never captured, so they never reach the screen. */
+const LEGACY_SUMMARIES = [
+  [/^Created role (.+)$/, "roleCreated", "name"],
+  [/^Updated role (.+)$/, "roleUpdated", "name"],
+  [/^Deactivated role (.+)$/, "roleDeactivated", "name"],
+  [/^Reactivated role (.+)$/, "roleReactivated", "name"],
+  [/^(?:Assigned|Synced) permissions (?:to|for) role (.+)$/, "rolePermissionsUpdated", "name"],
+  [/^Removed permission \S+ from role \S+$/, "rolePermissionRemoved"],
+  [/^Assigned direct permission \S+$/, "directPermissionAssigned"],
+  [/^Reactivated direct permission \S+$/, "directPermissionReactivated"],
+  [/^Removed direct permission \S+$/, "directPermissionRemoved"],
+  [/^Assigned role (.+)$/, "roleAssigned", "name"],
+  [/^Removed role (.+)$/, "roleRemoved", "name"],
+  [/^Monthly report data captured$/, "reportCaptured"],
+  [/^Monthly report (\d{4}-\d{2}) delivered late$/, "reportLate", "period"],
+  [/^Manual run of cron job ([^:]+): .+$/, "jobRun", "name"],
+  [/^Ecclesiastical year \S+ closed by the system$/, "yearClosed"],
+  [/^Year-end notice .+$/, "yearEndNotice"],
+  // These name the section, and the people, by id: the club goes under the sentence.
+  [/^Sucesión de director en la sección \d+: .+$/, "directorChanged"],
+  [/^Sucesión de director programada para la sección \d+$/, "directorPlanned"],
+  [/^Sucesión de director reemplazada en la sección \d+$/, "directorPlanReplaced"],
+  [/^Sucesión de director cancelada en la sección \d+$/, "directorPlanCancelled"],
+  [/^Inscripción anual en sección \d+$/, "annualEnrollment"],
+] as const;
+
+/** «Asignado counselor: Ana Ruiz»: the API writes the role by its key. */
+const POSITION_SUMMARY = /^(Asignado|Actualizado|Revocado) ([a-z][a-z_-]*): (.+)$/;
+const POSITION_CHANGES = {
+  Asignado: "assigned",
+  Actualizado: "updated",
+  Revocado: "revoked",
+} as const;
+
+export type AuditPositionChange = (typeof POSITION_CHANGES)[keyof typeof POSITION_CHANGES];
+
+type LegacyKey = (typeof LEGACY_SUMMARIES)[number][1];
+
+function legacySentence(summary: string): AuditSentence | null {
+  const position = POSITION_SUMMARY.exec(summary);
+  if (position) {
+    const [, verb, role = "", person = ""] = position;
+    return { kind: "position", change: POSITION_CHANGES[verb as keyof typeof POSITION_CHANGES], role, person };
+  }
+  for (const [pattern, key, group] of LEGACY_SUMMARIES) {
+    const match = pattern.exec(summary);
+    if (match) return { kind: "legacy", key, values: group ? { [group]: match[1] ?? "" } : {} };
+  }
+  return null;
+}
+
 // ── What happened ────────────────────────────────────────────────────────────
 
 export type AuditSentence =
@@ -49,6 +102,10 @@ export type AuditSentence =
   /** A route with no rule: «Creación en Clubes». `topic` is the row's category, null when it has none. */
   | { kind: "generic"; verb: AuditGenericVerb; topic: string | null }
   | { kind: "text"; text: string }
+  /** A summary the API used to write in English; old rows keep it. */
+  | { kind: "legacy"; key: LegacyKey; values: Record<string, string> }
+  /** A club position given, changed or taken; `role` is the role key, to translate. */
+  | { kind: "position"; change: AuditPositionChange; role: string; person: string }
   | { kind: "action"; action: string };
 
 /** Route info of a row; the detail may add `request_context` when the summary is not a route. */
@@ -72,7 +129,7 @@ export function auditSentence(item: Row): AuditSentence {
     const topic = item.category && item.category !== "other" ? item.category : null;
     return { kind: "generic", verb: genericAuditVerb(request), topic };
   }
-  if (item.summary) return { kind: "text", text: item.summary };
+  if (item.summary) return legacySentence(item.summary) ?? { kind: "text", text: item.summary };
   return { kind: "action", action: item.action };
 }
 

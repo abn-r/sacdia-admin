@@ -1,5 +1,6 @@
 import { resolveClassLogoSrc } from "@/lib/classes/class-logo";
 import { resolveClubTypeLogoSrc } from "@/lib/clubs/section-logo";
+import type { ClubSectionMember } from "@/lib/api/clubs";
 import { normalizeClubRole, type SectionMembersGroup } from "@/lib/clubs/types";
 
 export type ClubMemberRow = {
@@ -93,7 +94,8 @@ export function buildMemberRows(groups: SectionMembersGroup[]): ClubMemberRow[] 
   return [...rows.values()].sort((a, b) => a.name.localeCompare(b.name, "es"));
 }
 
-function fold(value: string): string {
+/** Accent- and case-insensitive form of a text, to compare searches. */
+export function foldForSearch(value: string): string {
   return value.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
 }
 
@@ -101,7 +103,7 @@ export function filterMemberRows(
   rows: ClubMemberRow[],
   filters: ClubMemberFilters,
 ): ClubMemberRow[] {
-  const needle = fold(filters.search);
+  const needle = foldForSearch(filters.search);
   return rows.filter((row) => {
     if (filters.section !== "all" && String(row.sectionId) !== filters.section) return false;
     if (filters.role === "member" && row.roles.length > 0) return false;
@@ -111,7 +113,7 @@ export function filterMemberRows(
     if (filters.className !== "all" && row.className !== filters.className) return false;
     if (filters.view === "board" && row.roles.length === 0) return false;
     if (filters.view === "members" && row.roles.length > 0) return false;
-    if (needle && !fold(row.name).includes(needle)) return false;
+    if (needle && !foldForSearch(row.name).includes(needle)) return false;
     return true;
   });
 }
@@ -174,6 +176,49 @@ export function uniqueMembers<T extends { user_id: string }>(members: readonly T
     seen.add(member.user_id);
     return true;
   });
+}
+
+/** Someone a section can give a position to. */
+export type PositionCandidate = {
+  user_id: string;
+  name: string;
+  picture_url: string | null;
+  className: string | null;
+  /** Set when the person belongs to another section of the club. */
+  otherSection: string | null;
+  /** Undefined when the API did not say; the server is asked then. */
+  eligible: boolean | undefined;
+};
+
+/**
+ * Who can hold a position in a section: its own members plus the Guías Mayores
+ * of the club's other sections, who are the ones that lead Aventureros and
+ * Conquistadores. People who can hold it come first.
+ */
+export function positionCandidates(
+  groups: readonly SectionMembersGroup[],
+  sectionId: number,
+): PositionCandidate[] {
+  const toCandidate = (member: ClubSectionMember, otherSection: string | null): PositionCandidate => ({
+    user_id: member.user_id,
+    name: member.name,
+    picture_url: member.picture_url ?? null,
+    className: member.current_class_name ?? null,
+    otherSection,
+    eligible: member.guide_major_eligible,
+  });
+  const own = groups
+    .filter((group) => group.sectionId === sectionId)
+    .flatMap((group) => group.members.map((member) => toCandidate(member, null)));
+  const others = groups
+    .filter((group) => group.sectionId !== sectionId)
+    .flatMap((group) =>
+      group.members
+        .filter((member) => member.guide_major_eligible === true)
+        .map((member) => toCandidate(member, group.sectionName)),
+    );
+  const rows = uniqueMembers([...own, ...others]);
+  return [...rows.filter((row) => row.eligible !== false), ...rows.filter((row) => row.eligible === false)];
 }
 
 /**

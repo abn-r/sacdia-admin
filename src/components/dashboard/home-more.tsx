@@ -1,5 +1,6 @@
 import { ChevronDown } from "lucide-react";
-import { useFormatter, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
+import { useFormatNumber } from "@/lib/format-locale";
 
 import { ClassEnrollmentsChart } from "@/components/dashboard/class-enrollments-chart";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
@@ -12,7 +13,7 @@ import { groupClassesByClubType } from "@/lib/dashboard/operations-home";
  */
 export function HomeMore({ summary }: { summary: DashboardMetrics }) {
   const t = useTranslations("dashboardHub.home.more");
-  const format = useFormatter();
+  const formatNumber = useFormatNumber();
   const classes = groupClassesByClubType(summary.classes.by_class);
   const figures = [
     { key: "people", label: t("people"), value: summary.people.institutionally_active },
@@ -43,7 +44,7 @@ export function HomeMore({ summary }: { summary: DashboardMetrics }) {
             <li key={figure.key}>
               {figure.label}{" "}
               <span className="font-semibold text-foreground tabular-nums">
-                {figure.value === null ? "—" : format.number(figure.value)}
+                {figure.value === null ? "—" : formatNumber(figure.value)}
               </span>
             </li>
           ))}
@@ -60,7 +61,7 @@ export function HomeMore({ summary }: { summary: DashboardMetrics }) {
           legendLabel={t("legendLabel")}
           emptyLabel={t("classesEmpty")}
           groups={classes}
-          formatCount={(value) => format.number(value)}
+          formatCount={(value) => formatNumber(value)}
         />
       </CollapsibleContent>
     </Collapsible>

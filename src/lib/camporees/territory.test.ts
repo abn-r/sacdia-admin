@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { AuthUser } from "@/lib/auth/types";
-import { canWriteCamporee, creatableCamporeeKinds } from "./territory";
+import { canWriteCamporee, creatableCamporeeKinds, isCamporeeReadOnly } from "./territory";
 
 function userWith(territory: Record<string, unknown> | undefined): Pick<AuthUser, "authorization"> {
   return { authorization: territory ? { territory } : {} } as unknown as Pick<AuthUser, "authorization">;
@@ -55,5 +55,21 @@ describe("creatableCamporeeKinds", () => {
     expect(creatableCamporeeKinds(t("local_field", { local_field_id: 4 }))).toEqual(["local"]);
     expect(creatableCamporeeKinds(t("union", { union_id: 2 }))).toEqual(["union"]);
     expect(creatableCamporeeKinds(t("division", { division_id: 1 }))).toEqual([]);
+  });
+});
+
+describe("isCamporeeReadOnly", () => {
+  const user = (level: string, capabilities: string[] = []) =>
+    ({ authorization: { territory: { level }, capabilities } }) as unknown as Parameters<typeof isCamporeeReadOnly>[0];
+
+  it("is true for the Division, with or without its territory configured", () => {
+    expect(isCamporeeReadOnly(user("division"))).toBe(true);
+    expect(isCamporeeReadOnly(user("unconfigured"))).toBe(true);
+  });
+
+  it("is false for Union, Field and whoever manages every territory", () => {
+    expect(isCamporeeReadOnly(user("union"))).toBe(false);
+    expect(isCamporeeReadOnly(user("local_field"))).toBe(false);
+    expect(isCamporeeReadOnly(user("division", ["camporees.manage_territory"]))).toBe(false);
   });
 });

@@ -228,7 +228,6 @@ describe("filterSidebarItems", () => {
 
     expect(subs(1, "requests")).toEqual([
       "requests-transfers",
-      "requests-assignments",
       "requests-membership",
       "club-enrollments-review",
     ]);

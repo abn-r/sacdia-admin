@@ -4,11 +4,12 @@ import { unwrapApiData } from "@/lib/api/unwrap";
 /**
  * Pending items per review queue for the signed-in actor
  * (`GET /review-queues/counts`). Each count equals the pending list of that
- * queue; `null` means the actor cannot open the queue.
+ * queue; `null` means the actor cannot open the queue. The server also sends
+ * `role_assignments`, ignored here: no client creates those requests, so the
+ * panel has no queue for them.
  */
 export type ReviewQueueCounts = {
   transfers: number | null;
-  role_assignments: number | null;
   membership: number | null;
   club_enrollments: number | null;
   /** Specialties waiting for a decision (tab «Especialidades»). */

@@ -32,7 +32,6 @@ describe("checkNewPassword (mirror of the backend policy)", () => {
     ["SACDIA2026!OK", "lowercase"],
     ["Sacdiaxxxx!ok", "number"],
     ["Sacdia2026xok", "special"],
-    [" Sacdia2026!ok", "first_char"],
   ])("%j breaks %s", (value, issue) => {
     expect(checkNewPassword(value)).toBe(issue);
   });

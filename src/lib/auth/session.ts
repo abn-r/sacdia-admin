@@ -249,11 +249,13 @@ export async function refreshSessionFromCookies(
 }
 
 function unwrapAuthMePayload(response: { status?: string; data?: AuthUser } & AuthUser): AuthUser {
-  if (response.status === "success" && response.data && typeof response.data === "object") {
-    return response.data as AuthUser;
-  }
+  const user =
+    response.status === "success" && response.data && typeof response.data === "object"
+      ? (response.data as AuthUser)
+      : (response as AuthUser);
 
-  return response as AuthUser;
+  // `/auth/me` names the account `user_id`; the panel reads `id`.
+  return user.id || !user.user_id ? user : { ...user, id: user.user_id };
 }
 
 function getActiveAssignmentId(user: AuthUser): string | null {

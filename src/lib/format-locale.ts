@@ -367,6 +367,13 @@ export function useFormatNumber() {
     formatNumber(value, locale, options);
 }
 
+/** For values already in percent (66.7, not 0.667). */
+export function useFormatPercent() {
+  const locale = useLocale();
+  return (value: number, maxFractionDigits?: number) =>
+    formatPercentValue(value, locale, maxFractionDigits);
+}
+
 export function useFormatQuantity() {
   const locale = useLocale();
   return (value: string | number | null | undefined, maxFractionDigits?: number) =>

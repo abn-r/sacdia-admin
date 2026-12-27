@@ -109,7 +109,8 @@ export async function createRoleAction(
     };
   }
 
-  revalidatePath(ROLES_PATH);
+  // No revalidatePath: it refetches the list while the modal is still open over
+  // `?role=…`, which makes Next reload the empty form. The modal refreshes on close.
   return { ok: true, ...(createdId ? { roleId: createdId } : {}) };
 }
 

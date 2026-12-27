@@ -18,7 +18,6 @@ export const NAV_ITEM_KEY_BY_SIDEBAR_ID: Readonly<Record<string, string>> = {
   "clubs": "clubs",
   "coordination": "coordination",
   "requests": "requests",
-  "requests-assignments": "requests_assignments",
   "insurance": "insurance",
   "insurance-by-section": "insurance_by_section",
   "insurance-config": "insurance_config",

@@ -3,7 +3,6 @@
 /** Review queues of the "Por atender" group. */
 export type ReviewQueueKey =
   | "transfers"
-  | "assignments"
   | "membership"
   | "clubEnrollments"
   | "honors"
@@ -23,7 +22,6 @@ export type ReviewQueueKey =
  */
 export const QUEUE_SLA_DAYS: Readonly<Partial<Record<ReviewQueueKey, number>>> = {
   transfers: 14,
-  assignments: 14,
   honors: 7,
   evidence: 7,
   investitures: 7,

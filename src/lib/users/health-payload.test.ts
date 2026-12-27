@@ -48,6 +48,29 @@ describe("buildAllergiesPayload", () => {
   });
 });
 
+describe("the other entry", () => {
+  it("travels with its text, trimmed, and leaves the rest alone", () => {
+    const other = { id: 9, text: "  Níspero " };
+    expect(
+      buildAllergiesPayload([1, 9], [{ allergy_id: 1, severity: "alta" }], { 9: "media" }, other),
+    ).toEqual({
+      allergies: [
+        { id: 1, severity: "alta" },
+        { id: 9, severity: "media", other_text: "Níspero" },
+      ],
+    });
+    expect(
+      buildMedicinesPayload([3, 9], [{ medicine_id: 9, dose: "5 ml" }], other),
+    ).toEqual({ medicines: [{ id: 3 }, { id: 9, dose: "5 ml", other_text: "Níspero" }] });
+  });
+
+  it("a changed text is a change to save", () => {
+    const before = buildAllergiesPayload([9], [], {}, { id: 9, text: "Kiwi" }).allergies;
+    const after = buildAllergiesPayload([9], [], {}, { id: 9, text: "Kiwi, uva" }).allergies;
+    expect(sameEntries(before, after)).toBe(false);
+  });
+});
+
 describe("buildDiseasesPayload", () => {
   const stored = [
     { disease_id: 2, since_year: 2015 },

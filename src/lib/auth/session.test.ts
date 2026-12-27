@@ -138,6 +138,15 @@ describe("getCurrentUser()", () => {
     expect(result?.id).toBe("inner-user");
   });
 
+  it("fills id from user_id, the only one /auth/me sends", async () => {
+    seedToken("valid-jwt");
+    const payload: Record<string, unknown> = { ...makeUser({ user_id: "real-user" }) };
+    delete payload.id;
+    mockApiRequest.mockResolvedValueOnce({ status: "success", data: payload });
+    const result = await session.getCurrentUser();
+    expect(result?.id).toBe("real-user");
+  });
+
   it("returns null and clears only the access cookie when /auth/me returns 401", async () => {
     const { ApiError } = await import("@/lib/api/client");
     seedTokens({ accessToken: "expired-jwt", refreshToken: "refresh-token" });

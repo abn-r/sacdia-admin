@@ -67,6 +67,7 @@ export type CamporeeSupplyPlan = {
   plan_id: string;
   club_section_id: number;
   club_name: string;
+  club_type_name: string;
   local_field_id: number;
   status: "DRAFT" | "SUBMITTED";
   committed_total_centavos: number;
@@ -88,6 +89,7 @@ export type KitchenReport = {
     product_name: string;
     uom: string;
     club_name: string;
+    club_type_name: string;
     qty: string;
     delivered_qty: string;
     line_total_centavos: number;
@@ -99,6 +101,7 @@ export type CashReport = {
   sections: Array<{
     plan_id: string;
     club_name: string;
+    club_type_name: string;
     principal_centavos: number;
     charges_centavos: number;
     refunds_centavos: number;

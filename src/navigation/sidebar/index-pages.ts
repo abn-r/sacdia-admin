@@ -105,7 +105,7 @@ export const CATALOGS_INDEX_SECTIONS: IndexPageSection[] = [
   },
   {
     id: "camporees",
-    title: "Campamentos",
+    title: "Camporees",
     links: [
       { id: "catalogs-camporee-event-types", url: "/dashboard/catalogs/camporee-event-types", title: "Tipos de evento", icon: Tags },
     ],
@@ -123,7 +123,7 @@ export const CONFIGURATION_INDEX_SECTIONS: IndexPageSection[] = [
   },
   {
     id: "camporee_config",
-    title: "Campamentos",
+    title: "Camporees",
     links: [
       { id: "admin-campamentos-config-local", url: "/dashboard/campamentos/configuracion/campo-local", title: "Config. campamentos: campo local", icon: Settings2 },
       { id: "admin-campamentos-config-union", url: "/dashboard/campamentos/configuracion/union", title: "Config. campamentos: unión", icon: Settings2 },

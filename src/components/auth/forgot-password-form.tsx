@@ -13,6 +13,7 @@ import { AuthCard, BrandMark } from "@/components/auth/public-auth-parts";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { keepValuesOnSubmit } from "@/lib/forms/keep-values-on-submit";
 
 const initialState: ForgotPasswordState = {};
 
@@ -61,7 +62,7 @@ export function ForgotPasswordForm() {
           <h1 className="mb-2 text-2xl font-semibold tracking-tight text-foreground">{t("title")}</h1>
           <p className="mb-6 text-sm leading-relaxed text-muted-foreground">{t("description")}</p>
 
-          <form action={formAction} className="flex flex-col gap-4">
+          <form action={formAction} onSubmit={keepValuesOnSubmit(formAction)} className="flex flex-col gap-4">
             {state.error && (
               <div
                 role="alert"

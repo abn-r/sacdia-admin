@@ -182,8 +182,8 @@ describe("rankChildrenByGap", () => {
 describe("clubs on Inicio", () => {
   it("reads a club that does not operate before its reports", () => {
     expect(clubHomeState(child(1, "Club Betel", { operational: 0, nonOperational: 1 }), true)).toBe("nonOperational");
-    expect(clubHomeState(child(2, "Club Lucero", { reports: { missing_sections: 1 } }), true)).toBe("missingReport");
-    expect(clubHomeState(child(2, "Club Lucero", { reports: { missing_sections: 1 } }), false)).toBe("ok");
+    expect(clubHomeState(child(2, "Club Lucero", { reports: { submitted_sections: 1, missing_sections: 1 } }), true)).toBe("missingReport");
+    expect(clubHomeState(child(2, "Club Lucero", { reports: { submitted_sections: 1, missing_sections: 1 } }), false)).toBe("ok");
     expect(clubHomeState(child(3, "Club Orión"), true)).toBe("ok");
   });
 
@@ -192,8 +192,8 @@ describe("clubs on Inicio", () => {
       [
         child(1, "Club Orión"),
         child(2, "Club Betel", { operational: 0, nonOperational: 1 }),
-        child(3, "Club Lucero", { reports: { missing_sections: 1 } }),
-        child(4, "Club Peregrinos", { reports: { missing_sections: 2 } }),
+        child(3, "Club Lucero", { reports: { submitted_sections: 1, missing_sections: 1 } }),
+        child(4, "Club Peregrinos", { reports: { submitted_sections: 0, missing_sections: 2 } }),
       ],
       true,
     );
@@ -260,5 +260,12 @@ describe("class formation grouping", () => {
       ["Otro club", 1, "var(--chart-1)"],
     ]);
     expect(groups[0]?.items.map((row) => row.class_id)).toEqual([1, 3]);
+  });
+});
+
+describe("clubHomeState (report not sent)", () => {
+  it("counts a draft as not sent even though a record exists", () => {
+    const club = child(1, "A", { reports: { expected_sections: 2, submitted_sections: 1, draft_sections: 1, missing_sections: 0 } });
+    expect(clubHomeState(club, true)).toBe("missingReport");
   });
 });

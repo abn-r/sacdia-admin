@@ -418,8 +418,3 @@ export function fieldsNeedingAttention(fields: readonly CoordinationFieldRollup[
     .filter((f) => f.without > 0 || !f.general || f.zones_active === 0)
     .sort((a, b) => b.without - a.without || a.name.localeCompare(b.name));
 }
-
-/** `YYYY-MM-DD` of today in UTC (the backend's «today»). */
-export function utcToday(now: Date = new Date()): string {
-  return now.toISOString().slice(0, 10);
-}

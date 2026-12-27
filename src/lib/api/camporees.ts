@@ -132,6 +132,8 @@ export type Camporee = CamporeeCounters & {
   payment_deadline?: string | null;
   agenda_visible_from?: string | null;
   local_field_id?: number;
+  /** Organizing union, on union camporees. */
+  union_id?: number | null;
   includes_adventurers?: boolean;
   includes_pathfinders?: boolean;
   includes_master_guides?: boolean;

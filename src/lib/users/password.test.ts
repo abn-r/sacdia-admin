@@ -58,8 +58,11 @@ describe("validateNewPassword", () => {
     ["no lowercase", "ORION-CLUB-2026!"],
     ["no digit", "Orion-Club-Hoy!!"],
     ["no allowed symbol", "OrionClub2026abc"],
-    ["first character outside the set", "-OrionClub2026!"],
   ])("rejects %s as weak", (_label, value) => {
     expect(validateNewPassword(value)).toBe("weak");
+  });
+
+  it("accepts any symbol, the hyphen included", () => {
+    expect(validateNewPassword("-OrionClub2026")).toBeNull();
   });
 });

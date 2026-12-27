@@ -3,7 +3,9 @@ import {
   CLASSES_SUBMIT_PROGRESS,
   CLUBS_UPDATE,
   MATERIALS_CREATE,
-  UNITS_UPDATE,
+  MATERIALS_UPLOAD_RECEIPT,
+  UNITS_READ,
+  CLUB_ROLES_READ,
   USERS_READ_DETAIL,
 } from "@/lib/auth/permissions";
 
@@ -33,7 +35,9 @@ export const appScreens: ScreenDefinition[] = [
     id: "app-members",
     path: "/home/members",
     surfaces: ["app"],
-    viewAny: { permissions: [USERS_READ_DETAIL] },
+    // GET club members is club_roles:read: an instructor consults the list
+    // without users:read_detail and gets the basic profile.
+    viewAny: { permissions: [USERS_READ_DETAIL, CLUB_ROLES_READ] },
     capabilities: [],
   },
   {
@@ -49,9 +53,9 @@ export const appScreens: ScreenDefinition[] = [
     id: "app-units",
     path: "/home/units",
     surfaces: ["app"],
-    // GET clubs/:clubId/units is units:read (also seeded on member). Tile is
-    // the management verb units.controller.ts L89+.
-    viewAny: { permissions: [UNITS_UPDATE] },
+    // GET clubs/:clubId/units is units:read, the only one unit leaders hold.
+    // The home tile is narrower and decided in the app (`canSeeSectionUnits`).
+    viewAny: { permissions: [UNITS_READ] },
     capabilities: [],
   },
   {
@@ -66,8 +70,16 @@ export const appScreens: ScreenDefinition[] = [
     id: "app-materials",
     path: "/home/materials",
     surfaces: ["app"],
-    // POST /materials/orders — orders.controller.ts L73-74. Inbox is
-    // materiales:read (admin materials-inbox).
+    // Orders of the section: whoever orders, and the treasury that pays them.
+    // Not materiales:read, which territorial roles hold (admin materials-inbox).
+    viewAny: { permissions: [MATERIALS_CREATE, MATERIALS_UPLOAD_RECEIPT] },
+    capabilities: [],
+  },
+  {
+    id: "app-materials-new",
+    path: "/home/materials/catalog",
+    surfaces: ["app"],
+    // POST /materials/orders — orders.controller.ts. Catalog and cart.
     viewAny: { permissions: [MATERIALS_CREATE] },
     capabilities: [],
   },

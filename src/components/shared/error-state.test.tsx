@@ -99,6 +99,11 @@ describe("ErrorState", () => {
     expect(screen.queryByText(/Error 429/)).not.toBeInTheDocument();
   });
 
+  it("never offers a retry for forbidden", () => {
+    render(ui({ kind: "forbidden", onRetry: () => {} }));
+    expect(screen.queryByRole("button", { name: "Reintentar" })).not.toBeInTheDocument();
+  });
+
   it("renders extra actions", () => {
     render(ui({ kind: "forbidden", actions: <button type="button">Ir al inicio</button> }));
     expect(screen.getByRole("button", { name: "Ir al inicio" })).toBeInTheDocument();

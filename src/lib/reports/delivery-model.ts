@@ -221,6 +221,7 @@ export function orderByAttention<T extends { name: string; section_count: number
 }
 
 export function monthlyNeedsAttention(row: MonthlyDeliveryRow): boolean {
+  if (row.counts_in_totals === false) return false;
   if (row.state === "late" || row.state === "empty") return true;
   return row.state === "capture" && (row.capture_kind === "not_opened" || row.capture_kind === "empty");
 }

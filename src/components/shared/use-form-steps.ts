@@ -4,22 +4,61 @@ import { useRef, useState, type FormEvent, type KeyboardEvent } from "react";
 
 type Control = HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement;
 
+/**
+ * A required Radix select with nothing chosen. Its hidden native mirror has no
+ * empty option when the value is controlled as "", so the browser takes the
+ * first option and reports it as valid: only the trigger tells it is empty.
+ */
+function isEmptyRequiredSelect(element: Control): boolean {
+  if (!(element instanceof HTMLSelectElement)) return false;
+  if (!element.required || element.getAttribute("aria-hidden") !== "true") return false;
+  return focusableFor(element)?.hasAttribute("data-placeholder") ?? false;
+}
+
 /** Controls in a step that fail native constraints (required, min/max, guards). */
 function invalidControls(container: HTMLElement | null): Control[] {
   if (!container) return [];
   return Array.from(container.querySelectorAll<Control>("input, select, textarea")).filter(
-    (element) => !element.disabled && element.type !== "hidden" && !element.validity.valid,
+    (element) =>
+      !element.disabled &&
+      element.type !== "hidden" &&
+      (!element.validity.valid || isEmptyRequiredSelect(element)),
   );
 }
 
 function focusFirst(controls: Control[]) {
-  const target = controls.find((element) => element.getAttribute("aria-hidden") !== "true");
+  const target = controls.map(focusableFor).find((element) => element !== null);
   if (!target) return;
   // The step may still be `hidden` until the next paint.
   window.requestAnimationFrame(() => target.focus());
 }
 
 const FOCUSABLE = "button, input:not([type=hidden]), select, textarea, [tabindex]";
+
+const MARK = "data-step-invalid";
+
+function clearMarks(containers: Array<HTMLElement | null>) {
+  for (const container of containers) {
+    container?.querySelectorAll(`[${MARK}]`).forEach((element) => unmark(element));
+  }
+}
+
+function unmark(element: Element) {
+  element.removeAttribute(MARK);
+  element.removeAttribute("aria-invalid");
+}
+
+/** Says which fields are missing; each mark goes away as soon as the field is edited. */
+function markInvalid(controls: Control[]) {
+  for (const control of controls) {
+    const target = focusableFor(control);
+    if (!target) continue;
+    target.setAttribute("aria-invalid", "true");
+    target.setAttribute(MARK, "");
+    control.addEventListener("input", () => unmark(target), { once: true });
+    control.addEventListener("change", () => unmark(target), { once: true });
+  }
+}
 
 function findField(container: HTMLElement | null, name: string): HTMLElement | null {
   if (!container) return null;
@@ -54,6 +93,7 @@ export function useFormSteps(total: number) {
 
   function goTo(next: number) {
     setStepIncomplete(false);
+    clearMarks(stepRefs.current);
     setDirection(next < step ? "back" : "forward");
     setStep(next);
   }
@@ -75,6 +115,8 @@ export function useFormSteps(total: number) {
     const invalid = invalidControls(stepRefs.current[step] ?? null);
     if (invalid.length > 0) {
       setStepIncomplete(true);
+      clearMarks(stepRefs.current);
+      markInvalid(invalid);
       focusFirst(invalid);
       return;
     }
@@ -95,6 +137,7 @@ export function useFormSteps(total: number) {
         event.preventDefault();
         if (index !== step) goTo(index);
         setStepIncomplete(true);
+        markInvalid(invalid);
         focusFirst(invalid);
         return;
       }

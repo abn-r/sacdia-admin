@@ -5,7 +5,8 @@
  */
 export const NEW_PASSWORD_MIN_LENGTH = 12;
 export const NEW_PASSWORD_MAX_LENGTH = 128;
-export const NEW_PASSWORD_SPECIAL_CHARS = "@$!%*?&";
+/** Special: anything that is not a letter, combining mark, number or whitespace. */
+export const NEW_PASSWORD_SPECIAL = /[^\p{L}\p{M}\p{N}\s]/u;
 
 export type PasswordPolicyIssue =
   | "required"
@@ -14,8 +15,7 @@ export type PasswordPolicyIssue =
   | "uppercase"
   | "lowercase"
   | "number"
-  | "special"
-  | "first_char";
+  | "special";
 
 /** First rule the password breaks, or `null` when it is valid. */
 export function checkNewPassword(value: string): PasswordPolicyIssue | null {
@@ -25,8 +25,7 @@ export function checkNewPassword(value: string): PasswordPolicyIssue | null {
   if (!/[A-Z]/.test(value)) return "uppercase";
   if (!/[a-z]/.test(value)) return "lowercase";
   if (!/[0-9]/.test(value)) return "number";
-  if (!/[@$!%*?&]/.test(value)) return "special";
-  if (!/^[A-Za-z0-9@$!%*?&]/.test(value)) return "first_char";
+  if (!NEW_PASSWORD_SPECIAL.test(value)) return "special";
   return null;
 }
 
@@ -49,6 +48,6 @@ export function passwordRequirements(value: string): PasswordRequirement[] {
     },
     { id: "case", met: /[A-Z]/.test(value) && /[a-z]/.test(value) },
     { id: "number", met: /[0-9]/.test(value) },
-    { id: "special", met: /[@$!%*?&]/.test(value) },
+    { id: "special", met: NEW_PASSWORD_SPECIAL.test(value) },
   ];
 }
