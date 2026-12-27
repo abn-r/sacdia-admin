@@ -93,7 +93,7 @@ export function VenueCreateDialog({
       if (result.venue) {
         toast.success(`Sede "${result.venue.name}" creada correctamente.`);
         onCreated(result.venue);
-        reset();
+        handleOpenChange(false);
       }
     });
   }

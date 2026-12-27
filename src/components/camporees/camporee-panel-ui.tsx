@@ -178,9 +178,23 @@ export function StateRow({
 }
 
 /** Two columns on wide screens, stacked on narrow ones. */
-export function Cols({ left, right }: { left: ReactNode; right: ReactNode }) {
+export function Cols({
+  left,
+  right,
+  wideLeft = false,
+}: {
+  left: ReactNode;
+  right: ReactNode;
+  /** Two thirds for the left side, when it holds wide tables. */
+  wideLeft?: boolean;
+}) {
   return (
-    <div className="grid items-start gap-6 lg:grid-cols-2">
+    <div
+      className={cn(
+        "grid items-start gap-6",
+        wideLeft ? "lg:grid-cols-[2fr_1fr]" : "lg:grid-cols-2",
+      )}
+    >
       <div className="min-w-0 space-y-6">{left}</div>
       <div className="min-w-0 space-y-6">{right}</div>
     </div>

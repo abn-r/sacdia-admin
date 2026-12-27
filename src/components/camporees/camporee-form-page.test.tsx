@@ -5,6 +5,7 @@ import userEvent from "@testing-library/user-event";
 import { NextIntlClientProvider } from "next-intl";
 import messages from "../../../messages/es.json";
 import { CamporeeFormPage } from "@/components/camporees/camporee-form-page";
+import { ApiError } from "@/lib/api/client";
 import { normalizeCamporee } from "@/lib/camporees/normalize";
 
 global.ResizeObserver = class ResizeObserver {
@@ -152,6 +153,24 @@ describe("CamporeeFormPage", () => {
     });
     await waitFor(() => expect(push).toHaveBeenCalledWith("/dashboard/campamentos/77"));
     expect(toastSuccess).toHaveBeenCalledWith(messages.camporees.toasts.camporee_created);
+  });
+
+  it("shows a date rule refused by the server on its field", async () => {
+    const user = userEvent.setup();
+    mockCreate.mockRejectedValueOnce(
+      new ApiError("Bad", 400, { code: "CAMPOREE_DEADLINE_AFTER_START", data: { field: "payment_deadline" } }),
+    );
+    renderForm();
+    await user.type(screen.getByLabelText(new RegExp(`^${tf.labelName}`)), "Camporee 2027");
+    await user.type(screen.getByLabelText(new RegExp(`^${tf.labelStartDate}`)), "2027-02-10");
+    await user.type(screen.getByLabelText(new RegExp(`^${tf.labelEndDate}`)), "2027-02-12");
+    await user.type(screen.getByLabelText(new RegExp(`^${tf.labelPlace}`)), "Rancho");
+    await user.click(screen.getByRole("button", { name: tf.createCamporee }));
+
+    expect(
+      await screen.findByText("La fecha límite debe ser anterior o igual a la fecha de inicio"),
+    ).toBeInTheDocument();
+    expect(toastError).not.toHaveBeenCalled();
   });
 
   it("edit sends only the changed field and never the deadlines it did not touch", async () => {

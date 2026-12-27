@@ -88,7 +88,8 @@ const SUPER_ADMIN: AuthUser = buildAuthUser({
 const DIVISION_ADMIN: AuthUser = buildAuthUser({
   id: "dia-1",
   email: "dia@test.com",
-  roles: ["director-dia"],
+  // An admin anchored to a Division. The Division's own leadership only reads.
+  roles: ["admin"],
   permissions: ["camporee-orders:catalog-manage"],
   scope: { division: { id: 4, name: "Interamericana" } },
 });
@@ -199,6 +200,20 @@ describe("CamporeeOrderCatalogClient", () => {
         owner_division_id: 4,
       });
     });
+  });
+
+  it("offers the Division leadership no catalog change, only the list", async () => {
+    mocks.user = buildAuthUser({
+      id: "dia-2",
+      email: "director.dia@test.com",
+      roles: ["director-dia"],
+      permissions: ["camporee-orders:catalog-manage"],
+      scope: { division: { id: 4, name: "Interamericana" } },
+    });
+    renderCatalog();
+
+    await screen.findByText(catalog.empty);
+    expect(screen.queryByRole("button", { name: catalog.createProduct })).not.toBeInTheDocument();
   });
 
   describe("product list", () => {

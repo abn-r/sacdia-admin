@@ -1,8 +1,8 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { useTranslations } from "next-intl";
-import { useFormatQuantity } from "@/lib/format-locale";
+import { useLocale, useTranslations } from "next-intl";
+import { formatCalendarDate, useFormatQuantity } from "@/lib/format-locale";
 import { toast } from "sonner";
 import { ChevronDown, Inbox, RefreshCw } from "lucide-react";
 
@@ -22,7 +22,10 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { StatusBadge, type StatusIntent } from "@/components/ui/status-badge";
 import { EmptyState } from "@/components/shared/empty-state";
+import { ErrorState } from "@/components/shared/error-state";
+import { errorStateFromError, type ErrorStateFromError } from "@/lib/api/error-state";
 import { useAuth } from "@/lib/auth/auth-context";
+import { isCamporeeReadOnly } from "@/lib/camporees/territory";
 import { camporeeScreenId, canCapability } from "@/lib/auth/screen-catalog";
 import type { CamporeeKind } from "@/lib/types/camporee-orders";
 import {
@@ -71,6 +74,11 @@ export interface CamporeeSuppliesTabProps {
   camporeeType?: CamporeeKind;
 }
 
+/** One club can enroll several sections: the club name alone is ambiguous. */
+function sectionName(row: { club_name: string; club_type_name: string }): string {
+  return `${row.club_name} · ${row.club_type_name}`;
+}
+
 function pesosToCentavos(value: string): number | null {
   const parsed = Number.parseFloat(value.replace(",", "."));
   if (!Number.isFinite(parsed) || parsed < 0) return null;
@@ -83,13 +91,15 @@ export function CamporeeSuppliesTab({
 }: CamporeeSuppliesTabProps) {
   const t = useTranslations("camporee_supplies");
   const formatQty = useFormatQuantity();
+  const locale = useLocale();
   const { user } = useAuth();
   const screenId = camporeeScreenId(camporeeType);
-  const canConfigure = canCapability(user, screenId, "supplies.configure");
+  const canConfigure = !isCamporeeReadOnly(user) && canCapability(user, screenId, "supplies.configure");
   const canReviewPay = canCapability(user, screenId, "supplies.review_pay");
   const canDeliver = canCapability(user, screenId, "supplies.deliver");
 
   const [loading, setLoading] = useState(true);
+  const [failure, setFailure] = useState<ErrorStateFromError | null>(null);
   const [catalog, setCatalog] = useState<CamporeeSupplyCatalog | null>(null);
   const [plans, setPlans] = useState<CamporeeSupplyPlan[]>([]);
   const [kitchen, setKitchen] = useState<KitchenReport | null>(null);
@@ -144,8 +154,9 @@ export function CamporeeSuppliesTab({
       setPlans(nextPlans);
       setKitchen(nextKitchen);
       setCash(nextCash);
+      setFailure(null);
     } catch (error) {
-      toast.error(getCamporeeSupplyUiErrorMessage(error, t, "toasts.loadFailed"));
+      setFailure(errorStateFromError(error));
       setCatalog(null);
       setPlans([]);
       setKitchen(null);
@@ -153,7 +164,7 @@ export function CamporeeSuppliesTab({
     } finally {
       setLoading(false);
     }
-  }, [camporeeId, camporeeType, kitchenDate, t]);
+  }, [camporeeId, camporeeType, kitchenDate]);
 
   useEffect(() => {
     void load();
@@ -315,6 +326,8 @@ export function CamporeeSuppliesTab({
 
       {loading && !catalog ? (
         <p className="text-muted-foreground text-sm">{t("loading")}</p>
+      ) : failure ? (
+        <ErrorState {...failure} onRetry={() => void load()} />
       ) : (
         <>
           <section className="space-y-3">
@@ -342,7 +355,7 @@ export function CamporeeSuppliesTab({
                       return (
                         <tr key={plan.plan_id} className="border-t">
                           <td className="px-3 py-2">
-                            {plan.club_name}
+                            {sectionName(plan)}
                             <span className="block font-mono text-[13px] text-muted-foreground">
                               {principal?.folio_reference ?? "—"}
                             </span>
@@ -379,7 +392,7 @@ export function CamporeeSuppliesTab({
               <div className="space-y-4 rounded-lg border p-4">
                 <div className="flex items-center justify-between gap-2">
                   <h4 className="text-sm font-medium">
-                    {selectedPlan.club_name} · {t(`status.${selectedPlan.status}`)}
+                    {sectionName(selectedPlan)} · {t(`status.${selectedPlan.status}`)}
                   </h4>
                   <Button
                     type="button"
@@ -408,11 +421,13 @@ export function CamporeeSuppliesTab({
                     <tbody>
                       {selectedPlan.lines.map((line) => (
                         <tr key={line.line_id} className="border-t">
-                          <td className="whitespace-nowrap px-2 py-2">{line.date}</td>
+                          <td className="whitespace-nowrap px-2 py-2">{formatCalendarDate(line.date, locale)}</td>
                           <td className="px-2 py-2">
                             {line.slot_label} {line.deliver_time}
                           </td>
-                          <td className="px-2 py-2">{line.product_name}</td>
+                          <td className="px-2 py-2">{line.product_name}
+                        <span className="text-muted-foreground"> · {t(`uom.${line.uom as SupplyUom}`)}</span>
+                      </td>
                           <td className="px-2 py-2">{formatQty(line.qty)}</td>
                           <td className="px-2 py-2">{formatQty(line.delivered_qty)}</td>
                           {canDeliver && (
@@ -733,12 +748,14 @@ export function CamporeeSuppliesTab({
                 <tbody>
                   {(kitchen?.rows ?? []).map((row, index) => (
                     <tr key={`${row.date}-${row.slot_label}-${row.product_name}-${index}`} className="border-t">
-                      <td className="whitespace-nowrap px-3 py-2">{row.date}</td>
+                      <td className="whitespace-nowrap px-3 py-2">{formatCalendarDate(row.date, locale)}</td>
                       <td className="px-3 py-2">
                         {row.slot_label} {row.deliver_time}
                       </td>
-                      <td className="px-3 py-2">{row.product_name}</td>
-                      <td className="px-3 py-2">{row.club_name}</td>
+                      <td className="px-3 py-2">{row.product_name}
+                        <span className="text-muted-foreground"> · {t(`uom.${row.uom as SupplyUom}`)}</span>
+                      </td>
+                      <td className="px-3 py-2">{sectionName(row)}</td>
                       <td className="whitespace-nowrap px-3 py-2">{formatQty(row.qty)}</td>
                       <td className="whitespace-nowrap px-3 py-2">{formatQty(row.delivered_qty)}</td>
                     </tr>
@@ -775,7 +792,7 @@ export function CamporeeSuppliesTab({
                 <tbody>
                   {(cash?.sections ?? []).map((row) => (
                     <tr key={row.plan_id} className="border-t">
-                      <td className="px-3 py-2">{row.club_name}</td>
+                      <td className="px-3 py-2">{sectionName(row)}</td>
                       <td className="px-3 py-2">
                         {formatSupplyCentavos(row.principal_centavos)}
                       </td>

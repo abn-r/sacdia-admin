@@ -5,6 +5,7 @@ import { backendToTimeline } from "@/lib/camporee-timeline/mapper";
 import type { BackendCamporeeEvent, CamporeeEventTemplate } from "@/lib/api/camporee-events";
 import type { CamporeeVenue } from "@/lib/api/camporee-venues";
 import type { Camporee } from "@/lib/api/camporees";
+import { todayInDisplayZone } from "@/lib/format-locale";
 
 interface CamporeeEventsTabProps {
   camporeeId: number;
@@ -28,8 +29,8 @@ export function CamporeeEventsTab({
   const camporeeCtx: Camporee = camporee ?? {
     camporee_id: camporeeId,
     name: "",
-    start_date: new Date().toISOString().slice(0, 10),
-    end_date: new Date().toISOString().slice(0, 10),
+    start_date: todayInDisplayZone(),
+    end_date: todayInDisplayZone(),
     includes_adventurers: false,
     includes_pathfinders: true,
     includes_master_guides: false,

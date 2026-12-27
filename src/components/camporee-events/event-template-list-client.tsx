@@ -18,7 +18,7 @@ import {
   Plus,
   Search,
   Pencil,
-  Trash2,
+  Power,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -71,6 +71,8 @@ interface EventTemplateListClientProps {
   canCreate: boolean;
   canEdit: boolean;
   canDelete: boolean;
+  /** Templates whose owner is the user's territory; the rest are read-only. */
+  writableIds: number[];
   deleteAction: FormAction;
   /** Rendered right below the page header (e.g. a load error banner). */
   banner?: React.ReactNode;
@@ -119,7 +121,7 @@ function DeleteButton() {
       type="submit"
       variant="destructive-solid"
     >
-      {t("buttonDelete")}
+      {t("buttonDeactivate")}
     </Button>
   );
 }
@@ -132,6 +134,7 @@ export function EventTemplateListClient({
   canCreate,
   canEdit,
   canDelete,
+  writableIds,
   deleteAction,
   banner = null,
 }: EventTemplateListClientProps) {
@@ -353,6 +356,8 @@ export function EventTemplateListClient({
                         (item.event_type as AnyRecord)?.name ?? item.event_type_name,
                       ) ?? "—";
 
+                    const writable = itemId !== null && writableIds.includes(itemId);
+
                     return (
                       <TableRow key={rowKey}>
                         <TableCell className="max-w-[300px] whitespace-normal font-medium">{titleText}</TableCell>
@@ -371,7 +376,7 @@ export function EventTemplateListClient({
                         </TableCell>
                         {(canEdit || canDelete) && (
                           <TableCell className="sticky right-0 z-10 border-l bg-card">
-                            <RowActions
+                            {writable && <RowActions
                               label={titleText}
                               actions={[
                                 {
@@ -381,15 +386,15 @@ export function EventTemplateListClient({
                                   hidden: !(canEdit && itemId),
                                 },
                                 {
-                                  label: `${t("deleteActionTitle")}…`,
-                                  icon: Trash2,
+                                  label: `${t("deactivateActionTitle")}…`,
+                                  icon: Power,
                                   destructive: true,
                                   onSelect: () => setDeleteItem(item),
-                                  hidden: !canDelete,
+                                  hidden: !canDelete || item.active === false,
                                   disabled: !itemId,
                                 },
                               ]}
-                            />
+                            />}
                           </TableCell>
                         )}
                       </TableRow>
@@ -420,9 +425,9 @@ export function EventTemplateListClient({
         >
           <AlertDialogContent>
             <AlertDialogHeader>
-              <AlertDialogTitle>{t("deleteConfirmTitle")}</AlertDialogTitle>
+              <AlertDialogTitle>{t("deactivateConfirmTitle")}</AlertDialogTitle>
               <AlertDialogDescription>
-                {t("deleteConfirmDesc", {
+                {t("deactivateConfirmDesc", {
                   name: toText(deleteItem.title) ?? "este template",
                 })}
               </AlertDialogDescription>

@@ -652,6 +652,81 @@ describe("EventJudgeAssignmentsPanel", () => {
     ).toBeInTheDocument();
   });
 
+  function renderWithOwnSectionJudge() {
+    render(
+      <NextIntlClientProvider locale="es" messages={es}>
+        <EventJudgeAssignmentsPanel
+          camporeeId={1}
+          events={[event]}
+          judges={[{ ...judges[0]!, own_section_ids: [99] }]}
+          assignmentsByEvent={{ 10: [] }}
+          targetsByEvent={{ 10: targets }}
+          canEdit
+        />
+      </NextIntlClientProvider>,
+    );
+  }
+
+  it("does not offer a judge as primary of their own section, but does as assistant", async () => {
+    renderWithOwnSectionJudge();
+    await openEventFromMenu();
+    fireEvent.click(screen.getByLabelText("Sección"));
+    fireEvent.click(await screen.findByRole("option", { name: /Halcones · Conquistadores/i }));
+
+    fireEvent.click(screen.getByLabelText("Juez"));
+    expect(
+      await screen.findByRole("option", { name: "Ana Juez · es de esta sección" }),
+    ).toHaveAttribute("aria-disabled", "true");
+    fireEvent.keyDown(screen.getByRole("listbox"), { key: "Escape" });
+
+    fireEvent.click(screen.getByLabelText("Rol"));
+    fireEvent.click(await screen.findByRole("option", { name: "Ayudante" }));
+    fireEvent.click(screen.getByLabelText("Juez"));
+    fireEvent.click(await screen.findByRole("option", { name: "Ana Juez" }));
+    expect(screen.getByRole("button", { name: "Asignar juez" })).toBeEnabled();
+  });
+
+  it("asks for another judge when the assigned primary belongs to the section", async () => {
+    const renderWith = (active_result_id: string | null) =>
+      render(
+        <NextIntlClientProvider locale="es" messages={es}>
+          <EventJudgeAssignmentsPanel
+            camporeeId={1}
+            events={[event]}
+            judges={[{ ...judges[0]!, own_section_ids: [99] }]}
+            assignmentsByEvent={{ 10: assignments }}
+            targetsByEvent={{ 10: targets.map((target) => ({ ...target, active_result_id })) }}
+            canEdit
+          />
+        </NextIntlClientProvider>,
+      );
+
+    renderWith(null);
+    expect(screen.getByText("Cambiar juez en 1 sección")).toBeInTheDocument();
+    await openEventFromMenu();
+    expect(screen.getByText(/Su juez principal es de esta sección/)).toBeInTheDocument();
+    // The sheet must not call that section covered.
+    expect(screen.queryByText("Todas las secciones")).toBeNull();
+    expect(screen.queryByText("Listas para calificar")).toBeNull();
+    cleanup();
+
+    // Already scored: nothing left to do.
+    renderWith("result-1");
+    expect(screen.queryByText("Cambiar juez en 1 sección")).toBeNull();
+  });
+
+  it("explains the block when the judge is picked before the section", async () => {
+    renderWithOwnSectionJudge();
+    await openEventFromMenu();
+    fireEvent.click(screen.getByLabelText("Juez"));
+    fireEvent.click(await screen.findByRole("option", { name: "Ana Juez" }));
+    fireEvent.click(screen.getByLabelText("Sección"));
+    fireEvent.click(await screen.findByRole("option", { name: /Halcones · Conquistadores/i }));
+
+    expect(screen.getByRole("alert")).toHaveTextContent("Este juez pertenece a la sección.");
+    expect(screen.getByRole("button", { name: "Asignar juez" })).toBeDisabled();
+  });
+
   it("shows edit controls on assigned judge slots when canEdit", async () => {
     render(
       <NextIntlClientProvider locale="es" messages={es}>

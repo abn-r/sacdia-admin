@@ -25,6 +25,7 @@ import {
   type CamporeeKind,
   type NormalizedCamporee,
 } from "@/lib/camporees/normalize";
+import { canWriteCamporee, creatableCamporeeKinds } from "@/lib/camporees/territory";
 
 const LIST_HREF = "/dashboard/campamentos";
 
@@ -71,7 +72,10 @@ export async function CamporeeFormView({
       ? tUnion("titleCreate")
       : tf("titleCreate");
 
-  if (!canCapability(user, screen, isEdit ? "update" : "create")) {
+  if (
+    !canCapability(user, screen, isEdit ? "update" : "create") ||
+    (!isEdit && !creatableCamporeeKinds(user).includes(kind))
+  ) {
     return <PageAccessForbidden title={title} />;
   }
 
@@ -98,6 +102,17 @@ export async function CamporeeFormView({
         </div>
       );
     }
+  }
+
+  if (
+    camporee &&
+    !canWriteCamporee(user, {
+      kind,
+      local_field_id: camporee.local_field_id,
+      union_id: camporee.union_id,
+    })
+  ) {
+    return <PageAccessForbidden title={title} />;
   }
 
   let owners: CamporeeOwnerOption[] = [];

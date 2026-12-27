@@ -156,6 +156,7 @@ type DialogState = {
 // ─── Props ─────────────────────────────────────────────────────────────────────
 
 interface CamporeeClubsPanelProps {
+  canDecide?: boolean;
   camporeeId: number;
   clubs: CamporeeClub[];
   onClubsChange: () => void;
@@ -165,6 +166,7 @@ interface CamporeeClubsPanelProps {
 // ─── Component ────────────────────────────────────────────────────────────────
 
 export function CamporeeClubsPanel({
+  canDecide = true,
   camporeeId,
   clubs,
   onClubsChange,
@@ -241,7 +243,7 @@ export function CamporeeClubsPanel({
       <EmptyState
         icon={Building2}
         title={t("clubsPanel.emptyTitle")}
-        description={t("clubsPanel.emptyDescription")}
+        description={t(canDecide ? "clubsPanel.emptyDescription" : "clubsPanel.emptyDescriptionReadOnly")}
       />
     );
   }
@@ -306,12 +308,12 @@ export function CamporeeClubsPanel({
                           icon: Trash2,
                           destructive: true,
                           disabled: cancellingId === club.camporee_club_id,
-                          hidden: !isCancellable,
+                          hidden: !canDecide || !isCancellable,
                           onSelect: () => handleCancel(club.camporee_club_id, club.section_name),
                         },
                       ]}
                       primary={
-                        isPending ? (
+                        isPending && canDecide ? (
                           <>
                             <Button
                               variant="outline"

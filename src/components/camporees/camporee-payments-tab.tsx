@@ -27,6 +27,7 @@ import {
 } from "@/lib/camporees/member-display";
 
 export interface CamporeePaymentsTabProps {
+  canDecide?: boolean;
   camporeeId: number;
   initialPayments: CamporeePayment[];
   initialMembers?: CamporeeMember[];
@@ -39,6 +40,7 @@ export interface CamporeePaymentsTabProps {
 }
 
 export function CamporeePaymentsTab({
+  canDecide = true,
   camporeeId,
   initialPayments,
   initialMembers = [],
@@ -164,7 +166,7 @@ export function CamporeePaymentsTab({
             <RefreshCw className={`size-3.5 ${isLoading ? "animate-spin" : ""}`} />
             <span className="sr-only">{t("refresh")}</span>
           </Button>
-          {!isUnionCamporee && !hideLegacyRegister && (
+          {canDecide && !isUnionCamporee && !hideLegacyRegister && (
             <Button size="sm" asChild className="rounded-full">
               <Link href={`/dashboard/campamentos/${camporeeId}/payments/new`}>
                 <PlusCircle className="size-4" />
@@ -196,6 +198,7 @@ export function CamporeePaymentsTab({
           <p className="text-xs text-muted-foreground">{t("ledgerDescription")}</p>
         </div>
         <CamporeePaymentsPanel
+          canDecide={canDecide}
           camporeeId={camporeeId}
           payments={ledgerPayments}
           onPaymentsChange={refreshPayments}

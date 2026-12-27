@@ -149,7 +149,7 @@ export function RubricsEditor({
                 <TableHeader>
                   <TableRow>
                     <TableHead>{t("colCriterion")}</TableHead>
-                    <TableHead className="w-28 text-right">{t("colPoints")}</TableHead>
+                    <TableHead className="w-28 min-w-28 text-right">{t("colPoints")}</TableHead>
                     <TableHead className="w-12">
                       <span className="sr-only">{t("colActions")}</span>
                     </TableHead>
@@ -158,23 +158,26 @@ export function RubricsEditor({
                 <TableBody>
                   {value.map((rubric, index) => (
                     <TableRow key={index} className="align-top">
-                      <TableCell className="space-y-2">
-                        <Input
-                          id={`rubric-title-${index}`}
-                          aria-label={t("criterionAria", { index: index + 1 })}
-                          value={rubric.title}
-                          maxLength={120}
-                          onChange={(event) => updateRubric(index, { title: event.target.value })}
-                          placeholder={tEd("rubricTitlePlaceholder")}
-                        />
-                        <Input
-                          aria-label={tEd("rubricDescriptionAria", { index: index + 1 })}
-                          value={rubric.description ?? ""}
-                          onChange={(event) =>
-                            updateRubric(index, { description: event.target.value || null })
-                          }
-                          placeholder={tEd("rubricDescriptionPlaceholder")}
-                        />
+                      {/* Cells do not wrap: without the column the two fields sit side by side. */}
+                      <TableCell className="min-w-56">
+                        <div className="flex flex-col gap-2">
+                          <Input
+                            id={`rubric-title-${index}`}
+                            aria-label={t("criterionAria", { index: index + 1 })}
+                            value={rubric.title}
+                            maxLength={120}
+                            onChange={(event) => updateRubric(index, { title: event.target.value })}
+                            placeholder={tEd("rubricTitlePlaceholder")}
+                          />
+                          <Input
+                            aria-label={tEd("rubricDescriptionAria", { index: index + 1 })}
+                            value={rubric.description ?? ""}
+                            onChange={(event) =>
+                              updateRubric(index, { description: event.target.value || null })
+                            }
+                            placeholder={tEd("rubricDescriptionPlaceholder")}
+                          />
+                        </div>
                       </TableCell>
                       <TableCell>
                         <Input

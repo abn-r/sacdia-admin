@@ -131,6 +131,7 @@ type DialogState = {
 // ─── Props ─────────────────────────────────────────────────────────────────────
 
 interface CamporeeMembersPanelProps {
+  canDecide?: boolean;
   camporeeId: number;
   members: CamporeeMember[];
   onMembersChange: () => void;
@@ -140,6 +141,7 @@ interface CamporeeMembersPanelProps {
 // ─── Component ────────────────────────────────────────────────────────────────
 
 export function CamporeeMembersPanel({
+  canDecide = true,
   camporeeId,
   members,
   onMembersChange,
@@ -257,7 +259,7 @@ export function CamporeeMembersPanel({
               const isApproving =
                 member.camporee_member_id != null &&
                 approvingMemberId === member.camporee_member_id;
-              const canApprove = isPending && member.camporee_member_id != null;
+              const canApprove = canDecide && isPending && member.camporee_member_id != null;
 
               return (
                 <TableRow key={member.user_id} className="hover:bg-muted/30">
@@ -289,7 +291,7 @@ export function CamporeeMembersPanel({
                           icon: UserMinus,
                           destructive: true,
                           disabled: removingUserId === member.user_id,
-                          hidden: !isRemovable,
+                          hidden: !canDecide || !isRemovable,
                           onSelect: () => handleRemove(member.user_id, member.name),
                         },
                       ]}

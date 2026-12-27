@@ -143,6 +143,7 @@ type DialogState = {
 // ─── Props ─────────────────────────────────────────────────────────────────────
 
 interface CamporeePaymentsPanelProps {
+  canDecide?: boolean;
   camporeeId: number;
   payments: Array<CamporeePayment | CamporeeLedgerPayment>;
   onPaymentsChange?: () => void;
@@ -152,6 +153,7 @@ interface CamporeePaymentsPanelProps {
 // ─── Component ────────────────────────────────────────────────────────────────
 
 export function CamporeePaymentsPanel({
+  canDecide = true,
   camporeeId,
   payments,
   onPaymentsChange,
@@ -260,7 +262,7 @@ export function CamporeePaymentsPanel({
               {payments.map((payment) => {
                 const isPending = payment.status?.toLowerCase() === "pending_approval";
                 const canMutate = isLedgerPaymentMutable(payment);
-                const canApprove = isPending && canMutate;
+                const canApprove = canDecide && isPending && canMutate;
                 const isApproving =
                   payment.camporee_payment_id != null &&
                   approvingId === payment.camporee_payment_id;
@@ -330,7 +332,7 @@ export function CamporeePaymentsPanel({
                             label: t("paymentsPanel.editLabel"),
                             icon: Pencil,
                             href: `/dashboard/campamentos/${camporeeId}/payments/${payment.camporee_payment_id}/edit`,
-                            hidden: !canMutate || isUnionCamporee,
+                            hidden: !canDecide || !canMutate || isUnionCamporee,
                           },
                         ]}
                         primary={
