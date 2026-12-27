@@ -35,6 +35,7 @@ import type { AdminDivision } from "@/lib/catalogs/divisions/types";
 import { toCatalogTranslations } from "@/lib/catalogs/translations";
 import type { AdminUnion } from "@/lib/catalogs/unions/types";
 import type { CatalogTranslation } from "@/lib/types/catalog-translation";
+import { keepValuesOnSubmit } from "@/lib/forms/keep-values-on-submit";
 
 type UnionFormDialogProps = {
   open: boolean;
@@ -113,7 +114,7 @@ export function UnionFormDialog({
           <DialogDescription>{t("entities.unions.description")}</DialogDescription>
         </DialogHeader>
 
-        <form action={formAction} className="space-y-4">
+        <form action={formAction} onSubmit={keepValuesOnSubmit(formAction)} className="space-y-4">
           {mode === "edit" && union ? (
             <input type="hidden" name="union_id" value={union.union_id} />
           ) : null}

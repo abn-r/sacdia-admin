@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useActionState } from "react";
 import { useFormStatus } from "react-dom";
 import { useTranslations } from "next-intl";
@@ -37,6 +37,7 @@ import type { AdminHonorRow } from "@/lib/catalogs/honors/types";
 import type { AdminClubType } from "@/lib/api/admin-club-types";
 import type { CatalogTranslation } from "@/lib/types/catalog-translation";
 import { toCatalogTranslations } from "@/lib/catalogs/translations";
+import { keepValuesOnSubmit } from "@/lib/forms/keep-values-on-submit";
 
 type HonorFormDialogProps = {
   open: boolean;
@@ -152,7 +153,7 @@ function HonorForm({
   );
 
   return (
-      <form action={formAction} className="space-y-4">
+      <form action={formAction} onSubmit={keepValuesOnSubmit(formAction)} className="space-y-4">
         {mode === "edit" && honor ? (
           <input type="hidden" name="honor_id" value={honor.honor_id} />
         ) : null}
@@ -165,7 +166,10 @@ function HonorForm({
           esContent={
               <div className="grid gap-4 sm:grid-cols-2">
                 <div className="space-y-2 sm:col-span-2">
-                  <Label htmlFor="honor-name">{tFields("name")}</Label>
+                  <Label htmlFor="honor-name">
+                    {tFields("name")}
+                    <span aria-hidden="true" className="ml-0.5 text-destructive">*</span>
+                  </Label>
                   <Input
                     id="honor-name"
                     name="name"
@@ -202,7 +206,10 @@ function HonorForm({
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="honor-honor-category">{tFields("honor_category")}</Label>
+                  <Label htmlFor="honor-honor-category">
+                    {tFields("honor_category")}
+                    <span aria-hidden="true" className="ml-0.5 text-destructive">*</span>
+                  </Label>
                   <Select value={honorsCategoryId} onValueChange={setHonorsCategoryId} required>
                     <SelectTrigger id="honor-honor-category" className="w-full">
                       <SelectValue placeholder={tFields("honor_category")} />
@@ -220,7 +227,10 @@ function HonorForm({
                   </Select>
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="honor-club-type">{tFields("club_type")}</Label>
+                  <Label htmlFor="honor-club-type">
+                    {tFields("club_type")}
+                    <span aria-hidden="true" className="ml-0.5 text-destructive">*</span>
+                  </Label>
                   <Select value={clubTypeId} onValueChange={setClubTypeId} required>
                     <SelectTrigger id="honor-club-type" className="w-full">
                       <SelectValue placeholder={tFields("club_type")} />

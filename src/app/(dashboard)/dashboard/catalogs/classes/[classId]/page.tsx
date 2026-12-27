@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { StatusBadge } from "@/components/ui/status-badge";
@@ -48,6 +49,21 @@ function toText(value: unknown): string | null {
   if (typeof value !== "string") return null;
   const trimmed = value.trim();
   return trimmed.length > 0 ? trimmed : null;
+}
+
+export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
+  const t = await getTranslations("catalogs.pages.classes");
+  const classId = toPositiveNumber((await params).classId);
+  let name: string | null = null;
+  if (classId) {
+    try {
+      // Same request as the page: Next memoizes it within the render pass.
+      name = toText(extractClassDetailRoot(await getClassById(classId))?.name);
+    } catch {
+      // The page reports the failure; the tab keeps the section title.
+    }
+  }
+  return { title: name ?? t("title") };
 }
 
 export default async function CatalogClassDetailPage({

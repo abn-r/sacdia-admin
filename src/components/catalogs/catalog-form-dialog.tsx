@@ -27,6 +27,7 @@ import {
 import type { EntityField } from "@/lib/catalogs/entities";
 import type { CatalogItem } from "@/lib/catalogs/service";
 import { showAppAlert } from "@/lib/ui/app-alerts";
+import { keepValuesOnSubmit } from "@/lib/forms/keep-values-on-submit";
 
 function SubmitButton({ isEdit, createLabel }: { isEdit: boolean; createLabel: string }) {
   const { pending } = useFormStatus();
@@ -146,7 +147,7 @@ export function CatalogFormDialog({
           </DialogDescription>
         </DialogHeader>
 
-        <form action={action} className="space-y-5">
+        <form action={action} onSubmit={keepValuesOnSubmit(action)} className="space-y-5">
           {state.error && (
             <div className="rounded-lg bg-destructive/10 border border-destructive/20 px-3 py-2.5 flex items-start gap-2">
               <AlertCircle className="size-4 text-destructive mt-0.5 shrink-0" />

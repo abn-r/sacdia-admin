@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 
@@ -9,6 +10,11 @@ import { loadRankingConfigPageData } from "@/lib/annual-rankings/load-ranking-co
 import { configReturnHref } from "@/lib/annual-rankings/progress-scope";
 import { canCapability } from "@/lib/auth/screen-catalog";
 import { requireAdminUser } from "@/lib/auth/session";
+
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("evaluation.progress.annual.formPages");
+  return { title: t("editTitle") };
+}
 
 /** Direct load / refresh of «Editar presupuesto»: the form as a page. */
 export default async function EditAnnualRankingConfigPage({

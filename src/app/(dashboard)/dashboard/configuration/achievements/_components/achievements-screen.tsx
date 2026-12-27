@@ -3,7 +3,8 @@
 import { Fragment, useMemo, useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useFormatter, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
+import { useFormatNumber } from "@/lib/format-locale";
 import { Layers, Plus, Search, Trophy } from "lucide-react";
 import { toast } from "sonner";
 
@@ -44,7 +45,7 @@ interface AchievementsScreenProps {
 export function AchievementsScreen({ rows, categories, canManage }: AchievementsScreenProps) {
   const t = useTranslations("achievements.screen");
   const tTier = useTranslations("achievements.cards.preview.tierLabels");
-  const format = useFormatter();
+  const formatNumber = useFormatNumber();
   const router = useRouter();
   const words = useRuleWords();
   const [pending, startTransition] = useTransition();
@@ -223,7 +224,7 @@ export function AchievementsScreen({ rows, categories, canManage }: Achievements
                         </small>
                       </span>
                       <span className="flex flex-col text-right text-sm tabular-nums">
-                        <b className="font-medium">{format.number(row.earnedCount)}</b>
+                        <b className="font-medium">{formatNumber(row.earnedCount)}</b>
                         <small className="text-muted-foreground text-xs">
                           {row.inProgressCount > 0
                             ? t("inProgress", { count: row.inProgressCount })

@@ -90,3 +90,14 @@ describe("AchievementForm compound streak", () => {
     expect(JSON.parse(container.querySelector<HTMLInputElement>('input[name="criteria"]')!.value)).toEqual(criteria);
   });
 });
+
+describe("AchievementForm description", () => {
+  afterEach(() => cleanup());
+
+  it("asks for the description on the step that holds it, before the server does", async () => {
+    await renderOnSecondStep({ ...baseAchievement, description: "" });
+
+    expect(screen.getByText("Escribe una descripción")).toBeInTheDocument();
+    expect(screen.getByLabelText(/Descripción/)).toHaveAttribute("aria-invalid", "true");
+  });
+});

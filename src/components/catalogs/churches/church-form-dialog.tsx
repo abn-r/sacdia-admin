@@ -34,6 +34,7 @@ import type { AdminChurch } from "@/lib/catalogs/churches/types";
 import type { AdminDistrict } from "@/lib/catalogs/districts/types";
 import type { CatalogTranslation } from "@/lib/types/catalog-translation";
 import { toCatalogTranslations } from "@/lib/catalogs/translations";
+import { keepValuesOnSubmit } from "@/lib/forms/keep-values-on-submit";
 
 type ChurchFormDialogProps = {
   open: boolean;
@@ -114,7 +115,7 @@ export function ChurchFormDialog({
           <DialogDescription>{t("description")}</DialogDescription>
         </DialogHeader>
 
-        <form action={formAction} className="space-y-4">
+        <form action={formAction} onSubmit={keepValuesOnSubmit(formAction)} className="space-y-4">
           {mode === "edit" && church ? (
             <input type="hidden" name="church_id" value={church.church_id} />
           ) : null}

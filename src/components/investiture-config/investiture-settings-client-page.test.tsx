@@ -221,14 +221,14 @@ describe("InvestitureSettingsClientPage", () => {
       });
 
       const block = screen.getByRole("heading", { name: "Distrito Centro" }).parentElement as HTMLElement;
-      expect(within(block).getByText("Nadie autoriza")).toBeInTheDocument();
-      expect(screen.getByText(/nadie puede autorizar las investiduras de este distrito/)).toBeInTheDocument();
+      expect(within(block).getByText("Sin pastor: decide el Campo")).toBeInTheDocument();
+      expect(screen.getByText(/las investiduras de este distrito las decide solo el Campo/)).toBeInTheDocument();
     });
 
     it("does not mark a district that has an active pastor", () => {
       renderPage();
 
-      expect(screen.queryByText("Nadie autoriza")).not.toBeInTheDocument();
+      expect(screen.queryByText("Sin pastor: decide el Campo")).not.toBeInTheDocument();
       expect(screen.queryByText("Autoriza")).not.toBeInTheDocument();
     });
 
@@ -249,7 +249,7 @@ describe("InvestitureSettingsClientPage", () => {
       expect(screen.getByText("Cuenta inactiva")).toBeInTheDocument();
       expect(screen.getByText("Ocupa cupo, no autoriza ni recibe correos")).toBeInTheDocument();
       // The only pastor cannot authorize, so the district is also marked.
-      expect(screen.getByText("Nadie autoriza")).toBeInTheDocument();
+      expect(screen.getByText("Sin pastor: decide el Campo")).toBeInTheDocument();
     });
 
     it("opens the assign dialog for the district", async () => {
@@ -314,7 +314,7 @@ describe("InvestitureSettingsClientPage", () => {
       });
 
       expect(screen.getByText("No cargó Distrito Norte")).toBeInTheDocument();
-      expect(screen.queryByText("Nadie autoriza")).not.toBeInTheDocument();
+      expect(screen.queryByText("Sin pastor: decide el Campo")).not.toBeInTheDocument();
     });
 
     it("lets super-admin change the quota, but not assign or remove", async () => {

@@ -17,6 +17,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import type { AchievementActionState } from "@/lib/achievements/actions";
+import { keepValuesOnSubmit } from "@/lib/forms/keep-values-on-submit";
 
 type CategoryRecord = Record<string, unknown>;
 
@@ -91,7 +92,7 @@ export function CategoryFormDialog({
           </DialogDescription>
         </DialogHeader>
 
-        <form action={formAction} className="space-y-4 py-2">
+        <form action={formAction} onSubmit={keepValuesOnSubmit(formAction)} className="space-y-4 py-2">
           {isEdit && itemId !== null && (
             <input type="hidden" name="id" value={String(itemId)} />
           )}

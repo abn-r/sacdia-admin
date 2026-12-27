@@ -208,7 +208,8 @@ describe("EvidenceFolderReview", () => {
         notes: "Buen trabajo",
       }),
     );
-    expect(await screen.findByRole("heading", { name: "Servicio a la iglesia" })).toBeInTheDocument();
+    const heading = await screen.findByRole("heading", { name: "Servicio a la iglesia" });
+    await waitFor(() => expect(heading).toHaveFocus());
   });
 
   it("lets the field reject a submitted apartado with a reason of at least 5 characters", async () => {

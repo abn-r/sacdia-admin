@@ -96,6 +96,7 @@ import {
   normalizeMasterHonorsPayload,
   type MasterHonorRawRecord,
 } from "@/lib/catalogs/master-honors/normalize";
+import { keepValuesOnSubmit } from "@/lib/forms/keep-values-on-submit";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -1359,7 +1360,7 @@ export function PhaseECatalogCrudPage({
                 {t("createDialogDesc", { entity: entityLabel.toLowerCase() })}
               </DialogDescription>
             </DialogHeader>
-            <form action={createFormAction} className={dialogFormClass}>
+            <form action={createFormAction} onSubmit={keepValuesOnSubmit(createFormAction)} className={dialogFormClass}>
               <div className={dialogFormBodyClass}>
                 {createState.error && (
                   <div className="rounded-md bg-destructive/10 px-3 py-2 text-sm text-destructive">
@@ -1404,7 +1405,7 @@ export function PhaseECatalogCrudPage({
                 {t("editDialogDesc", { entity: entityLabel.toLowerCase() })}
               </DialogDescription>
             </DialogHeader>
-            <form action={updateFormAction} className={dialogFormClass}>
+            <form action={updateFormAction} onSubmit={keepValuesOnSubmit(updateFormAction)} className={dialogFormClass}>
               <div className={dialogFormBodyClass}>
                 <input type="hidden" name="id" value={String(readId(editItem) ?? "")} />
                 {updateState.error && (
