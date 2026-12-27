@@ -1,3 +1,5 @@
+import type { Metadata } from "next";
+import { getTranslations } from "next-intl/server";
 import { redirect } from "next/navigation";
 
 import { canCapability } from "@/lib/auth/screen-catalog";
@@ -29,6 +31,11 @@ function toCatalogOptions(
     const parentId = parentField ? toPositiveNumber(item[parentField]) : null;
     return [{ label: name, value, parentId } satisfies CatalogOption];
   });
+}
+
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("people.clubs.import");
+  return { title: t("heading") };
 }
 
 export default async function ImportClubsPage() {

@@ -38,6 +38,12 @@ export interface ReviewSheetReject {
   audience: string;
   /** Receives the trimmed reason (5–500 characters). */
   onConfirm: (reason: string) => void | Promise<void>;
+  /** Label of the reason field; defaults to the rejection one. */
+  reasonLabel?: string;
+  /** `false` for an action that is not destructive. */
+  destructive?: boolean;
+  /** Maps this action's failure to the inline message; wins over the sheet's. */
+  errorMessage?: (error: unknown) => string;
 }
 
 export interface ReviewSheetProps {
@@ -52,6 +58,8 @@ export interface ReviewSheetProps {
   /** Custom primary action (review mode only), used instead of `approve`. */
   primary?: ReactNode;
   reject?: ReviewSheetReject;
+  /** A second action that also needs a reason, next to `reject` (e.g. send back). */
+  returnAction?: ReviewSheetReject;
   /** Open straight on the reason form (row action "Rechazar"). */
   startRejecting?: boolean;
   /** Blocks every footer action while the caller is busy (e.g. an upload). */
@@ -69,6 +77,8 @@ export interface ReviewSheetProps {
   itemKey?: string | number;
 }
 
+type ReasonForm = "reject" | "return";
+
 /**
  * Side sheet for reviewing one request. "Rechazar…" swaps the footer to a
  * required reason form that says who will read it: there is never a second
@@ -85,6 +95,7 @@ export function ReviewSheet({
   approve,
   primary,
   reject,
+  returnAction,
   startRejecting = false,
   busy = false,
   error: externalError = null,
@@ -94,7 +105,10 @@ export function ReviewSheet({
 }: ReviewSheetProps) {
   const t = useTranslations("queues.requests.sheet");
   const base = useId();
-  const [rejecting, setRejecting] = useState(startRejecting && reject !== undefined);
+  const initialForm: ReasonForm | null = startRejecting && reject !== undefined ? "reject" : null;
+  const [form, setForm] = useState<ReasonForm | null>(initialForm);
+  // Which action the typed reason belongs to: it never carries over to the other.
+  const [reasonOwner, setReasonOwner] = useState<ReasonForm | null>(initialForm);
   const [reason, setReason] = useState("");
   const [comment, setComment] = useState("");
   const [attempted, setAttempted] = useState(false);
@@ -105,7 +119,8 @@ export function ReviewSheet({
   // Moving to another item starts its review from scratch.
   if (shownKey !== itemKey) {
     setShownKey(itemKey);
-    setRejecting(startRejecting && reject !== undefined);
+    setForm(initialForm);
+    setReasonOwner(initialForm);
     setReason("");
     setComment("");
     setAttempted(false);
@@ -123,13 +138,15 @@ export function ReviewSheet({
         ? t("reasonTooLong", { max: REVIEW_REASON_MAX })
         : null;
   const error = externalError ?? actionError;
+  const reasonAction = form === "reject" ? reject : form === "return" ? returnAction : undefined;
 
-  function messageOf(caught: unknown): string {
+  function messageOf(caught: unknown, own?: (error: unknown) => string): string {
+    if (own) return own(caught);
     if (errorMessage) return errorMessage(caught);
     return caught instanceof ApiError ? caught.message : t("unexpected");
   }
 
-  async function run(action: () => void | Promise<void>) {
+  async function run(action: () => void | Promise<void>, own?: (error: unknown) => string) {
     setPending(true);
     setActionError(null);
     try {
@@ -137,7 +154,7 @@ export function ReviewSheet({
       if (navigation) navigation.advance();
       else onOpenChange(false);
     } catch (caught) {
-      setActionError(messageOf(caught));
+      setActionError(messageOf(caught, own));
     } finally {
       setPending(false);
     }
@@ -148,15 +165,25 @@ export function ReviewSheet({
     onOpenChange(next);
   }
 
-  function confirmReject() {
-    if (!reject) return;
+  function openReasonForm(next: ReasonForm) {
+    if (next !== reasonOwner) {
+      setReason("");
+      setAttempted(false);
+      setReasonOwner(next);
+    }
+    setActionError(null);
+    setForm(next);
+  }
+
+  function confirmReason() {
+    if (!reasonAction) return;
     setAttempted(true);
     if (reasonTooShort || reasonTooLong) return;
-    void run(() => reject.onConfirm(trimmedReason));
+    void run(() => reasonAction.onConfirm(trimmedReason), reasonAction.errorMessage);
   }
 
   function backToReview() {
-    setRejecting(false);
+    setForm(null);
     setAttempted(false);
     setActionError(null);
   }
@@ -164,6 +191,12 @@ export function ReviewSheet({
   const reasonId = `${base}-reason`;
   const hintId = `${base}-reason-hint`;
   const commentId = `${base}-comment`;
+
+  const reasonButton = (action: ReviewSheetReject, next: ReasonForm) => (
+    <Button type="button" variant="outline" disabled={locked} onClick={() => openReasonForm(next)}>
+      {action.label}
+    </Button>
+  );
 
   return (
     <Sheet open={open} onOpenChange={handleOpenChange}>
@@ -185,11 +218,11 @@ export function ReviewSheet({
             </p>
           ) : null}
 
-          {rejecting && reject ? (
+          {reasonAction ? (
             <>
               <div className="space-y-1.5">
                 <Label htmlFor={reasonId}>
-                  {t("reasonLabel")}
+                  {reasonAction.reasonLabel ?? t("reasonLabel")}
                   <span className="ml-0.5 text-destructive" aria-hidden="true">
                     *
                   </span>
@@ -208,7 +241,7 @@ export function ReviewSheet({
                   id={hintId}
                   className={`text-xs ${reasonError ? "text-destructive" : "text-muted-foreground"}`}
                 >
-                  {reasonError ?? `${reject.audience} ${t("reasonHint", { min: REVIEW_REASON_MIN, max: REVIEW_REASON_MAX })}`}
+                  {reasonError ?? `${reasonAction.audience} ${t("reasonHint", { min: REVIEW_REASON_MIN, max: REVIEW_REASON_MAX })}`}
                 </p>
               </div>
               <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-between">
@@ -217,12 +250,12 @@ export function ReviewSheet({
                 </Button>
                 <Button
                   type="button"
-                  variant="destructive-solid"
+                  variant={reasonAction.destructive === false ? "default" : "destructive-solid"}
                   loading={pending}
                   disabled={locked}
-                  onClick={confirmReject}
+                  onClick={confirmReason}
                 >
-                  {reject.confirmLabel}
+                  {reasonAction.confirmLabel}
                 </Button>
               </div>
             </>
@@ -245,15 +278,15 @@ export function ReviewSheet({
                 </div>
               ) : null}
               <div className="flex flex-col-reverse gap-2 sm:flex-row sm:items-center sm:justify-between">
-                {reject ? (
-                  <Button
-                    type="button"
-                    variant="outline"
-                    disabled={locked}
-                    onClick={() => setRejecting(true)}
-                  >
-                    {reject.label}
-                  </Button>
+                {reject && returnAction ? (
+                  <div className="flex flex-col-reverse gap-2 sm:flex-row">
+                    {reasonButton(reject, "reject")}
+                    {reasonButton(returnAction, "return")}
+                  </div>
+                ) : reject ? (
+                  reasonButton(reject, "reject")
+                ) : returnAction ? (
+                  reasonButton(returnAction, "return")
                 ) : (
                   <Button type="button" variant="outline" disabled={locked} onClick={() => handleOpenChange(false)}>
                     {t("close")}

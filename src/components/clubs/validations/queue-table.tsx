@@ -133,7 +133,8 @@ export function QueueTable({
     switch (row.kind) {
       case "honor": {
         const { item } = row;
-        const missing = Math.max(0, item.requirements_total - item.requirements_completed);
+        const external = item.completion_mode === "EXTERNAL";
+        const missing = external ? 0 : Math.max(0, item.requirements_total - item.requirements_completed);
         return (
           <>
             <TableCell className={cn(CELL, "w-[34%]")}>
@@ -145,10 +146,14 @@ export function QueueTable({
             {member}
             <TableCell className={CELL}>
               <span className="flex flex-col leading-tight">
-                <span>{t("requirementsDone", { done: item.requirements_completed, total: item.requirements_total })}</span>
+                <span>
+                  {external
+                    ? t("outsideApp")
+                    : t("requirementsDone", { done: item.requirements_completed, total: item.requirements_total })}
+                </span>
                 <span className={cn("text-[13px]", missing > 0 ? "text-warning" : "text-muted-foreground")}>
                   {missing > 0 ? t("requirementsMissing", { count: missing }) : t("fileCount", { count: item.file_count })}
-                  {item.completion_mode === "EXTERNAL" ? ` · ${t("signedFormat")}` : ""}
+                  {external ? ` · ${t("signedFormat")}` : ""}
                 </span>
               </span>
             </TableCell>
@@ -251,7 +256,10 @@ export function QueueTable({
         title: rowTitle(row),
         value: <AgeInline row={row} />,
         sub: who,
-        vsub: t("requirementsShort", { done: row.item.requirements_completed, total: row.item.requirements_total }),
+        vsub:
+          row.item.completion_mode === "EXTERNAL"
+            ? t("outsideApp")
+            : t("requirementsShort", { done: row.item.requirements_completed, total: row.item.requirements_total }),
       };
     }
     if (row.kind === "class") {

@@ -289,14 +289,23 @@ export function HonorBody({
   const total = packet?.progress.total_requirements ?? row.requirements_total;
   const done = packet?.progress.completed_count ?? row.requirements_completed;
   const missing = Math.max(0, total - done);
-  const firstMissing = requirements.find((requirement) => !requirement.completed);
+  const byId = new Map(requirements.map((requirement) => [requirement.requirement_id, requirement]));
+  const parentIds = new Set(requirements.map((requirement) => requirement.parent_id));
+  const missingItem = requirements.find(
+    (requirement) => !requirement.completed && !requirement.optional && !parentIds.has(requirement.requirement_id),
+  );
+  // Any other sub-item of a «choose N» group would do: name the group.
+  const missingParent = missingItem?.parent_id != null ? byId.get(missingItem.parent_id) : undefined;
+  const firstMissing = missingParent?.is_choice_group ? missingParent : missingItem;
   const member = row.member_name.split(" ")[0] ?? row.member_name;
   const instructor = detail.instructor ?? row.instructor;
   const mode = packet?.completion_mode ?? row.completion_mode;
+  // Outside the app the requirements are signed on paper, never ticked here.
+  const external = mode === "EXTERNAL";
 
   return (
     <>
-      {missing > 0 ? (
+      {!external && missing > 0 ? (
         <StateLine tone="late" icon={<AlertTriangle className="size-4 text-warning" />}>
           <b>
             {missing === 1 && firstMissing
@@ -307,7 +316,8 @@ export function HonorBody({
         </StateLine>
       ) : null}
 
-      <Section title={t("requirements")} aside={`${t("doneOf", { done, total })} · ${t("files", { count: files.files.length })}`}>
+      <Section title={t("requirements")} aside={[external ? null : t("doneOf", { done, total }), t("files", { count: files.files.length })].filter(Boolean).join(" · ")}>
+        {external ? <p className="text-sm text-muted-foreground">{t("externalNote")}</p> : null}
         {requirements.length === 0 ? (
           <p className="text-sm text-muted-foreground">{t("noRequirements")}</p>
         ) : (
@@ -317,13 +327,18 @@ export function HonorBody({
               const ownLabel = requirement.display_label || requirement.requirement_number;
               const label = requirement.full_label || ownLabel;
               const isSub = requirement.parent_id != null;
+              const hasSubItems = parentIds.has(requirement.requirement_id);
               return (
                 <li key={requirement.requirement_id} className={cn("flex items-start gap-3", isSub && "ml-9")}>
                   <span
                     aria-hidden="true"
                     className={cn(
                       "mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-full text-xs font-medium tabular-nums",
-                      requirement.completed ? "bg-success/15 text-success" : "bg-warning/15 text-warning",
+                      requirement.completed
+                        ? "bg-success/15 text-success"
+                        : external || requirement.optional
+                          ? "bg-muted text-muted-foreground"
+                          : "bg-warning/15 text-warning",
                     )}
                   >
                     {requirement.completed ? <Check className="size-3.5" /> : ownLabel}
@@ -332,7 +347,7 @@ export function HonorBody({
                     <p>
                       <span className="sr-only">
                         {t("requirementSr", { number: label })}
-                        {requirement.completed ? t("srDone") : t("srNotMarked")}.{" "}
+                        {external ? "" : `${requirement.completed ? t("srDone") : t("srNotMarked")}.`}{" "}
                       </span>
                       {requirement.completed ? (
                         <span aria-hidden="true" className="mr-1.5 font-medium tabular-nums text-muted-foreground">
@@ -341,7 +356,9 @@ export function HonorBody({
                       ) : null}
                       {requirement.requirement_text}
                     </p>
-                    {!requirement.completed ? (
+                    {external && indexes.length === 0 ? null : hasSubItems && indexes.length === 0 ? null : !external && requirement.optional ? (
+                      <p className="text-xs text-muted-foreground">{t("notNeeded")}</p>
+                    ) : !external && !requirement.completed && !hasSubItems ? (
                       <p className="flex items-center gap-1 text-xs text-warning">
                         <AlertTriangle className="size-3" aria-hidden="true" />
                         {t("notMarked", { name: member })}

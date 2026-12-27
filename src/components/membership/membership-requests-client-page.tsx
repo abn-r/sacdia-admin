@@ -10,6 +10,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Table, TableBody, TableHead, TableHeader, TableRow } from "@/components/ui/table";
@@ -99,6 +100,12 @@ export function MembershipRequestsClientPage({
 
   const selectedLabel = sections.find((section) => section.club_section_id === selectedSectionId)?.label;
 
+  // The sidebar badge adds up every section; the list shows one.
+  const elsewhere = showQueue
+    ? []
+    : sections.filter((section) => section.pending && section.club_section_id !== selectedSectionId);
+  const elsewhereCount = elsewhere.reduce((sum, section) => sum + (section.pending ?? 0), 0);
+
   const {
     data: requests = [],
     isFetching: isLoading,
@@ -177,6 +184,24 @@ export function MembershipRequestsClientPage({
           )}
         </div>
       </div>
+
+      {elsewhere.length > 0 && (
+        <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted-foreground">
+          {t("client.pending_elsewhere", { count: elsewhereCount })}
+          {elsewhere.map((section) => (
+            <Button
+              key={section.club_section_id}
+              type="button"
+              variant="link"
+              size="sm"
+              className="h-auto p-0"
+              onClick={() => setView(section.club_section_id)}
+            >
+              {section.label} ({section.pending})
+            </Button>
+          ))}
+        </p>
+      )}
 
       {/* Aggregate queue: all the coordinator's sections */}
       {showQueue && <CoordinatorConsentQueue onSelectSection={setView} />}

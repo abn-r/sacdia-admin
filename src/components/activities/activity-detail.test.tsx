@@ -131,6 +131,15 @@ describe("ActivityDetail", () => {
     expect(screen.getByRole("button", { name: "Pasar lista" })).toBeInTheDocument();
   });
 
+  it("does not open the roll before the day, not even from a link", () => {
+    renderDetail({
+      activity: { ...ACTIVITY, activity_date: "2099-01-16", activity_end_date: null, attendees: null, section_attendance: [] },
+      startRoll: true,
+    });
+    expect(screen.getByText(/La lista se pasa el día de la actividad/)).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Guardar lista" })).toBeNull();
+  });
+
   it("says who created it, and leaves the row out when the API does not send it", () => {
     renderDetail({ activity: { ...ACTIVITY, created_by_name: "Mateo Herrera" }, capabilities: NONE });
     const row = screen.getByText("Creada por").parentElement!;

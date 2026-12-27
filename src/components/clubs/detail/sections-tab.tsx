@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { useFormatter, useLocale, useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { ChevronRight, Info, LayoutGrid, MoreHorizontal, Users } from "lucide-react";
 import { EmptyState } from "@/components/shared/empty-state";
 import { ConfirmDialog } from "@/components/shared/confirm-dialog";
@@ -40,7 +40,7 @@ import {
   revokeClubRoleAction,
   toggleClubSectionActiveAction,
 } from "@/lib/clubs/detail-actions";
-import { sectionLogoSrc, uniqueMemberCount, uniqueMembers } from "@/lib/clubs/detail-members";
+import { positionCandidates, sectionLogoSrc, uniqueMemberCount, uniqueMembers } from "@/lib/clubs/detail-members";
 import {
   buildPositionRows,
   counselorHolders,
@@ -57,7 +57,7 @@ import {
   type ClubDetailPayload,
   type SectionMembersGroup,
 } from "@/lib/clubs/types";
-import { formatDateTime } from "@/lib/format-locale";
+import { formatDateTime, useFormatNumber } from "@/lib/format-locale";
 
 interface SectionsTabProps {
   data: ClubDetailPayload;
@@ -297,7 +297,7 @@ function SectionPanel({
   const tSections = useTranslations("clubs.detail.sections");
   const tPositions = useTranslations("people.clubDetail.positions");
   const locale = useLocale();
-  const format = useFormatter();
+  const formatNumber = useFormatNumber();
   const run = useDetailAction();
   const toastError = useToastError();
   const translateRole = useRoleLabel();
@@ -312,6 +312,15 @@ function SectionPanel({
       slug: sectionRaw?.club_type?.slug,
     });
   const people = useMemo(() => uniqueMembers(group.members), [group.members]);
+  const candidates = useMemo(
+    () => positionCandidates(data.sectionMemberGroups, group.sectionId),
+    [data.sectionMemberGroups, group.sectionId],
+  );
+  /** Only who can be director: the rest would be rejected on submit. */
+  const directorCandidates = useMemo(
+    () => candidates.filter((person) => person.eligible !== false),
+    [candidates],
+  );
   const director = findSectionDirectorMember(group.members);
   const designation = data.designationsBySectionId[sectionId] ?? null;
   const canDesignate = data.canDesignateNextDirector && data.nextYearId != null;
@@ -398,7 +407,7 @@ function SectionPanel({
       Object.fromEntries(
         POSITION_KEYS.map((key) => [
           key,
-          key === "counselor" || findRoleForPosition(data.clubRoles, key) != null,
+          findRoleForPosition(data.clubRoles, key) != null,
         ]),
       ) as Record<PositionKey, boolean>,
     [data.clubRoles],
@@ -445,7 +454,7 @@ function SectionPanel({
     ? people.find((member) => member.user_id === designation.user_id)
     : null;
   const blockCode = designation?.block_code ?? null;
-  const assignRole = assignKey && assignKey !== "counselor" ? findRoleForPosition(data.clubRoles, assignKey) : null;
+  const assignRole = assignKey ? findRoleForPosition(data.clubRoles, assignKey) : null;
 
   const canToggle = data.canToggleSections && sectionRaw?.club_section_id != null;
   const enrollCount =
@@ -459,7 +468,7 @@ function SectionPanel({
         <div className="min-w-0">
           <h2 className="font-semibold text-[1.0625rem] leading-[1.375rem] tracking-tight">{group.sectionName}</h2>
           <p className="text-muted-foreground text-sm tabular-nums">
-            {tSections("labelFee")} {group.fee != null ? format.number(group.fee) : "—"} ·{" "}
+            {tSections("labelFee")} {group.fee != null ? formatNumber(group.fee) : "—"} ·{" "}
             {tSections("labelSoulsTarget")} {group.soulsTarget ?? "—"}
           </p>
         </div>
@@ -611,13 +620,15 @@ function SectionPanel({
           roleId={assignRole?.role_id ?? null}
           yearId={data.currentYearId}
           yearLabel={sectionYear}
-          members={people}
+          members={candidates}
           excludeUserIds={
             assignKey === "counselor"
               ? []
               : (rows.find((row) => row.key === assignKey)?.holders ?? []).map((holder) => holder.userId)
           }
           classes={classes}
+          // Same roles that may name a director; a section director cannot.
+          searchRegistered={assignKey === "director" && data.canDesignateNextDirector}
         />
       ) : null}
 
@@ -677,7 +688,7 @@ function SectionPanel({
           nextYearId={data.nextYearId}
           nextYearLabel={nextYear}
           currentDirectorName={director?.name ?? null}
-          members={people}
+          members={directorCandidates}
           existing={
             designation
               ? {
@@ -701,7 +712,7 @@ function SectionPanel({
           currentYearLabel={sectionYear}
           currentAssignmentId={director.assignment_id}
           currentDirectorName={director.name}
-          members={people.filter((member) => member.user_id !== director.user_id)}
+          members={directorCandidates.filter((member) => member.user_id !== director.user_id)}
         />
       ) : null}
 

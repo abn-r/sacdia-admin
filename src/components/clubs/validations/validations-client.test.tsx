@@ -424,6 +424,44 @@ describe("the decision sheet", () => {
     expect(screen.getByText("e)")).toBeTruthy();
   });
 
+  it("does not ask for sub-items a «choose N» group no longer needs", async () => {
+    const user = userEvent.setup();
+    const [group, item] = HONOR_DETAIL.honor_review_packet.requirements;
+    api.getEvidenceDetail.mockResolvedValue({
+      ...HONOR_DETAIL,
+      honor_review_packet: {
+        ...HONOR_DETAIL.honor_review_packet,
+        progress: { total_requirements: 1, completed_count: 1, progress_percentage: 100 },
+        requirements: [
+          { ...group, is_choice_group: true, choice_min: 1 },
+          { ...item, requirement_id: 3, completed: true, requirement_text: "Regar un cactus" },
+          { ...item, optional: true },
+        ],
+      },
+    });
+    renderClient();
+    await user.click(await screen.findByTestId("queue-row-honor:10"));
+
+    expect(await screen.findByText("notNeeded")).toBeTruthy();
+    expect(screen.queryByText("notMarked")).toBeNull();
+    expect(screen.queryByText("missingOne")).toBeNull();
+  });
+
+  it("does not flag requirements as unmarked for a specialty taken outside the app", async () => {
+    const user = userEvent.setup();
+    api.getEvidenceDetail.mockResolvedValue({
+      ...HONOR_DETAIL,
+      honor_review_packet: { ...HONOR_DETAIL.honor_review_packet, completion_mode: "EXTERNAL" },
+    });
+    renderClient();
+    await user.click(await screen.findByTestId("queue-row-honor:10"));
+    await screen.findByText("Cultivar un cactus");
+
+    expect(screen.queryByText("notMarked")).toBeNull();
+    expect(screen.queryByText("missingOne")).toBeNull();
+    expect(screen.getByText("externalNote")).toBeTruthy();
+  });
+
   it("offers «Aprobar» when it is the last one and closes after it", async () => {
     const user = userEvent.setup();
     api.getEvidencePending.mockResolvedValue(pending([honor(10, "Renata Cruz", "Cactus", 2)]));

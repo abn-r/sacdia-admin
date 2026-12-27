@@ -26,6 +26,7 @@ const mockApprove = vi.fn<(...args: any[]) => Promise<unknown>>();
 const mockReject = vi.fn<(...args: any[]) => Promise<unknown>>();
 const mockVerify = vi.fn<(...args: any[]) => Promise<unknown>>();
 const mockGetEvidence = vi.fn<(...args: any[]) => Promise<unknown>>();
+const mockReturn = vi.fn<(...args: any[]) => Promise<unknown>>();
 /* eslint-enable @typescript-eslint/no-explicit-any */
 
 vi.mock("next/navigation", () => ({
@@ -43,6 +44,7 @@ vi.mock("@/lib/api/membership-requests", async (importOriginal) => {
     rejectMembershipRequest: (...args: unknown[]) => mockReject(...args),
     verifyConsent: (...args: unknown[]) => mockVerify(...args),
     getConsentEvidence: (...args: unknown[]) => mockGetEvidence(...args),
+    returnConsent: (...args: unknown[]) => mockReturn(...args),
   };
 });
 
@@ -58,6 +60,7 @@ vi.mock("sonner", () => ({
 
 import { PendingMembersTable } from "@/components/membership/pending-members-table";
 import { ApiError } from "@/lib/api/client";
+import { CONSENT_QUEUE_KEY } from "@/components/membership/consent-queue-keys";
 
 const tq = messages.queues.requests.membership;
 const consentMsg = messages.membership.consent;
@@ -138,6 +141,47 @@ describe("PendingMembersTable", () => {
   });
 
   afterEach(() => cleanup());
+
+  function member(): MembershipRequest {
+    return {
+      ...minor("pending"),
+      status: "active",
+      consent_only: true,
+      expires_at: null,
+      effective_expires_at: null,
+    };
+  }
+
+  it("an active member with a form to verify: marked as member, no expiry hint, not late", () => {
+    renderTable([member()]);
+    expect(screen.getByText(tq.memberConsentOnly)).toBeInTheDocument();
+    expect(screen.queryByText(tq.consentPending)).toBeNull();
+    expect(screen.queryByRole("img", { name: consentMsg.expiry_extended_hint })).toBeNull();
+    expect(screen.queryByText(/atrasada/)).toBeNull();
+    expect(screen.queryByText(/Vence/)).toBeNull();
+    expect(screen.queryByRole("button", { name: /Revisar/ })).toBeNull();
+  });
+
+  it("returning the form refreshes the list and marks the coordinator queue stale", async () => {
+    mockReturn.mockResolvedValue({ guardianship_id: "g-1", returned_at: "x" });
+    const user = userEvent.setup();
+    const { queryClient } = renderTable([member()]);
+    const invalidate = vi.spyOn(queryClient, "invalidateQueries");
+
+    await user.click(screen.getByRole("button", { name: /Verificar ficha: Regina Salas/ }));
+    const sheet = await screen.findByRole("dialog");
+    await within(sheet).findByRole("img", { name: consentMsg.dialog.evidence_image_alt });
+    await user.click(within(sheet).getByRole("button", { name: consentMsg.return.action }));
+    await user.type(within(sheet).getByRole("textbox"), "Falta la firma");
+    await user.click(within(sheet).getByRole("button", { name: consentMsg.return.confirm }));
+
+    await waitFor(() =>
+      expect(mockReturn).toHaveBeenCalledWith(42, "asg-minor-pending", "Falta la firma"),
+    );
+    await waitFor(() => expect(mockList).toHaveBeenCalledWith(42));
+    expect(invalidate).toHaveBeenCalledWith({ queryKey: CONSENT_QUEUE_KEY });
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+  });
 
   it("marks only the exception: an adult has no mark and only a Revisar action", () => {
     renderTable([adult()]);

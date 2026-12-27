@@ -28,6 +28,7 @@ import {
   VERIFY_BLOCK_CODE,
   type ConsentEvidence,
   rejectMembershipRequest,
+  returnConsent,
   type MembershipRequest,
 } from "@/lib/api/membership-requests";
 import { useFormatDateTime } from "@/lib/format-locale";
@@ -60,10 +61,10 @@ interface MembershipConsentVerifyDialogProps {
   clubSectionId: number;
   request: MembershipRequest;
   onOpenChange: (open: boolean) => void;
-  /** Called after consent was verified (the list should be refreshed). */
+  /** Called after consent was verified or the form returned (refresh the list). */
   onSuccess: () => void;
   /**
-   * Called when verifying fails (after the error toast). Lets the parent react to
+   * Called when verifying or returning fails. Lets the parent react to
    * codes that mean the row is stale, e.g. MR_NOT_FOUND (someone else got there first).
    */
   onVerifyError?: (error: unknown) => void;
@@ -105,7 +106,10 @@ export function MembershipConsentVerifyDialog({
   const [uploadedHere, setUploadedHere] = useState(false);
   const [reviewed, setReviewed] = useState(false);
   const [approveChecked, setApproveChecked] = useState(true);
-  const approve = canApprove && approveChecked;
+  // Already an active member: only the form is left, nothing to approve or reject.
+  const consentOnly = request.consent_only === true;
+  const canDecide = canApprove && !consentOnly;
+  const approve = canDecide && approveChecked;
   const [fileError, setFileError] = useState<string | null>(null);
   // The signed URL lives 15 min. If the image fails to load we refetch it ONCE
   // and retry; a successful load re-arms the retry for a later expiry.
@@ -183,6 +187,47 @@ export function MembershipConsentVerifyDialog({
   const verifyBlock = request.consent?.viewer_verify_block ?? null;
   const canConfirm = hasEvidence && reviewed && !isBusy && verifyBlock === null;
 
+  const canReturn = hasEvidence && verifyBlock === null;
+  const returnForm = {
+    label: t("return.action"),
+    confirmLabel: t("return.confirm"),
+    audience: t("return.audience"),
+    reasonLabel: t("return.reason_label"),
+    destructive: false,
+    errorMessage: (error: unknown) => errorMessage(error, "return"),
+    onConfirm: async (reason: string) => {
+      try {
+        await returnConsent(clubSectionId, request.assignment_id, reason);
+      } catch (error) {
+        // The row is gone and the parent closes the sheet: the inline message
+        // would be lost with it.
+        if (getConsentErrorCode(error) === "MR_NOT_FOUND") {
+          toast.error(errorMessage(error, "return"));
+        }
+        onVerifyError?.(error);
+        throw error;
+      }
+      toast.success(t("return.toast"));
+      onSuccess();
+    },
+  };
+  const rejectForm = {
+    label: tq("rejectAction"),
+    confirmLabel: tq("rejectConfirm"),
+    audience: tq("rejectAudience"),
+    onConfirm: async (reason: string) => {
+      await rejectMembershipRequest(clubSectionId, request.assignment_id, reason);
+      toast.success(tRoot("toasts.rejected", { name: userName }));
+      onRejected?.();
+    },
+  };
+  // Without a rejection to offer, returning the form is the secondary action.
+  const reasonActions = canDecide
+    ? { reject: rejectForm, ...(canReturn ? { returnAction: returnForm } : {}) }
+    : canReturn
+      ? { reject: returnForm }
+      : {};
+
   function handleOpenChange(next: boolean) {
     if (isBusy) return;
     onOpenChange(next);
@@ -235,22 +280,9 @@ export function MembershipConsentVerifyDialog({
       onOpenChange={handleOpenChange}
       wide
       title={tq("title", { userName })}
-      description={tq("description")}
+      description={tq(consentOnly ? "descriptionMemberOnly" : "description")}
       busy={isBusy}
-      {...(canApprove
-        ? {
-            reject: {
-              label: tq("rejectAction"),
-              confirmLabel: tq("rejectConfirm"),
-              audience: tq("rejectAudience"),
-              onConfirm: async (reason: string) => {
-                await rejectMembershipRequest(clubSectionId, request.assignment_id, reason);
-                toast.success(tRoot("toasts.rejected", { name: userName }));
-                onRejected?.();
-              },
-            },
-          }
-        : {})}
+      {...reasonActions}
       errorMessage={(error) => errorMessage(error, "verify")}
       primary={
         <Button
@@ -435,7 +467,7 @@ export function MembershipConsentVerifyDialog({
             <p className="text-xs text-muted-foreground">{tq("reviewedHint")}</p>
           </div>
         </div>
-        {canApprove && (
+        {canDecide && (
           <div className="flex items-start gap-2">
             <Checkbox
               id="consent-approve"
@@ -452,7 +484,11 @@ export function MembershipConsentVerifyDialog({
             </div>
           </div>
         )}
-        {!canApprove && <p className="text-xs text-muted-foreground">{t("dialog.verify_only_note")}</p>}
+        {!canDecide && (
+          <p className="text-xs text-muted-foreground">
+            {t(consentOnly ? "dialog.member_only_note" : "dialog.verify_only_note")}
+          </p>
+        )}
       </section>
     </ReviewSheet>
   );

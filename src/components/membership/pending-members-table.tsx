@@ -27,6 +27,7 @@ import {
 import { useConsentErrorMessage } from "@/components/membership/use-consent-error-message";
 import { CONSENT_QUEUE_KEY } from "@/components/membership/consent-queue-keys";
 import {
+  getConsentErrorCode,
   listMembershipRequestsFromClient,
   VERIFY_BLOCK_CODE,
   type MembershipRequest,
@@ -129,7 +130,8 @@ export function PendingMembersTable({
   function actionKind(req: MembershipRequest): "verify" | "review" | null {
     const { consentPending, verifyDisabled } = verifyState(req);
     if (consentPending) return verifyDisabled ? null : "verify";
-    return verifyOnly ? null : "review";
+    // An active member has nothing to approve or reject.
+    return verifyOnly || req.consent_only ? null : "review";
   }
 
   function openRequest(id: string | null) {
@@ -173,7 +175,7 @@ export function PendingMembersTable({
         </Tooltip>
       );
     }
-    if (verifyOnly) return null;
+    if (verifyOnly || req.consent_only) return null;
     return (
       <Button
         size="sm"
@@ -189,7 +191,9 @@ export function PendingMembersTable({
   /** Only the exception is marked: a guardian form still to verify. */
   function exceptionMark(req: MembershipRequest) {
     if (req.consent?.status !== "pending") return null;
-    return <StatusBadge intent="warning" label={tq("consentPending")} />;
+    return (
+      <StatusBadge intent="warning" label={tq(req.consent_only ? "memberConsentOnly" : "consentPending")} />
+    );
   }
 
   const hint = (
@@ -219,6 +223,17 @@ export function PendingMembersTable({
         />
       </div>
     );
+  }
+
+  /** The form left the list: verified, returned or already handled by someone else. */
+  function handleConsentDone() {
+    openRequest(null);
+    // Sidebar count is server-rendered.
+    router.refresh();
+    void refresh();
+    // The coordinator's aggregate queue (not mounted here) now holds a stale
+    // row: mark it so returning to it refetches.
+    void queryClient.invalidateQueries({ queryKey: CONSENT_QUEUE_KEY });
   }
 
   return (
@@ -278,7 +293,7 @@ export function PendingMembersTable({
                   </TableCell>
                   <TableCell className="px-3 py-2.5 text-right align-middle text-sm max-md:order-5 max-md:p-0 max-md:text-[13px]">
                     <div className="flex items-center justify-end gap-1.5">
-                      {consentPending && hint}
+                      {consentPending && !req.consent_only && hint}
                       <QueueAge timing={timingOf(req)} />
                     </div>
                   </TableCell>
@@ -303,14 +318,12 @@ export function PendingMembersTable({
           }}
           onRejected={() => {
             openRequest(null);
+            router.refresh();
             void refresh();
           }}
-          onSuccess={() => {
-            openRequest(null);
-            void refresh();
-            // The coordinator's aggregate queue (not mounted here) now holds a
-            // verified row: mark it stale so returning to it refetches.
-            void queryClient.invalidateQueries({ queryKey: CONSENT_QUEUE_KEY });
+          onSuccess={handleConsentDone}
+          onVerifyError={(error) => {
+            if (getConsentErrorCode(error) === "MR_NOT_FOUND") handleConsentDone();
           }}
         />
       )}

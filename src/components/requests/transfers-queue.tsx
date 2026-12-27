@@ -540,7 +540,7 @@ function TransferSheet({
         pending
           ? t("sent", {
               date: formatDate(request.created_at),
-              wait: tc("waiting", { count: timing.kind === "age" ? timing.days : 0 }),
+              count: timing.kind === "age" ? timing.days : 0,
             })
           : t("sentOnly", { date: formatDate(request.created_at) })
       }

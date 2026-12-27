@@ -31,6 +31,7 @@ import {
   saveUserDiseasesFromClient,
   saveUserMedicinesFromClient,
   updateUserProfileFromClient,
+  type HealthCatalogItem,
   type HealthCatalogs,
   type StoredHealth,
 } from "@/lib/api/user-profile";
@@ -43,6 +44,7 @@ import {
   SEVERITY_LEVELS,
   sameEntries,
   type BloodTypeValue,
+  type OtherEntry,
   type SeverityLevel,
 } from "@/lib/users/health-payload";
 
@@ -167,6 +169,19 @@ function HealthEditDialog({
   );
 }
 
+/** Text of the stored "other" entry, or "" when the person has none. */
+function storedOtherText(rows: readonly { other_text?: string | null }[]): string {
+  return rows.find((row) => row.other_text)?.other_text ?? "";
+}
+
+function otherIdOf(catalog: readonly HealthCatalogItem[]): number | null {
+  return catalog.find((item) => item.isOther)?.id ?? null;
+}
+
+function otherEntry(id: number | null, text: string): OtherEntry | null {
+  return id === null ? null : { id, text };
+}
+
 function HealthForm({
   userId,
   bloodType,
@@ -189,6 +204,8 @@ function HealthForm({
   const [diseaseIds, setDiseaseIds] = useState<number[]>(() => stored.diseases.map((d) => d.disease_id));
   const [medicineIds, setMedicineIds] = useState<number[]>(() => stored.medicines.map((m) => m.medicine_id));
   const [severity, setSeverity] = useState<Record<number, SeverityLevel>>({});
+  const [allergyOther, setAllergyOther] = useState(() => storedOtherText(stored.allergies));
+  const [medicineOther, setMedicineOther] = useState(() => storedOtherText(stored.medicines));
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -204,16 +221,43 @@ function HealthForm({
   async function handleSubmit(event: React.FormEvent) {
     event.preventDefault();
     if (pending) return;
+    const allergyOtherId = otherIdOf(catalogs.allergies);
+    const medicineOtherId = otherIdOf(catalogs.medicines);
+    if (
+      (allergyOtherId !== null && allergyIds.includes(allergyOtherId) && !allergyOther.trim()) ||
+      (medicineOtherId !== null && medicineIds.includes(medicineOtherId) && !medicineOther.trim())
+    ) {
+      setError(t("otherRequired"));
+      return;
+    }
     setPending(true);
     setError(null);
     try {
-      const allergies = buildAllergiesPayload(allergyIds, stored.allergies, severity);
+      const allergies = buildAllergiesPayload(
+        allergyIds,
+        stored.allergies,
+        severity,
+        otherEntry(allergyOtherId, allergyOther),
+      );
       const diseases = buildDiseasesPayload(diseaseIds, stored.diseases);
-      const medicines = buildMedicinesPayload(medicineIds, stored.medicines);
+      const medicines = buildMedicinesPayload(
+        medicineIds,
+        stored.medicines,
+        otherEntry(medicineOtherId, medicineOther),
+      );
       const before = {
-        allergies: buildAllergiesPayload(stored.allergies.map((a) => a.allergy_id), stored.allergies),
+        allergies: buildAllergiesPayload(
+          stored.allergies.map((a) => a.allergy_id),
+          stored.allergies,
+          {},
+          otherEntry(allergyOtherId, storedOtherText(stored.allergies)),
+        ),
         diseases: buildDiseasesPayload(stored.diseases.map((d) => d.disease_id), stored.diseases),
-        medicines: buildMedicinesPayload(stored.medicines.map((m) => m.medicine_id), stored.medicines),
+        medicines: buildMedicinesPayload(
+          stored.medicines.map((m) => m.medicine_id),
+          stored.medicines,
+          otherEntry(medicineOtherId, storedOtherText(stored.medicines)),
+        ),
       };
       const saves: Promise<void>[] = [];
       if (blood !== "" && blood !== initialBlood) {
@@ -270,12 +314,16 @@ function HealthForm({
         options={catalogs.allergies}
         value={allergyIds}
         onChange={setAllergyIds}
+        otherLabel={t("otherAllergy")}
+        otherText={allergyOther}
+        onOtherTextChange={setAllergyOther}
         disabled={pending}
       />
       {allergyIds.length > 0 ? (
         <ul className="grid gap-2 rounded-lg bg-muted/50 p-3">
           {allergyIds.map((id) => {
-            const name = allergyNames.get(id) ?? String(id);
+            const isOther = id === otherIdOf(catalogs.allergies);
+            const name = (isOther && allergyOther.trim()) || (allergyNames.get(id) ?? String(id));
             const current = severity[id] ?? storedSeverity.get(id) ?? "leve";
             return (
               <li key={id} className="flex items-center justify-between gap-3">
@@ -320,6 +368,9 @@ function HealthForm({
         options={catalogs.medicines}
         value={medicineIds}
         onChange={setMedicineIds}
+        otherLabel={t("otherMedicine")}
+        otherText={medicineOther}
+        onOtherTextChange={setMedicineOther}
         disabled={pending}
       />
 

@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { UserPlus } from "lucide-react";
 import { getTranslations } from "next-intl/server";
@@ -14,6 +15,12 @@ import { fetchMembershipPendingSections } from "@/lib/api/review-queues";
 import { resolveMembershipReviewMode } from "@/lib/auth/membership-review-mode";
 import { canCapability } from "@/lib/auth/screen-catalog";
 import { requireAdminUser } from "@/lib/auth/session";
+
+export async function generateMetadata(): Promise<Metadata> {
+  const mode = resolveMembershipReviewMode(await requireAdminUser());
+  const t = await getTranslations("requests");
+  return { title: t(`${mode === "verify-only" ? "pageConsentVerify" : "pageMembership"}.title`) };
+}
 
 export default async function MembershipRequestsPage() {
   const user = await requireAdminUser();

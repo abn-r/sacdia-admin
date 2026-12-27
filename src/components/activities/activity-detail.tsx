@@ -414,7 +414,9 @@ export function ActivityDetail({
   const locale = useLocale();
   const router = useRouter();
   const ruleText = useSeriesRule();
-  const [rolling, setRolling] = useState(startRoll && capabilities.attendance);
+  const [rolling, setRolling] = useState(
+    startRoll && capabilities.attendance && activityStatus(activity, today) !== "upcoming",
+  );
   const [saved, setSaved] = useState<Activity | null>(null);
   const [deleting, setDeleting] = useState(false);
   const [seriesOpen, setSeriesOpen] = useState(false);
