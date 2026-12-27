@@ -25,9 +25,11 @@ type SearchParams = Promise<Record<string, string | string[] | undefined>>;
 
 const SCOPE_MISSING = "ADMIN_USER_SCOPE_MISSING";
 
-export async function generateMetadata(): Promise<Metadata> {
+export async function generateMetadata({ searchParams }: { searchParams: SearchParams }): Promise<Metadata> {
   const t = await getTranslations("ops.resources");
-  return { title: t("title") };
+  // The old categories page is this sheet now: the tab keeps its name.
+  const categories = (await searchParams).sheet === "categories";
+  return { title: categories ? t("categories.title") : t("title") };
 }
 
 /**

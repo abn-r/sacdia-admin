@@ -32,6 +32,8 @@ import {
 import type { AuditPivot } from "@/lib/audit/audit-filters";
 import { auditDayKey } from "@/lib/audit/audit-filters";
 import { describeAuditChanges } from "@/lib/audit/describe-audit-changes";
+import { usePermissionLabels } from "@/components/rbac/use-permission-labels";
+import { splitPermissionKey } from "@/lib/rbac/permission-areas";
 import { hasAuditEntityId } from "@/lib/audit/describe-audit-route";
 import { cn } from "@/lib/utils";
 import { AUDIT_TIME_ZONE, type AuditText } from "./use-audit-text";
@@ -96,11 +98,15 @@ function ResultLine({ item, text, today }: { item: AdminAuditLogItem; text: Audi
 
 function ChangesTable({ detail, text }: { detail: AdminAuditLogDetail; text: AuditText }) {
   const t = useTranslations("audit.screen");
+  const { permission } = usePermissionLabels();
   const rows = useMemo(
     () =>
       describeAuditChanges(detail.changes).map((entry) => {
         const list = entry.kind === "addedList" || entry.kind === "removedList";
-        const names = entry.names && entry.names.length > 0 ? entry.names.join(", ") : null;
+        // Permission keys (`users:read`) read as «Usuarios · Ver».
+        const readable = (name: string) =>
+          /^[a-z_-]+:[a-z_:-]+$/.test(name) ? permission(splitPermissionKey(name)) : name;
+        const names = entry.names && entry.names.length > 0 ? entry.names.map(readable).join(", ") : null;
         return {
           field: text.changeField(entry),
           before:
@@ -121,7 +127,7 @@ function ChangesTable({ detail, text }: { detail: AdminAuditLogDetail; text: Aud
                   : text.changeValue(entry.value),
         };
       }),
-    [detail.changes, text],
+    [detail.changes, text, permission],
   );
 
   if (rows.length === 0) return null;

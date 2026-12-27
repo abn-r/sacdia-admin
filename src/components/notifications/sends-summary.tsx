@@ -83,15 +83,19 @@ export function SendsSummary({
       aside={{
         title: t("asideTitle"),
         children: (
-          <SummaryFieldList>
-            {DEST_ORDER.filter((kind) => kind !== "club_section" || byKind.has(kind)).map((kind) => (
-              <SummaryFieldListItem
-                key={kind}
-                label={td(kind)}
-                value={t("asideValue", { count: byKind.get(kind)?.people ?? 0 })}
-              />
-            ))}
-          </SummaryFieldList>
+          <>
+            <SummaryFieldList>
+              {DEST_ORDER.filter((kind) => kind !== "club_section" || byKind.has(kind)).map((kind) => (
+                <SummaryFieldListItem
+                  key={kind}
+                  label={td(kind)}
+                  value={t("asideValue", { count: byKind.get(kind)?.people ?? 0 })}
+                />
+              ))}
+            </SummaryFieldList>
+            {/* These are recipients of past sends, not how many people each group has. */}
+            <p className="mt-2 text-xs text-muted-foreground">{t("asideNote")}</p>
+          </>
         ),
       }}
       foot={

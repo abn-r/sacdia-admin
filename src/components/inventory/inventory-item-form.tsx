@@ -64,7 +64,8 @@ function isValidCalendarDate(value: string): boolean {
   return !Number.isNaN(parsed.getTime()) && parsed.toISOString().slice(0, 10) === value;
 }
 
-function buildSchema(t: ReturnType<typeof useTranslations<"inventory.validation">>) {
+/** A new item needs at least one piece; an existing one can run out. */
+function buildSchema(t: ReturnType<typeof useTranslations<"inventory.validation">>, isEdit: boolean) {
   return z.object({
     name: z
       .string()
@@ -75,7 +76,7 @@ function buildSchema(t: ReturnType<typeof useTranslations<"inventory.validation"
       .number()
       .int()
       .positive(t("category_required")),
-    amount: z.coerce.number().int().min(0, t("amount_min")),
+    amount: z.coerce.number().int().min(isEdit ? 0 : 1, t(isEdit ? "amount_min" : "amount_min_create")),
     condition: z.enum(INVENTORY_CONDITIONS),
     serial_number: z
       .string()
@@ -133,7 +134,7 @@ function emptyValues(categoryId: number): FormValues {
     name: "",
     description: "",
     inventory_category_id: categoryId,
-    amount: 0,
+    amount: 1,
     condition: DEFAULT_INVENTORY_CONDITION,
     serial_number: "",
     purchase_date: "",
@@ -295,7 +296,7 @@ export function InventoryItemForm({
   const tVal = useTranslations("inventory.validation");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [step, setStep] = useState<Step>("main");
-  const schema = useMemo(() => buildSchema(tVal), [tVal]);
+  const schema = useMemo(() => buildSchema(tVal, isEdit), [tVal, isEdit]);
 
   const form = useForm<FormValues>({
     resolver: zodResolver(schema as z.ZodType<FormValues, FormValues>),

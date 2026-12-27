@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { Suspense } from "react";
 import { getLocale, getTranslations } from "next-intl/server";
 
@@ -22,7 +23,7 @@ import { fetchReviewQueueCounts } from "@/lib/api/review-queues";
 import { loadProgressCatalogs, resolveYear } from "@/lib/annual-rankings/load-progress-page-data";
 import type { PageHeaderBreadcrumb } from "@/components/shared/page-header";
 import { isPastorOnlyUser } from "@/lib/auth/permission-utils";
-import { canViewScreen } from "@/lib/auth/screen-catalog";
+import { canCapability, canViewScreen } from "@/lib/auth/screen-catalog";
 import { requireAdminUser } from "@/lib/auth/session";
 import { resolveAdminTerritoryScope } from "@/lib/auth/territory-scope";
 import type { AuthUser } from "@/lib/auth/types";
@@ -44,6 +45,7 @@ async function loadQueues(user: AuthUser): Promise<HomeQueuesBlock> {
         counts,
         oldest,
         canOpen: (href) => firstAccessibleHref(user, [href]) !== undefined,
+        verifyOnlyMembership: !canCapability(user, "requests-membership", "approve"),
       }),
     };
   } catch (error) {
@@ -57,6 +59,11 @@ function yearLabelOf(data: OperationsDashboardData): string {
   const from = start.slice(0, 4);
   const to = end.slice(0, 4);
   return from === to ? from : `${from}–${to}`;
+}
+
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("dashboardHub.home");
+  return { title: t("title") };
 }
 
 export default async function DashboardHomePage({ searchParams }: { searchParams: SearchParams }) {

@@ -365,7 +365,7 @@ export function ResourcesView({
         <div className="flex flex-wrap items-end gap-3">
           {searchBox}
           <div className="flex max-w-full flex-col gap-1.5">
-            <span id="resources-type" className="text-sm font-medium">
+            <span id="resources-type" className="text-sm leading-none font-medium">
               {t("toolbar.type")}
             </span>
             <Segmented<ResourceType | "all">

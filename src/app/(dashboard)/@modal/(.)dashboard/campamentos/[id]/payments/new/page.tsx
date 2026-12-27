@@ -7,6 +7,7 @@ import { requireAdminUser } from "@/lib/auth/session";
 import {
   loadCreateCamporeePaymentFormData,
 } from "@/lib/camporees/payment-form-data";
+import { isCamporeeReadOnly } from "@/lib/camporees/territory";
 
 
 type Params = Promise<{ id: string }>;
@@ -18,7 +19,7 @@ export default async function CamporeePaymentNewModal({ params }: { params: Para
 
   // Camporee payments are written through the camporee itself (camporees:update):
   // same gate as the detail page actions.
-  if (!canCapability(user, camporeeScreenId("local"), "update")) {
+  if (!canCapability(user, camporeeScreenId("local"), "update") || isCamporeeReadOnly(user)) {
     return <FormModalForbidden title={t("titleCreate")} description={t("descriptionCreate")} />;
   }
 

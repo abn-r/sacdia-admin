@@ -289,7 +289,7 @@ describe("FinancesOverview", () => {
 
     expect(screen.getByText(/3 meses cerrados · .* abierto/)).toBeInTheDocument();
     expect(screen.getByText(/El día 25 se avisa/)).toBeInTheDocument();
-    expect(screen.getByText(/00:00 UTC/)).toBeInTheDocument();
+    expect(screen.getByText(/a medianoche \(hora del centro de México\)/)).toBeInTheDocument();
   });
 
   it("sends local field, year and month filters and resets to page 1", async () => {

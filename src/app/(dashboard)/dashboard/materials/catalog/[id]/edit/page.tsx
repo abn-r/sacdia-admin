@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { RouteFormModal } from "@/components/shared/form-modal";
@@ -8,6 +9,11 @@ import { ProductForm } from "../../_components/product-form";
 import CatalogPage from "../../page";
 
 type Params = Promise<{ id: string }>;
+
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("ops.materials.form.product");
+  return { title: t("editTitle") };
+}
 
 export default async function EditProductPage({ params }: { params: Params }) {
   const { id } = await params;

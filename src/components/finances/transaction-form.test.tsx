@@ -185,6 +185,17 @@ describe("TransactionForm", () => {
     expect(push).toHaveBeenCalledWith("/dashboard/finances?club=7");
   });
 
+  it("explains the missing fields in the person's language, not Zod's", async () => {
+    const user = userEvent.setup();
+    renderForm();
+
+    await user.click(screen.getByRole("button", { name: /^(Guardar|Crear|Registrar)/ }));
+
+    expect(await screen.findByText(messages.finances.validation.amount_invalid)).toBeInTheDocument();
+    expect(screen.getByText(messages.finances.validation.category_required)).toBeInTheDocument();
+    expect(screen.queryByText(/Invalid input/)).not.toBeInTheDocument();
+  });
+
   it("asks for the reason when the backend says the month is closed", async () => {
     mockUpdate.mockRejectedValueOnce(
       Object.assign(new Error("closed"), {

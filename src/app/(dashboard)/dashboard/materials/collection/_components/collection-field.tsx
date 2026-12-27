@@ -382,6 +382,7 @@ function DeliverySection({ item }: { item: MaterialCollectionItem }) {
           },
         ]}
       />
+      {item.pickup_address ? null : <QuietNote>{t("noPickupHint")}</QuietNote>}
       <QuietNote>{t("note")}</QuietNote>
       {item.updated_at || canConfigure ? (
         <div className="flex flex-wrap items-center justify-between gap-2 border-t pt-4">

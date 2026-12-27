@@ -227,6 +227,30 @@ describe("AuditLogsViewer", () => {
     await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
   });
 
+  it("names the permissions of a role change in words, not keys", async () => {
+    const detail: AdminAuditLogDetail = {
+      ...row(),
+      changes: { before: ["41"], after: ["41", "42"], added: ["users:read"], removed: [] },
+      request_context: {
+        ip: "203.0.113.14",
+        user_agent: "Mozilla/5.0 (Macintosh; Intel Mac OS X 14_6) Chrome/131.0 Safari/537.36",
+        method: "POST",
+        path: "/api/v1/admin/rbac/roles/12/permissions",
+        status_code: 201,
+        duration_ms: 184,
+      },
+      pivots: { actor: 5, target: null, entity: 1, ip: 5, correlation: 1 },
+    };
+    mocks.detail.mockResolvedValue(detail);
+    renderViewer();
+
+    await userEvent.click(await firstRow());
+    const sheet = await screen.findByRole("dialog");
+
+    await within(sheet).findByText("Usuarios · Ver");
+    expect(within(sheet).queryByText("users:read")).toBeNull();
+  });
+
   it("explains a failed event honestly and offers no edit or delete", async () => {
     mocks.list.mockResolvedValue({
       items: [
