@@ -288,6 +288,22 @@ describe("CamporeeDetailTabs", () => {
     });
   });
 
+  describe("an account that may not work the queue (403)", () => {
+    const forbidden = { pendingFailure: { kind: "forbidden" as const, detail: { code: 403 } } };
+
+    it("sees no queue in Ahora instead of an access error", () => {
+      renderTabs(makeData("ahora", "registration_open", forbidden));
+      expect(screen.queryByText(t("pending.title"))).toBeNull();
+      expect(screen.queryByText(t("pending.noneTitle"))).toBeNull();
+    });
+
+    it("has no 'Por aprobar' view in Inscripciones", () => {
+      renderTabs(makeData("inscripciones", "registration_open", forbidden));
+      expect(screen.queryByText(t("views.pending"))).toBeNull();
+      expect(screen.getByText(t("views.members"))).toBeVisible();
+    });
+  });
+
   describe("tab counters", () => {
     const count = (name: string) =>
       screen.getByRole("tab", { name: new RegExp(`^${name}`) }).textContent?.replace(name, "").trim();

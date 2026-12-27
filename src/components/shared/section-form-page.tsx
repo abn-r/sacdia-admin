@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -29,17 +29,26 @@ export function SectionFormPage({
   const t = useTranslations("shared.kit.sectionForm");
   const [active, setActive] = useState(sections[0]?.id ?? "");
 
+  // Mientras la persona no se desplace, manda la sección que eligió en el
+  // índice: una sección corta al final nunca llega a la parte alta.
+  const pickedRef = useRef(false);
+
   useEffect(() => {
     if (typeof IntersectionObserver === "undefined") return;
+    const visible = new Set<string>();
     const observer = new IntersectionObserver(
       (entries) => {
-        const visible = entries.filter((e) => e.isIntersecting);
-        const first = visible.sort(
-          (a, b) => a.boundingClientRect.top - b.boundingClientRect.top,
-        )[0];
-        if (first) setActive(first.target.id);
+        for (const entry of entries) {
+          if (entry.isIntersecting) visible.add(entry.target.id);
+          else visible.delete(entry.target.id);
+        }
+        if (pickedRef.current) return;
+        const first = sections.find((section) => visible.has(section.id));
+        if (first) setActive(first.id);
       },
-      { rootMargin: "0px 0px -60% 0px" },
+      // El margen de arriba deja fuera la cola de la sección anterior, que
+      // asoma bajo la barra (`scroll-mt-20` = 80 px).
+      { rootMargin: "-72px 0px -60% 0px" },
     );
     for (const section of sections) {
       const el = document.getElementById(section.id);
@@ -47,6 +56,21 @@ export function SectionFormPage({
     }
     return () => observer.disconnect();
   }, [sections]);
+
+  useEffect(() => {
+    const release = () => {
+      pickedRef.current = false;
+    };
+    const events = ["wheel", "touchmove", "keydown", "pointerdown"] as const;
+    for (const name of events) {
+      window.addEventListener(name, release, { passive: true, capture: true });
+    }
+    return () => {
+      for (const name of events) {
+        window.removeEventListener(name, release, { capture: true });
+      }
+    };
+  }, []);
 
   return (
     <div data-slot="section-form-page" className="flex flex-col">
@@ -58,7 +82,10 @@ export function SectionFormPage({
                 <a
                   href={`#${section.id}`}
                   aria-current={active === section.id ? "location" : undefined}
-                  onClick={() => setActive(section.id)}
+                  onClick={() => {
+                    pickedRef.current = true;
+                    setActive(section.id);
+                  }}
                   className={cn(
                     "block h-8 truncate rounded-lg px-2.5 text-sm leading-8 text-muted-foreground transition-colors hover:text-foreground",
                     active === section.id && "bg-primary-soft font-medium text-primary-soft-foreground",

@@ -412,9 +412,14 @@ export async function updateCamporeeEventTemplateAction(
     return { error: built.validationError, field: built.field };
   }
 
-  const payload: UpdateCamporeeEventTemplatePayload = built;
-  const scopeError = await assertTemplatePayloadInActorScope(user, payload);
+  const scopeError = await assertTemplatePayloadInActorScope(user, built);
   if (scopeError) return { error: scopeError };
+
+  // The owner is fixed at creation: the update DTO rejects these fields.
+  const payload: Partial<typeof built> = { ...built };
+  delete payload.scope;
+  delete payload.union_id;
+  delete payload.local_field_id;
 
   try {
     await updateCamporeeEventTemplate(id, payload);

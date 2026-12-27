@@ -26,6 +26,7 @@ import {
 import type { AdminDivision } from "@/lib/catalogs/divisions/types";
 import type { CatalogTranslation } from "@/lib/types/catalog-translation";
 import { toCatalogTranslations } from "@/lib/catalogs/translations";
+import { keepValuesOnSubmit } from "@/lib/forms/keep-values-on-submit";
 
 type DivisionFormDialogProps = {
   open: boolean;
@@ -86,7 +87,7 @@ export function DivisionFormDialog({ open, onOpenChange, mode, division }: Divis
           <DialogDescription>{t("entities.divisions.description")}</DialogDescription>
         </DialogHeader>
 
-        <form action={formAction} className="space-y-4">
+        <form action={formAction} onSubmit={keepValuesOnSubmit(formAction)} className="space-y-4">
           {mode === "edit" && division ? (
             <input type="hidden" name="division_id" value={division.division_id} />
           ) : null}

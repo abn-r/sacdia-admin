@@ -1,5 +1,6 @@
 import { annualFolderMaxPointsFromRankingConfig } from "@/lib/annual-folders/ranking-budget";
 import type { AnnualRankingConfig } from "@/lib/api/annual-rankings";
+import { todayInDisplayZone } from "@/lib/format-locale";
 
 export type AnnualFolderGapId =
   | "years"
@@ -17,7 +18,7 @@ function hasCurrentEcclesiasticalYear(
   years: Array<{ start_date: string; end_date: string }>,
   today = new Date(),
 ): boolean {
-  const todayKey = today.toISOString().slice(0, 10);
+  const todayKey = todayInDisplayZone(today);
   return years.some(
     (year) => year.start_date <= todayKey && year.end_date >= todayKey,
   );

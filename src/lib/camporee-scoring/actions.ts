@@ -290,8 +290,10 @@ export async function replaceCamporeeEventJudgeAssignmentAction(
   }
 
   let created: unknown;
+  let removed = false;
   try {
     await deleteCamporeeEventJudgeAssignment(assignmentId);
+    removed = true;
     created = await assignCamporeeEventJudge(eventId, {
       camporee_judge_id: judgeId,
       club_section_id: clubSectionId,
@@ -299,6 +301,13 @@ export async function replaceCamporeeEventJudgeAssignmentAction(
       camporee_club_id: readPositiveNumber(formData, "camporee_club_id"),
     });
   } catch (error) {
+    // The new judge was refused after the old one left: put the old one back so
+    // the section does not end up without a judge. The first error is the one shown.
+    if (removed) {
+      await updateCamporeeEventJudgeAssignment(assignmentId, { active: true }).catch(
+        () => undefined,
+      );
+    }
     return {
       error: getActionErrorMessage(error, "No se pudo reemplazar la asignación.", {
         endpointLabel: `/camporee-events/${eventId}/judge-assignments`,

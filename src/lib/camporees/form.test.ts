@@ -163,3 +163,21 @@ describe("isFormDirty", () => {
     expect(isFormDirty(initial, { ...initial, name: "x" })).toBe(true);
   });
 });
+
+describe("validateCamporeeForm deadlines", () => {
+  it("points at the deadline that falls after the start date", () => {
+    const values = {
+      ...emptyFormValues(4),
+      name: "Camporee",
+      start_date: "2026-05-01",
+      end_date: "2026-05-03",
+      place: "Valle",
+      club_registration_deadline: "2026-05-02T10:00",
+      payment_deadline: "2026-05-01T23:00",
+    };
+
+    expect(validateCamporeeForm(values, "local")).toEqual({
+      club_registration_deadline: "deadline_after_start",
+    });
+  });
+});

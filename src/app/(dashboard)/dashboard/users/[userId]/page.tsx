@@ -62,6 +62,7 @@ import {
 import { canCapability } from "@/lib/auth/screen-catalog";
 import { requireAdminUser } from "@/lib/auth/session";
 import { getUserRoles, listRoles } from "@/lib/rbac/service";
+import { normalizeGender } from "@/lib/users/personal-form";
 import {
   hasPendingConsent,
   isFamilyProfile,
@@ -227,6 +228,8 @@ export default async function UserDetailPage({
   }));
 
   // ── Tab content ─────────────────────────────────────────────────────────
+  const gender = normalizeGender(user.gender);
+  const genderValue = gender === "" ? user.gender : tp(`personalEdit.gender${gender}`);
   const baptismValue = formatBaptismDisplay(
     user.baptism,
     user.baptism_date,
@@ -272,7 +275,7 @@ export default async function UserDetailPage({
                   { k: t("fields.maternalLastName"), v: user.maternal_last_name },
                   { k: t("fields.email"), v: emailValue, muted: user.email == null || deletedAccount },
                   { k: t("fields.birthday"), v: formatDateLong(user.birthday, dateLocale) },
-                  { k: t("fields.gender"), v: user.gender },
+                  { k: t("fields.gender"), v: genderValue },
                   { k: t("fields.baptism"), v: baptismValue },
                   {
                     k: t("fields.internalId"),

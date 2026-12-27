@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Clock } from "lucide-react";
-import { useFormatter, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
+import { useFormatNumber } from "@/lib/format-locale";
 
 import { HomeWarningChip } from "@/components/dashboard/home-warning-chip";
 import type { HomeQueueRow } from "@/lib/dashboard/home-queues";
@@ -29,7 +30,7 @@ export function HomeQueueAge({ row }: { row: HomeQueueRow }) {
  */
 export function HomeQueueLines({ rows }: { rows: readonly HomeQueueRow[] }) {
   const t = useTranslations("dashboardHub.home.queues.names");
-  const format = useFormatter();
+  const formatNumber = useFormatNumber();
   return (
     <ul className="divide-y divide-primary-track">
       {rows.map((row) => (
@@ -45,7 +46,7 @@ export function HomeQueueLines({ rows }: { rows: readonly HomeQueueRow[] }) {
                   row.count === 0 ? "text-muted-foreground" : "text-foreground",
                 )}
               >
-                {t(row.id)}
+                {t(row.nameKey)}
               </span>
               <HomeQueueAge row={row} />
             </span>
@@ -55,7 +56,7 @@ export function HomeQueueLines({ rows }: { rows: readonly HomeQueueRow[] }) {
                 row.count === 0 ? "text-muted-foreground" : "font-semibold text-foreground",
               )}
             >
-              {format.number(row.count)}
+              {formatNumber(row.count)}
             </span>
           </Link>
         </li>

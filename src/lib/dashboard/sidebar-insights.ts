@@ -21,7 +21,6 @@ export const EMPTY_SIDEBAR_INSIGHTS: SidebarInsights = { scopeName: null, counts
 /** Sidebar item id → the queue counts it adds up. */
 export const SIDEBAR_QUEUES: Readonly<Record<string, readonly (keyof ReviewQueueCounts)[]>> = {
   "requests-transfers": ["transfers"],
-  "requests-assignments": ["role_assignments"],
   "requests-membership": ["membership"],
   "club-enrollments-review": ["club_enrollments"],
   // Specialties (`honors`), class requirements (`evidence`, never honors) and instructor proposals

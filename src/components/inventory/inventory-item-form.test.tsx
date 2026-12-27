@@ -17,7 +17,7 @@
  *   - `categories: InventoryCategory[]`
  * Tests provide sensible defaults via the renderDialog helper.
  *
- * `amount` default is 0 — valid (min: 0). Only name and category are
+ * `amount` default is 1 (min 1 when registering, 0 when editing). Only name and category are
  * required to pass for a clean submit (category defaults to categories[0]).
  *
  * Shadcn <Form> sets `aria-invalid="true"` on invalid fields.
@@ -271,11 +271,11 @@ describe("InventoryItemForm", () => {
     });
 
     expect(
-      screen.getByText(validationMessages.amount_min),
+      screen.getByText(validationMessages.amount_min_create),
     ).toBeInTheDocument();
   });
 
-  it("accepts amount of 0 as valid", async () => {
+  it("asks for at least one piece when registering", async () => {
     renderDialog();
 
     const nameInput = screen.getByPlaceholderText(inventoryMessages.placeholders.name);
@@ -290,15 +290,9 @@ describe("InventoryItemForm", () => {
 
     await submitForm();
 
-    await waitFor(() => {
-      expect(mockCreateInventoryItem).toHaveBeenCalledOnce();
-    });
-
-    const [, calledPayload] = mockCreateInventoryItem.mock.calls[0] as [
-      number,
-      { amount: number },
-    ];
-    expect(calledPayload.amount).toBe(0);
+    expect(await screen.findByText(validationMessages.amount_min_create)).toBeInTheDocument();
+    expect(amountInput).toHaveAttribute("aria-invalid", "true");
+    expect(mockCreateInventoryItem).not.toHaveBeenCalled();
   });
 
   // ── 4. Successful create ───────────────────────────────────────────────────

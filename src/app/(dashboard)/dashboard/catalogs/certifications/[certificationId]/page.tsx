@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { ShieldCheck } from "lucide-react";
 import { getTranslations } from "next-intl/server";
@@ -18,6 +19,22 @@ import {
 import { requireAdminUser } from "@/lib/auth/session";
 
 type Params = Promise<{ certificationId: string }>;
+
+export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
+  const t = await getTranslations("catalogs.pages.certificationCatalog");
+  const certificationId = toPositiveNumber((await params).certificationId);
+  let name: string | null = null;
+  if (certificationId) {
+    try {
+      // Same request as the page: Next memoizes it within the render pass.
+      const payload = await getCertificationById(certificationId);
+      name = toText(extractCertificationDetailRoot(payload)?.name);
+    } catch {
+      // The page reports the failure; the tab keeps the section title.
+    }
+  }
+  return { title: name ?? t("title") };
+}
 
 export default async function CatalogCertificationDetailPage({
   params,

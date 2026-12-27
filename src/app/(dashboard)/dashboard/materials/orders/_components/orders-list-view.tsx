@@ -133,7 +133,7 @@ export function OrdersListView({
 
   // ─── Columns by tab ────────────────────────────────────────────────────────
 
-  type Column = { key: string; label: ReactNode; numeric?: boolean; cell: (row: OrdenSummaryV2) => ReactNode };
+  type Column = { key: string; label: ReactNode; numeric?: boolean; className?: string; cell: (row: OrdenSummaryV2) => ReactNode };
 
   const folioCol: Column = {
     key: "order",
@@ -158,9 +158,9 @@ export function OrdersListView({
       <div className="flex min-w-0 flex-col">
         <span className="flex min-w-0 items-center gap-1.5 font-medium">
           <SectionLogo clubTypeName={row.section.club_type_name} />
-          <span className="truncate">{row.club.name}</span>
+          <span className="min-w-0 break-words">{row.club.name}</span>
         </span>
-        <span className="truncate text-xs text-muted-foreground">
+        <span className="text-xs text-muted-foreground">
           {row.section.club_type_name} · {row.director.nombre}
         </span>
       </div>
@@ -247,7 +247,14 @@ export function OrdersListView({
           );
         },
       },
-      { key: "pieces", label: t("columns.pieces"), numeric: true, cell: (row) => row.pieces },
+      {
+        key: "pieces",
+        label: t("columns.pieces"),
+        numeric: true,
+        // First to go on a laptop: the order itself lists every piece.
+        className: "hidden xl:table-cell",
+        cell: (row) => row.pieces,
+      },
       totalCol,
       {
         key: "wait",
@@ -464,11 +471,11 @@ export function OrdersListView({
               <TableHeader>
                 <TableRow>
                   {columns.map((col, i) => (
-                    <TableHead key={col.key} className={cn(i === 0 && "pl-5", col.numeric && "text-right")}>
+                    <TableHead key={col.key} className={cn(i === 0 && "pl-5", col.numeric && "text-right", col.className)}>
                       {col.label}
                     </TableHead>
                   ))}
-                  <TableHead className="pr-5 text-right">
+                  <TableHead className="sticky right-0 z-20 border-l bg-card pr-5 text-right">
                     <span className="sr-only">{t("columns.action")}</span>
                   </TableHead>
                 </TableRow>
@@ -494,12 +501,19 @@ export function OrdersListView({
                       {columns.map((col, i) => (
                         <TableCell
                           key={col.key}
-                          className={cn(i === 0 && "pl-5", col.numeric && "text-right tabular-nums")}
+                          // Text wraps so the amount and the action stay in view at laptop widths.
+                          className={cn(
+                            i === 0 && "pl-5",
+                            col.numeric ? "text-right tabular-nums" : "whitespace-normal",
+                            col.className,
+                          )}
                         >
                           {col.cell(row)}
                         </TableCell>
                       ))}
-                      <TableCell className="pr-5 text-right">{actionCell(row)}</TableCell>
+                      <TableCell className="sticky right-0 z-10 border-l bg-card pr-5 text-right">
+                        {actionCell(row)}
+                      </TableCell>
                     </TableRow>
                   ))
                 )}

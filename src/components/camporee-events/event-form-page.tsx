@@ -65,6 +65,7 @@ import {
   type EventDraftField,
   type TimeIssue,
 } from "@/lib/camporee-events/event-draft";
+import { keepValuesOnSubmit } from "@/lib/forms/keep-values-on-submit";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -397,7 +398,10 @@ export function EventFormPage({
     <form
       ref={formRef}
       action={formAction}
-      onSubmit={handleSubmit}
+      onSubmit={(event) => {
+        handleSubmit(event);
+        keepValuesOnSubmit(formAction)(event);
+      }}
       onInput={() => setTouched(true)}
       noValidate
       className="flex min-h-0 flex-1 flex-col"
@@ -796,17 +800,10 @@ export function EventFormPage({
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="min_points">
-                {t("fields.minPoints")}
-                {!penaltiesEnabled && (
-                  <span className="font-normal text-muted-foreground">
-                    {" "}
-                    ({t("fields.minPointsOnlyPenalty")})
-                  </span>
-                )}
-              </Label>
+              <Label htmlFor="min_points">{t("fields.minPoints")}</Label>
               <Input
                 id="min_points"
+                aria-describedby={penaltiesEnabled ? undefined : "min_points_hint"}
                 name="min_points"
                 type="number"
                 min={0}
@@ -829,6 +826,11 @@ export function EventFormPage({
               />
               {penaltiesEnabled && (
                 <p className="text-xs text-muted-foreground">{t("fields.minPointsHint")}</p>
+              )}
+              {!penaltiesEnabled && (
+                <p id="min_points_hint" className="text-xs text-muted-foreground">
+                  {t("fields.minPointsOnlyPenalty")}
+                </p>
               )}
             </div>
           </div>

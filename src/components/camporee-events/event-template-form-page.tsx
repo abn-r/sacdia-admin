@@ -43,6 +43,7 @@ import type { CamporeeEventTemplate, PenaltyRule, ParticipantsByClass, Participa
 import type { CamporeeTemplateRubricInput } from "@/lib/api/camporee-scoring";
 import type { CamporeeEventActionState } from "@/lib/camporee-events/actions";
 import type { ProgressiveClass } from "@/lib/api/classes";
+import { keepValuesOnSubmit } from "@/lib/forms/keep-values-on-submit";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -207,7 +208,10 @@ export function EventTemplateFormPage({
   return (
     <form
       action={formAction}
-      onSubmit={handleSubmit}
+      onSubmit={(event) => {
+        handleSubmit(event);
+        keepValuesOnSubmit(formAction)(event);
+      }}
       onKeyDown={handleKeyDown}
       noValidate
       className="flex min-h-0 flex-1 flex-col"
@@ -290,7 +294,7 @@ export function EventTemplateFormPage({
               <Label>
                 {t("fieldUnion")} <span className="text-destructive">*</span>
               </Label>
-              <Select value={selectedUnionId} onValueChange={setSelectedUnionId}>
+              <Select required value={selectedUnionId} onValueChange={setSelectedUnionId}>
                 <SelectTrigger className="w-full">
                   <SelectValue placeholder={t("fieldUnionPlaceholder")} />
                 </SelectTrigger>
@@ -311,7 +315,7 @@ export function EventTemplateFormPage({
               <Label>
                 {t("fieldLocalField")} <span className="text-destructive">*</span>
               </Label>
-              <Select value={selectedLocalFieldId} onValueChange={setSelectedLocalFieldId}>
+              <Select required value={selectedLocalFieldId} onValueChange={setSelectedLocalFieldId}>
                 <SelectTrigger className="w-full">
                   <SelectValue placeholder={t("fieldLocalFieldPlaceholder")} />
                 </SelectTrigger>
@@ -331,7 +335,7 @@ export function EventTemplateFormPage({
             <Label>
               {t("fieldEventType")} <span className="text-destructive">*</span>
             </Label>
-            <Select value={selectedEventTypeId} onValueChange={setSelectedEventTypeId}>
+            <Select required value={selectedEventTypeId} onValueChange={setSelectedEventTypeId}>
               <SelectTrigger id="event_type_id" className="w-full">
                 <SelectValue placeholder={t("fieldEventTypePlaceholder")} />
               </SelectTrigger>

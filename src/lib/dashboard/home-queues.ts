@@ -16,8 +16,8 @@ import {
 import { sidebarItems, type NavSubItem } from "@/navigation/sidebar/sidebar-items";
 
 /**
- * Inicio's view of the review queues: the 14 counts of
- * `GET /review-queues/counts` become one row per sidebar queue (11), in four
+ * Inicio's view of the review queues: the counts of
+ * `GET /review-queues/counts` become one row per sidebar queue (10), in four
  * groups. Href, icon and the counts each row adds up come from the sidebar
  * (`SIDEBAR_QUEUES`), so a row and its menu entry never point at different
  * screens or show different figures. Age and «Atrasado» come from
@@ -36,7 +36,6 @@ export const HOME_QUEUE_GROUPS: readonly HomeQueueGroupId[] = [
 
 export type HomeQueueId =
   | "transfers"
-  | "assignments"
   | "membership"
   | "enrollments"
   | "classes"
@@ -52,7 +51,6 @@ type HomeQueueDefinition = { id: HomeQueueId; sidebarId: string; group: HomeQueu
 /** Row → sidebar item. The order is the tie-break of last resort (after urgency, size and name). */
 export const HOME_QUEUES: readonly HomeQueueDefinition[] = [
   { id: "transfers", sidebarId: "requests-transfers", group: "requests" },
-  { id: "assignments", sidebarId: "requests-assignments", group: "requests" },
   { id: "membership", sidebarId: "requests-membership", group: "requests" },
   { id: "enrollments", sidebarId: "club-enrollments-review", group: "requests" },
   { id: "classes", sidebarId: "validations-investitures", group: "validations" },
@@ -67,7 +65,6 @@ export const HOME_QUEUES: readonly HomeQueueDefinition[] = [
 /** Backend count key → the queue key of `timing.ts` that holds its deadline. */
 const TIMING_KEY: Readonly<Record<ReviewQueueCountKey, ReviewQueueKey>> = {
   transfers: "transfers",
-  role_assignments: "assignments",
   membership: "membership",
   club_enrollments: "clubEnrollments",
   honors: "honors",
@@ -105,6 +102,8 @@ export type HomeQueuePart = { key: ReviewQueueCountKey; count: number };
 
 export type HomeQueueRow = {
   id: HomeQueueId;
+  /** Label key. Who only verifies consent forms reads «Fichas por verificar», as in the sidebar. */
+  nameKey: HomeQueueId | "consentVerify";
   group: HomeQueueGroupId;
   href: string;
   icon?: LucideIcon;
@@ -143,6 +142,8 @@ export type BuildHomeQueuesInput = {
   oldest?: Partial<ReviewQueueOldest>;
   /** Whether the actor can open a screen; a row only renders when it can. */
   canOpen: (href: string) => boolean;
+  /** The actor verifies consent forms but does not review membership requests. */
+  verifyOnlyMembership?: boolean;
   now?: number;
 };
 
@@ -182,7 +183,13 @@ export function sortHomeQueueRows(rows: readonly HomeQueueRow[]): HomeQueueRow[]
   return [...sortQueueRows(withWork, "due", (row) => row.timing), ...empty];
 }
 
-export function buildHomeQueues({ counts, oldest = {}, canOpen, now = Date.now() }: BuildHomeQueuesInput): HomeQueues {
+export function buildHomeQueues({
+  counts,
+  oldest = {},
+  canOpen,
+  verifyOnlyMembership = false,
+  now = Date.now(),
+}: BuildHomeQueuesInput): HomeQueues {
   const rows: HomeQueueRow[] = [];
 
   for (const definition of HOME_QUEUES) {
@@ -199,6 +206,7 @@ export function buildHomeQueues({ counts, oldest = {}, canOpen, now = Date.now()
 
     rows.push({
       id: definition.id,
+      nameKey: verifyOnlyMembership && definition.id === "membership" ? "consentVerify" : definition.id,
       group: definition.group,
       href: leaf.url,
       icon: leaf.icon,

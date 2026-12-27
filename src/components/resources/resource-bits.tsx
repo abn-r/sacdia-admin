@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 import { FileText, Image, Lock, Play, Radio, ScrollText, type LucideIcon } from "lucide-react";
 import { useFormatter, useLocale, useTranslations } from "next-intl";
 import type { ResourceItem, ResourceType } from "@/lib/api/resources";
+import { formatNumber } from "@/lib/format-locale";
 import { resourceMeta, type ReadOnlyReason } from "@/lib/resources/resource-display";
 import { cn } from "@/lib/utils";
 
@@ -137,5 +138,5 @@ export function useResourceWords() {
     }
   }
 
-  return { meta, scopeName, shortDate, longDate, readOnly, n: (value: number) => format.number(value) };
+  return { meta, scopeName, shortDate, longDate, readOnly, n: (value: number) => formatNumber(value, locale) };
 }

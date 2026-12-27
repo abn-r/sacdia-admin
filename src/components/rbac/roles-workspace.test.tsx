@@ -1,6 +1,6 @@
 import React from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { cleanup, render, screen, waitFor, within } from "@testing-library/react";
+import { cleanup, render, screen, waitFor, within, act } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { NextIntlClientProvider } from "next-intl";
 import messages from "../../../messages/es.json";
@@ -47,6 +47,8 @@ function perm(name: string): Permission {
   };
 }
 const PERMS = ["clubs:read", "clubs:create", "clubs:delete", "health:read", "roles:read", "units:read"].map(perm);
+
+import { notifyRoleCreated } from "@/lib/rbac/events";
 
 function role(
   id: string,
@@ -115,6 +117,12 @@ describe("RolesWorkspace", () => {
   afterEach(() => {
     cleanup();
     vi.clearAllMocks();
+  });
+
+  it("opens the role that was just created in the modal", async () => {
+    renderWs();
+    act(() => notifyRoleCreated("r-counselor"));
+    expect(await list().findByRole("button", { current: true })).toHaveTextContent(/consejer/i);
   });
 
   it("groups roles as global and club positions with people counts", () => {

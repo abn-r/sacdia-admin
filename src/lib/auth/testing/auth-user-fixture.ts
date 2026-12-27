@@ -137,6 +137,7 @@ export function deriveCapabilities(input: DeriveCapabilitiesInput): CapabilityKe
     "camporee_supplies.review_payment",
     anyOf(g, ["director-lf", "assistant-lf", "admin", "super-admin"]) && tIn("all", "local_field"),
   );
+  grant("camporees.manage_territory", platform);
   grant("catalogs.edit", platform);
   grant("catalogs.manage_protected", superAdmin);
   grant("certificates.review_imports", platform || fieldWithScope);
@@ -177,6 +178,7 @@ export function deriveCapabilities(input: DeriveCapabilitiesInput): CapabilityKe
   grant("investiture.board", a !== null && BOARD.includes(a));
   grant("investiture.configure_field_window", fieldOrPlatform);
   grant("investiture.consult_field_window", fieldOrPlatform || anyOf(g, [...UNION, ...DIVISION]));
+  grant("materials.pay_section_orders", a === "treasurer" || a === "secretary-treasurer");
   grant("rbac.manage", superAdmin);
   grant("rbac.mutate_global_roles", superAdmin);
   grant("rbac.view_user_roles", anyOf(g, ["super-admin", "admin"]));
@@ -213,7 +215,7 @@ export function deriveCapabilities(input: DeriveCapabilitiesInput): CapabilityKe
   grant("service_credentials.review", platform || anyOf(g, [...FIELD, ...COORDINATORS, "pastor"]));
   grant("system.config.read", platform);
   grant("system.jobs.run", superAdmin);
-  grant("units.manage", a !== null && STAFF.includes(a));
+  grant("units.manage", a !== null && a !== "treasurer" && STAFF.includes(a));
   grant("users.create_in_scope", input.assignableGlobalRoles.length > 0);
   grant(
     "users.manage_in_scope",

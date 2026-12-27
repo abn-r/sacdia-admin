@@ -14,6 +14,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { PAGE_ENTER_CLASSES } from "@/lib/animations";
 import { cn } from "@/lib/utils";
+import { keepValuesOnSubmit } from "@/lib/forms/keep-values-on-submit";
 
 const initialState: AuthActionState = {};
 
@@ -83,7 +84,7 @@ export function LoginForm({ nextParam, refreshUnavailable = false }: Props) {
         {tAccess("description")}
       </p>
 
-      <form action={formAction} className="flex flex-col gap-4">
+      <form action={formAction} onSubmit={keepValuesOnSubmit(formAction)} className="flex flex-col gap-4">
         <input type="hidden" name="next" value={nextParam} />
 
         {state.rateLimited && (

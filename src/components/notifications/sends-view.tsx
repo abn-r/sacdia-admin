@@ -327,7 +327,7 @@ export function SendsView({
           </InputGroup>
         </div>
         <div className="flex flex-col gap-1.5">
-          <span id="notifications-origin" className="text-sm font-medium">
+          <span id="notifications-origin" className="text-sm leading-none font-medium">
             {tt("origin")}
           </span>
           <Segmented<NotificationOrigin>

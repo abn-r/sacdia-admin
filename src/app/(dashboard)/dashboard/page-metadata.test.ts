@@ -23,12 +23,22 @@ vi.mock("@/lib/api/admin-users", async (orig) => ({
 import { generateMetadata as rolesMetadata } from "./configuration/roles/page";
 import { generateMetadata as auditMetadata } from "./configuration/audit/page";
 import { generateMetadata as investitureSettingsMetadata } from "./configuration/investiture/page";
+import { generateMetadata as activityDetailMetadata } from "./clubs/activities/[id]/page";
+import { generateMetadata as transactionNewMetadata } from "./finances/new/page";
+import { generateMetadata as productEditMetadata } from "./materials/catalog/[id]/edit/page";
+import { generateMetadata as clubImportMetadata } from "./clubs/import/page";
 import { generateMetadata as usersMetadata } from "./users/page";
 import { generateMetadata as userDetailMetadata } from "./users/[userId]/page";
 import { generateMetadata as financesMetadata } from "./finances/page";
 import { generateMetadata as allergiesMetadata } from "./catalogs/allergies/page";
 import { generateMetadata as jobsMetadata } from "./system/jobs/page";
 import { generateMetadata as yearEndMetadata } from "./year-end/page";
+
+const getActivityMock = vi.fn();
+vi.mock("@/lib/api/activities", async (orig) => ({
+  ...(await orig<typeof import("@/lib/api/activities")>()),
+  getActivity: (...args: unknown[]) => getActivityMock(...args),
+}));
 
 describe("dashboard page titles", () => {
   it.each([
@@ -41,6 +51,9 @@ describe("dashboard page titles", () => {
     ["catalog allergies", allergiesMetadata, messages.catalogs.pages.allergies.title],
     ["system jobs", jobsMetadata, "Sistema"],
     ["year end", yearEndMetadata, messages.year_end.page.title],
+    ["new transaction", transactionNewMetadata, messages.finances.form.titleNew],
+    ["edit product", productEditMetadata, messages.ops.materials.form.product.editTitle],
+    ["club import", clubImportMetadata, messages.people.clubs.import.heading],
   ])("%s has a localized tab title", async (_name, generate, expected) => {
     const metadata = await (generate as () => Promise<{ title: string }>)();
     expect(metadata.title).toBe(expected);
@@ -61,5 +74,17 @@ describe("dashboard page titles", () => {
     });
     const metadata = await userDetailMetadata({ params: Promise.resolve({ userId: "u1" }) });
     expect(String(metadata.title)).toContain("Ana");
+  });
+
+  it("activity detail uses the activity name", async () => {
+    getActivityMock.mockResolvedValueOnce({ activity_id: 7, name: "Caminata" });
+    const metadata = await activityDetailMetadata({ params: Promise.resolve({ id: "7" }) });
+    expect(metadata.title).toBe("Caminata");
+  });
+
+  it("activity detail falls back to the section title when the activity cannot be loaded", async () => {
+    getActivityMock.mockRejectedValueOnce(new Error("boom"));
+    const metadata = await activityDetailMetadata({ params: Promise.resolve({ id: "7" }) });
+    expect(metadata.title).toBe(messages.people.activities.screen.activities);
   });
 });

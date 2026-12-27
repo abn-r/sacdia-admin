@@ -15,7 +15,7 @@ describe("getActionErrorMessage", () => {
     });
 
     expect(getActionErrorMessage(error, "fallback")).toContain(
-      "responsable del roster de personal",
+      "responsable del personal",
     );
   });
 
@@ -52,6 +52,28 @@ describe("getActionErrorMessage", () => {
     const error = new ApiError("Conflict", 409, { code: "SOMETHING_ELSE" });
 
     expect(getActionErrorMessage(error, "fallback")).toContain("conflicto de datos");
+  });
+
+  it.each([409, 422])("shows what the server explained for a coded %i", (status) => {
+    const reason = "Falta la fecha de nacimiento de esta persona. Complétala para activar su rol";
+    const error = new ApiError(reason, status, {
+      code: "USER_BIRTHDAY_REQUIRED",
+      message: reason,
+    });
+
+    expect(getActionErrorMessage(error, "fallback")).toBe(reason);
+  });
+
+  it("does not show an uncoded server message or a bare code", () => {
+    expect(
+      getActionErrorMessage(new ApiError("duplicate key value", 409, null), "fallback"),
+    ).toContain("conflicto de datos");
+    expect(
+      getActionErrorMessage(
+        new ApiError("SOME_CODE", 422, { code: "SOME_CODE" }),
+        "fallback",
+      ),
+    ).toContain("no son válidos");
   });
 
   it("keeps permission copy for 403", () => {
@@ -177,5 +199,24 @@ describe("getActionErrorMessage (camporee staff)", () => {
     expect(getActionErrorMessage(dup, "fallback")).toContain("ya está activa");
     const scope = new ApiError("Bad", 400, { code: "CAMPOREE_STAFF_SCOPE_MISMATCH" });
     expect(getActionErrorMessage(scope, "fallback")).toContain("no pertenece");
+  });
+});
+
+describe("getActionErrorMessage (duplicates)", () => {
+  it("says the record already exists instead of a data conflict", () => {
+    const error = new ApiError("Conflict", 409, { code: "RECORD_CONFLICT" });
+    expect(getActionErrorMessage(error, "fallback")).toContain("Ya existe");
+  });
+});
+
+describe("getActionErrorMessage (catalog conflicts)", () => {
+  const conflict = (code: string) => new ApiError("Conflict", 409, { code });
+
+  it("says which duplicate it is instead of a data conflict", () => {
+    expect(getActionErrorMessage(conflict("ADMIN_ALLERGY_NAME_CONFLICT"), "fallback")).toContain("Ya existe");
+  });
+
+  it("explains why a church cannot move district", () => {
+    expect(getActionErrorMessage(conflict("ADMIN_CHURCH_MOVE_HAS_ACTIVE_CLUBS"), "fallback")).toContain("clubes activos");
   });
 });

@@ -1,8 +1,9 @@
 "use client";
 
+import { camporeeJudgeName } from "@/lib/camporees/judge-name";
 import { useMemo, useRef, useState, useActionState, useEffect } from "react";
 import { Calculator } from "lucide-react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { toast } from "sonner";
 import { FormSubmitButton } from "@/components/shared/form-submit-button";
 import { Input } from "@/components/ui/input";
@@ -20,7 +21,7 @@ import {
   submitCamporeeEventScoreAction,
   type CamporeeScoringActionState,
 } from "@/lib/camporee-scoring/actions";
-import { formatTabularNumber } from "@/lib/format-locale";
+import { formatDateTime, formatTabularNumber } from "@/lib/format-locale";
 import type { BackendCamporeeEvent } from "@/lib/api/camporee-events";
 import { getCamporeeEventSectionScore } from "@/lib/api/camporee-scoring";
 import { scoreEntryTotals } from "@/lib/camporee-events/score-entry";
@@ -85,6 +86,7 @@ export function EventScoreEntryPanel({
 }: EventScoreEntryPanelProps) {
   const t = useTranslations("camporees.scoreEntry");
   const tEntry = useTranslations("evaluation.camporeeEvents.entry");
+  const locale = useLocale();
   const scoringEvents = useMemo(
     () => events.filter((event) => event.scoring_enabled),
     [events],
@@ -262,7 +264,10 @@ export function EventScoreEntryPanel({
     );
   }
 
-  const canEnter = canEdit && selectedEventId && rubrics.length > 0 && allTargets.length > 0;
+  // Every section of an event opens at the same time.
+  const opensAt = allTargets[0]?.scoring_opens_at ?? null;
+  const canEnter =
+    canEdit && selectedEventId && rubrics.length > 0 && allTargets.length > 0 && !opensAt;
 
   const eventSelect = (
     <div className="space-y-2">
@@ -312,6 +317,12 @@ export function EventScoreEntryPanel({
         <div className="space-y-4">
           {eventSelect}
 
+          {canEdit && opensAt && (
+            <p role="status" className="text-sm text-muted-foreground">
+              {t("notStarted", { date: formatDateTime(opensAt, locale) })}
+            </p>
+          )}
+
           {canEnter && (
             <>
               <div className="space-y-2">
@@ -352,7 +363,7 @@ export function EventScoreEntryPanel({
                       <SelectItem value={ALL_JUDGES}>{t("judgeFilterAll")}</SelectItem>
                       {judges.map((judge) => (
                         <SelectItem key={judge.camporee_judge_id} value={judge.camporee_judge_id}>
-                          {judge.name || judge.user_id}
+                          {camporeeJudgeName(judge) || judge.user_id}
                         </SelectItem>
                       ))}
                     </SelectContent>

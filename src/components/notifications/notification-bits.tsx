@@ -15,7 +15,8 @@ import {
   Users,
   type LucideIcon,
 } from "lucide-react";
-import { useFormatter, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
+import { useFormatNumber, useFormatPercent } from "@/lib/format-locale";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { barToneClass } from "@/components/shared/summary-field";
 import type { NotificationDestKind } from "@/lib/api/notifications";
@@ -67,10 +68,11 @@ export function RowIcon({ icon: Icon, size = "sm" }: { icon: LucideIcon; size?: 
 }
 
 export function useNumber() {
-  const format = useFormatter();
+  const formatNumber = useFormatNumber();
+  const formatPercent = useFormatPercent();
   return {
-    n: (value: number) => format.number(value),
-    pct: (part: number, total: number) => format.number(pctOf(part, total) / 100, { style: "percent" }),
+    n: (value: number) => formatNumber(value),
+    pct: (part: number, total: number) => formatPercent(pctOf(part, total), 0),
   };
 }
 

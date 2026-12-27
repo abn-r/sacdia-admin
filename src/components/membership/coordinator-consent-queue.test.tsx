@@ -26,6 +26,7 @@ global.ResizeObserver = class ResizeObserver {
 const mockQueue = vi.fn<(...args: any[]) => Promise<CoordinatorConsentPendingPage>>();
 const mockVerify = vi.fn<(...args: any[]) => Promise<unknown>>();
 const mockGetEvidence = vi.fn<(...args: any[]) => Promise<unknown>>();
+const mockReturn = vi.fn<(...args: any[]) => Promise<unknown>>();
 /* eslint-enable @typescript-eslint/no-explicit-any */
 
 const navReplace = vi.fn();
@@ -43,6 +44,7 @@ vi.mock("@/lib/api/membership-requests", async (importOriginal) => {
     listCoordinatorConsentPendingFromClient: (...args: unknown[]) => mockQueue(...args),
     verifyConsent: (...args: unknown[]) => mockVerify(...args),
     getConsentEvidence: (...args: unknown[]) => mockGetEvidence(...args),
+    returnConsent: (...args: unknown[]) => mockReturn(...args),
   };
 });
 
@@ -467,6 +469,27 @@ describe("CoordinatorConsentQueue", () => {
       expect(within(dialog).queryByLabelText(dialogMsg.approve_checkbox)).toBeNull();
       expect(within(dialog).queryByRole("button", { name: dialogMsg.upload })).toBeNull();
       await waitFor(() => expect(mockGetEvidence).toHaveBeenCalledWith(7, "asg-ana"));
+    });
+
+    it("returning the form takes the row out of the queue", async () => {
+      mockReturn.mockImplementation(async (_section: number, assignmentId: string) => {
+        gone.add(assignmentId);
+        return { guardianship_id: "g", returned_at: "x" };
+      });
+      const user = userEvent.setup();
+      renderQueue();
+      await screen.findByText("Ana Pérez");
+
+      await user.click(within(bodyRows()[1]).getByRole("button", { name: ANY_VERIFY }));
+      const dialog = await screen.findByRole("dialog");
+      await screen.findByRole("img", { name: dialogMsg.evidence_image_alt });
+      await user.click(within(dialog).getByRole("button", { name: consentMsg.return.action }));
+      await user.type(within(dialog).getByRole("textbox"), "Falta la firma");
+      await user.click(within(dialog).getByRole("button", { name: consentMsg.return.confirm }));
+
+      await waitFor(() => expect(screen.queryByText("Ana Pérez")).toBeNull());
+      expect(mockReturn).toHaveBeenCalledWith(7, "asg-ana", "Falta la firma");
+      expect(bodyRows()).toHaveLength(2);
     });
 
     it("verifies with the item's own section and approve:false", async () => {

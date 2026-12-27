@@ -27,6 +27,7 @@ import type { AdminClubType } from "@/lib/catalogs/club-types/types";
 
 import { toCatalogTranslations } from "@/lib/catalogs/translations";
 import type { CatalogTranslation } from "@/lib/types/catalog-translation";
+import { keepValuesOnSubmit } from "@/lib/forms/keep-values-on-submit";
 
 type ClubTypeFormDialogProps = {
   open: boolean;
@@ -93,7 +94,7 @@ export function ClubTypeFormDialog({
           <DialogDescription>{t("entities.club-types.description")}</DialogDescription>
         </DialogHeader>
 
-        <form action={formAction} className="space-y-4">
+        <form action={formAction} onSubmit={keepValuesOnSubmit(formAction)} className="space-y-4">
           {mode === "edit" && clubType ? (
             <input type="hidden" name="club_type_id" value={clubType.club_type_id} />
           ) : null}

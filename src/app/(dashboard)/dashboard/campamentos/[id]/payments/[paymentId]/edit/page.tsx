@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import { RouteFormModal } from "@/components/shared/form-modal";
 import { FormModalForbidden } from "@/components/shared/form-modal-forbidden";
@@ -8,9 +9,15 @@ import {
   camporeePaymentsListHref,
   loadEditCamporeePaymentFormData,
 } from "@/lib/camporees/payment-form-data";
+import { isCamporeeReadOnly } from "@/lib/camporees/territory";
 import CamporeeDetailPage from "../../../page";
 
 type Params = Promise<{ id: string; paymentId: string }>;
+
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("camporees.paymentDialog");
+  return { title: t("titleEdit") };
+}
 
 /**
  * Direct load / refresh: the payments tab renders underneath and the form
@@ -23,7 +30,7 @@ export default async function CamporeePaymentEditPage({ params }: { params: Para
 
   // Camporee payments are written through the camporee itself (camporees:update):
   // same gate as the detail page actions.
-  if (!canCapability(user, camporeeScreenId("local"), "update")) {
+  if (!canCapability(user, camporeeScreenId("local"), "update") || isCamporeeReadOnly(user)) {
     return <FormModalForbidden title={t("titleEdit")} description={t("descriptionEdit")} dismissHref={camporeePaymentsListHref(id)} />;
   }
 

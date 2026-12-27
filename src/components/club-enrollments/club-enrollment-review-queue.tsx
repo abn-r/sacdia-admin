@@ -43,7 +43,7 @@ import {
   listClubTypes,
   listEcclesiasticalYears,
 } from "@/lib/api/catalogs";
-import { listLocalFields } from "@/lib/api/geography";
+import { listLocalFields, type LocalField } from "@/lib/api/geography";
 import { unwrapApiData } from "@/lib/api/unwrap";
 import { pickYearOptions } from "@/lib/ecclesiastical-year-options";
 import { useFormatDate } from "@/lib/format-locale";
@@ -88,13 +88,19 @@ function personName(person: { user_id: string; name: string | null } | null): st
 }
 
 interface ClubEnrollmentReviewQueueProps {
+  /** Local fields of the viewer's territory; without it the whole catalog is offered. */
+  localFields?: LocalField[];
   /** With a title the queue renders its own header, so the finding can follow the loaded counts. */
   title?: string;
   /** Static description: what the header says until the counts load. */
   description?: string;
 }
 
-export function ClubEnrollmentReviewQueue({ title, description }: ClubEnrollmentReviewQueueProps = {}) {
+export function ClubEnrollmentReviewQueue({
+  title,
+  description,
+  localFields: territoryFields,
+}: ClubEnrollmentReviewQueueProps = {}) {
   const t = useTranslations("club_enrollments");
   const tq = useTranslations("queues.requests.enrollments");
   const tk = useTranslations("queues.kit");
@@ -141,11 +147,13 @@ export function ClubEnrollmentReviewQueue({ title, description }: ClubEnrollment
     queryFn: async () => unwrapApiData<Awaited<ReturnType<typeof listEcclesiasticalYears>>>(await listEcclesiasticalYears()),
     staleTime: CATALOG_STALE_MS,
   });
-  const localFields = useQuery({
+  const catalogFields = useQuery({
     queryKey: ["club-enrollments", "local-fields"],
     queryFn: async () => unwrapApiData<Awaited<ReturnType<typeof listLocalFields>>>(await listLocalFields()),
     staleTime: CATALOG_STALE_MS,
+    enabled: !territoryFields,
   });
+  const localFields = { data: territoryFields ?? catalogFields.data };
   const clubTypes = useQuery({
     queryKey: ["club-enrollments", "club-types"],
     queryFn: async () => unwrapApiData<Awaited<ReturnType<typeof listClubTypes>>>(await listClubTypes()),

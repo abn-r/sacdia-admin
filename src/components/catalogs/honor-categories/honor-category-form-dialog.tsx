@@ -26,6 +26,7 @@ import {
   type HonorCategoryActionState,
 } from "@/lib/catalogs/honor-categories/actions";
 import type { AdminHonorCategoryRow } from "@/lib/catalogs/honor-categories/types";
+import { keepValuesOnSubmit } from "@/lib/forms/keep-values-on-submit";
 
 type HonorCategoryFormDialogProps = {
   open: boolean;
@@ -92,7 +93,7 @@ export function HonorCategoryFormDialog({
           <DialogDescription>{t("description")}</DialogDescription>
         </DialogHeader>
 
-        <form action={formAction} className="space-y-4">
+        <form action={formAction} onSubmit={keepValuesOnSubmit(formAction)} className="space-y-4">
           {mode === "edit" && category ? (
             <input type="hidden" name="honor_category_id" value={category.honor_category_id} />
           ) : null}

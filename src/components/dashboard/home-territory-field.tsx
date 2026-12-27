@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ArrowDown } from "lucide-react";
-import { useFormatter, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
+import { useFormatNumber, useFormatPercent } from "@/lib/format-locale";
 
 import {
   BarLegend,
@@ -10,13 +11,7 @@ import {
 } from "@/components/shared/summary-field";
 import { HomeFieldLine, HomeFieldLines } from "@/components/dashboard/home-field-lines";
 import type { OperationsDashboardChild, OperationsDashboardData } from "@/lib/api/operations-dashboard";
-import {
-  clubsOf,
-  homeChildLevel,
-  rankChildrenByGap,
-  rankClubs,
-  type GapReason,
-} from "@/lib/dashboard/operations-home";
+import { clubsOf, homeChildLevel, rankChildrenByGap, rankClubs, type GapReason, reportsNotSent } from "@/lib/dashboard/operations-home";
 
 /** Anchor of the territory table, the target of the field's foot link. */
 export const HOME_TERRITORY_ANCHOR = "home-territory";
@@ -36,13 +31,13 @@ function JumpLink({ children }: { children: React.ReactNode }) {
 /** «informes 84,4 %» · «3 clubes no operativos». */
 export function useGapReasonText() {
   const t = useTranslations("dashboardHub.home.territory");
-  const format = useFormatter();
+  const formatPercent = useFormatPercent();
   return (reasons: readonly GapReason[]) =>
     reasons
       .map((reason) =>
         reason.kind === "reports"
           ? t("reasonReports", {
-              pct: format.number(reason.coveragePct / 100, { style: "percent", maximumFractionDigits: 1 }),
+              pct: formatPercent(reason.coveragePct),
             })
           : t("reasonNonOperational", { count: reason.count }),
       )
@@ -63,7 +58,8 @@ export type HomeTerritoryFieldProps = {
 /** «Territorio»: how many children are below the gap rule, one bar segment per child. */
 export function HomeTerritoryField({ data, variant, scopeName, monthLabel, drillHref }: HomeTerritoryFieldProps) {
   const t = useTranslations("dashboardHub.home.territory");
-  const format = useFormatter();
+  const formatNumber = useFormatNumber();
+  const formatPercent = useFormatPercent();
   const gapText = useGapReasonText();
   const level = homeChildLevel(data.meta.scope);
   const hasMonth = monthLabel !== null;
@@ -91,7 +87,7 @@ export function HomeTerritoryField({ data, variant, scopeName, monthLabel, drill
         {hasMonth ? t("reportsOf", { month: monthLabel }) : t("reportsNoMonth")}{" "}
         <span className="font-semibold text-foreground tabular-nums">
           {hasMonth && coverage !== null
-            ? format.number(coverage / 100, { style: "percent", maximumFractionDigits: 1 })
+            ? formatPercent(coverage)
             : "—"}
         </span>
       </li>
@@ -136,10 +132,10 @@ export function HomeTerritoryField({ data, variant, scopeName, monthLabel, drill
         <div className="space-y-2">
           <BarLegend
             items={[
-              { key: "gap", label: t("withGap"), value: format.number(gaps.length), tone: "gap" },
-              { key: "ok", label: t("upToDate"), value: format.number(upToDate), tone: "none" },
+              { key: "gap", label: t("withGap"), value: formatNumber(gaps.length), tone: "gap" },
+              { key: "ok", label: t("upToDate"), value: formatNumber(upToDate), tone: "none" },
               ...(noClubs > 0
-                ? [{ key: "noClubs", label: t("noClubs"), value: format.number(noClubs), tone: "track" as const }]
+                ? [{ key: "noClubs", label: t("noClubs"), value: formatNumber(noClubs), tone: "track" as const }]
                 : []),
             ]}
           />
@@ -191,7 +187,7 @@ export type HomeClubsFieldProps = {
 export function HomeClubsField({ data, supervise = false, scopeName, hasMonth }: HomeClubsFieldProps) {
   const t = useTranslations("dashboardHub.home.clubsField");
   const tTerritory = useTranslations("dashboardHub.home.territory");
-  const format = useFormatter();
+  const formatNumber = useFormatNumber();
   const ranked = rankClubs(data.children, hasMonth);
   const count = (state: (typeof ranked)[number]["state"]) => ranked.filter((entry) => entry.state === state).length;
   const ok = count("ok");
@@ -212,7 +208,7 @@ export function HomeClubsField({ data, supervise = false, scopeName, hasMonth }:
       meta={scopeName}
       lead={{ value: tTerritory("valueOf", { value: ok, total: ranked.length }), text: t("leadText") }}
       bar={<StackedBar segments={segments} ariaLabel={t("barLabel", { ok, missing, nonOperational })} />}
-      legend={<BarLegend items={segments.map((segment) => ({ ...segment, value: format.number(segment.value) }))} />}
+      legend={<BarLegend items={segments.map((segment) => ({ ...segment, value: formatNumber(segment.value) }))} />}
       foot={<JumpLink>{t("seeAll", { count: ranked.length })}</JumpLink>}
     >
       {need.length > 0 ? (
@@ -248,11 +244,13 @@ export function HomeClubsField({ data, supervise = false, scopeName, hasMonth }:
 export function HomeSectionsField({ data, monthLabel }: { data: OperationsDashboardData; monthLabel: string | null }) {
   const t = useTranslations("dashboardHub.home.sectionsField");
   const tTerritory = useTranslations("dashboardHub.home.territory");
-  const format = useFormatter();
+  const formatNumber = useFormatNumber();
   const reports = data.summary.monthly_reports;
   const expected = reports.expected_sections;
   const sent = reports.submitted_sections;
-  const late = monthLabel === null ? [] : data.children.filter((club) => club.monthly_reports.missing_sections > 0);
+  const late = monthLabel === null ? [] : data.children.filter((club) => reportsNotSent(club.monthly_reports) > 0);
+  // Clubs that do not operate owe no report, so the figure above leaves them out.
+  const idle = data.children.filter((club) => club.operations.operational_clubs === 0).length;
   const segments: BarSegment[] = [
     { key: "with", label: t("withReport"), value: sent, tone: "ramp-2" },
     { key: "without", label: t("withoutReport"), value: Math.max(0, expected - sent), tone: "gap" },
@@ -269,9 +267,10 @@ export function HomeSectionsField({ data, monthLabel }: { data: OperationsDashbo
         text: monthLabel ? t("leadText", { month: monthLabel }) : t("leadTextNoMonth"),
       }}
       bar={<StackedBar segments={segments} ariaLabel={t("barLabel", { sent, expected })} />}
-      legend={<BarLegend items={segments.map((segment) => ({ ...segment, value: format.number(segment.value) }))} />}
+      legend={<BarLegend items={segments.map((segment) => ({ ...segment, value: formatNumber(segment.value) }))} />}
       foot={<JumpLink>{t("seeAll")}</JumpLink>}
     >
+      {idle > 0 ? <p className="text-sm text-muted-foreground">{t("idleClubs", { count: idle })}</p> : null}
       {late.length > 0 ? (
         <div className="space-y-2">
           <h3 className="text-sm font-semibold text-foreground">{t("linesTitle")}</h3>

@@ -12,7 +12,6 @@ const mockApiRequest = vi.mocked(apiRequest);
 
 const COUNTS = {
   transfers: 3,
-  role_assignments: null,
   membership: 0,
   club_enrollments: 2,
   honors: null,

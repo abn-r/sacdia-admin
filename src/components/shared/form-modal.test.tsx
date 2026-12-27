@@ -11,7 +11,7 @@ vi.mock("next/navigation", () => ({
   useRouter: () => ({ push: mocks.push, replace: vi.fn(), back: vi.fn(), refresh: mocks.refresh }),
 }));
 
-import { FormModalSteps, FormPageFrame, useFormModal } from "@/components/shared/form-modal";
+import { FormModalSteps, FormPageFrame, RouteFormModal, useFormModal } from "@/components/shared/form-modal";
 
 function FormProbe() {
   const modal = useFormModal("/fallback");
@@ -98,5 +98,36 @@ describe("FormModalSteps", () => {
     );
     expect(screen.getByText("Paso 2 de 2 · Fecha")).toBeInTheDocument();
     expect(screen.queryByText(/Siguiente/)).toBeNull();
+  });
+});
+
+describe("RouteFormModal", () => {
+  function renderModal() {
+    render(
+      <NextIntlClientProvider locale="es" messages={messages}>
+        <RouteFormModal title="Nueva actividad">
+          <input aria-label="Título" />
+        </RouteFormModal>
+      </NextIntlClientProvider>,
+    );
+  }
+
+  it("asks before Escape throws away what was typed", async () => {
+    const user = userEvent.setup();
+    renderModal();
+    await user.type(screen.getByLabelText("Título"), "Marcha");
+    await user.keyboard("{Escape}");
+
+    expect(screen.getByRole("alertdialog")).toHaveTextContent("¿Descartar lo que escribiste?");
+    await user.click(screen.getByRole("button", { name: "Seguir editando" }));
+    expect(screen.getByLabelText("Título")).toHaveValue("Marcha");
+  });
+
+  it("closes right away when nothing was typed", async () => {
+    const user = userEvent.setup();
+    renderModal();
+    await user.keyboard("{Escape}");
+
+    expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument();
   });
 });

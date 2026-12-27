@@ -115,6 +115,8 @@ export type DeliveredVia = "cut" | "year_end" | "manual" | "user";
 
 export type MonthlyDeliveryRow = SectionRefs & {
   enrollment_status: string | null;
+  /** False when the section is not enrolled: listed, but outside every total. */
+  counts_in_totals: boolean;
   monthly_report_id: string | null;
   status: "draft" | "generated" | "submitted" | null;
   state: MonthlyVisibleState;

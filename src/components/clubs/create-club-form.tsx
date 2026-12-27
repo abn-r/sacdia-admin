@@ -37,6 +37,7 @@ import {
   type ClubCreateGap,
 } from "@/lib/prerequisites/club-create-gaps";
 import { resolvePrerequisiteHref } from "@/lib/prerequisites/resolve-prerequisite-href";
+import { keepValuesOnSubmit } from "@/lib/forms/keep-values-on-submit";
 
 function clubGapCopy(
   t: ReturnType<typeof useTranslations<"clubs.create.prerequisites">>,
@@ -223,7 +224,15 @@ export function CreateClubForm({
     fieldErrors[field] ? `${field}-error` : undefined;
 
   return (
-    <form action={action} onSubmit={handleSubmit} className="flex min-h-0 flex-1 flex-col" noValidate>
+    <form
+      action={action}
+      onSubmit={(event) => {
+        handleSubmit(event);
+        keepValuesOnSubmit(action)(event);
+      }}
+      className="flex min-h-0 flex-1 flex-col"
+      noValidate
+    >
       <FormModalSteps
         steps={[tc("form.stepData"), tc("form.stepSections"), tc("form.stepLocation")]}
         current={step}

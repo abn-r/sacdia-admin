@@ -116,6 +116,8 @@ export interface CamporeeDetailTabsProps {
   canReviewOrders?: boolean;
   /** Approve/reject late registrations (organizer of a local camporee; any reviewer on union ones). */
   canDecidePending?: boolean;
+  /** False for who only reads camporees: the lists offer no enroll, approve, reject, edit or cancel. */
+  canDecideRows?: boolean;
   /** Props of the close/reopen registration action, reused by the scoring gate. */
   registration?: ClubRegistrationActionsProps;
   /** Today in the display zone (`YYYY-MM-DD`), computed on the server. */
@@ -123,7 +125,14 @@ export interface CamporeeDetailTabsProps {
 }
 
 function FailureBlock({ failure, title }: { failure: LoadFailure; title: string }) {
-  return <ErrorState kind={failure.kind} detail={failure.detail} title={title} retry />;
+  return (
+    <ErrorState
+      kind={failure.kind}
+      detail={failure.detail}
+      title={failure.kind === "forbidden" ? undefined : title}
+      retry
+    />
+  );
 }
 
 export function CamporeeDetailTabs({
@@ -135,6 +144,7 @@ export function CamporeeDetailTabs({
   canEdit = false,
   canReviewOrders = false,
   canDecidePending = true,
+  canDecideRows = true,
   registration,
   today = "",
 }: CamporeeDetailTabsProps) {
@@ -198,7 +208,14 @@ export function CamporeeDetailTabs({
     tab,
     view: location.view,
   });
-  const view = viewState.tab === tab ? viewState.view : location.view;
+  const requestedView = viewState.tab === tab ? viewState.view : location.view;
+  // Without `attendance:approve_late` the queue answers 403: it is not theirs to
+  // work, so it leaves the screen instead of showing an access error.
+  const hidesPending = data.pendingFailure?.kind === "forbidden";
+  const view =
+    hidesPending && requestedView === "pending"
+      ? (CAMPOREE_TAB_VIEWS[tab][0] ?? null)
+      : requestedView;
   const selectView = useCallback(
     (next: string) => {
       setViewState({ tab, view: next });
@@ -232,42 +249,46 @@ export function CamporeeDetailTabs({
     members: membersTotal,
     clubs: data.clubs.length,
   };
-  const viewOptions: SegmentedOption<string>[] = CAMPOREE_TAB_VIEWS[tab].map((key) => {
-    const label = t(`views.${key}`);
-    const n = viewCounts[key];
-    return { value: key, label: n && n > 0 ? `${label} ${n}` : label };
-  });
+  const viewOptions: SegmentedOption<string>[] = CAMPOREE_TAB_VIEWS[tab]
+    .filter((key) => !(hidesPending && key === "pending"))
+    .map((key) => {
+      const label = t(`views.${key}`);
+      const n = viewCounts[key];
+      return { value: key, label: n && n > 0 ? `${label} ${n}` : label };
+    });
 
   const scoringEnabledEvents = data.events.filter((event) => event.scoring_enabled);
   const frozen = phase === "registration_closed" || phase === "in_progress" || phase === "finished";
   const sectionsCount = data.clubs.length;
 
   // ── Blocks shared by several tabs ──────────────────────────────────────────
-  const pendingBlock = (withLinks: boolean) => (
-    <PendingBlock
-      key="pending"
-      camporeeId={camporeeId}
-      isUnion={isUnion}
-      phase={phase}
-      pending={pending}
-      pendingFailure={data.pendingFailure}
-      pendingStaleAt={pendingStaleAt}
-      onRetry={retryPending}
-      onChanged={onPendingChanged}
-      href={href}
-      canDecide={canDecidePending}
-      links={
-        withLinks
-          ? {
-              judgeGapEvents: judgeGaps,
-              ordersToReview,
-              canReviewOrders,
-              unpaidPlans: countUnpaidPlans(data.supplyPlans),
-            }
-          : undefined
-      }
-    />
-  );
+  const pendingBlock = (withLinks: boolean) =>
+    hidesPending ? null : (
+      <PendingBlock
+        key="pending"
+        camporeeId={camporeeId}
+        isUnion={isUnion}
+        phase={phase}
+        pending={pending}
+        pendingFailure={data.pendingFailure}
+        pendingStaleAt={pendingStaleAt}
+        onRetry={retryPending}
+        onChanged={onPendingChanged}
+        href={href}
+        canDecide={canDecidePending}
+        links={
+          withLinks
+            ? {
+                judgeGapEvents: judgeGaps,
+                ordersToReview,
+                canReviewOrders,
+                unpaidPlans: countUnpaidPlans(data.supplyPlans),
+              }
+            : undefined
+        }
+      />
+    );
+
   const sectionsBlock = (
     <SectionsBlock
       key="sections"
@@ -326,6 +347,7 @@ export function CamporeeDetailTabs({
       key="progress"
       events={data.events}
       targetsByEvent={data.scoringTargetsByEvent}
+      startDate={camporee.start_date}
       phase={phase}
       canRegister={canEditEvents}
       onRegister={() => setScoreSheetOpen(true)}
@@ -479,6 +501,7 @@ export function CamporeeDetailTabs({
           <FailureBlock failure={data.membersFailure} title={te("members")} />
         ) : (
           <CamporeeMembersTab
+            canDecide={canDecideRows}
             key={listsVersion}
             camporeeId={camporeeId}
             initialMembers={data.members}
@@ -492,6 +515,7 @@ export function CamporeeDetailTabs({
           <FailureBlock failure={data.clubsFailure} title={te("clubs")} />
         ) : (
           <CamporeeClubsTab
+            canDecide={canDecideRows}
             key={listsVersion}
             camporeeId={camporeeId}
             initialClubs={data.clubs}
@@ -508,6 +532,7 @@ export function CamporeeDetailTabs({
           <FailureBlock failure={data.paymentsFailure} title={te("payments")} />
         ) : (
           <CamporeePaymentsTab
+            canDecide={canDecideRows}
             camporeeId={camporeeId}
             initialPayments={data.payments}
             initialMembers={data.members}
@@ -577,6 +602,7 @@ export function CamporeeDetailTabs({
       } else {
         content = (
           <Cols
+            wideLeft
             left={
               <section>
                 <GroupLabel>{t("supplies.title")}</GroupLabel>
@@ -606,6 +632,7 @@ export function CamporeeDetailTabs({
               judges={data.judges}
               assignmentsByEvent={data.assignmentsByEvent}
               targetsByEvent={data.scoringTargetsByEvent}
+              rubricsByEvent={data.rubricsByEvent}
               canEdit={canEditJudgeAssignments}
             />
             <CamporeeJudgesPanel

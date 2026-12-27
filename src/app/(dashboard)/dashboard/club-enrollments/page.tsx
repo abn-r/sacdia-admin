@@ -5,6 +5,7 @@ import { PageAccessForbidden } from "@/components/shared/page-access-forbidden";
 import { ClubEnrollmentReviewQueue } from "@/components/club-enrollments/club-enrollment-review-queue";
 import { canViewScreen } from "@/lib/auth/screen-catalog";
 import { requireAdminUser } from "@/lib/auth/session";
+import { listLocalFieldsForTerritory } from "@/lib/auth/territory-scope";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("club_enrollments.page");
@@ -19,7 +20,14 @@ export default async function ClubEnrollmentsReviewPage() {
 
   const t = await getTranslations("club_enrollments.page");
 
+  // Only fields of the viewer's territory: the catalog holds other people's too.
+  const localFields = await listLocalFieldsForTerritory(user).catch(() => []);
+
   return (
-    <ClubEnrollmentReviewQueue title={t("title")} description={t("description")} />
+    <ClubEnrollmentReviewQueue
+      title={t("title")}
+      description={t("description")}
+      localFields={localFields}
+    />
   );
 }

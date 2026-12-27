@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
 import { ActivityDetail } from "@/components/activities/activity-detail";
@@ -54,6 +55,22 @@ function sectionsFromActivity(activity: Activity): BoardSection[] {
     name: activity.instances?.find((instance) => instance.section_id === id)?.club_type_name ?? "—",
     logoSrc: null,
   }));
+}
+
+export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
+  const t = await getTranslations("people.activities.screen");
+  const activityId = toPositiveNumber((await params).id);
+  let name = "";
+  if (activityId) {
+    try {
+      // Same request as the page: Next memoizes it within the render pass.
+      const raw = extractActivity(await getActivity(activityId, { include: "section_attendance" }));
+      if (typeof raw?.name === "string") name = raw.name.trim();
+    } catch {
+      // The page reports the failure; the tab keeps the section title.
+    }
+  }
+  return { title: name || t("activities") };
 }
 
 export default async function ActivityDetailPage({ params, searchParams }: { params: Params; searchParams?: Search }) {

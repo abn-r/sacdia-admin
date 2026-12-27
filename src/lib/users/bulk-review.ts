@@ -9,15 +9,34 @@
  */
 
 export const BULK_TEMPLATE_HEADERS = [
-  "email",
-  "name",
-  "paternal_last_name",
-  "maternal_last_name",
-  "role",
-  "country",
+  "correo",
+  "nombre",
+  "apellido_paterno",
+  "apellido_materno",
+  "rol",
+  "pais",
   "union",
-  "local_field",
+  "campo_local",
 ] as const;
+
+/** Spanish header → column; the English names of older files still work as they are. */
+const HEADER_ALIASES: Readonly<Record<string, string>> = {
+  correo: "email",
+  nombre: "name",
+  apellido_paterno: "paternal_last_name",
+  apellido_materno: "maternal_last_name",
+  rol: "role",
+  pais: "country",
+  campo_local: "local_field",
+};
+
+/** How the template calls each required column, for the «missing columns» message. */
+const REQUIRED_HEADER_LABELS = {
+  email: "correo",
+  name: "nombre",
+  paternal_last_name: "apellido_paterno",
+  role: "rol",
+} as const;
 
 export const BULK_REVIEW_MAX_ROWS = 500;
 export const BULK_REVIEW_MAX_BYTES = 5 * 1024 * 1024;
@@ -138,9 +157,12 @@ export function reviewBulkUsers(matrix: unknown[][], ctx: BulkReviewContext): Bu
     .filter(({ cells }) => Array.isArray(cells) && cells.some((cell) => cellText(cell) !== ""));
   if (indexed.length === 0) return { ok: false, reason: "empty" };
 
-  const headers = indexed[0]!.cells.map((cell) => normalizeBulkText(cell).replace(/ /g, "_"));
+  const headers = indexed[0]!.cells.map((cell) => {
+    const header = normalizeBulkText(cell).replace(/ /g, "_");
+    return HEADER_ALIASES[header] ?? header;
+  });
   const missing = REQUIRED_HEADERS.filter((header) => !headers.includes(header));
-  if (missing.length > 0) return { ok: false, reason: "missing-headers", missing: [...missing] };
+  if (missing.length > 0) return { ok: false, reason: "missing-headers", missing: missing.map((header) => REQUIRED_HEADER_LABELS[header]) };
 
   const data = indexed.slice(1);
   if (data.length === 0) return { ok: false, reason: "empty" };

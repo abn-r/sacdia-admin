@@ -15,8 +15,19 @@ import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { ArrowLeft, X } from "lucide-react";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
 import { PageHeader } from "@/components/shared/page-header";
+import { backAndRefresh } from "@/lib/navigation-back-and-refresh";
 import { cn } from "@/lib/utils";
 
 /** Matches the dialog exit duration so the route pops after the close animation. */
@@ -93,16 +104,34 @@ export function RouteFormModal({
   const complete = useCallback(() => {
     setOpen(false);
     window.setTimeout(() => {
-      leave();
-      router.refresh();
+      if (dismissHref) {
+        router.replace(dismissHref);
+        router.refresh();
+      } else {
+        backAndRefresh(router);
+      }
     }, EXIT_MS);
-  }, [leave, router]);
+  }, [router, dismissHref]);
 
   const value = useMemo(() => ({ inModal: true, close, complete }), [close, complete]);
 
+  // Escape, a click outside or the X are easy to hit by accident: once something
+  // was typed, they ask first. The form's own Cancel button stays direct.
+  const dirty = useRef(false);
+  const [confirmDiscard, setConfirmDiscard] = useState(false);
+  const markDirty = useCallback(() => {
+    dirty.current = true;
+  }, []);
+  const dismiss = useCallback(() => {
+    if (dirty.current) setConfirmDiscard(true);
+    else close();
+  }, [close]);
+
   return (
-    <Dialog open={open} onOpenChange={(next) => (next ? setOpen(true) : close())}>
+    <Dialog open={open} onOpenChange={(next) => (next ? setOpen(true) : dismiss())}>
       <DialogContent
+        onInput={markDirty}
+        onChange={markDirty}
         showCloseButton={false}
         // Land focus on the dialog itself, not the close button (a focus ring on
         // open reads as an error) nor the first field (opens the phone keyboard).
@@ -123,12 +152,24 @@ export function RouteFormModal({
             <DialogTitle className="text-lg font-semibold tracking-tight">{title}</DialogTitle>
             {description ? <DialogDescription>{description}</DialogDescription> : null}
           </div>
-          <Button variant="outline" size="icon-sm" onClick={close} aria-label={t("close")}>
+          <Button variant="outline" size="icon-sm" onClick={dismiss} aria-label={t("close")}>
             <X />
           </Button>
         </header>
         <FormModalContext.Provider value={value}>{children}</FormModalContext.Provider>
       </DialogContent>
+      <AlertDialog open={confirmDiscard} onOpenChange={setConfirmDiscard}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>{t("discardTitle")}</AlertDialogTitle>
+            <AlertDialogDescription>{t("discardText")}</AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>{t("discardKeep")}</AlertDialogCancel>
+            <AlertDialogAction onClick={close}>{t("discardConfirm")}</AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </Dialog>
   );
 }

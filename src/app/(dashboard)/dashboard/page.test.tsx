@@ -61,7 +61,6 @@ function buildUser(roles: string[]): AuthUser {
 const COUNTS = {
   counts: {
     transfers: null,
-    role_assignments: null,
     membership: null,
     club_enrollments: 2,
     honors: null,

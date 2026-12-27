@@ -102,6 +102,12 @@ describe("Cobro y entrega — one field", () => {
     expect(screen.queryByText(`${T}.readOnly`)).not.toBeInTheDocument();
   });
 
+  it("warns that without a pickup address the club does not know where to go", async () => {
+    mockCollection.mockResolvedValue([item({ pickup_address: null })]);
+    await renderPage();
+    expect(screen.getByText(`${T}.delivery.noPickupHint`)).toBeInTheDocument();
+  });
+
   it("readers get no controls, the masked CLABE and the read-only line", async () => {
     mockCollection.mockResolvedValue([
       item({

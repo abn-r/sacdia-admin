@@ -31,7 +31,8 @@ export type CamporeeFormErrorKey =
   | "coordinates_pair_required"
   | "local_field_required"
   | "union_required"
-  | "end_date_after_start_full";
+  | "end_date_after_start_full"
+  | "deadline_after_start";
 
 export type CamporeeFormErrors = Partial<
   Record<keyof CamporeeFormValues, CamporeeFormErrorKey>
@@ -113,6 +114,26 @@ function parseCoordinate(value: string): number | null {
   return Number.isFinite(parsed) ? parsed : Number.NaN;
 }
 
+const SERVER_DATE_ERRORS: Record<string, CamporeeFormErrorKey> = {
+  CAMPOREE_DATE_RANGE_INVALID: "end_date_after_start_full",
+  CAMPOREE_DEADLINE_AFTER_START: "deadline_after_start",
+};
+
+const DATE_ERROR_FIELDS: ReadonlyArray<keyof CamporeeFormValues> = [
+  "end_date",
+  "club_registration_deadline",
+  "member_registration_deadline",
+  "payment_deadline",
+];
+
+/** A 400 about dates that names its field (`data.field`), as a form error. Null when it is not one. */
+export function camporeeServerFieldError(payload: unknown): CamporeeFormErrors | null {
+  const body = (payload ?? {}) as { code?: unknown; data?: { field?: unknown } };
+  const key = typeof body.code === "string" ? SERVER_DATE_ERRORS[body.code] : undefined;
+  const field = DATE_ERROR_FIELDS.find((name) => name === body.data?.field);
+  return key && field ? { [field]: key } : null;
+}
+
 export function validateCamporeeForm(
   values: CamporeeFormValues,
   kind: CamporeeKind,
@@ -123,6 +144,17 @@ export function validateCamporeeForm(
   if (!values.end_date) errors.end_date = "end_date_required";
   else if (values.start_date && values.start_date > values.end_date) {
     errors.end_date = "end_date_after_start_full";
+  }
+  // Mirrors the backend rule (`assertDateOrder`): registration and payment
+  // deadlines cannot fall after the first day.
+  for (const field of [
+    "club_registration_deadline",
+    "member_registration_deadline",
+    "payment_deadline",
+  ] as const) {
+    if (values.start_date && values[field].slice(0, 10) > values.start_date) {
+      errors[field] = "deadline_after_start";
+    }
   }
   if (!values.place.trim()) errors.place = "place_required";
   const ownerId = Number(values.owner_id);

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ClipboardCheck, FileText, FolderOpen, Inbox, type LucideIcon } from "lucide-react";
-import { useFormatter, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
+import { useFormatNumber } from "@/lib/format-locale";
 
 import { HomeQueueAge } from "@/components/dashboard/home-queue-line";
 import { HOME_BOARD_ANCHOR } from "@/components/dashboard/home-work-field";
@@ -37,7 +38,7 @@ const GROUP_ICON: Record<HomeQueueGroupId, LucideIcon> = {
 export function HomeQueueBoard({ queues, compact = false }: { queues: HomeQueues; compact?: boolean }) {
   const t = useTranslations("dashboardHub.home.board");
   const tGroups = useTranslations("dashboardHub.home.queues.groups");
-  const format = useFormatter();
+  const formatNumber = useFormatNumber();
   const empty = queues.rows.filter((row) => row.count === 0).length;
   const meta =
     queues.total > 0
@@ -62,7 +63,7 @@ export function HomeQueueBoard({ queues, compact = false }: { queues: HomeQueues
                     group.total > 0 ? "font-semibold text-foreground" : "font-normal text-muted-foreground",
                   )}
                 >
-                  {format.number(group.total)}
+                  {formatNumber(group.total)}
                 </span>
               </h3>
               <ul className="divide-y divide-border">
@@ -83,7 +84,7 @@ export function HomeQueueBoard({ queues, compact = false }: { queues: HomeQueues
 function HomeBoardRow({ row, compact }: { row: HomeQueueRow; compact: boolean }) {
   const tNames = useTranslations("dashboardHub.home.queues.names");
   const tParts = useTranslations("dashboardHub.home.queues.parts");
-  const format = useFormatter();
+  const formatNumber = useFormatNumber();
   const Icon = row.icon;
   const parts =
     compact || row.count === 0
@@ -108,7 +109,7 @@ function HomeBoardRow({ row, compact }: { row: HomeQueueRow; compact: boolean })
             zero ? "text-muted-foreground" : "text-foreground",
           )}
         >
-          {tNames(row.id)}
+          {tNames(row.nameKey)}
         </span>
         {parts ? <span className="block text-xs text-muted-foreground">{parts}</span> : null}
         {!zero && row.timing.kind === "age" ? (
@@ -123,7 +124,7 @@ function HomeBoardRow({ row, compact }: { row: HomeQueueRow; compact: boolean })
           zero ? "text-muted-foreground" : "font-semibold text-foreground",
         )}
       >
-        {format.number(row.count)}
+        {formatNumber(row.count)}
       </span>
     </Link>
   );

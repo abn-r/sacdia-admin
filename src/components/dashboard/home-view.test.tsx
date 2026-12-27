@@ -105,7 +105,6 @@ function dashboard(scope: OperationsDashboardScope, children: OperationsDashboar
 
 const NONE: ReviewQueueCounts = {
   transfers: null,
-  role_assignments: null,
   membership: null,
   club_enrollments: null,
   honors: null,
@@ -123,7 +122,6 @@ const NONE: ReviewQueueCounts = {
 const FIELD_COUNTS: ReviewQueueCounts = {
   ...NONE,
   transfers: 3,
-  role_assignments: 2,
   membership: 6,
   club_enrollments: 11,
   honors: 5,
@@ -139,7 +137,6 @@ const FIELD_COUNTS: ReviewQueueCounts = {
 
 const FIELD_OLDEST = {
   transfers: daysAgo(16),
-  role_assignments: daysAgo(5),
   membership: daysAgo(4),
   club_enrollments: daysAgo(12),
   honors: daysAgo(7),
@@ -213,10 +210,10 @@ describe("HomeView, dispatch (campo local)", () => {
     wrap(<HomeView {...fieldProps()} />);
 
     const field = screen.getByRole("heading", { name: h.work.title }).closest("section") as HTMLElement;
-    expect(field).toHaveTextContent("43");
-    expect(field).toHaveTextContent("pendientes en 9 de 10 bandejas");
+    expect(field).toHaveTextContent("41");
+    expect(field).toHaveTextContent("pendientes en 8 de 9 bandejas");
     expect(within(field).getByRole("img")).toHaveAccessibleName(
-      "Pendientes por grupo: Solicitudes 22, Validaciones 13, Certificados 3, Carpetas 5",
+      "Pendientes por grupo: Solicitudes 20, Validaciones 13, Certificados 3, Carpetas 5",
     );
     expect(within(field).getByRole("heading", { name: h.work.linesTitle })).toBeInTheDocument();
     expect(within(field).getByRole("link", { name: "Empezar por Traslados" })).toHaveAttribute(
@@ -230,7 +227,7 @@ describe("HomeView, dispatch (campo local)", () => {
     wrap(<HomeView {...fieldProps()} />);
 
     const board = screen.getByRole("heading", { name: h.board.title }).closest("section") as HTMLElement;
-    expect(board).toHaveTextContent("43 pendientes · 1 vacía");
+    expect(board).toHaveTextContent("41 pendientes · 1 vacía");
     const groups = within(board).getAllByRole("region").map((group) => group.getAttribute("aria-label"));
     expect(groups).toEqual(["Solicitudes", "Validaciones", "Certificados", "Carpetas"]);
     const classes = within(board).getByRole("link", { name: /Especialidades y clases/ });
@@ -242,7 +239,7 @@ describe("HomeView, dispatch (campo local)", () => {
     expect(enrollments).not.toHaveTextContent("Atrasado");
     // Group totals carry the count's weight; the empty queue: a muted 0, no age.
     const requests = within(board).getByRole("region", { name: "Solicitudes" });
-    expect(within(requests).getByText("22")).toHaveClass("font-semibold", "text-foreground");
+    expect(within(requests).getByText("20")).toHaveClass("font-semibold", "text-foreground");
     expect(within(board).getByText("Atrasado, 16 días").closest('[data-slot="badge"]')).toHaveAttribute(
       "data-variant",
       "soft-warning",
@@ -346,7 +343,7 @@ describe("HomeView, supervise (unión)", () => {
     const rows = within(table).getAllByRole("row").slice(1);
     // Both have one reason: the lower report coverage goes first.
     expect(rows[0]).toHaveTextContent("Campo Valle Alto");
-    expect(rows[0]).toHaveTextContent("Con brechainformes 84,4 %");
+    expect(rows[0]).toHaveTextContent("Con brechainformes 84.4%");
     expect(rows[1]).toHaveTextContent("Campo Sierra Verde");
     expect(rows[1]).toHaveTextContent("3 clubes no operativos");
     expect(rows[2]).toHaveTextContent("Campo Los Pinos");
@@ -409,9 +406,9 @@ describe("HomeView, supervise (unión)", () => {
       "/dashboard?local_field_id=8",
     ]);
     expect(links[0]).toHaveTextContent("Campo Valle Alto26 clubes");
-    expect(links[0]).toHaveTextContent("Informes de noviembre: 84,4 %27 de 32");
+    expect(links[0]).toHaveTextContent("Informes de noviembre: 84.4%27 de 32");
     expect(links[0]).toHaveTextContent("Operativos: 24 de 26");
-    expect(links[0]).toHaveTextContent("Con brechainformes 84,4 %");
+    expect(links[0]).toHaveTextContent("Con brechainformes 84.4%");
     expect(links[2]).toHaveTextContent("Al día");
   });
 
@@ -458,6 +455,17 @@ describe("HomeView, supervise (unión)", () => {
 });
 
 describe("HomeView, coordinator", () => {
+  it("says how many clubs do not operate and owe no report", () => {
+    const scope: OperationsDashboardScope = { level: "coordinator", id: null, name: "Campo Valle Alto", path: [] };
+    const data = dashboard(scope, [
+      child(1, "Orión", "club"),
+      child(2, "Vega", "club", metrics({ expected: 0, operational: 0, nonOperational: 1 })),
+    ]);
+    wrap(<HomeView {...fieldProps({ data })} />);
+
+    expect(screen.getAllByText("1 club no opera y no debe informe.")[0]).toBeInTheDocument();
+  });
+
   it("shows «Mis secciones» with the sections that owe the report", () => {
     const scope: OperationsDashboardScope = { level: "coordinator", id: null, name: "Campo Valle Alto", path: [] };
     const data = dashboard(scope, FIELD_CLUBS);

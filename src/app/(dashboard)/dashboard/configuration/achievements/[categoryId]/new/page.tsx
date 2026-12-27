@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import { RouteFormModal } from "@/components/shared/form-modal";
 import { FormModalForbidden } from "@/components/shared/form-modal-forbidden";
@@ -13,6 +14,11 @@ import { AchievementForm } from "@/app/(dashboard)/dashboard/configuration/achie
 import AchievementsPage from "@/app/(dashboard)/dashboard/configuration/achievements/page";
 
 type Params = Promise<{ categoryId: string }>;
+
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("achievements.pages.detailNew");
+  return { title: t("title") };
+}
 
 /**
  * Direct load / refresh: the category's achievements list renders underneath

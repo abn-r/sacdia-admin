@@ -30,6 +30,7 @@ const LOCAL_DEFAULT_LIMIT = 50;
 const UNION_DEFAULT_LIMIT = 100;
 
 export interface CamporeeMembersTabProps {
+  canDecide?: boolean;
   camporeeId: number;
   initialMembers: CamporeeMember[];
   initialMeta?: PaginationMeta;
@@ -38,6 +39,7 @@ export interface CamporeeMembersTabProps {
 }
 
 export function CamporeeMembersTab({
+  canDecide = true,
   camporeeId,
   initialMembers,
   initialMeta,
@@ -158,10 +160,12 @@ export function CamporeeMembersTab({
             <RefreshCw className={`size-3.5 ${isLoading ? "animate-spin" : ""}`} />
             <span className="sr-only">{t("refreshLabel")}</span>
           </Button>
-          <Button size="sm" onClick={() => setRegisterOpen(true)}>
-            <UserPlus className="size-4" />
-            {t("registerMember")}
-          </Button>
+          {canDecide ? (
+            <Button size="sm" onClick={() => setRegisterOpen(true)}>
+              <UserPlus className="size-4" />
+              {t("registerMember")}
+            </Button>
+          ) : null}
         </div>
       </div>
 
@@ -244,6 +248,7 @@ export function CamporeeMembersTab({
       )}
 
       <CamporeeMembersPanel
+          canDecide={canDecide}
         camporeeId={camporeeId}
         members={filteredMembers}
         onMembersChange={refreshMembers}

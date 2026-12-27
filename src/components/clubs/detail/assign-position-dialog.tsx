@@ -23,7 +23,12 @@ import {
 } from "@/components/ui/select";
 import { UserAvatar } from "@/components/users/user-avatar";
 import { useDetailAction } from "@/components/clubs/detail/use-detail-action";
-import { getAssignableRoles, type ClubSectionMember } from "@/lib/api/clubs";
+import {
+  REGISTERED_SEARCH_MIN,
+  useRegisteredPeople,
+  type RegisteredPerson,
+} from "@/components/clubs/detail/use-registered-people";
+import { getAssignableRoles } from "@/lib/api/clubs";
 import {
   assignClassCounselorAction,
   assignClubRoleAction,
@@ -34,7 +39,9 @@ import {
   type MemberEligibility,
 } from "@/lib/clubs/detail-eligibility";
 import type { PositionKey } from "@/lib/clubs/detail-positions";
+import { foldForSearch, type PositionCandidate } from "@/lib/clubs/detail-members";
 import { cn } from "@/lib/utils";
+import { todayInDisplayZone } from "@/lib/format-locale";
 
 const ELIGIBILITY_CONCURRENCY = 5;
 const GM_SECTION_CODE = "CLUB_ROLE_MEMBER_REQUIRES_GUIDE_MAJOR_SECTION";
@@ -47,17 +54,29 @@ export interface AssignPositionDialogProps {
   sectionName: string;
   positionKey: PositionKey;
   positionLabel: string;
-  /** Catalog role of the position; null for counselors (they use a class assignment). */
+  /** Catalog role of the position. A counselor also gets a class assignment. */
   roleId: string | null;
   yearId: number;
   yearLabel: string | null;
-  members: ClubSectionMember[];
+  /** Section members and the Guías Mayores of the club's other sections. */
+  members: PositionCandidate[];
   /** People who already hold this position (not offered again). */
   excludeUserIds: string[];
   classes: Array<{ class_id: number; name: string }>;
+  /** Also offers registered people outside the section (the first director). */
+  searchRegistered?: boolean;
 }
 
-type EligibilityState = { key: string; byUser: Record<string, MemberEligibility>; done: boolean };
+type EligibilityState = { key: string; byUser: Record<string, MemberEligibility> };
+
+type Person = {
+  user_id: string;
+  name: string;
+  picture_url: string | null;
+  detail: string | null;
+  /** Reason known before asking the server; null when there is none. */
+  blockedReason: string | null;
+};
 
 export function AssignPositionDialog({
   open,
@@ -73,6 +92,7 @@ export function AssignPositionDialog({
   members,
   excludeUserIds,
   classes,
+  searchRegistered = false,
 }: AssignPositionDialogProps) {
   const t = useTranslations("people.clubDetail.assign");
   const tRoles = useTranslations("clubs.detail.roles");
@@ -88,7 +108,7 @@ export function AssignPositionDialog({
   const isCounselor = positionKey === "counselor";
   const candidates = useMemo(() => {
     const seen = new Set<string>(excludeUserIds);
-    const rows: ClubSectionMember[] = [];
+    const rows: PositionCandidate[] = [];
     for (const member of members) {
       if (seen.has(member.user_id)) continue;
       seen.add(member.user_id);
@@ -97,34 +117,54 @@ export function AssignPositionDialog({
     return rows;
   }, [members, excludeUserIds]);
 
+  const term = search.trim();
+  const registered = useRegisteredPeople(term, open && searchRegistered);
+  const outsiders = useMemo(() => {
+    const known = new Set([...excludeUserIds, ...members.map((member) => member.user_id)]);
+    return (registered.result?.people ?? []).filter((person) => !known.has(person.user_id));
+  }, [registered.result, excludeUserIds, members]);
+
   const eligibilityKey = `${sectionId}:${roleId ?? ""}`;
-  const checkEligibility = open && !isCounselor && roleId != null;
+  const checkEligibility = open && roleId != null;
+
+  const current = eligibility?.key === eligibilityKey ? eligibility : null;
+  /** Ids the list does not answer for, as a stable effect dependency. */
+  const uncheckedIds = [...candidates.filter((person) => person.eligible === undefined), ...outsiders]
+    .map((person) => person.user_id)
+    .filter((id) => !current?.byUser[id])
+    .join(",");
 
   useEffect(() => {
-    if (!checkEligibility || !roleId) return;
+    if (!checkEligibility || !roleId || !uncheckedIds) return;
     let cancelled = false;
-    void mapWithConcurrency(candidates, ELIGIBILITY_CONCURRENCY, async (member) => {
+    void mapWithConcurrency(uncheckedIds.split(","), ELIGIBILITY_CONCURRENCY, async (id) => {
       try {
-        const payload = await getAssignableRoles(clubId, sectionId, member.user_id);
-        return [member.user_id, eligibilityForRole(payload.roles, roleId)] as const;
+        const payload = await getAssignableRoles(clubId, sectionId, id);
+        return [id, eligibilityForRole(payload.roles, roleId)] as const;
       } catch {
         // The server still enforces the rules on submit.
-        return [member.user_id, { status: "unknown" } as MemberEligibility] as const;
+        return [id, { status: "unknown" } as MemberEligibility] as const;
       }
     }).then((entries) => {
       if (cancelled) return;
-      setEligibility({ key: eligibilityKey, byUser: Object.fromEntries(entries), done: true });
+      setEligibility((previous) => ({
+        key: eligibilityKey,
+        byUser: {
+          ...(previous?.key === eligibilityKey ? previous.byUser : {}),
+          ...Object.fromEntries(entries),
+        },
+      }));
     });
     return () => {
       cancelled = true;
     };
-  }, [checkEligibility, candidates, clubId, sectionId, roleId, eligibilityKey]);
+  }, [checkEligibility, uncheckedIds, clubId, sectionId, roleId, eligibilityKey]);
 
-  const current = eligibility?.key === eligibilityKey ? eligibility : null;
-
-  function stateOf(member: ClubSectionMember): MemberEligibility | "checking" {
+  function stateOf(id: string): MemberEligibility | "checking" {
     if (!checkEligibility) return { status: "ok" };
-    return current?.byUser[member.user_id] ?? "checking";
+    const known = candidates.find((person) => person.user_id === id)?.eligible;
+    if (known !== undefined) return known ? { status: "ok" } : { status: "blocked", code: null };
+    return current?.byUser[id] ?? "checking";
   }
 
   function reasonOf(code: string | null) {
@@ -133,13 +173,39 @@ export function AssignPositionDialog({
       : tRoles("roleBlockedGuideMajorRequired");
   }
 
-  const needle = search.trim().toLowerCase();
-  const visible = candidates.filter((member) => !needle || member.name.toLowerCase().includes(needle));
-  const selected = candidates.find((member) => member.user_id === userId);
-  const selectedState = selected ? stateOf(selected) : null;
-  const selectedBlocked = selectedState !== null && selectedState !== "checking" && selectedState.status === "blocked";
+  const needle = foldForSearch(term);
+  const visible = candidates
+    .filter((member) => !needle || foldForSearch(member.name).includes(needle))
+    .map(
+      (member): Person => ({
+        user_id: member.user_id,
+        name: member.name,
+        picture_url: member.picture_url,
+        detail: member.otherSection ?? member.className,
+        blockedReason: null,
+      }),
+    );
+  const registeredPeople = outsiders.map(
+    (person): Person => ({
+      user_id: person.user_id,
+      name: person.name,
+      picture_url: person.picture_url,
+      detail: person.clubs.length ? t("currentClub", { clubs: person.clubs.join(", ") }) : t("noClub"),
+      blockedReason: person.profileComplete ? null : t("incompleteProfile"),
+    }),
+  );
+
+  function blockedReasonOf(person: Person): string | null {
+    if (person.blockedReason) return person.blockedReason;
+    const state = stateOf(person.user_id);
+    return state !== "checking" && state.status === "blocked" ? reasonOf(state.code) : null;
+  }
+
+  // Only a person on screen can be submitted: a new search drops the choice.
+  const selected = [...visible, ...registeredPeople].find((person) => person.user_id === userId);
+  const selectedOutsider: RegisteredPerson | undefined = outsiders.find((person) => person.user_id === userId);
   const ready =
-    Boolean(userId) && !selectedBlocked && (isCounselor ? Boolean(classId) : roleId != null);
+    selected !== undefined && blockedReasonOf(selected) === null && roleId != null && (!isCounselor || Boolean(classId));
 
   async function submit() {
     if (!ready) return;
@@ -152,13 +218,13 @@ export function AssignPositionDialog({
         formData.set("section_id", String(sectionId));
         formData.set("user_id", userId);
         formData.set("ecclesiastical_year_id", String(yearId));
+        formData.set("role_id", roleId ?? "");
+        formData.set("start_date", todayInDisplayZone());
         if (isCounselor) {
           formData.set("class_id", classId);
           formData.set("responsibility_type", responsibility);
           return assignClassCounselorAction({}, formData);
         }
-        formData.set("role_id", roleId ?? "");
-        formData.set("start_date", new Date().toISOString().slice(0, 10));
         return assignClubRoleAction({}, formData);
       });
       onOpenChange(false);
@@ -167,6 +233,51 @@ export function AssignPositionDialog({
     } finally {
       setPending(false);
     }
+  }
+
+  function registeredNote(): string | null {
+    if (!registered.active) return t("registeredHint", { min: REGISTERED_SEARCH_MIN });
+    if (registered.loading) return t("registeredLoading");
+    if (registered.result?.failed) return t("registeredError");
+    if (registered.result?.more) return t("registeredMore");
+    return outsiders.length === 0 ? t("registeredEmpty") : null;
+  }
+
+  function renderPerson(person: Person) {
+    const reason = blockedReasonOf(person);
+    const id = `assign-position-${person.user_id}`;
+    return (
+      <div
+        key={person.user_id}
+        className={cn(
+          "flex items-center gap-3 rounded-lg px-2 py-1.5 has-[[data-state=checked]]:bg-primary/10",
+          reason && "opacity-60",
+        )}
+      >
+        <RadioGroupItem
+          id={id}
+          value={person.user_id}
+          disabled={reason !== null}
+          aria-describedby={reason ? `${id}-why` : undefined}
+        />
+        <Label htmlFor={id} className="flex min-w-0 flex-1 items-center gap-2.5 font-normal">
+          <UserAvatar src={person.picture_url} name={person.name} size={28} />
+          <span className="min-w-0">
+            <span className="block truncate font-medium">{person.name}</span>
+            {person.detail ? (
+              <span className="block truncate text-muted-foreground text-xs">{person.detail}</span>
+            ) : null}
+          </span>
+        </Label>
+        {reason ? (
+          <span id={`${id}-why`} className="max-w-[45%] text-right text-muted-foreground text-xs">
+            {reason}
+          </span>
+        ) : stateOf(person.user_id) === "checking" ? (
+          <span className="text-muted-foreground text-xs">{t("checking")}</span>
+        ) : null}
+      </div>
+    );
   }
 
   return (
@@ -201,10 +312,12 @@ export function AssignPositionDialog({
               id="assign-position-search"
               value={search}
               onChange={(event) => setSearch(event.target.value)}
-              placeholder={t("searchPlaceholder", { count: candidates.length })}
+              placeholder={
+                searchRegistered ? t("searchDirector") : t("searchPlaceholder", { count: candidates.length })
+              }
               autoComplete="off"
             />
-            {candidates.length === 0 ? (
+            {candidates.length === 0 && !searchRegistered ? (
               <p className="text-muted-foreground text-sm">{t("noCandidates")}</p>
             ) : (
               <RadioGroup
@@ -213,47 +326,23 @@ export function AssignPositionDialog({
                 aria-label={t("person")}
                 className="max-h-64 gap-1 overflow-y-auto"
               >
-                {visible.map((member) => {
-                  const state = stateOf(member);
-                  const blocked = state !== "checking" && state.status === "blocked";
-                  const id = `assign-position-${member.user_id}`;
-                  return (
-                    <div
-                      key={member.user_id}
-                      className={cn(
-                        "flex items-center gap-3 rounded-lg px-2 py-1.5 has-[[data-state=checked]]:bg-primary/10",
-                        blocked && "opacity-60",
-                      )}
-                    >
-                      <RadioGroupItem
-                        id={id}
-                        value={member.user_id}
-                        disabled={blocked}
-                        aria-describedby={blocked ? `${id}-why` : undefined}
-                      />
-                      <Label htmlFor={id} className="flex min-w-0 flex-1 items-center gap-2.5 font-normal">
-                        <UserAvatar src={member.picture_url} name={member.name} size={28} />
-                        <span className="min-w-0">
-                          <span className="block truncate font-medium">{member.name}</span>
-                          {member.current_class_name ? (
-                            <span className="block truncate text-muted-foreground text-xs">
-                              {member.current_class_name}
-                            </span>
-                          ) : null}
-                        </span>
-                      </Label>
-                      {blocked && state.status === "blocked" ? (
-                        <span id={`${id}-why`} className="max-w-[45%] text-right text-muted-foreground text-xs">
-                          {reasonOf(state.code)}
-                        </span>
-                      ) : state === "checking" ? (
-                        <span className="text-muted-foreground text-xs">{t("checking")}</span>
-                      ) : null}
-                    </div>
-                  );
-                })}
+                {visible.map(renderPerson)}
+                {registeredPeople.length > 0 ? (
+                  <p className="px-2 pt-2 font-medium text-muted-foreground text-xs">{t("registeredTitle")}</p>
+                ) : null}
+                {registeredPeople.map(renderPerson)}
               </RadioGroup>
             )}
+            {searchRegistered ? (
+              <p role="status" className="text-muted-foreground text-xs">
+                {registeredNote()}
+              </p>
+            ) : null}
+            {selected && selectedOutsider && selectedOutsider.clubs.length > 0 ? (
+              <p className="text-sm">
+                {t("keepsClub", { name: selected.name, clubs: selectedOutsider.clubs.join(", ") })}
+              </p>
+            ) : null}
           </div>
 
           {isCounselor ? (

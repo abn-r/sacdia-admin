@@ -15,7 +15,9 @@ function user(roles: string[], permissions: string[]): AuthUser {
   } as AuthUser;
 }
 
-describe.each(["requests-transfers", "requests-assignments"])("%s review", (screen) => {
+describe("requests-transfers review", () => {
+  const screen = "requests-transfers";
+
   it("lets a coordinator read the list but not review", () => {
     const coordinator = user(["coordinator"], ["requests:read"]);
     expect(canViewScreen(coordinator, screen)).toBe(true);

@@ -21,7 +21,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { useDetailAction } from "@/components/clubs/detail/use-detail-action";
-import type { ClubSectionMember } from "@/lib/api/clubs";
+import type { PositionCandidate } from "@/lib/clubs/detail-members";
 import { designateClubSectionDirectorAction } from "@/lib/clubs/actions";
 
 export interface DesignateDirectorDialogProps {
@@ -34,7 +34,7 @@ export interface DesignateDirectorDialogProps {
   /** "2027"; null when the catalog could not name the year. */
   nextYearLabel: string | null;
   currentDirectorName: string | null;
-  members: ClubSectionMember[];
+  members: PositionCandidate[];
   /** Existing designation to replace (the API needs its id and version). */
   existing: { userId: string; successionId: string | null; version: number | null } | null;
 }
@@ -108,6 +108,9 @@ export function DesignateDirectorDialog({
                 {options.map((member) => (
                   <SelectItem key={member.user_id} value={member.user_id}>
                     {member.name}
+                    {member.otherSection ? (
+                      <span className="text-muted-foreground"> · {member.otherSection}</span>
+                    ) : null}
                   </SelectItem>
                 ))}
               </SelectContent>

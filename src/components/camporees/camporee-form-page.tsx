@@ -33,11 +33,13 @@ import {
   emptyFormValues,
   formValuesFromCamporee,
   isFormDirty,
+  camporeeServerFieldError,
   validateCamporeeForm,
   type CamporeeFormErrors,
   type CamporeeFormValues,
 } from "@/lib/camporees/form";
 import { camporeeBasePath } from "@/lib/camporees/groups";
+import { ApiError } from "@/lib/api/client";
 import {
   extractCamporeeRecord,
   toPositiveNumber,
@@ -152,6 +154,13 @@ export function CamporeeFormPage({
         );
       }
     } catch (error) {
+      const fieldErrors = error instanceof ApiError ? camporeeServerFieldError(error.payload) : null;
+      if (fieldErrors) {
+        setErrors(fieldErrors);
+        document.getElementById(`camporee-${Object.keys(fieldErrors)[0]}`)?.focus();
+        setPending(false);
+        return;
+      }
       toastError({
         title: tt("errors.save_camporee"),
         description: error instanceof Error ? error.message : undefined,
@@ -327,7 +336,9 @@ export function CamporeeFormPage({
               type="datetime-local"
               value={values.club_registration_deadline}
               onChange={(e) => set("club_registration_deadline", e.target.value)}
+              {...invalid("club_registration_deadline")}
             />
+            {fieldError("club_registration_deadline")}
           </div>
           <div className="space-y-1.5">
             <Label htmlFor="camporee-member_registration_deadline">
@@ -338,7 +349,9 @@ export function CamporeeFormPage({
               type="datetime-local"
               value={values.member_registration_deadline}
               onChange={(e) => set("member_registration_deadline", e.target.value)}
+              {...invalid("member_registration_deadline")}
             />
+            {fieldError("member_registration_deadline")}
           </div>
           <div className="space-y-1.5">
             <Label htmlFor="camporee-payment_deadline">{tf("labelPaymentDeadline")}</Label>
@@ -347,7 +360,9 @@ export function CamporeeFormPage({
               type="datetime-local"
               value={values.payment_deadline}
               onChange={(e) => set("payment_deadline", e.target.value)}
+              {...invalid("payment_deadline")}
             />
+            {fieldError("payment_deadline")}
           </div>
           <div className="space-y-1.5">
             <Label htmlFor="camporee-agenda_visible_from">{tf("labelAgendaVisibleFrom")}</Label>

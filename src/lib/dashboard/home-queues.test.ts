@@ -9,7 +9,6 @@ const openAll = () => true;
 
 const NONE: ReviewQueueCounts = {
   transfers: null,
-  role_assignments: null,
   membership: null,
   club_enrollments: null,
   honors: null,
@@ -28,7 +27,6 @@ const NONE: ReviewQueueCounts = {
 const FIELD_COUNTS: ReviewQueueCounts = {
   ...NONE,
   transfers: 3,
-  role_assignments: 2,
   membership: 6,
   club_enrollments: 11,
   honors: 5,
@@ -44,7 +42,6 @@ const FIELD_COUNTS: ReviewQueueCounts = {
 
 const FIELD_OLDEST = {
   transfers: daysAgo(16),
-  role_assignments: daysAgo(5),
   membership: daysAgo(4),
   club_enrollments: daysAgo(12),
   honors: daysAgo(7),
@@ -58,12 +55,21 @@ const FIELD_OLDEST = {
 };
 
 describe("buildHomeQueues", () => {
-  it("maps the 14 counts onto the sidebar queues, in four groups, with sidebar hrefs", () => {
+  it("names the membership queue after what the actor does in it", () => {
+    const nameOf = (verifyOnlyMembership: boolean) =>
+      buildHomeQueues({ counts: FIELD_COUNTS, canOpen: openAll, verifyOnlyMembership, now: NOW }).rows.find(
+        (row) => row.id === "membership",
+      )?.nameKey;
+    expect(nameOf(false)).toBe("membership");
+    expect(nameOf(true)).toBe("consentVerify");
+  });
+
+  it("maps the counts onto the sidebar queues, in four groups, with sidebar hrefs", () => {
     const queues = buildHomeQueues({ counts: FIELD_COUNTS, oldest: FIELD_OLDEST, canOpen: openAll, now: NOW });
 
-    expect(queues.rows).toHaveLength(10);
-    expect(queues.total).toBe(43);
-    expect(queues.openCount).toBe(9);
+    expect(queues.rows).toHaveLength(9);
+    expect(queues.total).toBe(41);
+    expect(queues.openCount).toBe(8);
     expect(queues.rows.find((row) => row.id === "classes")).toMatchObject({
       count: 9,
       href: "/dashboard/clubs/validations",
@@ -76,7 +82,7 @@ describe("buildHomeQueues", () => {
     expect(queues.rows.find((row) => row.id === "certifications")?.count).toBe(2);
     expect(queues.rows.find((row) => row.id === "transfers")?.parts).toEqual([]);
     expect(groupTotalsForBar(queues)).toEqual([
-      { id: "requests", total: 22 },
+      { id: "requests", total: 20 },
       { id: "validations", total: 13 },
       { id: "certificates", total: 3 },
       { id: "folders", total: 5 },

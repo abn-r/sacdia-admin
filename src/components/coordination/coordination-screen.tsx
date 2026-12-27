@@ -51,7 +51,8 @@ import {
 } from "@/lib/api/coordination";
 import { errorStateFromError, type ErrorStateFromError } from "@/lib/api/error-state";
 import type { AdminTerritoryScope } from "@/lib/auth/territory-scope";
-import { coordinators, slotOf, utcToday } from "@/lib/coordination/coverage";
+import { coordinators, slotOf } from "@/lib/coordination/coverage";
+import { todayInDisplayZone } from "@/lib/format-locale";
 
 type Tab = "zones" | "people";
 
@@ -527,7 +528,7 @@ export function CoordinationScreen({
           <CoordinationTerritory
             name={territoryName}
             fields={shown}
-            today={utcToday()}
+            today={todayInDisplayZone()}
             groupByUnion={byUnion && unionFilter === null}
             hrefOf={(f) => hrefWith({ local_field_id: f.local_field_id, union_id: unionFilter })}
           />

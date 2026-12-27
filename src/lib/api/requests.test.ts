@@ -7,7 +7,7 @@ vi.mock("@/lib/api/client", () => ({
   apiRequestFromClient: vi.fn(),
 }));
 
-import { getAssignmentRequests, getTransferRequests } from "@/lib/api/requests";
+import { getTransferRequests } from "@/lib/api/requests";
 
 // Shapes as `RequestsService` returns them (Prisma rows + includes).
 const section = (id: number, club: string, type: string) => ({
@@ -64,38 +64,6 @@ describe("requests API contract", () => {
         }),
         from_section: { section_id: 10, name: "Club Águilas · Conquistadores" },
         to_section: { section_id: 20, name: "Club Halcones · Conquistadores" },
-      }),
-    );
-  });
-
-  it("maps backend assignment rows to the admin shape", async () => {
-    mockApiRequest.mockResolvedValue([
-      {
-        request_id: "ar-1",
-        club_section_id: 20,
-        status: "approved",
-        comment: "Ok",
-        created_at: "2026-06-25T12:00:00.000Z",
-        reviewed_at: "2026-06-26T12:00:00.000Z",
-        user: user("u-2", "Luis", "Paz"),
-        role: { role_id: "r-1", role_name: "counselor" },
-        requester: user("u-3", "Eva", "Sol"),
-        approver: user("u-4", "Iván", "Mar"),
-        club_section: section(20, "Club Halcones", "Conquistadores"),
-      },
-    ]);
-
-    const [row] = await getAssignmentRequests();
-
-    expect(row).toEqual(
-      expect.objectContaining({
-        request_id: "ar-1",
-        status: "APPROVED",
-        role_to_assign: "counselor",
-        comment: "Ok",
-        target_user: expect.objectContaining({ first_name: "Luis", last_name: "Paz" }),
-        requested_by: expect.objectContaining({ first_name: "Eva", last_name: "Sol" }),
-        section: { section_id: 20, name: "Club Halcones · Conquistadores" },
       }),
     );
   });

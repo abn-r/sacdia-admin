@@ -17,6 +17,7 @@ import {
   getConsentEvidence,
   listCoordinatorConsentPendingFromClient,
   listMembershipRequestsFromClient,
+  returnConsent,
   toConsentErrorCode,
   uploadConsentEvidence,
   verifyConsent,
@@ -347,5 +348,24 @@ describe("listCoordinatorConsentPendingFromClient", () => {
     const page = await listCoordinatorConsentPendingFromClient({ limit: 25, offset: 0 });
 
     expect(page).toEqual({ items: [], total: 0, limit: 25, offset: 0, by_section: [] });
+  });
+});
+
+describe("membership-requests return consent", () => {
+  beforeEach(() => vi.clearAllMocks());
+
+  it("posts the reason and unwraps the envelope", async () => {
+    mockRequest.mockResolvedValue({
+      status: "success",
+      data: { guardianship_id: "g-1", returned_at: "2026-12-26T00:00:00.000Z" },
+    });
+
+    const result = await returnConsent(7, "asg-1", "No se ve la firma");
+
+    expect(mockRequest).toHaveBeenCalledWith(
+      "/club-sections/7/membership-requests/asg-1/return-consent",
+      { method: "POST", body: { reason: "No se ve la firma" } },
+    );
+    expect(result.guardianship_id).toBe("g-1");
   });
 });

@@ -9,6 +9,7 @@ import {
   paginateLoadedItems,
 } from "@/lib/phase-e-catalogs/fetch-helpers";
 import { requireAdminUser } from "@/lib/auth/session";
+import { canWriteCamporee, isCamporeeReadOnly } from "@/lib/camporees/territory";
 import { canCapability } from "@/lib/auth/screen-catalog";
 import { deleteCamporeeEventTemplateAction } from "@/lib/camporee-events/actions";
 import { RefreshButton } from "@/components/shared/refresh-button";
@@ -57,9 +58,21 @@ export default async function EventTemplatesPage({
     loadError = error instanceof ApiError ? error.message : t("loadError");
   }
 
-  const canCreate = canCapability(user, "campamentos-plantillas", "create");
-  const canEdit = canCapability(user, "campamentos-plantillas", "update");
-  const canDelete = canCapability(user, "campamentos-plantillas", "delete");
+  const readOnly = isCamporeeReadOnly(user);
+  const canCreate = !readOnly && canCapability(user, "campamentos-plantillas", "create");
+  const canEdit = !readOnly && canCapability(user, "campamentos-plantillas", "update");
+  const canDelete = !readOnly && canCapability(user, "campamentos-plantillas", "delete");
+
+  // A field also sees its union's templates, but only the owner may change them.
+  const writableIds = items
+    .filter((item) =>
+      canWriteCamporee(user, {
+        kind: item.scope === "union" ? "union" : "local",
+        union_id: item.union_id as number | null | undefined,
+        local_field_id: item.local_field_id as number | null | undefined,
+      }),
+    )
+    .map((item) => Number(item.event_template_id));
 
   return (
     <div className="space-y-6">
@@ -70,6 +83,7 @@ export default async function EventTemplatesPage({
         canCreate={canCreate}
         canEdit={canEdit}
         canDelete={canDelete}
+        writableIds={writableIds}
         deleteAction={deleteCamporeeEventTemplateAction}
       />
     </div>

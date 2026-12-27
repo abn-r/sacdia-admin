@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { AlertCircle, ChevronRight } from "lucide-react";
-import { useFormatter, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
+import { useFormatPercent } from "@/lib/format-locale";
 
 import { HomeCard } from "@/components/dashboard/home-card";
 import { HOME_TERRITORY_ANCHOR, useGapReasonText } from "@/components/dashboard/home-territory-field";
@@ -31,7 +32,7 @@ export function HomeChildrenTable({
 }) {
   const t = useTranslations("dashboardHub.home.childrenTable");
   const tTerritory = useTranslations("dashboardHub.home.territory");
-  const format = useFormatter();
+  const formatPercent = useFormatPercent();
   const gapText = useGapReasonText();
   const level = homeChildLevel(data.meta.scope);
   const hasMonth = monthLabel !== null;
@@ -39,7 +40,7 @@ export function HomeChildrenTable({
 
   const coverageOf = (child: OperationsDashboardChild) =>
     hasMonth && child.monthly_reports.coverage_pct !== null
-      ? format.number(child.monthly_reports.coverage_pct / 100, { style: "percent", maximumFractionDigits: 1 })
+      ? formatPercent(child.monthly_reports.coverage_pct)
       : "—";
   const reportsOf = (child: OperationsDashboardChild) =>
     tTerritory("valueOf", {

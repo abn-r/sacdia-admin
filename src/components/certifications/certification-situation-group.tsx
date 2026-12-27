@@ -169,7 +169,7 @@ export function CertificationSituationGroup({
                   <TableHead className={HEAD}>{closed ? t("columns.ended") : t("columns.now")}</TableHead>
                   <TableHead className={cn(HEAD, "w-24 text-right")}>{t("columns.progress")}</TableHead>
                   <TableHead className={cn(HEAD, "w-32 text-right")}>{waitHead}</TableHead>
-                  <TableHead className={cn(HEAD, "hidden w-48 lg:table-cell")}>{t("columns.status")}</TableHead>
+                  <TableHead className={cn(HEAD, "hidden w-48 xl:table-cell")}>{t("columns.status")}</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -198,6 +198,10 @@ export function CertificationSituationGroup({
                     </TableCell>
                     <TableCell className="whitespace-normal px-3 py-2 text-sm leading-[18px]">
                       <NextStepLine row={row} short />
+                      {/* Below xl the status column would squeeze this one to a word per line. */}
+                      <span className="mt-1 block xl:hidden">
+                        <EnrollmentStatusChip status={row.status} />
+                      </span>
                     </TableCell>
                     <TableCell className="px-3 py-2 text-right text-sm">
                       <ProgressCell row={row} />
@@ -205,7 +209,7 @@ export function CertificationSituationGroup({
                     <TableCell className="px-3 py-2 text-right text-sm">
                       <WaitCell row={row} />
                     </TableCell>
-                    <TableCell className="hidden px-3 py-2 lg:table-cell">
+                    <TableCell className="hidden px-3 py-2 xl:table-cell">
                       <EnrollmentStatusChip status={row.status} />
                     </TableCell>
                   </TableRow>

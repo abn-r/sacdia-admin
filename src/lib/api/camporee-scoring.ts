@@ -68,12 +68,16 @@ export interface CamporeeJudge {
   camporee_judge_id: string;
   user_id: string;
   name: string | null;
+  /** First and last names; `name` alone is only the first one. */
+  full_name?: string | null;
   /** Present once backend includes it on list response. */
   email?: string | null;
   notes?: string | null;
   user_image?: string | null;
   status: string;
   active: boolean;
+  /** Sections the judge belongs to; the server refuses them as its primary judge. */
+  own_section_ids?: number[];
 }
 
 export interface CamporeeJudgeCandidate {
@@ -149,6 +153,8 @@ export interface CamporeeScoringTarget {
   section_name: string | null;
   status: string;
   active_result_id?: string | null;
+  /** When scoring opens (event start); null once it is open. */
+  scoring_opens_at?: string | null;
 }
 
 export interface CamporeeOfficialScoreItem {

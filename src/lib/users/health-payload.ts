@@ -11,13 +11,19 @@ export type SeverityLevel = (typeof SEVERITY_LEVELS)[number];
 /** Severity the backend requires for an allergy picked for the first time. */
 export const DEFAULT_SEVERITY: SeverityLevel = "leve";
 
-export type StoredAllergy = { allergy_id: number; severity: SeverityLevel };
+export type StoredAllergy = { allergy_id: number; severity: SeverityLevel; other_text?: string | null };
 export type StoredDisease = { disease_id: number; since_year: number | null };
-export type StoredMedicine = { medicine_id: number; dose: string | null };
+export type StoredMedicine = { medicine_id: number; dose: string | null; other_text?: string | null };
 
-export type AllergyEntry = { id: number; severity: SeverityLevel };
+export type AllergyEntry = { id: number; severity: SeverityLevel; other_text?: string };
 export type DiseaseEntry = { id: number; since_year?: number };
-export type MedicineEntry = { id: number; dose?: string };
+export type MedicineEntry = { id: number; dose?: string; other_text?: string };
+
+/** Same limit as `users_allergies.other_text` and `users_medicines.other_text`. */
+export const OTHER_TEXT_MAX_LENGTH = 120;
+
+/** Text of the "other" entry, whose name the person writes. */
+export type OtherEntry = { id: number; text: string };
 
 export function isSeverityLevel(value: unknown): value is SeverityLevel {
   return typeof value === "string" && (SEVERITY_LEVELS as readonly string[]).includes(value);
@@ -28,6 +34,10 @@ function uniqueIds(ids: readonly number[]): number[] {
   return [...new Set(ids)];
 }
 
+function otherText(id: number, other: OtherEntry | null): { other_text?: string } {
+  return other?.id === id ? { other_text: other.text.trim() } : {};
+}
+
 /**
  * `severityById` holds what the admin chose in this session; a stored value
  * wins over the default for an allergy that was already there.
@@ -36,12 +46,14 @@ export function buildAllergiesPayload(
   selectedIds: readonly number[],
   stored: readonly StoredAllergy[],
   severityById: Readonly<Record<number, SeverityLevel>> = {},
+  other: OtherEntry | null = null,
 ): { allergies: AllergyEntry[] } {
   const current = new Map(stored.map((row) => [row.allergy_id, row.severity]));
   return {
     allergies: uniqueIds(selectedIds).map((id) => ({
       id,
       severity: severityById[id] ?? current.get(id) ?? DEFAULT_SEVERITY,
+      ...otherText(id, other),
     })),
   };
 }
@@ -62,12 +74,17 @@ export function buildDiseasesPayload(
 export function buildMedicinesPayload(
   selectedIds: readonly number[],
   stored: readonly StoredMedicine[],
+  other: OtherEntry | null = null,
 ): { medicines: MedicineEntry[] } {
   const current = new Map(stored.map((row) => [row.medicine_id, row.dose]));
   return {
     medicines: uniqueIds(selectedIds).map((id) => {
       const dose = current.get(id);
-      return typeof dose === "string" && dose.trim() !== "" ? { id, dose } : { id };
+      return {
+        id,
+        ...(typeof dose === "string" && dose.trim() !== "" ? { dose } : {}),
+        ...otherText(id, other),
+      };
     }),
   };
 }

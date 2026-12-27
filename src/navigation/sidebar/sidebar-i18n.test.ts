@@ -145,7 +145,7 @@ describe("sidebar localisation", () => {
       return undefined;
     };
 
-    expect(titles("requests")).toEqual(["Solicitudes", "Traslados", "Asignaciones", "Membresía", "Registros anuales"]);
+    expect(titles("requests")).toEqual(["Solicitudes", "Traslados", "Membresía", "Registros anuales"]);
     expect(titles("validations-investitures")).toEqual(["Especialidades y clases"]);
     expect(titles("investiture-requests")).toEqual(["Investiduras"]);
     expect(titles("certificates")).toEqual([

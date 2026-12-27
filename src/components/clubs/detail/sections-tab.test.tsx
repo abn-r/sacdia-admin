@@ -20,6 +20,10 @@ vi.mock("@/lib/api/clubs", () => ({
   listClassCounselorAssignments: (...args: unknown[]) => listCounselors(...args),
   getAssignableRoles: (...args: unknown[]) => getAssignable(...args),
 }));
+const listUsers = vi.fn();
+vi.mock("@/lib/api/admin-users", () => ({
+  listAdminUsers: (...args: unknown[]) => listUsers(...args),
+}));
 const listClasses = vi.fn();
 vi.mock("@/lib/api/classes", () => ({ listClasses: (...args: unknown[]) => listClasses(...args) }));
 const listContinuations = vi.fn();
@@ -169,7 +173,7 @@ describe("SectionsTab actions", () => {
 
     const dialog = await screen.findByRole("alertdialog");
     expect(dialog).toHaveTextContent("¿Quitar a Paola Núñez como secretario?");
-    expect(dialog).toHaveTextContent("Sigue siendo miembro de la sección");
+    expect(dialog).toHaveTextContent("Su membresía y sus demás cargos no cambian");
     expect(revokeRole).not.toHaveBeenCalled();
 
     await userEvent.click(within(dialog).getByRole("button", { name: "Quitar cargo" }));
@@ -217,7 +221,7 @@ describe("SectionsTab actions", () => {
     const dialog = await screen.findByRole("dialog");
 
     const reason = await within(dialog).findByText(
-      "Solo una Guía Mayor puede tener un rol distinto de miembro.",
+      "Solo un Guía Mayor puede tener un cargo distinto de miembro.",
     );
     const blockedRow = reason.closest("div.opacity-60");
     expect(blockedRow).not.toBeNull();
@@ -226,6 +230,135 @@ describe("SectionsTab actions", () => {
 
     const eligible = within(dialog).getByRole("radio", { name: /Tomás Vega|Valeria Ortiz/ });
     await waitFor(() => expect(eligible).toBeEnabled());
+  });
+});
+
+describe("SectionsTab first director", () => {
+  /** Conquistadores without a director: only Iker, Valeria and Paola remain. */
+  function vacantDirector(overrides = {}) {
+    const data = buildClubDetail(overrides);
+    return {
+      ...data,
+      sectionMemberGroups: data.sectionMemberGroups.map((group) => ({
+        ...group,
+        members: group.members.filter((member) => member.user_id !== "u-mateo"),
+      })),
+    };
+  }
+
+  function found(items: unknown[], total = items.length) {
+    return { items, meta: { total }, endpointAvailable: true };
+  }
+
+  const elena = {
+    user_id: "u-elena",
+    full_name: "Elena Ibáñez",
+    club_assignments: [{ club_name: "Club Lince", section_name: "Guías Mayores", role_name: "member" }],
+    // Only the club step is left: naming them director closes it.
+    post_registration: { complete: false, profile_picture_complete: true, personal_info_complete: true },
+  };
+
+  beforeEach(() => {
+    getAssignable.mockResolvedValue({
+      guide_major_eligible: true,
+      section_kind: "CQ",
+      roles: [{ role_id: "r-dir", role_name: "director", allowed: true, violation_rule: null, violation_code: null }],
+    });
+    listUsers.mockResolvedValue(found([elena]));
+    assignRole.mockResolvedValue({ ok: true, success: "Rol asignado." });
+  });
+
+  async function openDialog(data = vacantDirector()) {
+    renderTab(data);
+    await userEvent.click(await screen.findByRole("button", { name: "Asignar Director" }));
+    return screen.findByRole("dialog");
+  }
+
+  it("finds a registered person outside the section and assigns them", async () => {
+    const dialog = await openDialog();
+    const search = within(dialog).getByPlaceholderText("Buscar por nombre o correo");
+    await userEvent.type(search, "el");
+    expect(within(dialog).getByText(/Escribe al menos 3 letras/)).toBeInTheDocument();
+    expect(listUsers).not.toHaveBeenCalled();
+
+    await userEvent.type(search, "ena");
+    const option = await within(dialog).findByRole("radio", { name: /Elena Ibáñez/ });
+    expect(listUsers).toHaveBeenCalledTimes(1);
+    expect(listUsers).toHaveBeenCalledWith({ search: "elena", active: true, page: 1, limit: 8 });
+    expect(within(dialog).getByText("Ahora en Club Lince · Guías Mayores")).toBeInTheDocument();
+
+    await userEvent.click(option);
+    expect(
+      within(dialog).getByText("Elena Ibáñez conserva también su lugar en Club Lince · Guías Mayores."),
+    ).toBeInTheDocument();
+    await userEvent.click(within(dialog).getByRole("button", { name: "Asignar" }));
+
+    await waitFor(() => expect(assignRole).toHaveBeenCalledTimes(1));
+    const formData = assignRole.mock.calls[0]?.[1] as FormData;
+    expect(formData.get("user_id")).toBe("u-elena");
+    expect(formData.get("role_id")).toBe("r-dir");
+    expect(formData.get("section_id")).toBe("11");
+  });
+
+  it("blocks, with the reason, who lacks personal data or is not a Master Guide", async () => {
+    listUsers.mockResolvedValue(
+      found([
+        { ...elena, club_assignments: [], post_registration: { complete: false, personal_info_complete: false } },
+        { user_id: "u-bruno", full_name: "Bruno Elenes", club_assignments: [], post_registration: { complete: true } },
+      ]),
+    );
+    getAssignable.mockImplementation(async (_club: number, _section: number, userId: string) => ({
+      roles: [
+        {
+          role_id: "r-dir",
+          role_name: "director",
+          allowed: userId !== "u-bruno",
+          violation_rule: null,
+          violation_code: userId === "u-bruno" ? "CLUB_ROLE_GUIDE_MAJOR_REQUIRED" : null,
+        },
+      ],
+    }));
+    const dialog = await openDialog();
+    await userEvent.type(within(dialog).getByPlaceholderText("Buscar por nombre o correo"), "elen");
+
+    expect(await within(dialog).findByText("Le falta la foto o sus datos personales en la app.")).toBeInTheDocument();
+    expect(within(dialog).getByRole("radio", { name: /Elena Ibáñez/ })).toBeDisabled();
+    await waitFor(() => expect(within(dialog).getByRole("radio", { name: /Bruno Elenes/ })).toBeDisabled());
+  });
+
+  it("drops the chosen person when a new search takes them off the list", async () => {
+    const dialog = await openDialog();
+    const search = within(dialog).getByPlaceholderText("Buscar por nombre o correo");
+    await userEvent.type(search, "elena");
+    await userEvent.click(await within(dialog).findByRole("radio", { name: /Elena Ibáñez/ }));
+    expect(within(dialog).getByRole("button", { name: "Asignar" })).toBeEnabled();
+
+    listUsers.mockResolvedValue(found([]));
+    await userEvent.type(search, "x");
+    expect(within(dialog).getByRole("button", { name: "Asignar" })).toBeDisabled();
+    expect(await within(dialog).findByText(/No hay otras personas registradas/)).toBeInTheDocument();
+  });
+
+  it("says when the search fails instead of claiming there is nobody", async () => {
+    listUsers.mockRejectedValue(new Error("down"));
+    const dialog = await openDialog();
+    await userEvent.type(within(dialog).getByPlaceholderText("Buscar por nombre o correo"), "elena");
+    expect(await within(dialog).findByText(/No se pudo buscar entre las personas registradas/)).toBeInTheDocument();
+  });
+
+  it("does not search outside the section for other positions or without the permission", async () => {
+    const dialog = await openDialog(vacantDirector({ canDesignateNextDirector: false }));
+    await userEvent.type(within(dialog).getByRole("textbox"), "elena");
+    await new Promise((resolve) => setTimeout(resolve, 400));
+    expect(listUsers).not.toHaveBeenCalled();
+    cleanup();
+
+    renderTab(vacantDirector());
+    await userEvent.click(await screen.findByRole("button", { name: "Asignar Subdirector" }));
+    const deputy = await screen.findByRole("dialog");
+    await userEvent.type(within(deputy).getByRole("textbox"), "elena");
+    await new Promise((resolve) => setTimeout(resolve, 400));
+    expect(listUsers).not.toHaveBeenCalled();
   });
 });
 

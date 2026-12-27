@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 import { Building2, Copy, Pencil, Search, ShieldCheck, Lock, type LucideIcon } from "lucide-react";
@@ -22,6 +22,7 @@ import { useOverflowTabs } from "@/hooks/use-overflow-tabs";
 import { useRoleLabel } from "@/lib/auth/role-labels";
 import { setRolePermissionsAction } from "@/lib/rbac/actions";
 import { activePermissionMap } from "@/lib/rbac/role-permission-diff";
+import { ROLE_CREATED_EVENT } from "@/lib/rbac/events";
 import { isProtectedRole } from "@/lib/rbac/copy-role-permissions";
 import {
   buildPermissionRows,
@@ -167,6 +168,21 @@ export function RolesWorkspace({
     setCompareId("");
     const target = roles.find((item) => item.role_id === id);
     setEditId(target && changeCount(target) > 0 ? id : "");
+  }
+
+  // Open the role just created in the modal, once it is in the list and the URL
+  // is ours again (see the layout effect above).
+  const pathname = usePathname();
+  const [createdId, setCreatedId] = useState<string | null>(null);
+  useEffect(() => {
+    const onCreated = (event: Event) => setCreatedId((event as CustomEvent<string>).detail);
+    window.addEventListener(ROLE_CREATED_EVENT, onCreated);
+    return () => window.removeEventListener(ROLE_CREATED_EVENT, onCreated);
+  }, []);
+  if (createdId && pathname === ROLES_PATH && roles.some((item) => item.role_id === createdId)) {
+    setCreatedId(null);
+    setQuery("");
+    pick(createdId);
   }
 
   const editing = Boolean(role) && editId === role?.role_id;

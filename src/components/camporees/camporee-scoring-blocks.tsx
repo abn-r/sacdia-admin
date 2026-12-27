@@ -1,5 +1,6 @@
 "use client";
 
+import { camporeeJudgeName } from "@/lib/camporees/judge-name";
 import { Award, Lock, Trophy } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import {
@@ -106,8 +107,8 @@ export function JudgesCompact({
               const n = countOf(judge);
               return (
                 <div key={judge.camporee_judge_id} className="flex min-h-12 items-center gap-3 px-3.5 py-2 text-sm">
-                  <UserAvatar src={judge.user_image} name={judge.name} email={judge.email} size={28} />
-                  <span className="min-w-0 flex-1 truncate font-medium">{judge.name || judge.user_id}</span>
+                  <UserAvatar src={judge.user_image} name={camporeeJudgeName(judge)} email={judge.email} size={28} />
+                  <span className="min-w-0 flex-1 truncate font-medium">{camporeeJudgeName(judge) || judge.user_id}</span>
                   <span className="shrink-0 text-[13px] text-muted-foreground">
                     {n > 0 ? t("assignments", { count: n }) : t("unassigned")}
                   </span>
@@ -131,15 +132,25 @@ function scoredCount(targets: CamporeeScoringTarget[] | undefined): number {
 }
 
 /** Avance de la puntuación: sections scored per scoring event. */
+/** `starts_at` is only the hour ("09:00"): the day comes from `day_number`. */
+function eventStart(startDate: string, event: BackendCamporeeEvent, locale: string): string {
+  const day = new Date(`${startDate.slice(0, 10)}T12:00:00Z`);
+  day.setUTCDate(day.getUTCDate() + Math.max(0, (event.day_number ?? 1) - 1));
+  const date = formatCalendarDate(day.toISOString().slice(0, 10), locale, "short");
+  return event.starts_at ? `${date}, ${event.starts_at}` : date;
+}
+
 export function ProgressBlock({
   events,
   targetsByEvent,
+  startDate,
   phase,
   canRegister,
   onRegister,
 }: {
   events: BackendCamporeeEvent[];
   targetsByEvent: Record<number, CamporeeScoringTarget[]>;
+  startDate?: string | null;
   phase: CamporeePhase;
   canRegister: boolean;
   onRegister: () => void;
@@ -176,8 +187,8 @@ export function ProgressBlock({
                     />
                   ) : (
                     <span className="font-normal text-muted-foreground">
-                      {event.starts_at
-                        ? t("startsOn", { date: formatCalendarDate(event.starts_at, locale, "short") })
+                      {startDate
+                        ? t("startsOn", { date: eventStart(startDate, event, locale) })
                         : t("notStarted")}
                     </span>
                   )}

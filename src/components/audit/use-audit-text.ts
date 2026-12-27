@@ -20,6 +20,7 @@ import {
   type AuditChangeEntry,
   type AuditChangeValue,
 } from "@/lib/audit/describe-audit-changes";
+import { buildRoleTranslator } from "@/lib/auth/role-labels";
 import { SACDIA_DISPLAY_TIMEZONE, localeToBcp47 } from "@/lib/format-locale";
 
 export const AUDIT_TIME_ZONE = SACDIA_DISPLAY_TIMEZONE;
@@ -28,6 +29,8 @@ export const AUDIT_TIME_ZONE = SACDIA_DISPLAY_TIMEZONE;
 export function useAuditText() {
   const t = useTranslations("audit.screen");
   const tRoutes = useTranslations("audit.logs");
+  const tRoles = useTranslations("roles");
+  const translateRole = useMemo(() => buildRoleTranslator(tRoles), [tRoles]);
   const locale = useLocale();
   const bcp47 = localeToBcp47(locale);
 
@@ -155,11 +158,15 @@ export function useAuditText() {
         }
         case "text":
           return s.text;
+        case "legacy":
+          return t(`legacy.${s.key}`, s.values);
+        case "position":
+          return t(`position.${s.change}`, { role: translateRole(s.role), person: s.person });
         case "action":
           return s.action;
       }
     },
-    [t, tRoutes],
+    [t, tRoutes, translateRole],
   );
 
   /** «POST /evidence-review/honor/37/approve» under a generic sentence; null when the sentence is not generic. */

@@ -39,24 +39,6 @@ export type TransferRequestDetail = TransferRequest & {
   reviewed_by?: RequestUser | null;
 };
 
-// ─── Assignment request types ─────────────────────────────────────────────────
-
-export type AssignmentRequest = {
-  request_id: number | string;
-  status: RequestStatus;
-  role_to_assign?: string | null;
-  comment?: string | null;
-  created_at: string;
-  reviewed_at?: string | null;
-  target_user?: RequestUser | null;
-  section?: RequestSection | null;
-  requested_by?: RequestUser | null;
-};
-
-export type AssignmentRequestDetail = AssignmentRequest & {
-  reviewed_by?: RequestUser | null;
-};
-
 // ─── Query types ──────────────────────────────────────────────────────────────
 
 export type RequestsQuery = {
@@ -122,19 +104,6 @@ type ApiTransferRequest = {
   reviewer?: ApiUser;
 };
 
-type ApiAssignmentRequest = {
-  request_id: string;
-  status: string;
-  comment?: string | null;
-  created_at: string;
-  reviewed_at?: string | null;
-  user?: ApiUser;
-  role?: { role_name?: string | null } | null;
-  requester?: ApiUser;
-  approver?: ApiUser;
-  club_section?: ApiSection;
-};
-
 function toStatus(status: string): RequestStatus {
   return status.toUpperCase() as RequestStatus;
 }
@@ -169,21 +138,6 @@ function toTransferRequest(row: ApiTransferRequest): TransferRequestDetail {
     from_section: toSection(row.from_section),
     to_section: toSection(row.to_section),
     reviewed_by: toUser(row.reviewer),
-  };
-}
-
-function toAssignmentRequest(row: ApiAssignmentRequest): AssignmentRequestDetail {
-  return {
-    request_id: row.request_id,
-    status: toStatus(row.status),
-    role_to_assign: row.role?.role_name ?? null,
-    comment: row.comment ?? null,
-    created_at: row.created_at,
-    reviewed_at: row.reviewed_at ?? null,
-    target_user: toUser(row.user),
-    section: toSection(row.club_section),
-    requested_by: toUser(row.requester),
-    reviewed_by: toUser(row.approver),
   };
 }
 
@@ -232,47 +186,6 @@ export async function reviewTransferRequest(
 ): Promise<unknown> {
   return apiRequestFromClient<unknown>(
     `/requests/transfers/${requestId}/review`,
-    { method: "POST", body: payload },
-  );
-}
-
-// ─── Assignment API functions ─────────────────────────────────────────────────
-
-/**
- * GET /api/v1/requests/assignments?status=&sectionId=
- * List role assignment requests optionally filtered by status and section.
- */
-export async function getAssignmentRequests(
-  query: RequestsQuery = {},
-): Promise<AssignmentRequest[]> {
-  const res = await apiRequest<unknown>("/requests/assignments", {
-    params: toQueryParams(query),
-  });
-  return extractList<ApiAssignmentRequest>(res).map(toAssignmentRequest);
-}
-
-/**
- * GET /api/v1/requests/assignments/:requestId
- * Assignment request detail.
- */
-export async function getAssignmentRequestDetail(
-  requestId: number | string,
-): Promise<AssignmentRequestDetail> {
-  const res = await apiRequest<unknown>(`/requests/assignments/${requestId}`);
-  return toAssignmentRequest(extractItem(res) as ApiAssignmentRequest);
-}
-
-/**
- * POST /api/v1/requests/assignments/:requestId/review
- * Approve or reject a role assignment request.
- * Client-side only (mutation).
- */
-export async function reviewAssignmentRequest(
-  requestId: number | string,
-  payload: ReviewRequestPayload,
-): Promise<unknown> {
-  return apiRequestFromClient<unknown>(
-    `/requests/assignments/${requestId}/review`,
     { method: "POST", body: payload },
   );
 }

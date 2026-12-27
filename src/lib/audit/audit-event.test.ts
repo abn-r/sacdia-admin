@@ -263,3 +263,42 @@ describe("R2: generic sentence and unknown client", () => {
     expect(auditClientLabel("system", null)).toEqual({ kind: "system" });
   });
 });
+
+describe("auditSentence with old English summaries", () => {
+  const base = { action: "UPDATED", entity_type: "roles", login_identifier: null };
+
+  it("translates them and never shows the permission id", () => {
+    expect(auditSentence({ ...base, summary: "Synced permissions for role director" })).toEqual({
+      kind: "legacy",
+      key: "rolePermissionsUpdated",
+      values: { name: "director" },
+    });
+    expect(
+      auditSentence({ ...base, summary: "Removed direct permission 7b0f3c1e-0000-4000-8000-000000000001" }),
+    ).toEqual({ kind: "legacy", key: "directPermissionRemoved", values: {} });
+  });
+
+  it("splits a club position so its role can be translated", () => {
+    expect(auditSentence({ ...base, summary: "Asignado deputy-director: Ana Ruiz" })).toEqual({
+      kind: "position",
+      change: "assigned",
+      role: "deputy-director",
+      person: "Ana Ruiz",
+    });
+  });
+
+  it("never shows the ids of a director change", () => {
+    expect(auditSentence({ ...base, summary: "Sucesión de director en la sección 167: 7b0f -> 9c1e" })).toEqual({
+      kind: "legacy",
+      key: "directorChanged",
+      values: {},
+    });
+  });
+
+  it("names the activity attendance route", () => {
+    expect(auditSentence({ ...base, summary: "PUT /api/v1/activities/34/rsvp" })).toEqual({
+      kind: "route",
+      routeKey: "activityRsvp",
+    });
+  });
+});

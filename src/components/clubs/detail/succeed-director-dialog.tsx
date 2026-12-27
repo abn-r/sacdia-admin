@@ -20,7 +20,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { useDetailAction } from "@/components/clubs/detail/use-detail-action";
-import type { ClubSectionMember } from "@/lib/api/clubs";
+import type { PositionCandidate } from "@/lib/clubs/detail-members";
 import { succeedClubSectionDirectorAction } from "@/lib/clubs/actions";
 
 export interface SucceedDirectorDialogProps {
@@ -32,8 +32,8 @@ export interface SucceedDirectorDialogProps {
   currentYearLabel: string | null;
   currentAssignmentId: string;
   currentDirectorName: string;
-  /** Section members other than the current director. */
-  members: ClubSectionMember[];
+  /** Who can be director, other than the current one. */
+  members: PositionCandidate[];
 }
 
 /**
@@ -103,6 +103,9 @@ export function SucceedDirectorDialog({
               {members.map((member) => (
                 <SelectItem key={member.user_id} value={member.user_id}>
                   {member.name}
+                  {member.otherSection ? (
+                    <span className="text-muted-foreground"> · {member.otherSection}</span>
+                  ) : null}
                 </SelectItem>
               ))}
             </SelectContent>

@@ -224,6 +224,9 @@ function MonthlyRow({
       </TableCell>
       <TableCell>
         <StateChip chip={monthlyChip(row.state)} />
+        {row.counts_in_totals === false ? (
+          <span className="mt-1 block text-muted-foreground text-xs">{t("notCounted")}</span>
+        ) : null}
       </TableCell>
       <TableCell className="max-md:hidden">
         <DeliveryCell row={row} yearEnd={yearEnd} />

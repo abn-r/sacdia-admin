@@ -14,6 +14,7 @@ import {
 } from "@/lib/camporees/club-display";
 
 export interface CamporeeClubsTabProps {
+  canDecide?: boolean;
   camporeeId: number;
   initialClubs: CamporeeClub[];
   isUnionCamporee?: boolean;
@@ -27,6 +28,7 @@ export interface CamporeeClubsTabProps {
 }
 
 export function CamporeeClubsTab({
+  canDecide = true,
   camporeeId,
   initialClubs,
   isUnionCamporee = false,
@@ -94,10 +96,12 @@ export function CamporeeClubsTab({
             <RefreshCw className={`size-3.5 ${isLoading ? "animate-spin" : ""}`} />
             <span className="sr-only">{t("refreshLabel")}</span>
           </Button>
-          <Button size="sm" onClick={() => setEnrollOpen(true)}>
-            <PlusCircle className="size-4" />
-            {t("enrollClub")}
-          </Button>
+          {canDecide ? (
+            <Button size="sm" onClick={() => setEnrollOpen(true)}>
+              <PlusCircle className="size-4" />
+              {t("enrollClub")}
+            </Button>
+          ) : null}
         </div>
       </div>
 
@@ -108,6 +112,7 @@ export function CamporeeClubsTab({
       )}
 
       <CamporeeClubsPanel
+          canDecide={canDecide}
         camporeeId={camporeeId}
         clubs={clubs}
         onClubsChange={refreshClubs}

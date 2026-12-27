@@ -77,9 +77,12 @@ function useErrorStateModel(props: ErrorStateProps) {
   const description =
     props.description ?? t(copy.description as Parameters<typeof t>[0]);
 
-  const handleRetry = onRetry
-    ? () => onRetry()
-    : retry
+  // A 403 is permanent: retrying can only fail again.
+  const handleRetry = kind === "forbidden"
+    ? undefined
+    : onRetry
+      ? () => onRetry()
+      : retry
       ? () => startTransition(() => router.refresh())
       : undefined;
 

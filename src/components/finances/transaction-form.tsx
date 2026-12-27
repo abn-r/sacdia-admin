@@ -48,18 +48,21 @@ import { useFinanceDates } from "@/lib/finances/dates";
 import { deriveYearMonth } from "@/lib/finances/period";
 import { cn } from "@/lib/utils";
 
-const formSchema = z.object({
-  year: z.coerce.number().min(2000).max(2100),
-  month: z.coerce.number().min(1).max(12),
-  amount: z.coerce.number().int().positive(),
-  description: z.string().optional(),
-  finance_category_id: z.coerce.number().min(1),
-  finance_date: z.string().min(1),
-  post_closing_note: z.string().optional(),
-  club_section_id: z.coerce.number().optional(),
-});
+/** Messages replace Zod's English defaults ("expected number, received NaN"). */
+function buildFormSchema(messages: { amount: string; category: string; date: string }) {
+  return z.object({
+    year: z.coerce.number().min(2000).max(2100),
+    month: z.coerce.number().min(1).max(12),
+    amount: z.coerce.number({ error: messages.amount }).int(messages.amount).positive(messages.amount),
+    description: z.string().optional(),
+    finance_category_id: z.coerce.number({ error: messages.category }).min(1, messages.category),
+    finance_date: z.string().min(1, messages.date),
+    post_closing_note: z.string().optional(),
+    club_section_id: z.coerce.number().optional(),
+  });
+}
 
-type FormValues = z.infer<typeof formSchema>;
+type FormValues = z.infer<ReturnType<typeof buildFormSchema>>;
 
 type Kind = "income" | "expense";
 
@@ -120,7 +123,13 @@ export function TransactionForm({
     finance?.club_section_id ?? defaultSectionId ?? sections[0]?.club_section_id ?? undefined;
 
   const form = useForm<FormValues>({
-    resolver: zodResolver(formSchema as z.ZodType<FormValues, FormValues>),
+    resolver: zodResolver(
+      buildFormSchema({
+        amount: t("validation.amount_invalid"),
+        category: t("validation.category_required"),
+        date: t("validation.date_required"),
+      }) as z.ZodType<FormValues, FormValues>,
+    ),
     defaultValues: {
       year: finance?.year ?? initialPeriod.year,
       month: finance?.month ?? initialPeriod.month,
@@ -372,13 +381,13 @@ export function TransactionForm({
           ) : null}
 
           <div className="space-y-1.5">
-            <span className="text-sm font-medium" aria-hidden="true">
+            <span className="block text-sm font-medium" aria-hidden="true">
               {tf("kindLabel")}
             </span>
             <div
               role="radiogroup"
               aria-label={tc("kindLabel")}
-              className="inline-flex gap-1 rounded-lg bg-muted p-1"
+              className="inline-flex w-fit gap-1 rounded-lg bg-muted p-1"
             >
               {(["income", "expense"] as const).map((value) => (
                 <button
@@ -426,6 +435,7 @@ export function TransactionForm({
                         aria-required="true"
                         className="pl-7 tabular-nums"
                         {...field}
+                        value={field.value ?? ""}
                       />
                     </FormControl>
                   </div>

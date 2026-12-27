@@ -75,6 +75,8 @@ export type AuthUser = {
   permissions?: string[];
   authorization?: AuthorizationSnapshot;
   active?: boolean;
+  /** Only an explicit `false` lets analytics identify the account. */
+  analytics_anonymous?: boolean;
   [key: string]: unknown;
 };
 

@@ -164,6 +164,8 @@ export type ClubSectionMember = {
   enrollment_id?: number | null;
   start_date?: string;
   active?: boolean;
+  /** Can hold a role other than member; undefined when the API did not say. */
+  guide_major_eligible?: boolean;
 };
 
 export type ClubRoleAssignmentCreatePayload = {
@@ -243,12 +245,6 @@ export type ClassCounselorAssignmentUpdatePayload = {
 export type ClubDirectorSuccessionPayload = {
   current_assignment_id: string;
   successor_user_id: string;
-  ecclesiastical_year_id: number;
-  start_date?: string;
-};
-
-export type ClubDirectorInitialAssignmentPayload = {
-  user_id: string;
   ecclesiastical_year_id: number;
   start_date?: string;
 };
@@ -453,17 +449,6 @@ export async function succeedClubSectionDirector(
   });
 }
 
-export async function assignInitialClubSectionDirector(
-  clubId: number,
-  sectionId: number,
-  payload: ClubDirectorInitialAssignmentPayload,
-) {
-  return apiRequest(`/clubs/${clubId}/sections/${sectionId}/director-assignment`, {
-    method: "POST",
-    body: payload,
-  });
-}
-
 // ─── Director Designation (future year) ──────────────────────────────────────
 
 export type ClubDirectorDesignationPayload = {
@@ -613,6 +598,8 @@ function normalizeMember(
   return {
     assignment_id: typeof raw.assignment_id === "string" ? raw.assignment_id : undefined,
     user_id,
+    guide_major_eligible:
+      typeof raw.guide_major_eligible === "boolean" ? raw.guide_major_eligible : undefined,
     club_section_id:
       typeof raw.club_section_id === "number" ? raw.club_section_id : sectionId,
     name,

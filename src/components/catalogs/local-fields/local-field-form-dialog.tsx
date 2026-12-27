@@ -39,6 +39,7 @@ import type { AdminLocalField } from "@/lib/catalogs/local-fields/types";
 import { toCatalogTranslations } from "@/lib/catalogs/translations";
 import type { CatalogTranslation } from "@/lib/types/catalog-translation";
 import type { AdminUnion } from "@/lib/catalogs/unions/types";
+import { keepValuesOnSubmit } from "@/lib/forms/keep-values-on-submit";
 
 type LocalFieldFormDialogProps = {
   open: boolean;
@@ -126,7 +127,7 @@ export function LocalFieldFormDialog({
           <DialogDescription>{t("description")}</DialogDescription>
         </DialogHeader>
 
-        <form action={formAction} className="space-y-4">
+        <form action={formAction} onSubmit={keepValuesOnSubmit(formAction)} className="space-y-4">
           {mode === "edit" && localField ? (
             <input type="hidden" name="local_field_id" value={localField.local_field_id} />
           ) : null}

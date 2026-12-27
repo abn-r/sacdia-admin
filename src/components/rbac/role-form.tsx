@@ -11,6 +11,7 @@ import { NativeSelect } from "@/components/ui/native-select";
 import { Textarea } from "@/components/ui/textarea";
 import { FormModalBody, FormModalFooter, useFormModal } from "@/components/shared/form-modal";
 import { useRoleLabel } from "@/lib/auth/role-labels";
+import { notifyRoleCreated } from "@/lib/rbac/events";
 import { createRoleAction } from "@/lib/rbac/actions";
 import { activePermissionIds, isProtectedRole } from "@/lib/rbac/copy-role-permissions";
 import { ROLE_NAME_MAX_LENGTH, validateRoleName } from "@/lib/rbac/role-name";
@@ -85,6 +86,7 @@ export function CreateRoleForm({ roles }: CreateRoleFormProps) {
       }
       if (result?.ok) {
         toast.success(t("toasts.role_created", { name: roleName.trim() }));
+        if (result.roleId) notifyRoleCreated(result.roleId);
         modal.complete();
       }
     });

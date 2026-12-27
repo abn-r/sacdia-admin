@@ -29,7 +29,7 @@ describe("app screens", () => {
   it("opens club-staff tiles without USER_MANAGEMENT_ROLES", () => {
     const counselor = buildUser(
       [],
-      ["users:read_detail", "clubs:update", "units:update"],
+      ["users:read_detail", "clubs:update", "units:read"],
     );
     expect(canViewScreen(counselor, "app-members")).toBe(true);
     expect(canViewScreen(counselor, "app-club")).toBe(true);
@@ -37,9 +37,16 @@ describe("app screens", () => {
     expect(canViewScreen(counselor, "users")).toBe(false);
   });
 
-  it("does not treat units:read as the units management shortcut", () => {
-    const member = buildUser([], ["units:read"]);
-    expect(canViewScreen(member, "app-units")).toBe(false);
+  it("opens members to an instructor through club_roles:read, not to a member", () => {
+    const instructor = buildUser([], ["club_roles:read", "health:read"]);
+    const member = buildUser([], ["users:read", "health:read"]);
+    expect(canViewScreen(instructor, "app-members")).toBe(true);
+    expect(canViewScreen(member, "app-members")).toBe(false);
+  });
+
+  it("opens units with units:read, the only unit permission of a unit leader", () => {
+    expect(canViewScreen(buildUser([], ["units:read"]), "app-units")).toBe(true);
+    expect(canViewScreen(buildUser([], ["clubs:read"]), "app-units")).toBe(false);
   });
 });
 

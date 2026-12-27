@@ -5,7 +5,17 @@ import * as React from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 
-import { Bell, Building2, CalendarPlus, Clock, Search, UserPlus } from "lucide-react";
+import {
+  ArrowRight,
+  Bell,
+  Building2,
+  CalendarPlus,
+  Clock,
+  Loader2,
+  Search,
+  UserPlus,
+  UserRound,
+} from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -20,12 +30,15 @@ import {
 } from "@/components/ui/command";
 import { useAuth } from "@/lib/auth/auth-context";
 import { canAccessDashboardPath } from "@/lib/auth/require-page-access";
-import { canViewScreen } from "@/lib/auth/screen-catalog";
+import { canCapability, canViewScreen } from "@/lib/auth/screen-catalog";
 import type { NavTranslator } from "@/lib/auth/screen-catalog/screen-title";
 import { useScreenAccess } from "@/lib/auth/screen-catalog/use-screen-access";
 import { usePermissions } from "@/lib/auth/use-permissions";
 import { OPEN_SEARCH_EVENT } from "@/lib/search/open-search";
+import type { RecordHits } from "@/lib/search/record-search";
+import { RECORD_VALUE_PREFIX, scoreSearchItem } from "@/lib/search/score-item";
 import { pushRecentPage, readRecentPages, type RecentPage } from "@/lib/search/recent-pages";
+import { useRecordSearch } from "@/lib/search/use-record-search";
 import {
   CATALOGS_INDEX_SECTIONS,
   CONFIGURATION_INDEX_SECTIONS,
@@ -48,6 +61,11 @@ type SearchItem = {
   disabled?: boolean;
   newTab?: boolean;
   count?: number;
+  /** Second line of a club or a person. */
+  detail?: string | null;
+  inactive?: boolean;
+  /** Clubs and people: the API already matched them, and they never go to recents. */
+  record?: boolean;
 };
 
 function getSubItemGroup(
@@ -146,6 +164,20 @@ function getAvailableItems(items: SearchItem[]) {
   return items.filter(
     (item) => item.url && !item.disabled,
   );
+}
+
+function buildRecordItems(
+  group: string,
+  icon: SearchItem["icon"],
+  results: RecordHits | undefined,
+  more: { label: string; url: string },
+): SearchItem[] {
+  if (!results || results.hits.length === 0) return [];
+  const items: SearchItem[] = results.hits.map((hit) => ({ ...hit, group, icon, record: true }));
+  if (results.total > results.hits.length) {
+    items.push({ id: "more", group, icon: ArrowRight, record: true, ...more });
+  }
+  return items;
 }
 
 function groupBy(items: SearchItem[]) {
@@ -257,6 +289,29 @@ export function SearchDialog() {
     if (page) pushRecentPage({ href: page.url, label: page.label });
   }, [pathname, accessiblePages]);
 
+  // Same gates as the pages behind each result: a pastor or coordinator finds
+  // clubs, never people, because they cannot open a profile.
+  const canSearchClubs = canAccessDashboardPath(user, "/dashboard/clubs");
+  const canSearchPeople =
+    canAccessDashboardPath(user, "/dashboard/users") &&
+    canCapability(subject, "users", "view_detail");
+  const records = useRecordSearch(open ? query : "", {
+    clubs: canSearchClubs,
+    people: canSearchPeople,
+  });
+  const encodedTerm = encodeURIComponent(records.term);
+  const recordItems = [
+    ...buildRecordItems(tNav("items.clubs"), Building2, records.clubs, {
+      label: tShell("allClubs", { count: records.clubs?.total ?? 0 }),
+      url: `/dashboard/clubs?search=${encodedTerm}`,
+    }),
+    ...buildRecordItems(tShell("people"), UserRound, records.people, {
+      label: tShell("allPeople", { count: records.people?.total ?? 0 }),
+      url: `/dashboard/users?search=${encodedTerm}`,
+    }),
+  ];
+  const searchScope = canSearchPeople ? "people" : canSearchClubs ? "clubs" : "pages";
+
   React.useEffect(() => {
     const down = (e: KeyboardEvent) => {
       if (e.key === "j" && (e.metaKey || e.ctrlKey)) {
@@ -288,7 +343,7 @@ export function SearchDialog() {
     if (item.newTab) {
       window.open(item.url, "_blank", "noopener,noreferrer");
     } else {
-      if (!item.id.startsWith("action-")) pushRecentPage({ href: item.url, label: item.label });
+      if (!item.record && !item.id.startsWith("action-")) pushRecentPage({ href: item.url, label: item.label });
       router.push(item.url);
     }
   };
@@ -302,13 +357,26 @@ export function SearchDialog() {
             <CommandItem
               disabled={item.disabled}
               key={`${group}-${item.id}`}
-              value={`${item.group} ${item.label}`}
+              value={
+                item.record ? `${RECORD_VALUE_PREFIX}${group}-${item.id}` : `${item.group} ${item.label}`
+              }
+              keywords={[item.label]}
               onSelect={() => handleSelect(item)}
             >
               <span className="flex min-w-0 flex-1 items-center gap-2">
                 {item.icon && <item.icon />}
-                <span className="truncate">{item.label}</span>
+                <span className="min-w-0">
+                  <span className="block truncate">{item.label}</span>
+                  {item.detail ? (
+                    <span className="block truncate text-xs text-muted-foreground">{item.detail}</span>
+                  ) : null}
+                </span>
               </span>
+              {item.inactive ? (
+                <span className="ml-auto shrink-0 text-xs text-muted-foreground">
+                  {tShell("inactive")}
+                </span>
+              ) : null}
               {item.count ? (
                 <span className="ml-auto shrink-0 rounded-full bg-muted px-2 py-0.5 text-xs font-medium tabular-nums text-muted-foreground">
                   {item.count}
@@ -322,7 +390,7 @@ export function SearchDialog() {
 
   // With no recents and nothing pending, the empty view falls back to the menu pages so it is never bare.
   const visibleItems = query
-    ? [...searchItems, ...actionItems]
+    ? [...searchItems, ...actionItems, ...recordItems]
     : recentItems.length + pendingItems.length > 0
       ? [...recentItems, ...pendingItems, ...actionItems]
       : [...actionItems, ...sidebarSearchItems];
@@ -348,16 +416,28 @@ export function SearchDialog() {
         description={t("description")}
       >
         {open ? (
-          <Command>
+          <Command filter={scoreSearchItem}>
             <CommandInput
-              placeholder={tShell("placeholder")}
+              placeholder={tShell(`placeholder.${searchScope}`)}
               value={query}
               onValueChange={setQuery}
             />
             <CommandList>
-              <CommandEmpty>{tShell("empty")}</CommandEmpty>
+              {records.searching || records.failed ? null : (
+                <CommandEmpty>{tShell(`empty.${searchScope}`)}</CommandEmpty>
+              )}
               {renderGroups(visibleItems)}
             </CommandList>
+            <div role="status" className="text-xs text-muted-foreground">
+              {records.searching ? (
+                <p className="flex items-center gap-2 px-3 py-2">
+                  <Loader2 className="size-3.5 animate-spin motion-reduce:animate-none" aria-hidden />
+                  {tShell("searching")}
+                </p>
+              ) : records.failed ? (
+                <p className="px-3 py-2">{tShell("searchFailed")}</p>
+              ) : null}
+            </div>
             <div className="flex items-center gap-4 border-t px-3 py-2 text-xs text-muted-foreground">
               <span>{tShell("hintMove")}</span>
               <span>{tShell("hintOpen")}</span>

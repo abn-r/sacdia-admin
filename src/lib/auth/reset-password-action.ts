@@ -18,7 +18,6 @@ const POLICY_MESSAGE_KEYS = {
   lowercase: "policy.lowercase",
   number: "policy.number",
   special: "policy.special",
-  first_char: "policy.first_char",
 } as const satisfies Record<PasswordPolicyIssue, string>;
 
 export type ResetPasswordState = {

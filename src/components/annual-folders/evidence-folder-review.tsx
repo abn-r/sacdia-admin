@@ -260,6 +260,8 @@ function ReviewBody({ bundle, refetch, stale, canEvaluate, canConfirmUnion }: Re
   const [reopenOpen, setReopenOpen] = useState(false);
   const [closeOpen, setCloseOpen] = useState(false);
   const titleRef = useRef<HTMLHeadingElement>(null);
+  // Bumped after a decision: the reviewer is left at the foot of the previous apartado.
+  const [reveal, setReveal] = useState(0);
 
   const effectiveId =
     selectedId && rows.some((row) => row.section.section_id === selectedId)
@@ -291,6 +293,12 @@ function ReviewBody({ bundle, refetch, stale, canEvaluate, canConfirmUnion }: Re
   useEffect(() => {
     if (panelOpen) titleRef.current?.focus();
   }, [panelOpen]);
+
+  useEffect(() => {
+    if (reveal === 0) return;
+    titleRef.current?.focus({ preventScroll: true });
+    titleRef.current?.scrollIntoView?.({ block: "start" });
+  }, [reveal]);
 
   // j / k walk the apartados; ← → the evidences. Never while typing or with a dialog open.
   /** Returns whether it actually moved, so the key is only swallowed then. */
@@ -381,8 +389,10 @@ function ReviewBody({ bundle, refetch, stale, canEvaluate, canConfirmUnion }: Re
       return rest;
     });
     const next = nextSectionId(items, sectionId, actionable);
-    if (next) select(next);
-    else {
+    if (next) {
+      select(next);
+      setReveal((value) => value + 1);
+    } else {
       setSelectedId(sectionId);
       setPanelOpen(false);
     }
@@ -1106,7 +1116,7 @@ function ReviewBody({ bundle, refetch, stale, canEvaluate, canConfirmUnion }: Re
             id="evidence-panel-title"
             ref={titleRef}
             tabIndex={-1}
-            className="font-semibold text-lg tracking-tight outline-none"
+            className="scroll-mt-24 font-semibold text-lg tracking-tight outline-none"
           >
             {row.section.name}
           </h2>

@@ -121,7 +121,12 @@ export function PostRegistrationTab({
                   </div>
                   <div className="flex items-center gap-3">
                     {state === "complete" ? (
-                      <span className="text-muted-foreground text-sm">{t("stepDone")}</span>
+                      <span className="text-muted-foreground text-sm">
+                        {/* Staff can close this step without a photo. */}
+                        {step === "profilePicture" && photoStatus?.has_photo === false
+                          ? t("stepWaived")
+                          : t("stepDone")}
+                      </span>
                     ) : (
                       <ExceptionStatus<StepRowState>
                         value={state}

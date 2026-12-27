@@ -211,6 +211,18 @@ describe("EventScoreEntryPanel", () => {
     expect(screen.getByRole("button", { name: "Guardar puntaje" })).toBeEnabled();
   });
 
+  it("waits for the event to start before showing the capture", () => {
+    renderPanel({
+      targetsByEvent: { 10: [{ ...targets[0]!, scoring_opens_at: "2099-02-19T15:30:00.000Z" }] },
+    });
+
+    expect(screen.getByRole("status")).toHaveTextContent(
+      /El puntaje se abre cuando el evento comience: .*2099/,
+    );
+    expect(screen.queryByRole("button", { name: "Guardar puntaje" })).not.toBeInTheDocument();
+    expect(screen.queryByLabelText("Puntos otorgados Técnica")).not.toBeInTheDocument();
+  });
+
   it("picks the event from a select that shows its maximum points", () => {
     renderPanel();
 

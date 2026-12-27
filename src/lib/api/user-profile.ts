@@ -16,7 +16,8 @@ import type { PersonalPatch } from "@/lib/users/personal-form";
 
 export type UpdateUserProfilePayload = PersonalPatch & { blood?: BloodTypeValue };
 
-export type HealthCatalogItem = { id: number; name: string };
+/** `isOther`: the entry whose text the person writes (allergies and medicines). */
+export type HealthCatalogItem = { id: number; name: string; isOther?: boolean };
 export type HealthCatalogs = {
   allergies: HealthCatalogItem[];
   diseases: HealthCatalogItem[];
@@ -45,11 +46,16 @@ function toId(value: unknown): number | null {
   return typeof value === "number" && Number.isInteger(value) ? value : null;
 }
 
+function toText(value: unknown): string | null {
+  return typeof value === "string" ? value : null;
+}
+
 function toCatalog(payload: unknown, idKey: string): HealthCatalogItem[] {
   return rowsOf(payload).flatMap((row) => {
     const id = toId(row[idKey]);
     const name = typeof row.name === "string" ? row.name.trim() : "";
-    return id !== null && name ? [{ id, name }] : [];
+    if (id === null || !name) return [];
+    return [row.is_other === true ? { id, name, isOther: true } : { id, name }];
   });
 }
 
@@ -97,7 +103,7 @@ export async function getUserHealthFromClient(userId: string): Promise<StoredHea
       const id = toId(row.allergy_id);
       return id === null
         ? []
-        : [{ allergy_id: id, severity: isSeverityLevel(row.severity) ? row.severity : DEFAULT_SEVERITY }];
+        : [{ allergy_id: id, severity: isSeverityLevel(row.severity) ? row.severity : DEFAULT_SEVERITY, other_text: toText(row.other_text) }];
     }),
     diseases: rowsOf(diseases).flatMap((row) => {
       const id = toId(row.disease_id);
@@ -109,7 +115,7 @@ export async function getUserHealthFromClient(userId: string): Promise<StoredHea
       const id = toId(row.medicine_id);
       return id === null
         ? []
-        : [{ medicine_id: id, dose: typeof row.dose === "string" ? row.dose : null }];
+        : [{ medicine_id: id, dose: toText(row.dose), other_text: toText(row.other_text) }];
     }),
   };
 }

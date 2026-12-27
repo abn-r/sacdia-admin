@@ -163,7 +163,7 @@ export function PendingBlock({
         variant="inline"
         kind={pendingFailure.kind}
         detail={pendingFailure.detail}
-        title={ts("loadFailed")}
+        title={pendingFailure.kind === "forbidden" ? undefined : ts("loadFailed")}
         onRetry={onRetry}
       />
     );

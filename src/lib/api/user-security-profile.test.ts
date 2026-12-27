@@ -84,11 +84,14 @@ describe("profile and health calls", () => {
     mockApiRequestFromClient
       .mockResolvedValueOnce({ status: "success", data: [{ allergy_id: 1, name: "Polen", severity: "alta" }] })
       .mockResolvedValueOnce({ status: "success", data: [{ disease_id: 2, name: "Asma", since_year: 2015 }, { disease_id: 5, name: "X", since_year: null }] })
-      .mockResolvedValueOnce({ status: "success", data: [{ medicine_id: 3, name: "Ibuprofeno", dose: "5 mg" }, { medicine_id: 7, name: "Y", dose: null }] });
+      .mockResolvedValueOnce({ status: "success", data: [{ medicine_id: 3, name: "Ibuprofeno", dose: "5 mg" }, { medicine_id: 7, name: "Jarabe", other_text: "Jarabe", dose: null }] });
     expect(await getUserHealthFromClient(ID)).toEqual({
-      allergies: [{ allergy_id: 1, severity: "alta" }],
+      allergies: [{ allergy_id: 1, severity: "alta", other_text: null }],
       diseases: [{ disease_id: 2, since_year: 2015 }, { disease_id: 5, since_year: null }],
-      medicines: [{ medicine_id: 3, dose: "5 mg" }, { medicine_id: 7, dose: null }],
+      medicines: [
+        { medicine_id: 3, dose: "5 mg", other_text: null },
+        { medicine_id: 7, dose: null, other_text: "Jarabe" },
+      ],
     });
   });
 

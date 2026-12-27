@@ -1,7 +1,7 @@
 /**
  * New-password rule of the backend (`IsNewPassword`, `auth/password-policy.ts`):
  * 12 to 128 characters with a lowercase letter, an uppercase letter, a digit
- * and one of `@$!%*?&`. `AdminSetPasswordDto` uses it for the admin override.
+ * and a symbol. `AdminSetPasswordDto` uses it for the admin override.
  */
 export const NEW_PASSWORD_MIN_LENGTH = 12;
 export const NEW_PASSWORD_MAX_LENGTH = 128;
@@ -12,8 +12,8 @@ const UPPER = "ABCDEFGHJKLMNPQRSTUVWXYZ"; // no "I" or "O"
 const DIGITS = "23456789"; // no "0" or "1"
 const ALL = LOWER + UPPER + DIGITS + PASSWORD_SYMBOLS;
 
-/** The backend pattern: three lookaheads plus the first character in the allowed set. */
-const COMPLEXITY = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]/;
+/** The backend pattern; a symbol is anything but a letter, mark, number or space. */
+const COMPLEXITY = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^\p{L}\p{M}\p{N}\s])/u;
 
 export type PasswordIssue = "tooShort" | "tooLong" | "weak";
 

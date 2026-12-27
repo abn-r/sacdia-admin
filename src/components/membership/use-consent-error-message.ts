@@ -7,7 +7,7 @@ import {
   toConsentErrorCode,
 } from "@/lib/api/membership-requests";
 
-type FallbackKey = "generic" | "upload" | "verify" | "approve" | "evidence_load";
+type FallbackKey = "generic" | "upload" | "verify" | "approve" | "evidence_load" | "return";
 
 /**
  * Maps a failed consent request (or an `approve_error` code string) to a

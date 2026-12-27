@@ -4,6 +4,7 @@ import { render, screen, waitFor, cleanup, within } from "@testing-library/react
 import userEvent from "@testing-library/user-event";
 import { NextIntlClientProvider } from "next-intl";
 import messages from "../../../messages/es.json";
+import { ApiError } from "@/lib/api/client";
 import type { CamporeeSupplyCatalog, CamporeeSupplyPlan } from "@/lib/types/camporee-supplies";
 
 global.ResizeObserver = class ResizeObserver {
@@ -57,6 +58,8 @@ vi.mock("@/lib/auth/auth-context", () => ({
   }),
 }));
 
+vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: vi.fn() }) }));
+
 vi.mock("sonner", () => ({
   toast: { error: vi.fn(), success: vi.fn() },
 }));
@@ -92,6 +95,7 @@ const STUB_PLAN: CamporeeSupplyPlan = {
   plan_id: "plan-1",
   club_section_id: 20,
   club_name: "Panteras",
+  club_type_name: "Aventureros",
   local_field_id: 1,
   status: "SUBMITTED",
   committed_total_centavos: 80000,
@@ -163,7 +167,7 @@ describe("CamporeeSuppliesTab", () => {
     });
 
     expect(await screen.findByText("INS20260001")).toBeInTheDocument();
-    expect(screen.getByText("Panteras")).toBeInTheDocument();
+    expect(screen.getByText("Panteras · Aventureros")).toBeInTheDocument();
     // Catalog setup is folded under the plans; open it to see the products.
     expect(screen.queryByText("Hielo")).not.toBeInTheDocument();
     await userEvent.setup().click(screen.getByRole("button", { name: "Catálogo y horarios" }));
@@ -179,6 +183,15 @@ describe("CamporeeSuppliesTab", () => {
       expect(mockGetCatalog).toHaveBeenCalledWith(3, "union");
       expect(mockListPlans).toHaveBeenCalledWith(3, "union");
     });
+  });
+
+  it("says access is denied on a 403 instead of showing an empty list", async () => {
+    mockListPlans.mockRejectedValue(new ApiError("forbidden", 403, null));
+    renderTab();
+
+    expect(await screen.findByText("Acceso restringido")).toBeInTheDocument();
+    expect(screen.queryByText(messages.camporee_supplies.plans.empty)).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Reintentar" })).not.toBeInTheDocument();
   });
 
   it("marks an issued supply folio paid from plan detail", async () => {
@@ -244,7 +257,7 @@ describe("CamporeeSuppliesTab", () => {
 
     await user.click(screen.getByRole("button", { name: "Ver detalle" }));
 
-    const row = screen.getByText("2026-08-29").closest("tr") as HTMLElement;
+    const row = screen.getByText(/29 ago 2026/).closest("tr") as HTMLElement;
     const cells = within(row).getAllByRole("cell");
     expect(cells[3]).toHaveTextContent(/^4$/);
     expect(cells[4]).toHaveTextContent(/^0$/);
@@ -264,6 +277,7 @@ describe("CamporeeSuppliesTab", () => {
           product_name: "Arroz",
           uom: "KG",
           club_name: "Panteras",
+          club_type_name: "Aventureros",
           qty: "2.000",
           delivered_qty: "0.000",
           line_total_centavos: 1000,
@@ -275,6 +289,7 @@ describe("CamporeeSuppliesTab", () => {
           product_name: "Frijol",
           uom: "KG",
           club_name: "Panteras",
+          club_type_name: "Aventureros",
           qty: "6.000",
           delivered_qty: "2.500",
           line_total_centavos: 1000,
@@ -283,8 +298,8 @@ describe("CamporeeSuppliesTab", () => {
     });
     renderTab();
 
-    const rice = (await screen.findByText("Arroz")).closest("tr") as HTMLElement;
-    const beans = screen.getByText("Frijol").closest("tr") as HTMLElement;
+    const rice = (await screen.findByText(/Arroz/)).closest("tr") as HTMLElement;
+    const beans = screen.getByText(/Frijol/).closest("tr") as HTMLElement;
     expect(within(rice).getAllByRole("cell")[4]).toHaveTextContent(/^2$/);
     expect(within(rice).getAllByRole("cell")[5]).toHaveTextContent(/^0$/);
     expect(within(beans).getAllByRole("cell")[4]).toHaveTextContent(/^6$/);
@@ -312,7 +327,7 @@ describe("CamporeeSuppliesTab", () => {
     await user.type(screen.getByLabelText("Cantidad a entregar"), "3");
     await user.click(screen.getByRole("button", { name: "Entregar" }));
 
-    const row = screen.getByText("2026-08-29").closest("tr") as HTMLElement;
+    const row = screen.getByText(/29 ago 2026/).closest("tr") as HTMLElement;
     await waitFor(() => {
       expect(within(row).getAllByRole("cell")[4]).toHaveTextContent(/^3$/);
     });

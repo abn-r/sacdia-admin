@@ -32,6 +32,7 @@ global.ResizeObserver = class ResizeObserver {
 const mockGetEvidence = vi.fn<(...args: any[]) => Promise<unknown>>();
 const mockUpload = vi.fn<(...args: any[]) => Promise<unknown>>();
 const mockVerify = vi.fn<(...args: any[]) => Promise<unknown>>();
+const mockReturn = vi.fn<(...args: any[]) => Promise<unknown>>();
 /* eslint-enable @typescript-eslint/no-explicit-any */
 
 const navReplace = vi.fn();
@@ -50,6 +51,7 @@ vi.mock("@/lib/api/membership-requests", async (importOriginal) => {
     getConsentEvidence: (...args: unknown[]) => mockGetEvidence(...args),
     uploadConsentEvidence: (...args: unknown[]) => mockUpload(...args),
     verifyConsent: (...args: unknown[]) => mockVerify(...args),
+    returnConsent: (...args: unknown[]) => mockReturn(...args),
   };
 });
 
@@ -564,5 +566,180 @@ describe("consent error messages", () => {
         expect(errors[code], `${locale}:${code}`).toBeTruthy();
       }
     }
+  });
+});
+
+describe("MembershipConsentVerifyDialog: devolver ficha", () => {
+  const returnMsg = messages.membership.consent.return;
+  const verifyMsg = messages.queues.requests.membership.verify;
+  const sheetMsg = messages.queues.requests.sheet;
+
+  function renderReturn(request: MembershipRequest, canApprove = true) {
+    const onOpenChange = vi.fn();
+    const onSuccess = vi.fn();
+    const onVerifyError = vi.fn();
+    const queryClient = new QueryClient({
+      defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
+    });
+    render(
+      <QueryClientProvider client={queryClient}>
+        <NextIntlClientProvider locale="es" messages={messages}>
+          <MembershipConsentVerifyDialog
+            open
+            clubSectionId={42}
+            request={request}
+            canApprove={canApprove}
+            onOpenChange={onOpenChange}
+            onSuccess={onSuccess}
+            onVerifyError={onVerifyError}
+          />
+        </NextIntlClientProvider>
+      </QueryClientProvider>,
+    );
+    return { onOpenChange, onSuccess, onVerifyError };
+  }
+
+  const loaded = () => screen.findByRole("img", { name: dialogMsg.evidence_image_alt });
+  const openReturn = (user: ReturnType<typeof userEvent.setup>) =>
+    user.click(screen.getByRole("button", { name: returnMsg.action }));
+  const reasonField = () => screen.getByRole("textbox");
+  const confirmReturn = (user: ReturnType<typeof userEvent.setup>) =>
+    user.click(screen.getByRole("button", { name: returnMsg.confirm }));
+
+  beforeEach(() => {
+    vi.clearAllMocks();
+    mockGetEvidence.mockResolvedValue(IMAGE_EVIDENCE);
+    mockReturn.mockResolvedValue({ guardianship_id: "g-1", returned_at: "x" });
+  });
+
+  afterEach(() => cleanup());
+
+  it("requires a 5-500 character reason, then returns, toasts and refreshes", async () => {
+    const user = userEvent.setup();
+    const { onSuccess, onOpenChange } = renderReturn(makeRequest(true));
+    await loaded();
+    await openReturn(user);
+
+    expect(screen.getByText(new RegExp(returnMsg.audience))).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: returnMsg.confirm }).className).not.toMatch(
+      /bg-destructive/,
+    );
+    await user.type(reasonField(), "abc");
+    await confirmReturn(user);
+    expect(mockReturn).not.toHaveBeenCalled();
+
+    await user.type(reasonField(), "de");
+    await confirmReturn(user);
+    await waitFor(() => expect(mockReturn).toHaveBeenCalledWith(42, "asg-1", "abcde"));
+    expect(mockToastSuccess).toHaveBeenCalledWith(returnMsg.toast);
+    expect(onSuccess).toHaveBeenCalledOnce();
+    expect(onOpenChange).toHaveBeenCalledWith(false);
+  });
+
+  it("an approver keeps Rechazar, and the reason does not carry between the two", async () => {
+    const user = userEvent.setup();
+    renderReturn(makeRequest(true));
+    await loaded();
+
+    await user.click(screen.getByRole("button", { name: verifyMsg.rejectAction }));
+    await user.type(reasonField(), "Motivo de rechazo");
+    await user.click(screen.getByRole("button", { name: sheetMsg.back }));
+    await openReturn(user);
+    expect(reasonField()).toHaveValue("");
+    await user.type(reasonField(), "Falta la firma");
+    await user.click(screen.getByRole("button", { name: sheetMsg.back }));
+    await user.click(screen.getByRole("button", { name: verifyMsg.rejectAction }));
+    expect(reasonField()).toHaveValue("");
+  });
+
+  it("is not offered without a loaded form", () => {
+    renderReturn(makeRequest(false));
+    expect(screen.queryByRole("button", { name: returnMsg.action })).toBeNull();
+  });
+
+  it("is not offered when the viewer may not verify", async () => {
+    renderReturn(makeRequest(true, { viewer_verify_block: "self_guardian" }));
+    await loaded();
+    expect(screen.queryByRole("button", { name: returnMsg.action })).toBeNull();
+  });
+
+  it("a verify-only reviewer gets it as the only secondary action", async () => {
+    renderReturn(makeRequest(true), false);
+    await loaded();
+    expect(screen.getByRole("button", { name: returnMsg.action })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: verifyMsg.rejectAction })).toBeNull();
+  });
+
+  it("consent_only: nothing to approve or reject, approve:false and no expiry wording", async () => {
+    mockVerify.mockResolvedValue({
+      guardianship: { guardianship_id: "g-1", consent_status: "verified" },
+      assignment: null,
+      approve_error: null,
+    });
+    const user = userEvent.setup();
+    renderReturn({ ...makeRequest(true), consent_only: true });
+    await loaded();
+
+    expect(screen.getByText(verifyMsg.descriptionMemberOnly)).toBeInTheDocument();
+    expect(screen.getByText(dialogMsg.member_only_note)).toBeInTheDocument();
+    expect(screen.queryByText(dialogMsg.verify_only_note)).toBeNull();
+    expect(screen.queryByLabelText(dialogMsg.approve_checkbox)).toBeNull();
+    expect(screen.queryByRole("button", { name: verifyMsg.rejectAction })).toBeNull();
+    expect(screen.getByRole("button", { name: returnMsg.action })).toBeInTheDocument();
+
+    await user.click(screen.getByLabelText(dialogMsg.confirm_checkbox));
+    await user.click(screen.getByRole("button", { name: dialogMsg.confirm }));
+    await waitFor(() =>
+      expect(mockVerify).toHaveBeenCalledWith(42, "asg-1", {
+        confirm_paper_form_reviewed: true,
+        approve: false,
+      }),
+    );
+  });
+
+  it.each([
+    ["GUARDIANSHIP_GUARDIAN_SELF_VERIFY", 403],
+    ["GUARDIANSHIP_CUSTODIAN_SELF_VERIFY", 403],
+    ["GUARDIANSHIP_NOT_FOUND", 404],
+    ["GUARDIANSHIP_EVIDENCE_REQUIRED", 409],
+    ["GUARDIANSHIP_CONSENT_ALREADY_VERIFIED", 409],
+    ["MR_ALREADY_PROCESSED", 409],
+  ] as const)("shows %s inline and keeps the sheet open", async (code, status) => {
+    mockReturn.mockRejectedValue(new ApiError("x", status, { code }));
+    const user = userEvent.setup();
+    const { onSuccess, onOpenChange } = renderReturn(makeRequest(true));
+    await loaded();
+    await openReturn(user);
+    await user.type(reasonField(), "Falta la firma");
+    await confirmReturn(user);
+
+    expect(await screen.findByRole("alert")).toHaveTextContent(errorsMsg[code]);
+    expect(onSuccess).not.toHaveBeenCalled();
+    expect(onOpenChange).not.toHaveBeenCalled();
+  });
+
+  it("an unknown failure says the form could not be returned", async () => {
+    mockReturn.mockRejectedValue(new Error("network down"));
+    const user = userEvent.setup();
+    renderReturn(makeRequest(true));
+    await loaded();
+    await openReturn(user);
+    await user.type(reasonField(), "Falta la firma");
+    await confirmReturn(user);
+
+    expect(await screen.findByRole("alert")).toHaveTextContent(errorsMsg.return);
+  });
+
+  it("MR_NOT_FOUND: toasts and tells the parent the row is gone, like verifying", async () => {
+    mockReturn.mockRejectedValue(new ApiError("x", 404, { code: "MR_NOT_FOUND" }));
+    const user = userEvent.setup();
+    const { onVerifyError } = renderReturn(makeRequest(true));
+    await loaded();
+    await openReturn(user);
+    await user.type(reasonField(), "Falta la firma");
+    await confirmReturn(user);
+
+    await waitFor(() => expect(onVerifyError).toHaveBeenCalledOnce());
+    expect(mockToastError).toHaveBeenCalledWith(errorsMsg.MR_NOT_FOUND);
   });
 });

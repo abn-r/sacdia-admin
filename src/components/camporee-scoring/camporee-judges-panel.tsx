@@ -1,5 +1,6 @@
 "use client";
 
+import { camporeeJudgeName } from "@/lib/camporees/judge-name";
 import { useMemo, useState, useTransition, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import {
@@ -406,7 +407,7 @@ export function CamporeeJudgesPanel({
 
   function getJudgeDisplayName(judge: CamporeeJudge) {
     const candidate = candidateByUserId.get(judge.user_id);
-    return judge.name || candidate?.full_name || judge.user_id;
+    return camporeeJudgeName(judge) || candidate?.full_name || judge.user_id;
   }
 
   function handleRemove(judge: CamporeeJudge) {
@@ -476,7 +477,7 @@ export function CamporeeJudgesPanel({
           <ul className="divide-y">
           {judgeList.map((judge) => {
             const candidate = candidateByUserId.get(judge.user_id);
-            const displayName = judge.name || candidate?.full_name || judge.user_id;
+            const displayName = camporeeJudgeName(judge) || candidate?.full_name || judge.user_id;
             const email = judge.email ?? candidate?.email ?? null;
             const image = judge.user_image ?? candidate?.user_image ?? null;
             const isActive = judge.active;
@@ -699,7 +700,7 @@ export function CamporeeJudgesPanel({
           <DialogHeader>
             <DialogTitle>{t("editNotesTitle")}</DialogTitle>
             <DialogDescription>
-              {editingJudge?.name ||
+              {(editingJudge && camporeeJudgeName(editingJudge)) ||
                 candidateByUserId.get(editingJudge?.user_id ?? "")?.full_name ||
                 t("editNotesDescription")}
             </DialogDescription>

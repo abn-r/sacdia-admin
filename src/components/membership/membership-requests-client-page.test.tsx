@@ -402,3 +402,30 @@ describe("MembershipRequestsClientPage: coordinator queue (all my sections)", ()
     expect(await screen.findByText("Lucía Gómez")).toBeInTheDocument();
   });
 });
+
+describe("MembershipRequestsClientPage pending in other sections", () => {
+  afterEach(cleanup);
+
+  it("says where the rest of the pending requests are and opens that section", async () => {
+    mockList.mockResolvedValue([]);
+    const user = userEvent.setup();
+    render(
+      <NextIntlClientProvider locale="es" messages={messages}>
+        <QueryClientProvider client={new QueryClient()}>
+          <TooltipProvider>
+            <MembershipRequestsClientPage
+              sections={[
+                { ...sections[0]!, pending: 1 },
+                { ...sections[1]!, pending: 1 },
+              ]}
+            />
+          </TooltipProvider>
+        </QueryClientProvider>
+      </NextIntlClientProvider>,
+    );
+
+    expect(screen.getByText(/Hay 1 solicitud pendiente en otra sección/)).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Club Halcones · Aventureros (1)" }));
+    await waitFor(() => expect(mockList).toHaveBeenLastCalledWith(9));
+  });
+});

@@ -760,11 +760,13 @@ export function ActivityForm({
             </Button>
           )}
           {step < STEP_COUNT - 1 ? (
-            <Button type="button" onClick={() => void advance()}>
+            // Distinct keys: a reused node would turn "Continuar" into the submit
+            // button mid-click and save the form.
+            <Button key="continue" type="button" onClick={() => void advance()}>
               {tModal("continue")}
             </Button>
           ) : (
-            <Button type="submit" loading={submitting} disabled={submitBlocked}>
+            <Button key="submit" type="submit" loading={submitting} disabled={submitBlocked}>
               {submitLabel}
             </Button>
           )}

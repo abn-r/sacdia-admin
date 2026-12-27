@@ -272,7 +272,7 @@ export function CatalogView({
                                 className={cn("cursor-pointer", !p.active && "text-muted-foreground")}
                                 onClick={() => setSheetId(p.id)}
                               >
-                                <TableCell className="pl-5">
+                                <TableCell className="min-w-40 pl-5 whitespace-normal">
                                   <div className="flex min-w-0 flex-col">
                                     <button
                                       type="button"
@@ -296,7 +296,7 @@ export function CatalogView({
                               </TableRow>
                               {p.variants?.options.map((option) => (
                                 <TableRow key={option.id} data-option-id={option.id} className="hover:bg-transparent">
-                                  <TableCell className="pl-10 text-sm text-muted-foreground">
+                                  <TableCell className="pl-10 text-sm whitespace-normal text-muted-foreground">
                                     {t("row.option", { type: p.variants!.type, label: option.label })}
                                   </TableCell>
                                   <TableCell />

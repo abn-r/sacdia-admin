@@ -517,184 +517,187 @@ export function OrderView({ initialOrder, initialReceipts, receiptsFailed = fals
         </section>
       ) : null}
 
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
-        <div className="min-w-0 space-y-6">
-          <OrderLines
-            order={order}
-            editable={editable}
-            busyLineIds={busyLines}
-            onChangeLine={changeLine}
-            onMarkFit={markFit}
-            markingFit={markingFit}
-          />
-          {receiptsFailed && receipts.length === 0 ? (
-            <p className="text-sm text-muted-foreground">{t("errors.generic")}</p>
-          ) : (
-            <OrderReceipt receipts={receipts} folio={folio} />
-          )}
-          {order.notas ? (
-            <section className={card} aria-labelledby="order-notes-heading">
-              <h2 id="order-notes-heading" className="font-semibold text-sm tracking-tight">
-                {t("notes.title")}
-              </h2>
-              <p className="mt-1 text-sm whitespace-pre-line">{order.notas}</p>
+      {/* Container query: beside the rail only when the lines table still fits. */}
+      <div className="@container">
+        <div className="grid gap-6 @[68rem]:grid-cols-[minmax(0,1fr)_340px]">
+          <div className="min-w-0 space-y-6">
+            <OrderLines
+              order={order}
+              editable={editable}
+              busyLineIds={busyLines}
+              onChangeLine={changeLine}
+              onMarkFit={markFit}
+              markingFit={markingFit}
+            />
+            {receiptsFailed && receipts.length === 0 ? (
+              <p className="text-sm text-muted-foreground">{t("errors.generic")}</p>
+            ) : (
+              <OrderReceipt receipts={receipts} folio={folio} />
+            )}
+            {order.notas ? (
+              <section className={card} aria-labelledby="order-notes-heading">
+                <h2 id="order-notes-heading" className="font-semibold text-sm tracking-tight">
+                  {t("notes.title")}
+                </h2>
+                <p className="mt-1 text-sm whitespace-pre-line">{order.notas}</p>
+              </section>
+            ) : null}
+          </div>
+
+          <aside className="space-y-4" aria-label={t("rail.label")}>
+            <section className={`${card} space-y-3`} data-slot="order-state-card">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-xs font-medium text-muted-foreground uppercase">{t("rail.state")}</span>
+                <StatesSheet order={order} receipts={receipts} />
+              </div>
+              <div className="flex flex-wrap items-center gap-2">
+                <StatusBadge estado={order.estado} />
+                {late ? <LateChip days={stepDays} /> : null}
+              </div>
+              <p className="text-xs text-muted-foreground tabular-nums">
+                {order.stage === "closed"
+                  ? t("rail.closedOn", { date: format.dateTime(new Date(order.step_since), LONG_DATE) })
+                  : t("rail.since", { date: shortDate(order.step_since), days: stepDays })}
+              </p>
+              <p className="text-sm font-medium" data-slot="order-next">
+                {nextText}
+              </p>
+
+              {order.stage === "receipt" && pendingReceipt && declared !== null ? (
+                <dl aria-label={t("compare.label")} className="space-y-1 border-t pt-3 text-sm">
+                  <div className="flex justify-between gap-2">
+                    <dt className="text-muted-foreground">{t("compare.total")}</dt>
+                    <dd className="tabular-nums">
+                      <MoneyFormat centavos={order.total_centavos} />
+                    </dd>
+                  </div>
+                  <div className="flex justify-between gap-2">
+                    <dt className="text-muted-foreground">{t("compare.declared")}</dt>
+                    <dd className="tabular-nums">
+                      <MoneyFormat centavos={declared} />
+                    </dd>
+                  </div>
+                  <div className="flex items-center justify-between gap-2">
+                    <dt className="text-muted-foreground">{t("compare.diff")}</dt>
+                    <dd className="flex items-center gap-2 tabular-nums">
+                      {declared !== order.total_centavos ? <MoneyFormat centavos={declared - order.total_centavos} /> : null}
+                      <MatchChip matches={declared === order.total_centavos} />
+                    </dd>
+                  </div>
+                  <p className="pt-1 text-xs text-muted-foreground">
+                    {t("compare.note", {
+                      ref: pendingReceipt.ref_bancaria_declarada ?? "—",
+                      date: dayDate(pendingReceipt.fecha_pago),
+                      who: operate ? "operate" : "supervise",
+                    })}
+                  </p>
+                </dl>
+              ) : null}
+
+              {done ? (
+                <div
+                  ref={doneRef}
+                  tabIndex={-1}
+                  role="status"
+                  data-slot="order-done"
+                  className="space-y-2 rounded-lg bg-muted px-3 py-3 text-sm outline-none"
+                >
+                  <p className="flex items-start gap-2 font-medium">
+                    <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-success" aria-hidden="true" />
+                    {done.message}
+                  </p>
+                  {done.next ? (
+                    <>
+                      <Button asChild size="sm" className="w-full">
+                        <Link href={materialOrderHref(done.next.id)}>
+                          {t("actions.next", { folio: done.next.folio, club: done.next.club })}
+                          <ArrowRight data-icon="inline-end" aria-hidden="true" />
+                        </Link>
+                      </Button>
+                      {done.step !== "refunds" ? (
+                        <p className="text-xs text-muted-foreground">
+                          {t("actions.nextHint", { step: t(`actions.stepLabel.${done.step}`) })}
+                        </p>
+                      ) : null}
+                    </>
+                  ) : done.step !== "refunds" ? (
+                    <p className="text-xs text-muted-foreground">{t("actions.noneLeft", { left: stepLeft(done.step) })}</p>
+                  ) : null}
+                  <Button asChild variant="outline" size="sm" className="w-full">
+                    <Link href={done.step === "refunds" ? materialOrdersHref({ tab: "refunds" }) : materialOrdersHref()}>
+                      {done.step === "refunds" ? t("actions.backRefunds") : t("actions.back")}
+                    </Link>
+                  </Button>
+                </div>
+              ) : operate ? (
+                // A closed order has no operator action: no empty divider under the state.
+                operatorActions ? (
+                  <div className="space-y-2 border-t pt-3" data-slot="order-actions">
+                    {operatorActions}
+                  </div>
+                ) : null
+              ) : (
+                <p className="flex items-start gap-2 border-t pt-3 text-sm text-muted-foreground" data-slot="order-supervise">
+                  <Eye className="mt-0.5 size-3.5 shrink-0" aria-hidden="true" />
+                  {superviseLine}
+                </p>
+              )}
             </section>
-          ) : null}
-        </div>
 
-        <aside className="space-y-4" aria-label={t("rail.label")}>
-          <section className={`${card} space-y-3`} data-slot="order-state-card">
-            <div className="flex items-center justify-between gap-2">
-              <span className="text-xs font-medium text-muted-foreground uppercase">{t("rail.state")}</span>
-              <StatesSheet order={order} receipts={receipts} />
-            </div>
-            <div className="flex flex-wrap items-center gap-2">
-              <StatusBadge estado={order.estado} />
-              {late ? <LateChip days={stepDays} /> : null}
-            </div>
-            <p className="text-xs text-muted-foreground tabular-nums">
-              {order.stage === "closed"
-                ? t("rail.closedOn", { date: format.dateTime(new Date(order.step_since), LONG_DATE) })
-                : t("rail.since", { date: shortDate(order.step_since), days: stepDays })}
-            </p>
-            <p className="text-sm font-medium" data-slot="order-next">
-              {nextText}
-            </p>
-
-            {order.stage === "receipt" && pendingReceipt && declared !== null ? (
-              <dl aria-label={t("compare.label")} className="space-y-1 border-t pt-3 text-sm">
-                <div className="flex justify-between gap-2">
-                  <dt className="text-muted-foreground">{t("compare.total")}</dt>
-                  <dd className="tabular-nums">
-                    <MoneyFormat centavos={order.total_centavos} />
-                  </dd>
-                </div>
-                <div className="flex justify-between gap-2">
-                  <dt className="text-muted-foreground">{t("compare.declared")}</dt>
-                  <dd className="tabular-nums">
-                    <MoneyFormat centavos={declared} />
-                  </dd>
-                </div>
-                <div className="flex items-center justify-between gap-2">
-                  <dt className="text-muted-foreground">{t("compare.diff")}</dt>
-                  <dd className="flex items-center gap-2 tabular-nums">
-                    {declared !== order.total_centavos ? <MoneyFormat centavos={declared - order.total_centavos} /> : null}
-                    <MatchChip matches={declared === order.total_centavos} />
-                  </dd>
-                </div>
-                <p className="pt-1 text-xs text-muted-foreground">
-                  {t("compare.note", {
-                    ref: pendingReceipt.ref_bancaria_declarada ?? "—",
-                    date: dayDate(pendingReceipt.fecha_pago),
-                    who: operate ? "operate" : "supervise",
+            <section className={`${card} space-y-1`} data-slot="order-totals">
+              <p className="text-xs font-medium text-muted-foreground uppercase">{t("totals.total")}</p>
+              <p className="font-semibold text-2xl tracking-tight tabular-nums">
+                <MoneyFormat centavos={order.total_centavos} />
+              </p>
+              <p className="text-xs text-muted-foreground">
+                {t("totals.pieces", { count: order.lines.reduce((s, l) => s + (l.disponibilidad === "parcial" ? (l.qty_disponible ?? 0) : l.disponibilidad === "agotado" ? 0 : l.qty), 0) })}
+                {order.entrega === "envio" ? ` · ${t("totals.shipping", { amount: formatMaterialsMoney(order.envio_centavos) })}` : ""}
+              </p>
+              {order.refund_pending ? (
+                <p className="text-xs text-warning-foreground dark:text-warning">
+                  {t("totals.refundPending", {
+                    amount: formatMaterialsMoney(order.total_centavos),
+                    days: daysSince(order.cancelled_at, now),
                   })}
                 </p>
-              </dl>
-            ) : null}
-
-            {done ? (
-              <div
-                ref={doneRef}
-                tabIndex={-1}
-                role="status"
-                data-slot="order-done"
-                className="space-y-2 rounded-lg bg-muted px-3 py-3 text-sm outline-none"
-              >
-                <p className="flex items-start gap-2 font-medium">
-                  <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-success" aria-hidden="true" />
-                  {done.message}
-                </p>
-                {done.next ? (
-                  <>
-                    <Button asChild size="sm" className="w-full">
-                      <Link href={materialOrderHref(done.next.id)}>
-                        {t("actions.next", { folio: done.next.folio, club: done.next.club })}
-                        <ArrowRight data-icon="inline-end" aria-hidden="true" />
-                      </Link>
-                    </Button>
-                    {done.step !== "refunds" ? (
-                      <p className="text-xs text-muted-foreground">
-                        {t("actions.nextHint", { step: t(`actions.stepLabel.${done.step}`) })}
-                      </p>
-                    ) : null}
-                  </>
-                ) : done.step !== "refunds" ? (
-                  <p className="text-xs text-muted-foreground">{t("actions.noneLeft", { left: stepLeft(done.step) })}</p>
-                ) : null}
-                <Button asChild variant="outline" size="sm" className="w-full">
-                  <Link href={done.step === "refunds" ? materialOrdersHref({ tab: "refunds" }) : materialOrdersHref()}>
-                    {done.step === "refunds" ? t("actions.backRefunds") : t("actions.back")}
-                  </Link>
-                </Button>
-              </div>
-            ) : operate ? (
-              // A closed order has no operator action: no empty divider under the state.
-              operatorActions ? (
-                <div className="space-y-2 border-t pt-3" data-slot="order-actions">
-                  {operatorActions}
-                </div>
-              ) : null
-            ) : (
-              <p className="flex items-start gap-2 border-t pt-3 text-sm text-muted-foreground" data-slot="order-supervise">
-                <Eye className="mt-0.5 size-3.5 shrink-0" aria-hidden="true" />
-                {superviseLine}
-              </p>
-            )}
-          </section>
-
-          <section className={`${card} space-y-1`} data-slot="order-totals">
-            <p className="text-xs font-medium text-muted-foreground uppercase">{t("totals.total")}</p>
-            <p className="font-semibold text-2xl tracking-tight tabular-nums">
-              <MoneyFormat centavos={order.total_centavos} />
-            </p>
-            <p className="text-xs text-muted-foreground">
-              {t("totals.pieces", { count: order.lines.reduce((s, l) => s + (l.disponibilidad === "parcial" ? (l.qty_disponible ?? 0) : l.disponibilidad === "agotado" ? 0 : l.qty), 0) })}
-              {order.entrega === "envio" ? ` · ${t("totals.shipping", { amount: formatMaterialsMoney(order.envio_centavos) })}` : ""}
-            </p>
-            {order.refund_pending ? (
-              <p className="text-xs text-warning-foreground dark:text-warning">
-                {t("totals.refundPending", {
-                  amount: formatMaterialsMoney(order.total_centavos),
-                  days: daysSince(order.cancelled_at, now),
-                })}
-              </p>
-            ) : null}
-            {order.refund_done_at ? (
-              <p className="text-xs text-muted-foreground">
-                {t("totals.refundDone", { amount: formatMaterialsMoney(order.total_centavos) })}
-              </p>
-            ) : null}
-          </section>
-
-          <section className={`${card} space-y-3`} aria-labelledby="order-pay-heading">
-            <h2 id="order-pay-heading" className="font-semibold text-sm tracking-tight">
-              {t("pay.title")}
-            </h2>
-            {payCard}
-          </section>
-
-          <section className={`${card} space-y-2`} aria-labelledby="order-delivery-heading">
-            <h2 id="order-delivery-heading" className="font-semibold text-sm tracking-tight">
-              {t("delivery.title")}
-            </h2>
-            <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-1.5 text-sm">
-              <dt className="text-muted-foreground">{t("delivery.mode")}</dt>
-              <dd>{order.entrega === "envio" ? t("delivery.envio") : t("delivery.recoger")}</dd>
-              {order.entrega === "recoger" ? (
-                <>
-                  <dt className="text-muted-foreground">{t("delivery.where")}</dt>
-                  <dd className={pickup ? undefined : "text-muted-foreground"}>{pickup ?? t("delivery.noAddress")}</dd>
-                </>
               ) : null}
-            </dl>
-          </section>
+              {order.refund_done_at ? (
+                <p className="text-xs text-muted-foreground">
+                  {t("totals.refundDone", { amount: formatMaterialsMoney(order.total_centavos) })}
+                </p>
+              ) : null}
+            </section>
 
-          {cancellable ? (
-            <Button type="button" variant="ghost" className="w-full text-destructive" onClick={() => setDialog("cancel")}>
-              {t("actions.cancel")}
-            </Button>
-          ) : null}
-        </aside>
+            <section className={`${card} space-y-3`} aria-labelledby="order-pay-heading">
+              <h2 id="order-pay-heading" className="font-semibold text-sm tracking-tight">
+                {t("pay.title")}
+              </h2>
+              {payCard}
+            </section>
+
+            <section className={`${card} space-y-2`} aria-labelledby="order-delivery-heading">
+              <h2 id="order-delivery-heading" className="font-semibold text-sm tracking-tight">
+                {t("delivery.title")}
+              </h2>
+              <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-1.5 text-sm">
+                <dt className="text-muted-foreground">{t("delivery.mode")}</dt>
+                <dd>{order.entrega === "envio" ? t("delivery.envio") : t("delivery.recoger")}</dd>
+                {order.entrega === "recoger" ? (
+                  <>
+                    <dt className="text-muted-foreground">{t("delivery.where")}</dt>
+                    <dd className={pickup ? undefined : "text-muted-foreground"}>{pickup ?? t("delivery.noAddress")}</dd>
+                  </>
+                ) : null}
+              </dl>
+            </section>
+
+            {cancellable ? (
+              <Button type="button" variant="ghost" className="w-full text-destructive" onClick={() => setDialog("cancel")}>
+                {t("actions.cancel")}
+              </Button>
+            ) : null}
+          </aside>
+        </div>
       </div>
 
       {operate ? (

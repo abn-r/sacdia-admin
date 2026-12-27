@@ -4,6 +4,7 @@ import { cleanup, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { NextIntlClientProvider } from "next-intl";
 
+import type { Activity } from "@/lib/api/activities";
 import { ActivityForm } from "./activity-form";
 import { TEST_MESSAGES } from "./test-messages";
 
@@ -40,11 +41,12 @@ vi.mock("@/components/shared/location-picker", () => ({
 
 const createActivityMock = vi.fn();
 const createSeriesMock = vi.fn();
+const updateActivityMock = vi.fn();
 vi.mock("@/lib/api/activities", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/lib/api/activities")>()),
   createActivity: (...args: unknown[]) => createActivityMock(...args),
   createActivitySeries: (...args: unknown[]) => createSeriesMock(...args),
-  updateActivity: vi.fn(),
+  updateActivity: (...args: unknown[]) => updateActivityMock(...args),
   getCurrentEcclesiasticalYearFromClient: async () => ({ year_id: 1, end_date: "2026-12-20" }),
 }));
 vi.mock("@/lib/api/classes", () => ({ listClasses: async () => ({ data: [] }) }));
@@ -63,11 +65,26 @@ const SECTIONS = [
   { club_section_id: 3, club_type_id: 2, name: "Conquistadores", club_type: { name: "Conquistadores" } },
 ];
 
-function renderForm() {
+const EXISTING = {
+  activity_id: 9,
+  name: "Clase de nudos",
+  activity_type_id: 1,
+  club_section_id: 3,
+  club_type_id: 2,
+  activity_date: "2026-11-24",
+  activity_time: "18:00",
+  activity_place: "Parque del Lago",
+  lat: 19.17,
+  long: -96.13,
+  platform: 0,
+} as unknown as Activity;
+
+function renderForm(activity?: Activity) {
   return render(
     <NextIntlClientProvider locale="es" messages={TEST_MESSAGES}>
       <ActivityForm
         clubId={1}
+        activity={activity}
         sections={SECTIONS}
         defaultSectionId={3}
         listHref="/dashboard/clubs/activities?club=1"
@@ -164,5 +181,25 @@ describe("ActivityForm", () => {
         platform: 0,
       }),
     );
+  });
+
+  // Without keys React reuses the "Continuar" node as the submit button, and the
+  // browser then runs the click's default action on a submit button.
+  it.each([
+    ["creating", undefined, "Crear actividad"],
+    ["editing", EXISTING, "Guardar cambios"],
+  ])("never turns Continuar into the submit button when %s", async (_mode, activity, submitName) => {
+    const user = userEvent.setup();
+    renderForm(activity);
+    if (!activity) await user.type(screen.getByLabelText("Nombre"), "Clase de nudos");
+    const next = screen.getByRole("button", { name: "Continuar" });
+
+    await user.click(next);
+
+    const submit = await screen.findByRole("button", { name: submitName });
+    expect(submit).not.toBe(next);
+    expect(next).toHaveAttribute("type", "button");
+    expect(createActivityMock).not.toHaveBeenCalled();
+    expect(updateActivityMock).not.toHaveBeenCalled();
   });
 });

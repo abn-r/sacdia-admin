@@ -11,7 +11,8 @@ const { listUnions, listLocalFields, listCamporeeEventTypes, resolveScope } = vi
 
 vi.mock("next/navigation", () => ({ redirect: vi.fn(), notFound: vi.fn() }));
 vi.mock("@/lib/auth/screen-catalog", () => ({ canCapability: vi.fn(() => true) }));
-vi.mock("@/lib/auth/territory-scope", () => ({
+vi.mock("@/lib/auth/territory-scope", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/lib/auth/territory-scope")>()),
   resolveAdminTerritoryScope: resolveScope,
 }));
 vi.mock("@/lib/api/geography", () => ({ listUnions, listLocalFields }));

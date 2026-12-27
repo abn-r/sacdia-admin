@@ -11,18 +11,22 @@ import type { NavTranslator } from "@/lib/auth/screen-catalog/screen-title";
 import { filterSidebarItems } from "./filter-sidebar";
 import { localizeSidebarItems } from "./sidebar-i18n";
 import { sidebarItems, type NavGroup } from "./sidebar-items";
+import { withVerifyOnlyMembership } from "./verify-only-membership";
 
 export function useSidebarItems(): NavGroup[] {
   const tNav = useTranslations("nav") as unknown as NavTranslator;
-  const { subject } = useScreenAccess();
+  const { subject, canCapability } = useScreenAccess();
   const { isPastorOnly } = usePermissions();
 
   return useMemo(
     () =>
       localizeSidebarItems(
-        filterSidebarItems(sidebarItems, { ...subject, pastorOnly: isPastorOnly }),
+        withVerifyOnlyMembership(
+          filterSidebarItems(sidebarItems, { ...subject, pastorOnly: isPastorOnly }),
+          !canCapability("requests-membership", "approve"),
+        ),
         tNav,
       ),
-    [subject, isPastorOnly, tNav],
+    [subject, canCapability, isPastorOnly, tNav],
   );
 }

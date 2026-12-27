@@ -23,6 +23,7 @@ import { LocationPicker } from "@/components/shared/location-picker";
 import { Textarea } from "@/components/ui/textarea";
 import type { ClubActionState } from "@/lib/clubs/actions";
 import type { EditClubFormData } from "@/lib/clubs/edit-club-form-data";
+import { keepValuesOnSubmit } from "@/lib/forms/keep-values-on-submit";
 
 const LIST_HREF = "/dashboard/clubs";
 const initialState: ClubActionState = {};
@@ -69,7 +70,7 @@ export function EditClubForm({
   ].filter((item): item is { label: string; value: string } => Boolean(item.value));
 
   return (
-    <form action={action} className="flex min-h-0 flex-1 flex-col" noValidate>
+    <form action={action} onSubmit={keepValuesOnSubmit(action)} className="flex min-h-0 flex-1 flex-col" noValidate>
       <FormModalBody>
         <FieldGroup>
           {state.error ? (

@@ -57,7 +57,7 @@ export function AuthProvider({ initialUser = null, children }: AuthProviderProps
   }, [refresh]);
 
   useEffect(() => {
-    const nextUserId = user?.id ?? null;
+    const nextUserId = user?.analytics_anonymous === false ? user.id : null;
 
     if (nextUserId) {
       identifyAnalyticsUser(nextUserId);
@@ -69,7 +69,7 @@ export function AuthProvider({ initialUser = null, children }: AuthProviderProps
       resetAnalyticsUser();
       identifiedUserId.current = null;
     }
-  }, [user?.id]);
+  }, [user?.id, user?.analytics_anonymous]);
 
   const value = useMemo(
     () => ({

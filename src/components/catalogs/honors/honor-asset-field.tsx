@@ -71,7 +71,10 @@ export function HonorAssetField({
 
   return (
     <div className="space-y-2">
-      <Label htmlFor={id}>{kind === "image" ? t("imageLabel") : t("materialLabel")}</Label>
+      <Label htmlFor={id}>
+        {kind === "image" ? t("imageLabel") : t("materialLabel")}
+        {required ? <span aria-hidden="true" className="ml-0.5 text-destructive">*</span> : null}
+      </Label>
       <div className="flex items-center gap-3">
         <div className="flex size-12 shrink-0 items-center justify-center overflow-hidden rounded-lg border bg-muted/40">
           {kind === "image" && hasUrl && brokenPreview !== url ? (

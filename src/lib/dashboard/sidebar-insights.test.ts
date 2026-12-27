@@ -7,7 +7,6 @@ import { sidebarCountsFromReviewQueues } from "./sidebar-insights";
 function queues(overrides: Partial<ReviewQueueCounts> = {}): ReviewQueueCounts {
   return {
     transfers: null,
-    role_assignments: null,
     membership: null,
     club_enrollments: null,
     honors: null,
@@ -30,7 +29,6 @@ describe("sidebarCountsFromReviewQueues", () => {
       sidebarCountsFromReviewQueues(
         queues({
           transfers: 2,
-          role_assignments: 3,
           membership: 4,
           club_enrollments: 1,
           investitures: 6,
@@ -42,7 +40,6 @@ describe("sidebarCountsFromReviewQueues", () => {
       ),
     ).toEqual({
       "requests-transfers": 2,
-      "requests-assignments": 3,
       "requests-membership": 4,
       "club-enrollments-review": 1,
       "investiture-requests": 6,

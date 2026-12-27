@@ -1,5 +1,6 @@
 "use client";
 
+import { camporeeJudgeName } from "@/lib/camporees/judge-name";
 import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import {
@@ -63,12 +64,64 @@ export interface EventJudgeAssignmentsPanelProps {
   judges: CamporeeJudge[];
   assignmentsByEvent: Record<number, CamporeeEventJudgeAssignment[]>;
   targetsByEvent: Record<number, CamporeeScoringTarget[]>;
+  /** The event list comes without rubrics: they are loaded per event. */
+  rubricsByEvent?: Record<number, unknown[]>;
   canEdit?: boolean;
 }
 
 function getJudgeName(judges: CamporeeJudge[], judgeId: string) {
   const judge = judges.find((item) => item.camporee_judge_id === judgeId);
-  return judge?.name || judgeId;
+  return (judge && camporeeJudgeName(judge)) || judgeId;
+}
+
+/** The primary judge writes the official score, so it cannot be someone of that section. */
+function isOwnSectionPrimary(
+  judge: CamporeeJudge | undefined,
+  sectionId: number | null | undefined,
+  role: CamporeeJudgeRole,
+) {
+  return (
+    role === "primary" &&
+    sectionId != null &&
+    (judge?.own_section_ids?.includes(sectionId) ?? false)
+  );
+}
+
+/**
+ * A primary assigned before joining the section: the server refuses their
+ * score, so the section needs another judge while it has no result.
+ */
+function needsAnotherPrimary(
+  assignment: CamporeeEventJudgeAssignment | undefined,
+  target: CamporeeScoringTarget,
+  judges: CamporeeJudge[],
+) {
+  if (!assignment || target.active_result_id) return false;
+  const judge = judges.find((item) => item.camporee_judge_id === assignment.camporee_judge_id);
+  return isOwnSectionPrimary(judge, target.club_section_id, assignment.judge_role);
+}
+
+/**
+ * Lists with this option use `position="popper"`: the default position needs an
+ * enabled option to align with, and stays invisible when all are blocked.
+ */
+function JudgeOption({
+  judge,
+  sectionId,
+  role,
+}: {
+  judge: CamporeeJudge;
+  sectionId: number | null | undefined;
+  role: CamporeeJudgeRole;
+}) {
+  const t = useTranslations("camporees.judgeAssignments");
+  const name = camporeeJudgeName(judge) || judge.user_id;
+  const blocked = isOwnSectionPrimary(judge, sectionId, role);
+  return (
+    <SelectItem value={judge.camporee_judge_id} disabled={blocked}>
+      {blocked ? t("ownSectionOption", { name }) : name}
+    </SelectItem>
+  );
 }
 
 function JudgeSlot({
@@ -78,6 +131,7 @@ function JudgeSlot({
   empty,
   canEdit,
   judges,
+  sectionId,
   currentJudgeId,
   busy,
   onAssignRequest,
@@ -90,6 +144,7 @@ function JudgeSlot({
   empty?: boolean;
   canEdit?: boolean;
   judges: CamporeeJudge[];
+  sectionId: number;
   currentJudgeId?: string;
   busy?: boolean;
   onAssignRequest?: () => void;
@@ -116,14 +171,14 @@ function JudgeSlot({
           <SelectTrigger className="w-full">
             <SelectValue placeholder={t("selectPlaceholder")} />
           </SelectTrigger>
-          <SelectContent>
+          <SelectContent position="popper">
             {judges.map((judge) => (
-              <SelectItem
+              <JudgeOption
                 key={judge.camporee_judge_id}
-                value={judge.camporee_judge_id}
-              >
-                {judge.name || judge.user_id}
-              </SelectItem>
+                judge={judge}
+                sectionId={sectionId}
+                role={role}
+              />
             ))}
           </SelectContent>
         </Select>
@@ -158,7 +213,8 @@ function JudgeSlot({
   return (
     <div
       className={cn(
-        "flex min-w-[140px] flex-1 items-center gap-2 rounded-xl px-3 py-2 ring-1",
+        // Wide enough for label + «Asignar»; below that the slots wrap.
+        "flex min-w-[200px] flex-1 items-center gap-2 rounded-xl px-3 py-2 ring-1",
         empty
           ? "bg-muted/20 ring-border/60"
           : "bg-card ring-foreground/10",
@@ -173,7 +229,7 @@ function JudgeSlot({
         <UserRound className="size-4" aria-hidden />
       </div>
       <div className="min-w-0 flex-1">
-        <p className="text-xs font-medium text-muted-foreground">
+        <p className="truncate text-xs font-medium text-muted-foreground">
           {label}
         </p>
         <p
@@ -240,6 +296,8 @@ type EventSummary = {
   activeAssignments: CamporeeEventJudgeAssignment[];
   sectionsWithPrimary: number;
   pendingSections: number;
+  /** Sections whose primary judge cannot score them. */
+  blockedSections: number;
   primaryJudgeNames: string[];
 };
 
@@ -250,6 +308,7 @@ export function EventJudgeAssignmentsPanel({
   judges,
   assignmentsByEvent,
   targetsByEvent,
+  rubricsByEvent,
   canEdit = false,
 }: EventJudgeAssignmentsPanelProps) {
   const t = useTranslations("camporees.judgeAssignments");
@@ -298,6 +357,13 @@ export function EventJudgeAssignmentsPanel({
         activeAssignments,
         sectionsWithPrimary,
         pendingSections: Math.max(targets.length - sectionsWithPrimary, 0),
+        blockedSections: targets.filter((target) =>
+          needsAnotherPrimary(
+            primaryAssignments.find((item) => item.club_section_id === target.club_section_id),
+            target,
+            judges,
+          ),
+        ).length,
         primaryJudgeNames,
       };
     });
@@ -315,6 +381,7 @@ export function EventJudgeAssignmentsPanel({
   const selectedEvent = selectedSummary?.event;
   const sectionsWithPrimary = selectedSummary?.sectionsWithPrimary ?? 0;
   const pendingSections = selectedSummary?.pendingSections ?? 0;
+  const blockedSections = selectedSummary?.blockedSections ?? 0;
 
   const primaryConflict = useMemo(() => {
     if (!selectedSectionId || selectedRole !== "primary") return false;
@@ -324,6 +391,13 @@ export function EventJudgeAssignmentsPanel({
         assignment.club_section_id === selectedSectionId,
     );
   }, [activeAssignments, selectedRole, selectedSectionId]);
+
+  // The judge can be picked before the section or the role.
+  const ownSectionConflict = isOwnSectionPrimary(
+    judges.find((judge) => judge.camporee_judge_id === selectedJudgeId),
+    selectedSectionId,
+    selectedRole,
+  );
 
   function openEvent(eventId: number) {
     setSelectedEventId(eventId);
@@ -519,15 +593,27 @@ export function EventJudgeAssignmentsPanel({
               <span className="min-w-0">
                 <span className="block truncate font-medium">{summary.event.title}</span>
                 <span className="block truncate text-[13px] text-muted-foreground">
-                  {tp("eventMeta", {
-                    rubrics: summary.event.rubrics?.length ?? 0,
-                    points: summary.event.max_points,
-                  })}
+                  {(() => {
+                    // Unknown (not loaded) is not zero: then only the points are said.
+                    const rubrics =
+                      rubricsByEvent?.[summary.event.camporee_event_id]?.length ??
+                      summary.event.rubrics?.length;
+                    return rubrics === undefined
+                      ? tp("eventMetaPoints", { points: summary.event.max_points })
+                      : tp("eventMeta", { rubrics, points: summary.event.max_points });
+                  })()}
                 </span>
               </span>
               <span className="col-span-2 row-start-2 flex min-w-0 items-center gap-2 md:col-span-1 md:row-start-auto">
+                {summary.blockedSections > 0 && (
+                  <StatusBadge
+                    intent="warning"
+                    size="xs"
+                    label={t("changePrimaryCount", { count: summary.blockedSections })}
+                  />
+                )}
                 {gaps === 0 && summary.targets.length > 0 ? (
-                  <StatusBadge intent="success" size="xs" label={tp("coverageAll")} />
+                  summary.blockedSections === 0 && <StatusBadge intent="success" size="xs" label={tp("coverageAll")} />
                 ) : none ? (
                   <StatusBadge intent="destructive" size="xs" label={tp("coverageNone")} />
                 ) : (
@@ -550,12 +636,16 @@ export function EventJudgeAssignmentsPanel({
             <SheetDescription>{t("detailDescription")}</SheetDescription>
             <div className="flex flex-wrap gap-2 pt-1">
               <StatusBadge
-                intent={pendingSections === 0 && targets.length > 0 ? "success" : "warning"}
+                intent={
+                  pendingSections === 0 && blockedSections === 0 && targets.length > 0 ? "success" : "warning"
+                }
                 size="xs"
                 label={
-                  pendingSections === 0 && targets.length > 0
-                    ? tp("coverageAll")
-                    : tp("coverageGaps", { count: pendingSections })
+                  pendingSections > 0 || targets.length === 0
+                    ? tp("coverageGaps", { count: pendingSections })
+                    : blockedSections > 0
+                      ? t("changePrimaryCount", { count: blockedSections })
+                      : tp("coverageAll")
                 }
               />
             </div>
@@ -566,7 +656,11 @@ export function EventJudgeAssignmentsPanel({
               <KpiStripItem
                 label={t("statCovered")}
                 value={sectionsWithPrimary}
-                subline={t("statCoveredHint")}
+                subline={
+                  blockedSections > 0
+                    ? t("changePrimaryCount", { count: blockedSections })
+                    : t("statCoveredHint")
+                }
               />
               <KpiStripItem
                 label={t("statPending")}
@@ -634,9 +728,12 @@ export function EventJudgeAssignmentsPanel({
                               label={t("missingPrimaryBadge")}
                             />
                           )}
+                          {needsAnotherPrimary(primary, target, judges) && (
+                            <p className="text-[13px] text-destructive">{t("changePrimaryHint")}</p>
+                          )}
                         </div>
 
-                        <div className="flex flex-col gap-2 lg:flex-row">
+                        <div className="flex flex-col gap-2 lg:flex-row lg:flex-wrap">
                           <JudgeSlot
                             label={t("rolePrimary")}
                             name={
@@ -648,6 +745,7 @@ export function EventJudgeAssignmentsPanel({
                             empty={!primary}
                             canEdit={canEdit}
                             judges={judges}
+                            sectionId={target.club_section_id}
                             currentJudgeId={primary?.camporee_judge_id}
                             busy={isPending}
                             onAssignRequest={() =>
@@ -669,6 +767,7 @@ export function EventJudgeAssignmentsPanel({
                                 role="assistant"
                                 canEdit={canEdit}
                                 judges={judges}
+                                sectionId={target.club_section_id}
                                 currentJudgeId={assistant.camporee_judge_id}
                                 busy={isPending}
                                 onReplace={(judgeId) =>
@@ -684,6 +783,7 @@ export function EventJudgeAssignmentsPanel({
                               empty
                               canEdit={canEdit}
                               judges={judges}
+                              sectionId={target.club_section_id}
                               busy={isPending}
                               onAssignRequest={() =>
                                 requestAssign(target.club_section_id, "assistant")
@@ -755,14 +855,14 @@ export function EventJudgeAssignmentsPanel({
                           <SelectTrigger id="assignment-judge" className="w-full">
                             <SelectValue placeholder={t("selectPlaceholder")} />
                           </SelectTrigger>
-                          <SelectContent>
+                          <SelectContent position="popper">
                             {judges.map((judge) => (
-                              <SelectItem
+                              <JudgeOption
                                 key={judge.camporee_judge_id}
-                                value={judge.camporee_judge_id}
-                              >
-                                {judge.name || judge.user_id}
-                              </SelectItem>
+                                judge={judge}
+                                sectionId={selectedSectionId}
+                                role={selectedRole}
+                              />
                             ))}
                           </SelectContent>
                         </Select>
@@ -791,13 +891,20 @@ export function EventJudgeAssignmentsPanel({
                       <Button
                         type="submit"
                         loading={isPending}
-                        disabled={primaryConflict || !selectedSectionId || !selectedJudgeId}
+                        disabled={
+                          primaryConflict ||
+                          ownSectionConflict ||
+                          !selectedSectionId ||
+                          !selectedJudgeId
+                        }
                         className="rounded-full px-6"
                       >
                         {t("assignButton")}
                       </Button>
-                      {primaryConflict && (
-                        <p className="text-sm text-destructive">{t("primaryConflict")}</p>
+                      {(primaryConflict || ownSectionConflict) && (
+                        <p className="text-sm text-destructive" role="alert">
+                          {primaryConflict ? t("primaryConflict") : t("ownSectionConflict")}
+                        </p>
                       )}
                     </div>
                   </form>

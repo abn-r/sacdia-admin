@@ -27,6 +27,7 @@ import type { AdminCountry } from "@/lib/catalogs/countries/types";
 
 import { toCatalogTranslations } from "@/lib/catalogs/translations";
 import type { CatalogTranslation } from "@/lib/types/catalog-translation";
+import { keepValuesOnSubmit } from "@/lib/forms/keep-values-on-submit";
 
 type CountryFormDialogProps = {
   open: boolean;
@@ -88,7 +89,7 @@ export function CountryFormDialog({ open, onOpenChange, mode, country }: Country
           <DialogDescription>{t("entities.countries.description")}</DialogDescription>
         </DialogHeader>
 
-        <form action={formAction} className="space-y-4">
+        <form action={formAction} onSubmit={keepValuesOnSubmit(formAction)} className="space-y-4">
           {mode === "edit" && country ? (
             <input type="hidden" name="country_id" value={country.country_id} />
           ) : null}

@@ -27,7 +27,7 @@ describe("buildBulkTemplateSheets", () => {
   it("asks for names, never catalog numbers", () => {
     const { users } = buildBulkTemplateSheets(ctx, labels);
     expect(users[0]).toEqual([
-      "email", "name", "paternal_last_name", "maternal_last_name", "role", "country", "union", "local_field",
+      "correo", "nombre", "apellido_paterno", "apellido_materno", "rol", "pais", "union", "campo_local",
     ]);
     expect(users[1]!.slice(5)).toEqual(["México", "Unión Valle Alto", "Asociación Valle Alto"]);
     expect(users.flat().some((cell) => /^\d+$/.test(cell))).toBe(false);

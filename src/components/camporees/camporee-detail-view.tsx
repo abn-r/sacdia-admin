@@ -15,7 +15,7 @@ import {
   isClubRegistrationClosed,
 } from "@/lib/camporees/club-registration";
 import type { CamporeeKind } from "@/lib/camporees/normalize";
-import { canWriteCamporee } from "@/lib/camporees/territory";
+import { canWriteCamporee, isCamporeeReadOnly } from "@/lib/camporees/territory";
 import {
   formatCalendarDateRange,
   formatMxnAmount,
@@ -182,7 +182,8 @@ export async function CamporeeDetailView({
         canWrite={writes}
         canEdit={canUpdate}
         canReviewOrders={canReviewOrders}
-        canDecidePending={union || writes}
+        canDecidePending={!isCamporeeReadOnly(user) && (union || writes)}
+        canDecideRows={!isCamporeeReadOnly(user)}
         registration={registrationProps}
         today={today}
       />

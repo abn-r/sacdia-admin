@@ -137,7 +137,7 @@ describe("BulkUploadClient", () => {
     const file = new File([bytes], "malo.xlsx");
     Object.defineProperty(file, "arrayBuffer", { value: async () => bytes });
     await upload(user, file);
-    expect(await screen.findByText("Faltan columnas: paternal_last_name, role. Descarga la plantilla para ver el formato.")).toBeInTheDocument();
+    expect(await screen.findByText("Faltan columnas: apellido_paterno, rol. Descarga la plantilla para ver el formato.")).toBeInTheDocument();
     expect(screen.getByText("Paso 1 de 3 · Archivo")).toBeInTheDocument();
   });
 

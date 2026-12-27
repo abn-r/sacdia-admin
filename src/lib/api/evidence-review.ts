@@ -114,7 +114,12 @@ export type HonorRequirementReviewItem = {
   full_label?: string;
   requirement_text: string;
   requires_evidence: boolean;
+  /** With sub-items: `true` once the ones it asks for are met. */
   completed: boolean;
+  /** Not marked and not needed: its «choose N» group already has its N. */
+  optional?: boolean;
+  is_choice_group?: boolean;
+  choice_min?: number | null;
   text_response: string | null;
   completed_at: string | null;
   evidence_count: number;

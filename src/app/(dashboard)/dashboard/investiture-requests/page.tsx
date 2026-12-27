@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import {
   RequestsListClientPage,
@@ -30,6 +31,11 @@ function parseYearParam(value: string | string[] | undefined): number | null {
   if (!raw) return null;
   const parsed = Number(raw);
   return Number.isInteger(parsed) && parsed > 0 ? parsed : null;
+}
+
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("queues.investitures.list");
+  return { title: t("title") };
 }
 
 export default async function InvestitureRequestsPage({

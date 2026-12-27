@@ -40,4 +40,31 @@ describe("CamporeeClubsTab", () => {
     ).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Inscribir club" })).toBeInTheDocument();
   });
+
+  it("offers no write to who only reads camporees", () => {
+    const club = {
+      camporee_club_id: 9,
+      club_section_id: 4,
+      club_name: "Club Orión",
+      status: "approved",
+    } as never;
+    const tab = (canDecide: boolean, clubs: never[]) => (
+      <NextIntlClientProvider locale="es" messages={es}>
+        <CamporeeClubsTab camporeeId={1} initialClubs={clubs} canDecide={canDecide} />
+      </NextIntlClientProvider>
+    );
+
+    const { unmount } = render(tab(true, [club]));
+    const withWrite = screen.getAllByRole("button").length;
+    unmount();
+
+    render(tab(false, [club]));
+    expect(screen.queryByRole("button", { name: "Inscribir club" })).toBeNull();
+    // «Inscribir club» and the row's cancel action are both gone.
+    expect(screen.getAllByRole("button")).toHaveLength(withWrite - 2);
+    cleanup();
+
+    render(tab(false, []));
+    expect(screen.getByText("Los directores inscriben sus clubes desde la app.")).toBeInTheDocument();
+  });
 });

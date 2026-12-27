@@ -131,7 +131,7 @@ describe("reviewBulkUsers", () => {
     expect(reviewBulkUsers([["email", "name"], ["a", "b"]], ctx)).toEqual({
       ok: false,
       reason: "missing-headers",
-      missing: ["paternal_last_name", "role"],
+      missing: ["apellido_paterno", "rol"],
     });
     expect(reviewBulkUsers([H], ctx)).toEqual({ ok: false, reason: "empty" });
     const many = Array.from({ length: 501 }, (_, i) => [`u${i}@correo.test`, "A", "B", "", "user", "", "", ""]);
@@ -146,5 +146,22 @@ describe("summarizeBulkReview", () => {
       ["x", "A", "B", "", "user", "", "", ""],
     );
     expect(summarizeBulkReview(rows)).toEqual({ total: 2, ready: 1, withErrors: 1 });
+  });
+});
+
+describe("reviewBulkUsers headers", () => {
+  it("reads the older English headers like the Spanish ones", () => {
+    const english = ["email", "name", "paternal_last_name", "maternal_last_name", "role", "country", "union", "local_field"];
+    const cells = ["ana@correo.test", "Ana", "Ejemplo", "", "user", "México", "Unión Valle Alto", "Asociación Valle Alto"];
+    expect(reviewBulkUsers([english, cells], ctx)).toEqual(reviewBulkUsers([[...BULK_TEMPLATE_HEADERS], cells], ctx));
+  });
+
+  it("accepts «País» and «Unión» typed with accents", () => {
+    const headers = ["Correo", "Nombre", "Apellido paterno", "Apellido materno", "Rol", "País", "Unión", "Campo local"];
+    const result = reviewBulkUsers(
+      [headers, ["ana@correo.test", "Ana", "Ejemplo", "", "user", "México", "Unión Valle Alto", "Asociación Valle Alto"]],
+      ctx,
+    );
+    expect(result).toMatchObject({ ok: true, rows: [{ localFieldId: 100, issues: [] }] });
   });
 });

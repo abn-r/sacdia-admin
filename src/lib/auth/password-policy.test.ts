@@ -17,6 +17,13 @@ describe("passwordRequirements", () => {
     expect(met("abcdefghijkl")).toMatchObject({ length: true, case: false });
   });
 
+  it("counts any symbol as special, the hyphen included", () => {
+    for (const value of ["Sacdia-2026ok", "-Sacdia2026ok", "Sacdia_2026ok"]) {
+      expect(checkNewPassword(value)).toBeNull();
+    }
+    expect(checkNewPassword("Sacdia 2026 ñok")).toBe("special");
+  });
+
   it("requires both cases on the same line", () => {
     expect(met("SOLOMAYUS")).toMatchObject({ case: false });
     expect(met("soloMinus")).toMatchObject({ case: true });

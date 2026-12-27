@@ -71,3 +71,13 @@ export function creatableCamporeeKinds(user: UserLike): CamporeeKind[] {
       return [];
   }
 }
+
+/**
+ * Division leadership only reads camporees (`CamporeeDivisionReadOnlyGuard`):
+ * no create, edit, approval or catalog change, whatever its permissions say.
+ */
+export function isCamporeeReadOnly(user: UserLike): boolean {
+  if (managesTerritory(user)) return false;
+  const { level } = readAuthorizationTerritory(user);
+  return level === "division" || level === "unconfigured";
+}

@@ -11,6 +11,7 @@ import {
   type CamporeeClub,
 } from "@/lib/api/camporees";
 import { normalizeCamporeeClubs } from "@/lib/camporees/club-display";
+import { canWriteCamporee, isCamporeeReadOnly } from "@/lib/camporees/territory";
 import {
   listCamporeeEventTypes,
   type BackendCamporeeEvent,
@@ -84,7 +85,16 @@ function normalizeCamporee(raw: AnyRecord, scope: CamporeeEventScope): Camporee 
   if (scope === "local") {
     return { ...base, local_field_id: toPositiveNumber(raw.local_field_id) ?? undefined };
   }
-  return base;
+  return { ...base, union_id: toPositiveNumber(raw.union_id) ?? undefined };
+}
+
+/** Same rule as the detail page: only the organizer's territory edits the agenda. */
+function canEditAgenda(user: AuthUser, scope: CamporeeEventScope, camporee: Camporee): boolean {
+  return canWriteCamporee(user, {
+    kind: scope,
+    local_field_id: camporee.local_field_id ?? null,
+    union_id: camporee.union_id ?? null,
+  });
 }
 
 function extractList<T>(payload: unknown): T[] {
@@ -156,7 +166,7 @@ export async function loadCreateCamporeeEventFormData(
   scope: CamporeeEventScope,
   idParam: string,
 ): Promise<EventFormDataResult> {
-  if (!canCapability(user, SCREEN_ID[scope], "events.create")) {
+  if (!canCapability(user, SCREEN_ID[scope], "events.create") || isCamporeeReadOnly(user)) {
     return { status: "forbidden", redirectTo: FORBIDDEN_REDIRECT[scope] };
   }
 
@@ -174,6 +184,9 @@ export async function loadCreateCamporeeEventFormData(
     camporee = normalizeCamporee(raw, scope);
   } catch {
     return { status: "not-found" };
+  }
+  if (!canEditAgenda(user, scope, camporee)) {
+    return { status: "forbidden", redirectTo: camporeeEventsListHref(scope, camporeeId) };
   }
 
   let venues: CamporeeVenue[] = [];
@@ -224,7 +237,7 @@ export async function loadEditCamporeeEventFormData(
   idParam: string,
   eventIdParam: string,
 ): Promise<EventFormDataResult> {
-  if (!canCapability(user, SCREEN_ID[scope], "events.update")) {
+  if (!canCapability(user, SCREEN_ID[scope], "events.update") || isCamporeeReadOnly(user)) {
     return { status: "forbidden", redirectTo: FORBIDDEN_REDIRECT[scope] };
   }
 
@@ -245,6 +258,9 @@ export async function loadEditCamporeeEventFormData(
   const raw = extractCamporee(camporeeRes.value, scope);
   if (!raw) return { status: "not-found" };
   const camporee = normalizeCamporee(raw, scope);
+  if (!canEditAgenda(user, scope, camporee)) {
+    return { status: "forbidden", redirectTo: camporeeEventsListHref(scope, camporeeId) };
+  }
 
   if (eventRes.status !== "fulfilled") return { status: "not-found" };
   const event = extractEvent(eventRes.value);

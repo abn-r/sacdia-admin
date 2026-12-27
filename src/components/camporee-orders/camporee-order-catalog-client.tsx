@@ -38,6 +38,7 @@ import {
 } from "@/components/ui/alert-dialog";
 import { EmptyState } from "@/components/shared/empty-state";
 import { useAuth } from "@/lib/auth/auth-context";
+import { isCamporeeReadOnly } from "@/lib/camporees/territory";
 import { canCapability } from "@/lib/auth/screen-catalog";
 import { resolveAdminTerritoryScope } from "@/lib/auth/territory-scope";
 import {
@@ -78,7 +79,7 @@ const OWNER_SCOPES: CamporeeOrderOwnerScope[] = [
 export function CamporeeOrderCatalogClient() {
   const t = useTranslations("camporee_orders");
   const { user } = useAuth();
-  const canManage = canCapability(user, "campamentos-pedidos-catalogo", "manage");
+  const canManage = !isCamporeeReadOnly(user) && canCapability(user, "campamentos-pedidos-catalogo", "manage");
   const actor = useMemo(
     () => toCatalogTerritoryActor(resolveAdminTerritoryScope(user)),
     [user],
@@ -265,7 +266,7 @@ export function CamporeeOrderCatalogClient() {
         <EmptyState icon={BookOpen} title={t("catalog.empty")} />
       ) : (
         <div className="overflow-x-auto rounded-lg border">
-          <table className="w-full min-w-[720px] text-sm">
+          <table className="w-full min-w-[640px] text-sm">
             <thead className="bg-muted/40 text-left">
               <tr>
                 <th className="px-3 py-2 font-medium">{t("catalog.colTitle")}</th>

@@ -8,7 +8,8 @@
  * - Empty sections[] at read time → derive all sections of the camporee
  * - display_category matches EventCategoryId enum 1:1
  * - status maps directly to EventStatus enum
- * - leaderName: backend leader JOIN → leader_name_override → "—"
+ * - leaderName: backend leader JOIN → leader_name_override → responsable del
+ *   personal asignado → "—"
  * - templateId: int from backend, stringify in mapper
  * - capacity 0 = "open attendance" (literal)
  */
@@ -96,7 +97,12 @@ function resolveLeaderName(event: BackendCamporeeEvent): string {
     return surname ? `${event.leader.name} ${surname}`.trim() : event.leader.name;
   }
   if (event.leader_name_override) return event.leader_name_override;
-  return "—";
+  // Sin nombre para el programa, vale el responsable del personal asignado:
+  // es el que permite publicar el evento.
+  const responsible = event.staff_assignments?.find(
+    (assignment) => assignment.active && assignment.assignment_role === "responsible",
+  );
+  return responsible?.staff_member?.user?.full_name || "—";
 }
 
 /**

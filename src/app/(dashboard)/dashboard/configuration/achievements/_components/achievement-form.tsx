@@ -2,7 +2,8 @@
 
 import { useActionState, useEffect, useMemo, useRef, useState } from "react";
 import { useFormStatus } from "react-dom";
-import { useFormatter, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
+import { useFormatNumber } from "@/lib/format-locale";
 import { ImageIcon, Info, Plus, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 
@@ -49,6 +50,7 @@ import {
 
 import { AchievementMedal } from "./achievement-medal";
 import { useRuleWords } from "./rule-text";
+import { keepValuesOnSubmit } from "@/lib/forms/keep-values-on-submit";
 
 type AchievementRecord = Record<string, unknown>;
 
@@ -119,7 +121,7 @@ export function AchievementForm({
   const tRule = useTranslations("achievements.rule");
   const tToast = useTranslations("achievements.toasts");
   const tModal = useTranslations("shared.formModal");
-  const format = useFormatter();
+  const formatNumber = useFormatNumber();
   const words = useRuleWords();
   const modal = useFormModal(cancelHref);
   const isEdit = mode === "edit";
@@ -197,6 +199,7 @@ export function AchievementForm({
       ) {
         found.name = t("errors.nameTaken");
       }
+      if (!description.trim()) found.description = t("errors.descriptionRequired");
       if (!/^\d+$/.test(points.trim()) || Number(points) < 1 || Number(points) > 500) {
         found.points = t("errors.points");
       }
@@ -290,7 +293,10 @@ export function AchievementForm({
   return (
     <form
       action={action}
-      onSubmit={onSubmit}
+      onSubmit={(event) => {
+        onSubmit(event);
+        keepValuesOnSubmit(action)(event);
+      }}
       noValidate
       className="flex min-h-0 flex-1 flex-col"
       aria-label={isEdit ? t("editAria") : t("createAria")}
@@ -324,12 +330,18 @@ export function AchievementForm({
         {step === 0 ? (
           <div className="grid gap-x-4 gap-y-5 sm:grid-cols-3">
             <div className="space-y-2 sm:col-span-3">
-              <Label htmlFor="ach-name">{t("fields.name")}</Label>
+              <Label htmlFor="ach-name">
+                {t("fields.name")}
+                <span className="text-destructive" aria-hidden="true">
+                  *
+                </span>
+              </Label>
               <Input
                 id="ach-name"
                 value={name}
                 maxLength={80}
                 autoComplete="off"
+                aria-required="true"
                 aria-invalid={Boolean(errors.name)}
                 aria-describedby={errors.name ? "ach-name-error" : undefined}
                 onChange={(event) => setName(event.target.value)}
@@ -338,15 +350,24 @@ export function AchievementForm({
             </div>
 
             <div className="space-y-2 sm:col-span-3">
-              <Label htmlFor="ach-description">{t("fields.description")}</Label>
+              <Label htmlFor="ach-description">
+                {t("fields.description")}
+                <span className="text-destructive" aria-hidden="true">
+                  *
+                </span>
+              </Label>
               <Textarea
                 id="ach-description"
                 rows={2}
                 maxLength={200}
                 value={description}
                 className="min-h-[70px] resize-none"
+                aria-required="true"
+                aria-invalid={Boolean(errors.description)}
+                aria-describedby={errors.description ? "ach-description-error" : undefined}
                 onChange={(event) => setDescription(event.target.value)}
               />
+              {fieldError("description")}
             </div>
 
             <div className="space-y-2">
@@ -521,7 +542,7 @@ export function AchievementForm({
             {isEdit && earnedCount > 0 ? (
               <p className="flex items-start gap-2 text-sm">
                 <Info aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-primary" />
-                <span>{t("keepers", { count: earnedCount, formatted: format.number(earnedCount) })}</span>
+                <span>{t("keepers", { count: earnedCount, formatted: formatNumber(earnedCount) })}</span>
               </p>
             ) : null}
           </div>
