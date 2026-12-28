@@ -1,5 +1,5 @@
 import type { CamporeeClub } from "@/lib/api/camporees";
-import { listNormalizedClubSectionMembers } from "@/lib/api/clubs";
+import type { SectionMembersLoader } from "@/lib/clubs/section-members-query";
 
 type AnyRecord = Record<string, unknown>;
 
@@ -190,10 +190,12 @@ function uniqueSectionRefs(clubs: CamporeeClub[]): SectionRef[] {
 
 export async function enrichCamporeeClubsWithRegistrarProfiles(
   clubs: CamporeeClub[],
+  loadSectionMembers: SectionMembersLoader,
 ): Promise<CamporeeClub[]> {
   if (clubs.length === 0) return clubs;
 
-  const sectionRefs = uniqueSectionRefs(clubs);
+  // A club without a registrar has nobody to look up.
+  const sectionRefs = uniqueSectionRefs(clubs.filter((club) => club.registered_by));
   if (sectionRefs.length === 0) return clubs;
 
   const profiles = new Map<
@@ -204,7 +206,7 @@ export async function enrichCamporeeClubsWithRegistrarProfiles(
   await Promise.all(
     sectionRefs.map(async ({ clubId, sectionId }) => {
       try {
-        const members = await listNormalizedClubSectionMembers(clubId, sectionId);
+        const members = await loadSectionMembers(clubId, sectionId);
         for (const member of members) {
           profiles.set(`${sectionId}:${member.user_id}`, {
             role_display_name: member.role_display_name ?? member.role ?? null,

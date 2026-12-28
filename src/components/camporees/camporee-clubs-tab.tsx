@@ -1,6 +1,7 @@
 "use client";
 
-import { useState, useCallback, useEffect } from "react";
+import { useState, useCallback, useEffect, useMemo } from "react";
+import { useQueryClient } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
 import { PlusCircle, RefreshCw } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -12,6 +13,7 @@ import {
   enrichCamporeeClubsWithRegistrarProfiles,
   normalizeCamporeeClubs,
 } from "@/lib/camporees/club-display";
+import { sharedSectionMembersLoader } from "@/lib/clubs/section-members-query";
 
 export interface CamporeeClubsTabProps {
   canDecide?: boolean;
@@ -39,6 +41,8 @@ export function CamporeeClubsTab({
   onAfterChange,
 }: CamporeeClubsTabProps) {
   const t = useTranslations("camporees.clubsTab");
+  const queryClient = useQueryClient();
+  const loadSectionMembers = useMemo(() => sharedSectionMembersLoader(queryClient), [queryClient]);
   const [clubs, setClubs] = useState<CamporeeClub[]>(
     normalizeCamporeeClubs(initialClubs),
   );
@@ -50,13 +54,13 @@ export function CamporeeClubsTab({
     let cancelled = false;
     void (async () => {
       const normalized = normalizeCamporeeClubs(initialClubs);
-      const enriched = await enrichCamporeeClubsWithRegistrarProfiles(normalized);
+      const enriched = await enrichCamporeeClubsWithRegistrarProfiles(normalized, loadSectionMembers);
       if (!cancelled) setClubs(enriched);
     })();
     return () => {
       cancelled = true;
     };
-  }, [initialClubs]);
+  }, [initialClubs, loadSectionMembers]);
 
   const refreshClubs = useCallback(async () => {
     setIsLoading(true);
@@ -66,7 +70,7 @@ export function CamporeeClubsTab({
         ? await getUnionEnrolledClubs(camporeeId)
         : await getEnrolledClubs(camporeeId);
       const normalized = normalizeCamporeeClubs(payload);
-      const enriched = await enrichCamporeeClubsWithRegistrarProfiles(normalized);
+      const enriched = await enrichCamporeeClubsWithRegistrarProfiles(normalized, loadSectionMembers);
       setClubs(enriched);
       onAfterChange?.();
     } catch (err: unknown) {
@@ -76,7 +80,7 @@ export function CamporeeClubsTab({
     } finally {
       setIsLoading(false);
     }
-  }, [camporeeId, isUnionCamporee, onAfterChange, t]);
+  }, [camporeeId, isUnionCamporee, loadSectionMembers, onAfterChange, t]);
 
   return (
     <div className="space-y-4">

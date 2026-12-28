@@ -3,7 +3,7 @@ import {
   getUnionEnrolledClubs,
   type CamporeeMember,
 } from "@/lib/api/camporees";
-import { listNormalizedClubSectionMembers } from "@/lib/api/clubs";
+import type { SectionMembersLoader } from "@/lib/clubs/section-members-query";
 
 type AnyRecord = Record<string, unknown>;
 
@@ -254,7 +254,8 @@ type MemberProfile = {
 export async function enrichCamporeeMembersWithClubProfiles(
   members: CamporeeMember[],
   camporeeId: number,
-  isUnionCamporee = false,
+  isUnionCamporee: boolean,
+  loadSectionMembers: SectionMembersLoader,
 ): Promise<CamporeeMember[]> {
   if (members.length === 0) return members;
 
@@ -266,10 +267,7 @@ export async function enrichCamporeeMembersWithClubProfiles(
   await Promise.all(
     sectionRefs.map(async ({ clubId, sectionId, clubName }) => {
       try {
-        const sectionMembers = await listNormalizedClubSectionMembers(
-          clubId,
-          sectionId,
-        );
+        const sectionMembers = await loadSectionMembers(clubId, sectionId);
         for (const sectionMember of sectionMembers) {
           profiles.set(sectionMember.user_id, {
             class_name:
