@@ -271,16 +271,18 @@ describe("requireAdminUser()", () => {
     expect(mockRedirect).not.toHaveBeenCalled();
   });
 
-  it("redirects to login without clearing cookies when a transient auth check returns null", async () => {
-    // getCurrentUser returns null for 429 — requireAdminUser must not logout.
-    const { ApiError } = await import("@/lib/api/client");
-    seedToken("valid-jwt");
-    mockApiRequest.mockRejectedValueOnce(new ApiError("Rate limited", 429, {}));
-    await expect(session.requireAdminUser()).rejects.toThrow(
-      "REDIRECT:/login",
-    );
-    expect(mockCookieDelete).not.toHaveBeenCalledWith("sacdia_admin_refresh_token");
-  });
+  it.each([429, 500, 503, 504])(
+    "keeps the session and asks nothing else when /auth/me answers %i",
+    async (status) => {
+      const { ApiError } = await import("@/lib/api/client");
+      seedTokens({ accessToken: "valid-jwt", refreshToken: "refresh-token" });
+      mockApiRequest.mockRejectedValueOnce(new ApiError("Unavailable", status, {}));
+      await expect(session.requireAdminUser()).rejects.toMatchObject({ status });
+      expect(mockRedirect).not.toHaveBeenCalled();
+      expect(mockCookieDelete).not.toHaveBeenCalled();
+      expect(mockApiRequest).toHaveBeenCalledTimes(1);
+    },
+  );
 
   it("sets persistent httpOnly cookies when refreshing from the refresh token", async () => {
     seedTokens({ refreshToken: "refresh-token" });

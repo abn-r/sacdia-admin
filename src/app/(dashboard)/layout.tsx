@@ -12,6 +12,9 @@ import { Separator } from "@/components/ui/separator";
 import { SidebarInset, SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
 import { PageAccessForbidden } from "@/components/shared/page-access-forbidden";
 import { TerritoryUnconfigured } from "@/components/shared/territory-unconfigured";
+import { ErrorState } from "@/components/shared/error-state";
+import { isApiUnavailable } from "@/lib/api/client";
+import { errorStateFromError } from "@/lib/api/error-state";
 import { AuthProvider } from "@/lib/auth/auth-context";
 import { QueryProvider } from "@/lib/providers/query-provider";
 import { canAccessDashboardPath } from "@/lib/auth/require-page-access";
@@ -25,11 +28,30 @@ import { loadSidebarInsights } from "@/lib/dashboard/sidebar-insights";
 import { cn } from "@/lib/utils";
 import { getPreference } from "@/server/server-actions";
 
+/** Shown instead of the panel while the API cannot confirm the session. */
+async function PanelUnavailable({ error }: { error: unknown }) {
+  const [locale, messages] = await Promise.all([getLocale(), getMessages()]);
+  return (
+    <NextIntlClientProvider locale={locale} messages={pickMessages(messages, ["shared.kit.errorState"])}>
+      <main className="flex min-h-svh items-center justify-center">
+        <ErrorState {...errorStateFromError(error)} retry />
+      </main>
+    </NextIntlClientProvider>
+  );
+}
+
 export default async function DashboardLayout({
   children,
   modal,
 }: Readonly<{ children: ReactNode; modal: ReactNode }>) {
-  const initialUser = await requireAdminUser();
+  let initialUser: Awaited<ReturnType<typeof requireAdminUser>>;
+  try {
+    initialUser = await requireAdminUser();
+  } catch (error) {
+    // Also rethrows the redirects to refresh, login and logout.
+    if (!isApiUnavailable(error)) throw error;
+    return <PanelUnavailable error={error} />;
+  }
   const cookieStore = await cookies();
   const headerStore = await headers();
   const pathname =

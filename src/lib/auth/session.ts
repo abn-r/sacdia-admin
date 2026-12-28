@@ -9,7 +9,7 @@ import {
   REFRESH_TOKEN_MAX_AGE_SECONDS,
   AUTH_COOKIE_OPTIONS,
 } from "@/lib/auth/cookies";
-import { apiRequest, ApiError } from "@/lib/api/client";
+import { apiRequest, ApiError, isApiUnavailable } from "@/lib/api/client";
 import { canAccessAdminPanel } from "@/lib/auth/permission-utils";
 import type { AuthUser, LoginResponse } from "@/lib/auth/types";
 
@@ -232,7 +232,7 @@ export async function attemptSessionRefresh(
         return { status: "invalid" };
       }
 
-      if (error.status === 429 || error.status >= 500) {
+      if (isApiUnavailable(error)) {
         return { status: "unavailable" };
       }
     }
@@ -331,11 +331,12 @@ async function ensureAuthorizationContext(
 }
 
 /**
- * Session user from `GET /auth/me`. Memoized per request with React `cache`
- * so the dashboard layout, the page, the `@modal` slot and Server Actions
- * rendered in the same request share one round trip.
+ * Session user from `GET /auth/me`, or null without a valid session. Rejects
+ * when the API could not answer (429, 5xx). Memoized per request with React
+ * `cache` so the dashboard layout, the page, the `@modal` slot and Server
+ * Actions rendered in the same request share one round trip.
  */
-export const getCurrentUser = cache(async function getCurrentUser(): Promise<AuthUser | null> {
+const readSessionUser = cache(async function readSessionUser(): Promise<AuthUser | null> {
   const cookieStore = await cookies();
   const token = cookieStore.get(ACCESS_TOKEN_COOKIE)?.value;
 
@@ -357,27 +358,31 @@ export const getCurrentUser = cache(async function getCurrentUser(): Promise<Aut
         clearAccessCookie(cookieStore, { ignoreMutationErrors: true });
         return null;
       }
-
-      if (error.status === 429) {
-        return null;
-      }
-
-      if (error.status >= 500) {
-        return null;
-      }
     }
 
     throw error;
   }
 });
 
+/** Session user, or null without a session or while the API is unavailable. */
+export async function getCurrentUser(): Promise<AuthUser | null> {
+  try {
+    return await readSessionUser();
+  } catch (error) {
+    if (isApiUnavailable(error)) return null;
+    throw error;
+  }
+}
+
 /**
  * Session user allowed into the panel (`admin_panel.access` capability from
  * `/auth/me`). A signed-in user without it is logged out; no session bounces
- * to refresh or login.
+ * to refresh or login. Rejects with the `ApiError` while the API is
+ * unavailable (`isApiUnavailable`): the session is still good, and refreshing
+ * it would only add requests to a saturated API.
  */
 export async function requireAdminUser() {
-  const user = await getCurrentUser();
+  const user = await readSessionUser();
 
   if (user && canAccessAdminPanel(user)) {
     return user;

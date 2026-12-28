@@ -136,11 +136,30 @@ function normalizeUnexpectedError(error: unknown): ApiError {
     return error;
   }
 
+  // AbortSignal.timeout(): the API did not answer in time.
+  if (error instanceof DOMException && error.name === "TimeoutError") {
+    return new ApiError("Request timed out", 504, null);
+  }
+
   if (error instanceof Error && typeof error.message === "string" && error.message.trim().length > 0) {
     return new ApiError(error.message, 500, null);
   }
 
   return new ApiError("Error inesperado", 500, null);
+}
+
+// Longer than the slowest answer seen (a cold API start, 85 s), so only a hung
+// connection is cut. Writes get more: they carry uploads.
+const READ_TIMEOUT_MS = 90_000;
+const WRITE_TIMEOUT_MS = 300_000;
+
+export function requestTimeoutMs(method: string): number {
+  return method === "GET" ? READ_TIMEOUT_MS : WRITE_TIMEOUT_MS;
+}
+
+/** The API is saturated or down (429 or 5xx). Says nothing about the session. */
+export function isApiUnavailable(error: unknown): error is ApiError {
+  return error instanceof ApiError && (error.status === 429 || error.status >= 500);
 }
 
 function buildRequestUrl(path: string, params?: ApiRequestOptions["params"]) {
@@ -493,6 +512,7 @@ export async function apiRequest<T>(path: string, options: ApiRequestOptions = {
       headers: requestHeaders,
       body: requestBody,
       cache,
+      signal: AbortSignal.timeout(requestTimeoutMs(method)),
     });
     const payload = await parseResponsePayload(response);
 
@@ -516,6 +536,7 @@ export async function apiRequestFromClient<T>(path: string, options: ApiRequestO
       method,
       data: body,
       params,
+      timeout: requestTimeoutMs(method),
       headers: {
         ...toRecord(headers),
       },
