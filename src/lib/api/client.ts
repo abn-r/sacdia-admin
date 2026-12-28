@@ -10,6 +10,11 @@ export type ApiRequestOptions = {
   token?: string;
   cache?: RequestCache;
   params?: Record<string, string | number | boolean | undefined>;
+  /**
+   * Server only: ask the API even when the same GET already ran in this render.
+   * Needed after a write that changes the answer.
+   */
+  fresh?: boolean;
 };
 
 export class ApiError extends Error {
@@ -136,7 +141,7 @@ function normalizeUnexpectedError(error: unknown): ApiError {
     return error;
   }
 
-  // AbortSignal.timeout(): the API did not answer in time.
+  // The API did not answer in time.
   if (error instanceof DOMException && error.name === "TimeoutError") {
     return new ApiError("Request timed out", 504, null);
   }
@@ -155,6 +160,23 @@ const WRITE_TIMEOUT_MS = 300_000;
 
 export function requestTimeoutMs(method: string): number {
   return method === "GET" ? READ_TIMEOUT_MS : WRITE_TIMEOUT_MS;
+}
+
+/**
+ * Rejects after `ms` without passing a signal to `fetch`: Next merges equal
+ * GETs of one render only when they carry no `signal`. The abandoned request
+ * ends on its own.
+ */
+async function withReadTimeout<T>(read: Promise<T>, ms: number): Promise<T> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const timeout = new Promise<never>((_, reject) => {
+    timer = setTimeout(() => reject(new DOMException("Request timed out", "TimeoutError")), ms);
+  });
+  try {
+    return await Promise.race([read, timeout]);
+  } finally {
+    clearTimeout(timer);
+  }
 }
 
 /** The API is saturated or down (429 or 5xx). Says nothing about the session. */
@@ -475,7 +497,7 @@ export async function apiRequest<T>(path: string, options: ApiRequestOptions = {
     return apiRequestFromClient<T>(path, options);
   }
 
-  const { method = "GET", body, headers, token, params, cache } = options;
+  const { method = "GET", body, headers, token, params, cache, fresh = false } = options;
   const resolvedToken = await resolveToken(token);
   const requestHeaders = new Headers(toRecord(headers));
   const requestUrl = buildRequestUrl(path, params);
@@ -506,15 +528,21 @@ export async function apiRequest<T>(path: string, options: ApiRequestOptions = {
     }
   }
 
-  try {
+  const timeoutMs = requestTimeoutMs(method);
+  const mergeable = method === "GET" && !fresh;
+  const send = async () => {
     const response = await fetch(requestUrl, {
       method,
       headers: requestHeaders,
       body: requestBody,
       cache,
-      signal: AbortSignal.timeout(requestTimeoutMs(method)),
+      ...(mergeable ? {} : { signal: AbortSignal.timeout(timeoutMs) }),
     });
-    const payload = await parseResponsePayload(response);
+    return { response, payload: await parseResponsePayload(response) };
+  };
+
+  try {
+    const { response, payload } = await (mergeable ? withReadTimeout(send(), timeoutMs) : send());
 
     if (!response.ok) {
       throw new ApiError(extractMessage(payload, response.status), response.status, payload);

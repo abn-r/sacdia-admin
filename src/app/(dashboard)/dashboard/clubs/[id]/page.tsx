@@ -9,7 +9,7 @@ import { requireAdminUser } from "@/lib/auth/session";
 import { listEcclesiasticalYears } from "@/lib/api/catalogs";
 import { resolveYearLabel } from "@/lib/clubs/detail-year";
 import { resolveClubDetailTab } from "@/lib/clubs/detail-tabs";
-import { loadClubDetail } from "@/lib/clubs/fetch-detail";
+import { fetchClubById, loadClubDetail } from "@/lib/clubs/fetch-detail";
 
 type Params = Promise<{ id: string }>;
 type SearchParams = Promise<{ tab?: string }>;
@@ -17,9 +17,9 @@ type SearchParams = Promise<{ tab?: string }>;
 export async function generateMetadata({ params }: { params: Params }) {
   const { id } = await params;
   const t = await getTranslations("clubs.detail");
-  const detail = await loadClubDetail(id).catch(() => null);
+  const club = await fetchClubById(Number(id)).catch(() => null);
   return {
-    title: detail?.club.name ?? t("fallbackTitle"),
+    title: club?.name ?? t("fallbackTitle"),
   };
 }
 
