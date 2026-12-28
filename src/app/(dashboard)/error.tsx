@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
+import { startTransition, useEffect, useState } from "react";
 import * as Sentry from "@sentry/nextjs";
 import { useTranslations } from "next-intl";
 import { ErrorState } from "@/components/shared/error-state";
@@ -15,6 +16,7 @@ export default function DashboardError({
   reset: () => void;
 }) {
   const t = useTranslations("shared.shell.errors");
+  const router = useRouter();
   // Captured once at mount so the "at" time does not change between renders.
   const [at] = useState(() => new Date());
 
@@ -22,11 +24,18 @@ export default function DashboardError({
     Sentry.captureException(error);
   }, [error]);
 
+  // `reset` alone renders the same failed server payload again.
+  const retry = () =>
+    startTransition(() => {
+      router.refresh();
+      reset();
+    });
+
   return (
     <ErrorState
       title={t("crashTitle")}
       description={t("crashDescription")}
-      onRetry={reset}
+      onRetry={retry}
       detail={{ code: 500, at, ref: error.digest }}
       actions={
         <Button variant="outline" asChild>

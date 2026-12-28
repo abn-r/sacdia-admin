@@ -4,7 +4,8 @@ import { NextIntlClientProvider } from "next-intl";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import messages from "../../../messages/es.json";
 
-vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: vi.fn() }) }));
+const { refresh } = vi.hoisted(() => ({ refresh: vi.fn() }));
+vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh }) }));
 vi.mock("sonner", () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
 const { capture } = vi.hoisted(() => ({ capture: vi.fn() }));
 vi.mock("@sentry/nextjs", () => ({ captureException: capture }));
@@ -34,9 +35,10 @@ describe("DashboardError", () => {
     expect(screen.getByRole("button", { name: /Copiar detalle/ })).toBeInTheDocument();
   });
 
-  it("retry calls reset and the error is reported to Sentry", async () => {
+  it("retry asks the server again and the error is reported to Sentry", async () => {
     const { reset, error } = setup();
     await userEvent.click(screen.getByRole("button", { name: /Reintentar/ }));
+    expect(refresh).toHaveBeenCalledTimes(1);
     expect(reset).toHaveBeenCalledTimes(1);
     expect(capture).toHaveBeenCalledWith(error);
   });
