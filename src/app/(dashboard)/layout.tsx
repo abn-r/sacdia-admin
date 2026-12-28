@@ -69,7 +69,9 @@ export default async function DashboardLayout({
   const canOpenPage = canAccessDashboardPath(initialUser, pathname);
   // Not awaited: scope name and queue counts stream into the sidebar after the
   // page renders. loadSidebarInsights never rejects.
-  const sidebarInsights = territoryUnconfigured ? undefined : loadSidebarInsights();
+  const sidebarInsights = territoryUnconfigured
+    ? undefined
+    : loadSidebarInsights(initialUser, { onHome: pathname === "/dashboard" });
   const defaultOpen = cookieStore.get("sidebar_state")?.value !== "false";
   const [variant, collapsible, locale, messages] = await Promise.all([
     getPreference("sidebar_variant"),

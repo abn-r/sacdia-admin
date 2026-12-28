@@ -336,8 +336,8 @@ export function formatMetricPercent(
 const OPERATIONS_DASHBOARD_PATH = "/admin/analytics/operations-dashboard";
 
 /**
- * One call per request and query: the layout (sidebar scope name) and Inicio
- * both read the dashboard. React `cache` compares arguments by identity, so
+ * One call per request and query: for a coordinator, whose session brings no
+ * scope name, the layout (sidebar) and Inicio both read the dashboard. React `cache` compares arguments by identity, so
  * the query is keyed by its serialized params.
  */
 const fetchOperationsDashboardByKey = cache(

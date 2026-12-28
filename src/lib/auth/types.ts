@@ -18,6 +18,8 @@ export type AuthorizationTerritoryLevel =
 
 export type AuthorizationTerritory = {
   level: AuthorizationTerritoryLevel;
+  /** Name of the anchor; null for `all`, `open` and `unconfigured`. */
+  name?: string | null;
   division_id: number | null;
   union_id: number | null;
   local_field_id: number | null;
