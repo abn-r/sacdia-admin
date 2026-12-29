@@ -37,7 +37,7 @@ describe("camporee event form loaders: read-only territories", () => {
     vi.clearAllMocks();
     getCamporeeById.mockResolvedValue({ local_camporee_id: 5, name: "Camporee", local_field_id: 4 });
     getUnionCamporeeById.mockResolvedValue({ union_camporee_id: 5, name: "Camporee", union_id: 2 });
-    apiRequest.mockResolvedValue({ camporee_event_id: 9 });
+    apiRequest.mockResolvedValue({ camporee_event_id: 9, local_camporee_id: 5, union_camporee_id: 5 });
   });
 
   it.each(["division", "unconfigured"])("%s cannot open create or edit by URL", async (level) => {
@@ -71,5 +71,44 @@ describe("camporee event form loaders: read-only territories", () => {
     expect(await loadEditCamporeeEventFormData(field, "union", "5", "9")).toEqual({ status: "forbidden", redirectTo: agenda });
     const otherUnion = userAt("union", [], { union_id: 3 });
     expect((await loadCreateCamporeeEventFormData(otherUnion, "union", "5")).status).toBe("forbidden");
+  });
+});
+
+describe("camporee event edit loader: the event belongs to the camporee in the URL", () => {
+  const manager = userAt("division", ["camporees.manage_territory"]);
+  // Same shape as GET /camporee-events/:id: both owner columns, one of them null.
+  const eventOf = (scope: "local" | "union", owner: number | string) => ({
+    status: "success",
+    data: {
+      camporee_event_id: 9,
+      local_camporee_id: scope === "local" ? owner : null,
+      union_camporee_id: scope === "union" ? owner : null,
+    },
+  });
+
+  beforeEach(() => {
+    vi.clearAllMocks();
+    getCamporeeById.mockResolvedValue({ local_camporee_id: 5, name: "Camporee", local_field_id: 4 });
+    getUnionCamporeeById.mockResolvedValue({ union_camporee_id: 5, name: "Camporee", union_id: 2 });
+  });
+
+  it.each(["local", "union"] as const)("%s: opens its own event", async (scope) => {
+    for (const owner of [5, "5"]) {
+      apiRequest.mockResolvedValue(eventOf(scope, owner));
+      expect((await loadEditCamporeeEventFormData(manager, scope, "5", "9")).status).toBe("ok");
+    }
+  });
+
+  it.each(["local", "union"] as const)("%s: another camporee's event is not found", async (scope) => {
+    apiRequest.mockResolvedValue(eventOf(scope, 6));
+    expect(await loadEditCamporeeEventFormData(manager, scope, "5", "9")).toEqual({ status: "not-found" });
+  });
+
+  it.each([
+    ["local", "union"],
+    ["union", "local"],
+  ] as const)("%s: a %s event with the same camporee id is not found", async (scope, other) => {
+    apiRequest.mockResolvedValue(eventOf(other, 5));
+    expect(await loadEditCamporeeEventFormData(manager, scope, "5", "9")).toEqual({ status: "not-found" });
   });
 });
