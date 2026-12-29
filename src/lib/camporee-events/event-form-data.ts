@@ -265,6 +265,9 @@ export async function loadEditCamporeeEventFormData(
   if (eventRes.status !== "fulfilled") return { status: "not-found" };
   const event = extractEvent(eventRes.value);
   if (!event) return { status: "not-found" };
+  // Permissions were checked against the camporee in the URL: the event must be its own.
+  const ownerId = scope === "union" ? event.union_camporee_id : event.local_camporee_id;
+  if (toPositiveNumber(ownerId) !== camporeeId) return { status: "not-found" };
 
   const venues =
     venuesRes.status === "fulfilled" ? extractList<CamporeeVenue>(venuesRes.value) : [];
