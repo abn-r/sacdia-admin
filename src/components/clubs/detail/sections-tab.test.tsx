@@ -2,6 +2,7 @@ import React from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { cleanup, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { NextIntlClientProvider } from "next-intl";
 
 const replace = vi.fn();
@@ -59,9 +60,11 @@ const yearLabels = { current: "2026", next: "2027" };
 
 function renderTab(data = buildClubDetail()) {
   return render(
-    <NextIntlClientProvider locale="es" messages={messages}>
+    <QueryClientProvider client={new QueryClient()}>
+      <NextIntlClientProvider locale="es" messages={messages}>
       <SectionsTab data={data} yearLabels={yearLabels} canRevokeRoles />
-    </NextIntlClientProvider>,
+    </NextIntlClientProvider>
+      </QueryClientProvider>,
   );
 }
 
@@ -522,6 +525,26 @@ describe("SectionsTab workspace (V2)", () => {
     expect(screen.queryByRole("button", { name: /^Más acciones/ })).not.toBeInTheDocument();
   });
 
+  it("asks the enrollment candidates once when a section is opened from the board", async () => {
+    query = "tab=sections";
+    const client = new QueryClient();
+    const view = () => (
+      <QueryClientProvider client={client}>
+        <NextIntlClientProvider locale="es" messages={messages}>
+          <SectionsTab data={buildClubDetail()} yearLabels={yearLabels} canRevokeRoles />
+        </NextIntlClientProvider>
+      </QueryClientProvider>
+    );
+    const { rerender } = render(view());
+    await waitFor(() => expect(listContinuations).toHaveBeenCalledWith(11));
+
+    query = "tab=sections&section=11";
+    rerender(view());
+    await screen.findByText("Directiva 2026");
+
+    expect(listContinuations.mock.calls.filter(([id]) => id === 11)).toHaveLength(1);
+  });
+
   it("hides the annual enrollment from people who cannot enroll", async () => {
     renderTab(buildClubDetail({ canEnrollAnnualContinuations: false }));
 
@@ -531,9 +554,11 @@ describe("SectionsTab workspace (V2)", () => {
 
   it("hides assign and revoke from people who cannot manage positions", async () => {
     render(
+      <QueryClientProvider client={new QueryClient()}>
       <NextIntlClientProvider locale="es" messages={messages}>
         <SectionsTab data={buildClubDetail({ canManageRoles: false })} yearLabels={yearLabels} canRevokeRoles={false} />
-      </NextIntlClientProvider>,
+      </NextIntlClientProvider>
+      </QueryClientProvider>,
     );
 
     await screen.findByText("Directiva 2026");

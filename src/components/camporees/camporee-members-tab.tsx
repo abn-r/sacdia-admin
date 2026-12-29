@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState, useCallback, useEffect, useRef } from "react";
+import { useQueryClient } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
 import { UserPlus, RefreshCw, ChevronLeft, ChevronRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -25,6 +26,7 @@ import {
   statusFilterToQuery,
   type CamporeeMemberFilters,
 } from "@/lib/camporees/member-display";
+import { sharedSectionMembersLoader } from "@/lib/clubs/section-members-query";
 
 const LOCAL_DEFAULT_LIMIT = 50;
 const UNION_DEFAULT_LIMIT = 100;
@@ -47,6 +49,8 @@ export function CamporeeMembersTab({
   onAfterChange,
 }: CamporeeMembersTabProps) {
   const t = useTranslations("camporees.membersTab");
+  const queryClient = useQueryClient();
+  const loadSectionMembers = useMemo(() => sharedSectionMembersLoader(queryClient), [queryClient]);
   const [members, setMembers] = useState<CamporeeMember[]>(
     normalizeCamporeeMembers(initialMembers),
   );
@@ -77,6 +81,7 @@ export function CamporeeMembersTab({
           normalized,
           camporeeId,
           isUnionCamporee,
+          loadSectionMembers,
         );
         setMembers(enriched);
         setMeta(result.meta);
@@ -92,7 +97,7 @@ export function CamporeeMembersTab({
         setIsLoading(false);
       }
     },
-    [camporeeId, filters.status, isUnionCamporee, onAfterChange, t],
+    [camporeeId, filters.status, isUnionCamporee, loadSectionMembers, onAfterChange, t],
   );
 
   useEffect(() => {
@@ -103,13 +108,14 @@ export function CamporeeMembersTab({
         normalized,
         camporeeId,
         isUnionCamporee,
+        loadSectionMembers,
       );
       if (!cancelled) setMembers(enriched);
     })();
     return () => {
       cancelled = true;
     };
-  }, [camporeeId, initialMembers, isUnionCamporee]);
+  }, [camporeeId, initialMembers, isUnionCamporee, loadSectionMembers]);
 
   const skipStatusFetchRef = useRef(true);
   useEffect(() => {

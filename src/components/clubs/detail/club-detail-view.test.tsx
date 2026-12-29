@@ -2,6 +2,7 @@ import React from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { cleanup, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { NextIntlClientProvider } from "next-intl";
 
 let query = "";
@@ -24,7 +25,8 @@ import { buildClubDetail } from "./detail-test-data";
 
 function renderView(props: Partial<React.ComponentProps<typeof ClubDetailView>> = {}) {
   return render(
-    <NextIntlClientProvider locale="es" messages={messages}>
+    <QueryClientProvider client={new QueryClient()}>
+      <NextIntlClientProvider locale="es" messages={messages}>
       <ClubDetailView
         data={buildClubDetail()}
         annualReports={[]}
@@ -32,7 +34,8 @@ function renderView(props: Partial<React.ComponentProps<typeof ClubDetailView>> 
         yearLabels={{ current: "2026", next: "2027" }}
         {...props}
       />
-    </NextIntlClientProvider>,
+    </NextIntlClientProvider>
+      </QueryClientProvider>,
   );
 }
 

@@ -1,5 +1,6 @@
 import { fetchOperationsDashboard } from "@/lib/api/operations-dashboard";
 import { fetchReviewQueueCounts, type ReviewQueueCounts } from "@/lib/api/review-queues";
+import type { AuthUser } from "@/lib/auth/types";
 
 /**
  * Pending work per sidebar item id. Only review queues the actor can open
@@ -46,20 +47,51 @@ export function sidebarCountsFromReviewQueues(queues: Partial<ReviewQueueCounts>
   return counts;
 }
 
+type SidebarScope = Pick<SidebarInsights, "scopeName" | "scopeIsGlobal">;
+
+/** Name the operations dashboard gives to the "all" scope. */
+const GLOBAL_SCOPE_NAME = "Todos";
+
+/**
+ * Scope name from `/auth/me`, which resolves the same roles ladder as the
+ * dashboard. Null when the session does not name it: a coordinator (`open`),
+ * whose scope is a set of sections, or an API that sends no `name`.
+ */
+export function sidebarScopeFromSession(user: Pick<AuthUser, "authorization">): SidebarScope | null {
+  const territory = user.authorization?.territory;
+  if (territory?.level === "all") return { scopeName: GLOBAL_SCOPE_NAME, scopeIsGlobal: true };
+  if (territory?.level !== "division" && territory?.level !== "union" && territory?.level !== "local_field") {
+    return null;
+  }
+  const scopeName = territory.name?.trim();
+  return scopeName ? { scopeName, scopeIsGlobal: false } : null;
+}
+
+async function loadSidebarScope(user: Pick<AuthUser, "authorization">): Promise<SidebarScope> {
+  const known = sidebarScopeFromSession(user);
+  if (known) return known;
+  const { scope } = (await fetchOperationsDashboard({})).meta;
+  return { scopeName: scope.name?.trim() || null, scopeIsGlobal: scope.level === "all" };
+}
+
+/** Inicio reads the counts with their oldest dates: asking the same merges both. */
+async function loadSidebarQueues(onHome: boolean): Promise<ReviewQueueCounts> {
+  return onHome ? (await fetchReviewQueueCounts({ includeOldest: true })).counts : fetchReviewQueueCounts();
+}
+
 /**
  * Server-only. Never throws: the sidebar is decoration and must not break the
  * layout. The layout does not await the returned promise, so page render is not
  * blocked. Counts are not cached by the backend, so a decision shows up on the
  * next render (`router.refresh()`).
  */
-export async function loadSidebarInsights(): Promise<SidebarInsights> {
-  const [scope, queues] = await Promise.allSettled([
-    fetchOperationsDashboard({}),
-    fetchReviewQueueCounts(),
-  ]);
+export async function loadSidebarInsights(
+  user: Pick<AuthUser, "authorization">,
+  { onHome = false }: { onHome?: boolean } = {},
+): Promise<SidebarInsights> {
+  const [scope, queues] = await Promise.allSettled([loadSidebarScope(user), loadSidebarQueues(onHome)]);
   return {
-    scopeName: scope.status === "fulfilled" ? scope.value.meta.scope.name?.trim() || null : null,
-    scopeIsGlobal: scope.status === "fulfilled" && scope.value.meta.scope.level === "all",
+    ...(scope.status === "fulfilled" ? scope.value : { scopeName: null, scopeIsGlobal: false }),
     counts: queues.status === "fulfilled" ? sidebarCountsFromReviewQueues(queues.value) : {},
   };
 }

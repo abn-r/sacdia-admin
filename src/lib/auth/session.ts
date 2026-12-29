@@ -324,7 +324,8 @@ async function ensureAuthorizationContext(
 
   const refreshed = await apiRequest<{ status?: string; data?: AuthUser } & AuthUser>(
     "/auth/me",
-    { token },
+    // The write above changed the answer of the first `/auth/me`.
+    { token, fresh: true },
   );
 
   return unwrapAuthMePayload(refreshed);

@@ -1,6 +1,7 @@
 import React from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { cleanup, render, screen } from "@testing-library/react";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { NextIntlClientProvider } from "next-intl";
 import { CamporeeClubsTab } from "@/components/camporees/camporee-clubs-tab";
 import es from "../../../messages/es.json";
@@ -27,9 +28,11 @@ afterEach(() => {
 describe("CamporeeClubsTab", () => {
   it("shows an empty state that points directors to the app when no clubs are enrolled", () => {
     render(
+      <QueryClientProvider client={new QueryClient()}>
       <NextIntlClientProvider locale="es" messages={es}>
         <CamporeeClubsTab camporeeId={1} initialClubs={[]} />
-      </NextIntlClientProvider>,
+      </NextIntlClientProvider>
+      </QueryClientProvider>,
     );
 
     expect(
@@ -49,9 +52,11 @@ describe("CamporeeClubsTab", () => {
       status: "approved",
     } as never;
     const tab = (canDecide: boolean, clubs: never[]) => (
+      <QueryClientProvider client={new QueryClient()}>
       <NextIntlClientProvider locale="es" messages={es}>
         <CamporeeClubsTab camporeeId={1} initialClubs={clubs} canDecide={canDecide} />
       </NextIntlClientProvider>
+      </QueryClientProvider>
     );
 
     const { unmount } = render(tab(true, [club]));

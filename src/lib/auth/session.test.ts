@@ -284,6 +284,32 @@ describe("requireAdminUser()", () => {
     },
   );
 
+  it("asks /auth/me again, unmerged, after choosing the active assignment", async () => {
+    seedToken("valid-jwt");
+    const user = makeUser({ roles: ["super-admin"] });
+    const grants = { club_assignments: [{ assignment_id: "a-1", role_name: "director" }] };
+    const withoutActive = { ...user, authorization: { ...user.authorization, grants, active_assignment: null } };
+    const withActive = {
+      ...withoutActive,
+      authorization: { ...withoutActive.authorization, active_assignment: { assignment_id: "a-1" } },
+    };
+    mockApiRequest
+      .mockResolvedValueOnce(withoutActive)
+      .mockResolvedValueOnce({ status: "success" })
+      .mockResolvedValueOnce(withActive);
+
+    const result = await session.requireAdminUser();
+
+    expect(result.authorization?.active_assignment).toMatchObject({ assignment_id: "a-1" });
+    expect(mockApiRequest.mock.calls.map(([path]) => path)).toEqual([
+      "/auth/me",
+      "/auth/me/context",
+      "/auth/me",
+    ]);
+    // Without `fresh`, Next would hand back the answer from before the write.
+    expect(mockApiRequest.mock.calls[2][1]).toMatchObject({ fresh: true });
+  });
+
   it("sets persistent httpOnly cookies when refreshing from the refresh token", async () => {
     seedTokens({ refreshToken: "refresh-token" });
     mockApiRequest.mockResolvedValueOnce({

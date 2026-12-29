@@ -9,30 +9,38 @@ vi.mock("next/headers", () => ({
 import { ApiError, apiRequest, isApiUnavailable, requestTimeoutMs } from "@/lib/api/client";
 
 afterEach(() => {
+  vi.useRealTimers();
   vi.unstubAllGlobals();
   vi.restoreAllMocks();
 });
 
-describe("server request timeout", () => {
-  it("cuts a request the API never answers and reports it as unavailable", async () => {
-    vi.spyOn(AbortSignal, "timeout").mockImplementation(() => {
-      const controller = new AbortController();
-      setTimeout(() => controller.abort(new DOMException("timed out", "TimeoutError")), 5);
-      return controller.signal;
-    });
-    vi.stubGlobal(
-      "fetch",
-      (_url: URL, init: RequestInit) =>
-        new Promise((_resolve, reject) => {
-          init.signal!.addEventListener("abort", () => reject(init.signal!.reason));
-        }),
-    );
+type FetchStub = (url: URL, init: RequestInit) => Promise<Response>;
 
-    const error = await apiRequest("/auth/me", { token: "jwt" }).catch((e: unknown) => e);
+describe("server request timeout", () => {
+  it("cuts a read the API never answers and reports it as unavailable", async () => {
+    vi.useFakeTimers();
+    const fetchMock = vi.fn<FetchStub>(() => new Promise<Response>(() => {}));
+    vi.stubGlobal("fetch", fetchMock);
+
+    const pending = apiRequest("/auth/me", { token: "jwt" }).catch((e: unknown) => e);
+    await vi.waitFor(() => expect(fetchMock).toHaveBeenCalled());
+    await vi.advanceTimersByTimeAsync(requestTimeoutMs("GET"));
+    const error = await pending;
 
     expect(error).toMatchObject({ status: 504 });
     expect(isApiUnavailable(error)).toBe(true);
-    expect(AbortSignal.timeout).toHaveBeenCalledWith(requestTimeoutMs("GET"));
+  });
+
+  it("sends reads without a signal, so Next merges equal ones in a render", async () => {
+    const fetchMock = vi.fn<FetchStub>(async () => Response.json({ ok: true }));
+    vi.stubGlobal("fetch", fetchMock);
+
+    await apiRequest("/catalogs/club-types", { token: "jwt" });
+    await apiRequest("/auth/me", { token: "jwt", fresh: true });
+    await apiRequest("/auth/me/context", { token: "jwt", method: "PATCH", body: {} });
+
+    const signals = fetchMock.mock.calls.map(([, init]) => init.signal);
+    expect(signals).toEqual([undefined, expect.any(AbortSignal), expect.any(AbortSignal)]);
   });
 
   it("gives writes more time than reads", () => {
