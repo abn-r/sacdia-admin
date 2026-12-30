@@ -14,6 +14,10 @@ describe("shouldOptimizeImage", () => {
     expect(shouldOptimizeImage(`${PUB}/honors/aventureros/abc.png`)).toBe(true);
   });
 
+  it("optimizes catalog images served by the CDN domain", () => {
+    expect(shouldOptimizeImage("https://cdn.sacdia.com/honors/abc.png")).toBe(true);
+  });
+
   it("optimizes same-origin static assets", () => {
     expect(shouldOptimizeImage("/img/logos-clases/AV-01.png")).toBe(true);
   });
@@ -48,6 +52,14 @@ describe("OPTIMIZABLE_IMAGE_HOSTS", () => {
     const config = readFileSync(resolve(__dirname, "../../../next.config.ts"), "utf8");
     for (const host of OPTIMIZABLE_IMAGE_HOSTS) {
       expect(config).toContain(`hostname: "${host}"`);
+    }
+  });
+
+  it("is allowed by the img-src policy, CDN domain included", () => {
+    const config = readFileSync(resolve(__dirname, "../../../next.config.ts"), "utf8");
+    const imgSrc = config.split("\n").find((line) => line.includes("`img-src "));
+    for (const host of OPTIMIZABLE_IMAGE_HOSTS) {
+      expect(imgSrc).toContain(`https://${host}`);
     }
   });
 });

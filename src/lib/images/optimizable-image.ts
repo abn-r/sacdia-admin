@@ -25,6 +25,7 @@
 export const OPTIMIZABLE_IMAGE_HOSTS: readonly string[] = [
   "lh3.googleusercontent.com",
   "avatars.githubusercontent.com",
+  "cdn.sacdia.com",
   "pub-c8aa231ae66c46ff96fc5e811994d9d2.r2.dev",
   "pub-c0e79f5fa4634581867fab5b0fed605c.r2.dev",
 ];
