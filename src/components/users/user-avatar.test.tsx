@@ -47,4 +47,16 @@ describe("UserAvatar", () => {
     expect(screen.queryByRole("img")).not.toBeInTheDocument();
     expect(screen.getByText("AL")).toBeInTheDocument();
   });
+
+  it("shows the photo again when an expired link is renewed", () => {
+    const signed = (signature: string) =>
+      `https://account.r2.cloudflarestorage.com/user-profiles/photo-1.jpeg?X-Amz-Signature=${signature}`;
+    const { rerender } = render(<UserAvatar src={signed("old")} name="Ana Lopez" />);
+    fireEvent.error(screen.getByRole("img", { name: "Ana Lopez" }));
+    expect(screen.queryByRole("img")).not.toBeInTheDocument();
+
+    rerender(<UserAvatar src={signed("new")} name="Ana Lopez" />);
+
+    expect(screen.getByRole("img", { name: "Ana Lopez" })).toHaveAttribute("src", signed("new"));
+  });
 });
