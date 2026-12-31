@@ -55,7 +55,8 @@ export function readFormTranslations(
   fields: readonly FormTranslationField[] = ["name"],
   mode: "create" | "update" = "create",
 ): CatalogTranslation[] | undefined {
-  if (mode === "update" && formData.get("translations_loaded") !== "1" && formData.get("translations_dirty") !== "1") {
+  const loaded = formData.get("translations_loaded") === "1";
+  if (mode === "update" && !loaded && formData.get("translations_dirty") !== "1") {
     return undefined;
   }
   const result: CatalogTranslation[] = [];
@@ -67,5 +68,7 @@ export function readFormTranslations(
     }
     if (Object.keys(entry).length > 0) result.push({ locale, ...entry } as CatalogTranslation);
   }
+  // Typed and erased in a form that never showed the stored rows: `[]` would delete them.
+  if (mode === "update" && !loaded && result.length === 0) return undefined;
   return result;
 }
