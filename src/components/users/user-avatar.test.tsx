@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it } from "vitest";
 
 import { UserAvatar } from "./user-avatar";
 
-const PUB = "https://pub-c8aa231ae66c46ff96fc5e811994d9d2.r2.dev";
+const PUB = "https://cdn.sacdia.com";
 
 describe("UserAvatar", () => {
   afterEach(cleanup);
