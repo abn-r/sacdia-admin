@@ -1,4 +1,4 @@
-import type { CatalogTranslation } from "@/lib/types/catalog-translation";
+import type { CatalogTranslation, CatalogTranslationRow } from "@/lib/types/catalog-translation";
 
 export type AdminHonorCategory = {
   honor_category_id: number;
@@ -11,6 +11,7 @@ export type AdminHonorCategory = {
   _count?: {
     honors: number;
   };
+  translations?: CatalogTranslationRow[];
 };
 
 export type AdminHonorCategoryRow = AdminHonorCategory & {

@@ -13,10 +13,7 @@ import { honorCategoryFormSchema } from "@/lib/catalogs/honor-categories/schema"
 import { canCapability } from "@/lib/auth/screen-catalog";
 import { extractCatalogConflict, type CatalogConflict } from "@/lib/catalogs/conflict";
 import { requireAdminUser } from "@/lib/auth/session";
-import {
-  CATALOG_LOCALES,
-  type CatalogTranslation,
-} from "@/lib/types/catalog-translation";
+import { readFormTranslations } from "@/lib/catalogs/translations";
 
 const REVALIDATE_PATH = "/dashboard/catalogs/honor-categories";
 
@@ -36,30 +33,11 @@ function readPositiveInt(formData: FormData, field: string) {
   return Number.isFinite(value) && value > 0 ? Math.floor(value) : null;
 }
 
-function parseTranslations(formData: FormData): CatalogTranslation[] {
-  const result: CatalogTranslation[] = [];
-
-  for (const locale of CATALOG_LOCALES) {
-    const name = readString(formData, `translation_${locale}_name`);
-    const description = readString(formData, `translation_${locale}_description`);
-    if (name || description) {
-      result.push({
-        locale,
-        ...(name ? { name } : {}),
-        ...(description ? { description } : {}),
-      });
-    }
-  }
-
-  return result;
-}
-
 async function parseFormData(formData: FormData) {
   const description = readString(formData, "description");
   const parsed = honorCategoryFormSchema.safeParse({
     name: readString(formData, "name"),
     description: description || undefined,
-    translations: parseTranslations(formData),
   });
 
   if (!parsed.success) {
@@ -67,10 +45,7 @@ async function parseFormData(formData: FormData) {
     throw new Error(await catalogValidationText(firstIssue));
   }
 
-  // Existing translations are not loaded into the form: only send them when the
-  // admin edited a language tab, so saving the Spanish fields never wipes them.
-  const { translations, ...rest } = parsed.data;
-  return formData.get("translations_dirty") === "1" ? { ...rest, translations } : rest;
+  return parsed.data;
 }
 
 export async function createHonorCategoryAction(
@@ -84,7 +59,8 @@ export async function createHonorCategoryAction(
     }
 
     const values = await parseFormData(formData);
-    await createAdminHonorCategory(values);
+    const translations = readFormTranslations(formData, ["name", "description"], "create");
+    await createAdminHonorCategory({ ...values, ...(translations?.length ? { translations } : {}) });
 
     revalidatePath(REVALIDATE_PATH);
     return { ok: true };
@@ -113,7 +89,8 @@ export async function updateHonorCategoryAction(
     }
 
     const values = await parseFormData(formData);
-    await updateAdminHonorCategory(honorCategoryId, values);
+    const translations = readFormTranslations(formData, ["name", "description"], "update");
+    await updateAdminHonorCategory(honorCategoryId, { ...values, ...(translations ? { translations } : {}) });
 
     revalidatePath(REVALIDATE_PATH);
     return { ok: true };

@@ -26,6 +26,7 @@ import {
   type HonorCategoryActionState,
 } from "@/lib/catalogs/honor-categories/actions";
 import type { AdminHonorCategoryRow } from "@/lib/catalogs/honor-categories/types";
+import { toCatalogTranslations } from "@/lib/catalogs/translations";
 import { keepValuesOnSubmit } from "@/lib/forms/keep-values-on-submit";
 
 type HonorCategoryFormDialogProps = {
@@ -66,7 +67,7 @@ export function HonorCategoryFormDialog({
   if (!syncedFor || syncedFor.open !== open || syncedFor.category !== category) {
     setSyncedFor({ open, category });
     if (open) {
-      setTranslations([]);
+      setTranslations(toCatalogTranslations(category?.translations));
     }
   }
 
@@ -96,6 +97,10 @@ export function HonorCategoryFormDialog({
         <form action={formAction} onSubmit={keepValuesOnSubmit(formAction)} className="space-y-4">
           {mode === "edit" && category ? (
             <input type="hidden" name="honor_category_id" value={category.honor_category_id} />
+          ) : null}
+          {/* The API deletes every translation on `[]`: only a form that shows them may send it. */}
+          {mode === "edit" && category?.translations ? (
+            <input type="hidden" name="translations_loaded" value="1" />
           ) : null}
 
           <TranslationsTabsField
