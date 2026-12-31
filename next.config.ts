@@ -37,9 +37,8 @@ const hugeiconsCompatAbsolute = path.join(
 //   lh3.googleusercontent.com  — Google OAuth profile pictures
 //   avatars.githubusercontent.com — GitHub OAuth profile pictures
 //   cdn.sacdia.com   — catalog assets on R2 behind the Cloudflare cache
-//   pub-*.r2.dev     — same bucket without cache (URLs stored before the CDN)
-//                      and the profile photos bucket
-//   *.r2.cloudflarestorage.com — Cloudflare R2 private endpoint
+//   *.r2.cloudflarestorage.com — Cloudflare R2 private endpoint (signed
+//                      URLs, member photos included)
 //
 // font-src:
 //   'self' data:     — next/font/google downloads Geist + Geist Mono at
@@ -101,9 +100,9 @@ const cspValue = [
   `default-src 'self'`,
   `script-src ${scriptSrc}`,
   `style-src 'self' 'unsafe-inline'`,
-  `img-src 'self' data: blob: ${googleMapsImgSrc} https://lh3.googleusercontent.com https://avatars.githubusercontent.com https://cdn.sacdia.com https://pub-c8aa231ae66c46ff96fc5e811994d9d2.r2.dev https://pub-c0e79f5fa4634581867fab5b0fed605c.r2.dev https://5da196c051c48c7a4ebeea275a2b23d1.r2.cloudflarestorage.com`,
+  `img-src 'self' data: blob: ${googleMapsImgSrc} https://lh3.googleusercontent.com https://avatars.githubusercontent.com https://cdn.sacdia.com https://5da196c051c48c7a4ebeea275a2b23d1.r2.cloudflarestorage.com`,
   `font-src 'self' data: https://fonts.gstatic.com`,
-  `connect-src 'self' ${backendOrigin} ${googleMapsConnectSrc} ${posthogOrigins} https://*.r2.cloudflarestorage.com https://cdn.sacdia.com https://pub-c8aa231ae66c46ff96fc5e811994d9d2.r2.dev https://pub-c0e79f5fa4634581867fab5b0fed605c.r2.dev https://*.sentry.io https://*.ingest.sentry.io https://*.ingest.us.sentry.io`,
+  `connect-src 'self' ${backendOrigin} ${googleMapsConnectSrc} ${posthogOrigins} https://*.r2.cloudflarestorage.com https://cdn.sacdia.com https://*.sentry.io https://*.ingest.sentry.io https://*.ingest.us.sentry.io`,
   `worker-src 'self' blob:`,
   `object-src 'self' blob:`,
   `frame-src 'self' blob:`,
@@ -179,18 +178,6 @@ const nextConfig: NextConfig = {
       {
         protocol: "https",
         hostname: "cdn.sacdia.com",
-        pathname: "/**",
-      },
-      // Same bucket without cache: URLs stored before the CDN domain existed
-      {
-        protocol: "https",
-        hostname: "pub-c8aa231ae66c46ff96fc5e811994d9d2.r2.dev",
-        pathname: "/**",
-      },
-      // Cloudflare R2 — public CDN bucket (member photos, club assets)
-      {
-        protocol: "https",
-        hostname: "pub-c0e79f5fa4634581867fab5b0fed605c.r2.dev",
         pathname: "/**",
       },
       // Cloudflare R2 — private S3-compatible endpoint (user profiles, secure documents)
