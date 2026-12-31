@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Check, ChevronsUpDown, X, Loader2 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { cn } from "@/lib/utils";
@@ -18,7 +18,6 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover";
-import { useQuery } from "@tanstack/react-query";
 import { listClubs, type Club } from "@/lib/api/clubs";
 
 // ─── Re-export for consumers ───────────────────────────────────────────────────
@@ -39,6 +38,11 @@ function parseClubList(payload: unknown): ClubListItem[] {
     if (Array.isArray(envelope.data)) return envelope.data as ClubListItem[];
   }
   return [];
+}
+
+interface SettledRequest {
+  key: string;
+  error: Error | null;
 }
 
 // ─── Props ────────────────────────────────────────────────────────────────────
@@ -79,32 +83,60 @@ export function ClubSelect({
   const [open, setOpen] = useState(false);
   // Lazy load: only enable the query once the popover has been opened at least once.
   const [hasOpened, setHasOpened] = useState(false);
+  const [fetchedClubs, setFetchedClubs] = useState<ClubListItem[]>([]);
+  // Which request last finished, and how. Loading and error derive from it
+  // during render, so the effect only sets state once the request settles.
+  const [settled, setSettled] = useState<SettledRequest | null>(null);
 
-  const {
-    data: fetchedClubs = [],
-    isFetching: loading,
-    error: fetchError,
-  } = useQuery({
-    queryKey: [
-      "clubs-selector",
-      { localFieldId, districtId, churchId, activeOnly },
-    ],
-    queryFn: async () => {
-      const payload = await listClubs({
-        localFieldId,
-        districtId,
-        churchId,
-        active: activeOnly,
-        limit: 1000,
-        page: 1,
+  const requestKey =
+    externalClubs === undefined && (hasOpened || value != null)
+      ? JSON.stringify([localFieldId, districtId, churchId, activeOnly])
+      : null;
+
+  useEffect(() => {
+    if (requestKey === null) return;
+
+    let cancelled = false;
+
+    listClubs({
+      localFieldId,
+      districtId,
+      churchId,
+      active: activeOnly,
+      limit: 1000,
+      page: 1,
+    })
+      .then((payload) => {
+        if (cancelled) return;
+        const clubs = parseClubList(payload);
+        onClubsLoaded?.(clubs);
+        setFetchedClubs(clubs);
+        setSettled({ key: requestKey, error: null });
+      })
+      .catch((error) => {
+        if (cancelled) return;
+        setSettled({
+          key: requestKey,
+          error: error instanceof Error ? error : new Error(t("loadError")),
+        });
       });
-      const clubs = parseClubList(payload);
-      onClubsLoaded?.(clubs);
-      return clubs;
-    },
-    enabled: (hasOpened || value != null) && externalClubs === undefined,
-    staleTime: 60_000,
-  });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [
+    activeOnly,
+    churchId,
+    districtId,
+    localFieldId,
+    onClubsLoaded,
+    requestKey,
+    t,
+  ]);
+
+  const loading = requestKey !== null && settled?.key !== requestKey;
+  const fetchError =
+    requestKey !== null && settled?.key === requestKey ? settled.error : null;
 
   const clubs: ClubListItem[] = externalClubs ?? fetchedClubs;
 

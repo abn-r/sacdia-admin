@@ -1,14 +1,16 @@
+import { cache } from "react";
 import { redirect } from "next/navigation";
 import { cookies, headers } from "next/headers";
 import {
   ACCESS_TOKEN_COOKIE,
   REFRESH_TOKEN_COOKIE,
+  REFRESH_FAILED_COOKIE,
   ACCESS_TOKEN_MAX_AGE_SECONDS,
   REFRESH_TOKEN_MAX_AGE_SECONDS,
   AUTH_COOKIE_OPTIONS,
 } from "@/lib/auth/cookies";
-import { apiRequest, ApiError } from "@/lib/api/client";
-import { hasAdminRole } from "@/lib/auth/roles";
+import { apiRequest, ApiError, isApiUnavailable } from "@/lib/api/client";
+import { canAccessAdminPanel } from "@/lib/auth/permission-utils";
 import type { AuthUser, LoginResponse } from "@/lib/auth/types";
 
 type CookieStore = Awaited<ReturnType<typeof cookies>>;
@@ -145,6 +147,10 @@ export function setAuthCookies(cookieStore: CookieStore, tokens: AuthTokens) {
       maxAge: getRefreshTokenMaxAgeSeconds(tokens.expiresAt),
     });
   }
+
+  if (cookieStore.get(REFRESH_FAILED_COOKIE)?.value) {
+    cookieStore.delete(REFRESH_FAILED_COOKIE);
+  }
 }
 
 export function sanitizeDashboardNextPath(value: string): string | null {
@@ -167,19 +173,37 @@ async function getCurrentDashboardPath() {
   return sanitizeDashboardNextPath(`${pathname}${search}`) ?? "/dashboard";
 }
 
-export async function hasRefreshToken() {
+// `reason` query value the refresh route adds to /login after a transient failure.
+export const LOGIN_REASON_REFRESH_UNAVAILABLE = "refresh_unavailable";
+
+/**
+ * True when a refresh cookie exists and the previous refresh attempt did not
+ * just fail for a transient reason. Pages that bounce to /api/auth/refresh on
+ * their own (e.g. the login layout) must use this to avoid a redirect loop.
+ */
+export async function canAttemptSessionRefresh() {
   const cookieStore = await cookies();
-  return Boolean(cookieStore.get(REFRESH_TOKEN_COOKIE)?.value);
+  return (
+    Boolean(cookieStore.get(REFRESH_TOKEN_COOKIE)?.value) &&
+    !cookieStore.get(REFRESH_FAILED_COOKIE)?.value
+  );
 }
 
-export async function refreshSessionFromCookies(
+export type RefreshSessionResult =
+  | { status: "refreshed"; accessToken: string }
+  // Refresh token rejected or missing; auth cookies have been cleared.
+  | { status: "invalid" }
+  // Backend answered 429/5xx; cookies are kept so a later retry can succeed.
+  | { status: "unavailable" };
+
+export async function attemptSessionRefresh(
   cookieStoreArg?: CookieStore,
-): Promise<string | null> {
+): Promise<RefreshSessionResult> {
   const cookieStore = cookieStoreArg ?? (await cookies());
   const refreshToken = cookieStore.get(REFRESH_TOKEN_COOKIE)?.value;
 
   if (!refreshToken) {
-    return null;
+    return { status: "invalid" };
   }
 
   try {
@@ -191,7 +215,7 @@ export async function refreshSessionFromCookies(
 
     if (!tokens.accessToken) {
       clearAuthCookies(cookieStore);
-      return null;
+      return { status: "invalid" };
     }
 
     setAuthCookies(cookieStore, {
@@ -200,16 +224,16 @@ export async function refreshSessionFromCookies(
       expiresAt: tokens.expiresAt,
     });
 
-    return tokens.accessToken;
+    return { status: "refreshed", accessToken: tokens.accessToken };
   } catch (error) {
     if (error instanceof ApiError) {
       if ([400, 401, 403].includes(error.status)) {
         clearAuthCookies(cookieStore);
-        return null;
+        return { status: "invalid" };
       }
 
-      if (error.status === 429 || error.status >= 500) {
-        return null;
+      if (isApiUnavailable(error)) {
+        return { status: "unavailable" };
       }
     }
 
@@ -217,12 +241,21 @@ export async function refreshSessionFromCookies(
   }
 }
 
-function unwrapAuthMePayload(response: { status?: string; data?: AuthUser } & AuthUser): AuthUser {
-  if (response.status === "success" && response.data && typeof response.data === "object") {
-    return response.data as AuthUser;
-  }
+export async function refreshSessionFromCookies(
+  cookieStoreArg?: CookieStore,
+): Promise<string | null> {
+  const result = await attemptSessionRefresh(cookieStoreArg);
+  return result.status === "refreshed" ? result.accessToken : null;
+}
 
-  return response as AuthUser;
+function unwrapAuthMePayload(response: { status?: string; data?: AuthUser } & AuthUser): AuthUser {
+  const user =
+    response.status === "success" && response.data && typeof response.data === "object"
+      ? (response.data as AuthUser)
+      : (response as AuthUser);
+
+  // `/auth/me` names the account `user_id`; the panel reads `id`.
+  return user.id || !user.user_id ? user : { ...user, id: user.user_id };
 }
 
 function getActiveAssignmentId(user: AuthUser): string | null {
@@ -291,13 +324,20 @@ async function ensureAuthorizationContext(
 
   const refreshed = await apiRequest<{ status?: string; data?: AuthUser } & AuthUser>(
     "/auth/me",
-    { token },
+    // The write above changed the answer of the first `/auth/me`.
+    { token, fresh: true },
   );
 
   return unwrapAuthMePayload(refreshed);
 }
 
-export async function getCurrentUser(): Promise<AuthUser | null> {
+/**
+ * Session user from `GET /auth/me`, or null without a valid session. Rejects
+ * when the API could not answer (429, 5xx). Memoized per request with React
+ * `cache` so the dashboard layout, the page, the `@modal` slot and Server
+ * Actions rendered in the same request share one round trip.
+ */
+const readSessionUser = cache(async function readSessionUser(): Promise<AuthUser | null> {
   const cookieStore = await cookies();
   const token = cookieStore.get(ACCESS_TOKEN_COOKIE)?.value;
 
@@ -319,28 +359,37 @@ export async function getCurrentUser(): Promise<AuthUser | null> {
         clearAccessCookie(cookieStore, { ignoreMutationErrors: true });
         return null;
       }
-
-      if (error.status === 429) {
-        return null;
-      }
-
-      if (error.status >= 500) {
-        return null;
-      }
     }
 
     throw error;
   }
+});
+
+/** Session user, or null without a session or while the API is unavailable. */
+export async function getCurrentUser(): Promise<AuthUser | null> {
+  try {
+    return await readSessionUser();
+  } catch (error) {
+    if (isApiUnavailable(error)) return null;
+    throw error;
+  }
 }
 
+/**
+ * Session user allowed into the panel (`admin_panel.access` capability from
+ * `/auth/me`). A signed-in user without it is logged out; no session bounces
+ * to refresh or login. Rejects with the `ApiError` while the API is
+ * unavailable (`isApiUnavailable`): the session is still good, and refreshing
+ * it would only add requests to a saturated API.
+ */
 export async function requireAdminUser() {
-  const user = await getCurrentUser();
+  const user = await readSessionUser();
 
-  if (user && hasAdminRole(user)) {
+  if (user && canAccessAdminPanel(user)) {
     return user;
   }
 
-  if (user && !hasAdminRole(user)) {
+  if (user && !canAccessAdminPanel(user)) {
     redirect("/api/auth/logout?next=/login");
   }
 

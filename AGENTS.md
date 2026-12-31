@@ -17,6 +17,14 @@ La fuente de verdad operativa es `../AGENTS.md` cuando este repo se trabaja dent
 
 Si el repo esta abierto aislado y `../AGENTS.md` no existe, usar este archivo como minimo operativo y pedir/recuperar el contexto del workspace antes de cambios transversales.
 
+## Regla de workflow (Cursor)
+
+Regla persistente: `.cursor/rules/admin-panel-workflow.mdc` (`alwaysApply: true`).
+
+- **Pantallas nuevas**: consultar docs del dominio (`../docs/features/`), API (`ENDPOINTS-LIVE-REFERENCE.md`, `FRONTEND-INTEGRATION-GUIDE.md`) y `DESIGN-SYSTEM.md` antes de implementar.
+- **Backend**: no modificar `sacdia-backend` desde este repo. Entregar handoff implementable al usuario (ver `../AGENTS.md` → *Handoff backend*). Otra IA (Codex) implementa backend; este agente solo admin + consumo API.
+- **Datos**: verificar endpoints, campos, permisos y tipos en docs y código backend efectivo; no asumir contratos.
+
 ## Reglas admin
 
 - Next.js App Router: server components por defecto; `'use client'` solo cuando sea necesario.
@@ -27,12 +35,14 @@ Si el repo esta abierto aislado y `../AGENTS.md` no existe, usar este archivo co
 
 ## Design system (DESIGN-SYSTEM.md)
 
+`DESIGN-SYSTEM.md` es la dirección de diseño del panel: el `DESIGN.md` que espera antislop. Para trabajo de UI, léelo primero (§0 trae los diales) y usa antislop como filtro.
+
 Checklist antes de merge en cambios de UI:
 
 - [ ] Titulos de pagina via `<PageHeader>` (no `h1` sueltos con `font-bold`)
 - [ ] Colores con tokens semanticos (`bg-primary`, `text-muted-foreground`, etc.)
 - [ ] Componentes interactivos desde `@/components/ui/*`
-- [ ] Strings de UI en `messages/*.json` (4 idiomas + `messages.d.ts`)
+- [ ] Strings de UI en `messages/*.json` (4 idiomas + `src/i18n/messages.d.ts`)
 - [ ] `pnpm audit:design-system` sin errores en modo strict
 
 ```bash

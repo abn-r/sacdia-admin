@@ -1,251 +1,165 @@
 "use client";
 
-import { useActionState } from "react";
-import { useFormStatus } from "react-dom";
-import { Loader2 } from "lucide-react";
+import { useActionState, useEffect } from "react";
+import { toast } from "sonner";
 import { useTranslations } from "next-intl";
+import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Textarea } from "@/components/ui/textarea";
 import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
-import { Checkbox } from "@/components/ui/checkbox";
-import type { ClubActionState } from "@/lib/clubs/actions";
+  Field,
+  FieldDescription,
+  FieldError,
+  FieldGroup,
+  FieldLabel,
+} from "@/components/ui/field";
+import { FormSubmitButton } from "@/components/shared/form-submit-button";
+import {
+  FormModalBody,
+  FormModalFooter,
+  useFormModal,
+} from "@/components/shared/form-modal";
+import { Input } from "@/components/ui/input";
 import { LocationPicker } from "@/components/shared/location-picker";
+import { Textarea } from "@/components/ui/textarea";
+import type { ClubActionState } from "@/lib/clubs/actions";
+import type { EditClubFormData } from "@/lib/clubs/edit-club-form-data";
+import { keepValuesOnSubmit } from "@/lib/forms/keep-values-on-submit";
 
-type SelectOption = { label: string; value: number };
-
-function SubmitButton() {
-  const { pending } = useFormStatus();
-  const t = useTranslations("clubs");
-  return (
-    <Button type="submit" disabled={pending}>
-      {pending && <Loader2 className="size-4 animate-spin" />}
-      {t("edit.submitButton")}
-    </Button>
-  );
-}
-
-interface EditClubFormProps {
-  club: {
-    name?: string;
-    description?: string | null;
-    active?: boolean;
-    local_field_id?: number;
-    district_id?: number;
-    church_id?: number;
-    address?: string | null;
-    latitude?: number | null;
-    longitude?: number | null;
-    coordinates?: { lat?: number; lng?: number } | null;
-  };
-  localFields: SelectOption[];
-  districts: SelectOption[];
-  churches: SelectOption[];
-  formAction: (prev: ClubActionState, formData: FormData) => Promise<ClubActionState>;
-  googleMapsApiKey: string;
-}
-
+const LIST_HREF = "/dashboard/clubs";
 const initialState: ClubActionState = {};
 
-export function EditClubForm({
-  club,
-  localFields,
-  districts,
-  churches,
-  formAction,
-  googleMapsApiKey,
-}: EditClubFormProps) {
-  const [state, action] = useActionState(formAction, initialState);
-  const t = useTranslations("clubs");
+type EditClubFormProps = EditClubFormData & {
+  /** `updateClubAction` with the club id already bound. */
+  formAction: (prev: ClubActionState, formData: FormData) => Promise<ClubActionState>;
+};
 
-  const lat = club.coordinates?.lat ?? club.latitude;
-  const lng = club.coordinates?.lng ?? club.longitude;
+export function EditClubForm({
+  name,
+  description,
+  address,
+  lat,
+  lng,
+  localField,
+  district,
+  church,
+  googleMapsApiKey,
+  googleMapsMapId,
+  formAction,
+}: EditClubFormProps) {
+  const t = useTranslations("clubs");
+  const tc = useTranslations("people.clubs");
+  const [state, action] = useActionState(formAction, initialState);
+  const modal = useFormModal(LIST_HREF);
+  const hasSavedLocation = lat !== null && lng !== null;
 
   const fieldErrors = state.fieldErrors ?? {};
-  const ariaInvalid = (field: string) =>
-    fieldErrors[field] ? true : undefined;
-  const describedBy = (field: string) =>
-    fieldErrors[field] ? `${field}-error` : undefined;
+  const describedBy = (field: string) => (fieldErrors[field] ? `${field}-error` : undefined);
+
+  // Saved: confirm, then leave the form (back to where it was opened from) and refresh.
+  useEffect(() => {
+    if (!state.success) return;
+    toast.success(state.success);
+    modal.complete();
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- react to each new action result only
+  }, [state]);
+
+  const context = [
+    { label: t("fields.local_field"), value: localField },
+    { label: t("fields.district"), value: district },
+    { label: t("fields.church"), value: church },
+  ].filter((item): item is { label: string; value: string } => Boolean(item.value));
 
   return (
-    <form action={action} className="space-y-6" noValidate>
-      {state.error && (
-        <div
-          role="alert"
-          aria-live="polite"
-          className="rounded-md bg-destructive/10 px-3 py-2 text-sm text-destructive"
-        >
-          {state.error}
-        </div>
-      )}
-      {state.success && (
-        <div className="rounded-md bg-success/10 px-3 py-2 text-sm text-success">
-          {state.success}
-        </div>
-      )}
+    <form action={action} onSubmit={keepValuesOnSubmit(action)} className="flex min-h-0 flex-1 flex-col" noValidate>
+      <FormModalBody>
+        <FieldGroup>
+          {state.error ? (
+            <Alert variant="destructive">
+              <AlertDescription>{state.error}</AlertDescription>
+            </Alert>
+          ) : null}
 
-      <Card>
-        <CardHeader>
-          <CardTitle className="text-base">{t("edit.cardTitle")}</CardTitle>
-        </CardHeader>
-        <CardContent className="grid gap-4 sm:grid-cols-2">
-          <div className="space-y-2 sm:col-span-2">
-            <Label htmlFor="name">
-              {t("form.labelName")}{" "}
+          {/* Not editable through PATCH /clubs/:id: shown as text, with the reason. */}
+          <div className="space-y-2">
+            {context.length > 0 ? (
+              <dl className="grid gap-x-4 gap-y-2 text-sm sm:grid-cols-[auto_1fr]">
+                {context.map((item) => (
+                  <div key={item.label} className="contents">
+                    <dt className="text-muted-foreground">{item.label}</dt>
+                    <dd className="min-w-0 truncate font-medium">{item.value}</dd>
+                  </div>
+                ))}
+              </dl>
+            ) : null}
+            <p className="text-xs text-muted-foreground">{tc("edit.lockedHint")}</p>
+          </div>
+
+          <Field data-invalid={fieldErrors.name ? true : undefined}>
+            <FieldLabel htmlFor="name">
+              {t("form.labelName")}
               <span className="text-destructive" aria-hidden="true">
                 *
               </span>
-            </Label>
+            </FieldLabel>
             <Input
               id="name"
               name="name"
-              defaultValue={club.name ?? ""}
+              defaultValue={name}
+              maxLength={50}
+              placeholder={t("create.placeholderName")}
               required
               aria-required="true"
-              aria-invalid={ariaInvalid("name")}
+              aria-invalid={fieldErrors.name ? true : undefined}
               aria-describedby={describedBy("name")}
             />
-            {fieldErrors.name && (
-              <p id="name-error" role="alert" className="text-xs text-destructive">
-                {fieldErrors.name}
-              </p>
-            )}
-          </div>
+            {fieldErrors.name ? <FieldError id="name-error">{fieldErrors.name}</FieldError> : null}
+          </Field>
 
-          <div className="space-y-2 sm:col-span-2">
-            <Label htmlFor="description">{t("form.labelDescription")}</Label>
-            <Textarea id="description" name="description" defaultValue={club.description ?? ""} rows={3} />
-          </div>
-
-          <div className="space-y-2">
-            <Label htmlFor="local_field_id">{t("fields.local_field")}</Label>
-            <Select
-              name="local_field_id"
-              defaultValue={club.local_field_id ? String(club.local_field_id) : undefined}
-            >
-              <SelectTrigger
-                aria-invalid={ariaInvalid("local_field_id")}
-                aria-describedby={describedBy("local_field_id")}
-              >
-                <SelectValue placeholder={t("edit.placeholderSelect")} />
-              </SelectTrigger>
-              <SelectContent>
-                {localFields.map((opt) => (
-                  <SelectItem key={opt.value} value={String(opt.value)}>{opt.label}</SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-            {fieldErrors.local_field_id && (
-              <p id="local_field_id-error" role="alert" className="text-xs text-destructive">
-                {fieldErrors.local_field_id}
-              </p>
-            )}
-          </div>
-
-          <div className="space-y-2">
-            <Label htmlFor="district_id">{t("fields.district")}</Label>
-            <Select
-              name="district_id"
-              defaultValue={club.district_id ? String(club.district_id) : undefined}
-            >
-              <SelectTrigger
-                aria-invalid={ariaInvalid("district_id")}
-                aria-describedby={describedBy("district_id")}
-              >
-                <SelectValue placeholder={t("edit.placeholderSelect")} />
-              </SelectTrigger>
-              <SelectContent>
-                {districts.map((opt) => (
-                  <SelectItem key={opt.value} value={String(opt.value)}>{opt.label}</SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-            {fieldErrors.district_id && (
-              <p id="district_id-error" role="alert" className="text-xs text-destructive">
-                {fieldErrors.district_id}
-              </p>
-            )}
-          </div>
-
-          <div className="space-y-2">
-            <Label htmlFor="church_id">{t("fields.church")}</Label>
-            <Select
-              name="church_id"
-              defaultValue={club.church_id ? String(club.church_id) : undefined}
-            >
-              <SelectTrigger
-                aria-invalid={ariaInvalid("church_id")}
-                aria-describedby={describedBy("church_id")}
-              >
-                <SelectValue placeholder={t("edit.placeholderSelect")} />
-              </SelectTrigger>
-              <SelectContent>
-                {churches.map((opt) => (
-                  <SelectItem key={opt.value} value={String(opt.value)}>{opt.label}</SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-            {fieldErrors.church_id && (
-              <p id="church_id-error" role="alert" className="text-xs text-destructive">
-                {fieldErrors.church_id}
-              </p>
-            )}
-          </div>
-
-          <div className="space-y-2">
-            <Label htmlFor="address">{t("form.labelAddress")}</Label>
-            <Input id="address" name="address" defaultValue={club.address ?? ""} />
-          </div>
-
-          <div className="flex items-center gap-2 sm:col-span-2">
-            <input type="hidden" name="active" value={club.active !== false ? "true" : "false"} />
-            <Checkbox
-              id="active"
-              defaultChecked={club.active !== false}
-              onCheckedChange={(checked) => {
-                const hidden = document.querySelector('input[name="active"]') as HTMLInputElement;
-                if (hidden) hidden.value = checked ? "true" : "false";
-              }}
+          <Field>
+            <FieldLabel htmlFor="description">{t("form.labelDescription")}</FieldLabel>
+            <Textarea
+              id="description"
+              name="description"
+              defaultValue={description}
+              placeholder={t("create.placeholderDescription")}
+              rows={3}
             />
-            <Label htmlFor="active">{t("edit.labelActive")}</Label>
-          </div>
-        </CardContent>
-      </Card>
+          </Field>
 
-      <Card>
-        <CardHeader>
-          <CardTitle className="text-base">{t("form.coordinatesTitle")}</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <LocationPicker
-            apiKey={googleMapsApiKey}
-            initialLat={lat ?? null}
-            initialLng={lng ?? null}
-            initialAddress={club.address ?? null}
-          />
-          {fieldErrors.coordinates && (
-            <p
-              id="coordinates-error"
-              role="alert"
-              className="mt-2 text-xs text-destructive"
-            >
-              {fieldErrors.coordinates}
-            </p>
-          )}
-        </CardContent>
-      </Card>
+          <Field>
+            <FieldLabel htmlFor="address">{t("form.labelAddress")}</FieldLabel>
+            <Input
+              id="address"
+              name="address"
+              defaultValue={address}
+              placeholder={t("create.placeholderAddress")}
+            />
+          </Field>
 
-      <div className="flex justify-end">
-        <SubmitButton />
-      </div>
+          <Field data-invalid={fieldErrors.coordinates ? true : undefined}>
+            <FieldLabel>{t("form.coordinatesTitle")}</FieldLabel>
+            <LocationPicker
+              apiKey={googleMapsApiKey}
+              mapsMapId={googleMapsMapId}
+              initialLat={lat}
+              initialLng={lng}
+              // A saved location can be moved but not removed: PATCH /clubs/:id cannot clear it.
+              allowClear={!hasSavedLocation}
+            />
+            {hasSavedLocation ? <FieldDescription>{t("edit.coordinatesHint")}</FieldDescription> : null}
+            {fieldErrors.coordinates ? (
+              <FieldError id="coordinates-error">{fieldErrors.coordinates}</FieldError>
+            ) : null}
+          </Field>
+        </FieldGroup>
+      </FormModalBody>
+
+      <FormModalFooter>
+        <Button type="button" variant="outline" onClick={modal.close}>
+          {t("create.cancel")}
+        </Button>
+        <FormSubmitButton>{t("edit.submitButton")}</FormSubmitButton>
+      </FormModalFooter>
     </form>
   );
 }

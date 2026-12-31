@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { buildAuthUser } from "./testing/auth-user-fixture";
 import type { AuthUser } from "./types";
 
 // ---------------------------------------------------------------------------
@@ -51,11 +52,11 @@ vi.mock("@/lib/api/client", async (importOriginal) => {
 // Helpers
 // ---------------------------------------------------------------------------
 
+/** `/auth/me` user with the phase 7 authorization block derived from `roles`. */
 function makeUser(overrides: Partial<AuthUser> = {}): AuthUser {
+  const roles = overrides.roles ?? ["admin"];
   return {
-    id: "user-1",
-    email: "admin@sacdia.org",
-    roles: ["admin"],
+    ...buildAuthUser({ id: "user-1", email: "admin@sacdia.org", roles }),
     ...overrides,
   };
 }
@@ -135,6 +136,15 @@ describe("getCurrentUser()", () => {
     mockApiRequest.mockResolvedValueOnce({ status: "success", data: user });
     const result = await session.getCurrentUser();
     expect(result?.id).toBe("inner-user");
+  });
+
+  it("fills id from user_id, the only one /auth/me sends", async () => {
+    seedToken("valid-jwt");
+    const payload: Record<string, unknown> = { ...makeUser({ user_id: "real-user" }) };
+    delete payload.id;
+    mockApiRequest.mockResolvedValueOnce({ status: "success", data: payload });
+    const result = await session.getCurrentUser();
+    expect(result?.id).toBe("real-user");
   });
 
   it("returns null and clears only the access cookie when /auth/me returns 401", async () => {
@@ -226,7 +236,7 @@ describe("requireAdminUser()", () => {
 
   it("redirects when user has no admin role", async () => {
     seedToken("valid-jwt");
-    const nonAdminUser = makeUser({ roles: ["member"] });
+    const nonAdminUser = makeUser({ roles: ["user"] });
     mockApiRequest.mockResolvedValueOnce(nonAdminUser);
     await expect(session.requireAdminUser()).rejects.toThrow(
       "REDIRECT:/api/auth/logout?next=/login",
@@ -251,7 +261,7 @@ describe("requireAdminUser()", () => {
     expect(mockRedirect).not.toHaveBeenCalled();
   });
 
-  it("redirects when user has coordinator role not in ALLOWED_ADMIN_ROLES — no, coordinator IS allowed", async () => {
+  it("returns the user when the coordinator role grants admin_panel.access", async () => {
     // This test documents that coordinator IS in ALLOWED_ADMIN_ROLES.
     seedToken("valid-jwt");
     const coordinator = makeUser({ roles: ["coordinator"] });
@@ -261,15 +271,43 @@ describe("requireAdminUser()", () => {
     expect(mockRedirect).not.toHaveBeenCalled();
   });
 
-  it("redirects to login without clearing cookies when a transient auth check returns null", async () => {
-    // getCurrentUser returns null for 429 — requireAdminUser must not logout.
-    const { ApiError } = await import("@/lib/api/client");
+  it.each([429, 500, 503, 504])(
+    "keeps the session and asks nothing else when /auth/me answers %i",
+    async (status) => {
+      const { ApiError } = await import("@/lib/api/client");
+      seedTokens({ accessToken: "valid-jwt", refreshToken: "refresh-token" });
+      mockApiRequest.mockRejectedValueOnce(new ApiError("Unavailable", status, {}));
+      await expect(session.requireAdminUser()).rejects.toMatchObject({ status });
+      expect(mockRedirect).not.toHaveBeenCalled();
+      expect(mockCookieDelete).not.toHaveBeenCalled();
+      expect(mockApiRequest).toHaveBeenCalledTimes(1);
+    },
+  );
+
+  it("asks /auth/me again, unmerged, after choosing the active assignment", async () => {
     seedToken("valid-jwt");
-    mockApiRequest.mockRejectedValueOnce(new ApiError("Rate limited", 429, {}));
-    await expect(session.requireAdminUser()).rejects.toThrow(
-      "REDIRECT:/login",
-    );
-    expect(mockCookieDelete).not.toHaveBeenCalledWith("sacdia_admin_refresh_token");
+    const user = makeUser({ roles: ["super-admin"] });
+    const grants = { club_assignments: [{ assignment_id: "a-1", role_name: "director" }] };
+    const withoutActive = { ...user, authorization: { ...user.authorization, grants, active_assignment: null } };
+    const withActive = {
+      ...withoutActive,
+      authorization: { ...withoutActive.authorization, active_assignment: { assignment_id: "a-1" } },
+    };
+    mockApiRequest
+      .mockResolvedValueOnce(withoutActive)
+      .mockResolvedValueOnce({ status: "success" })
+      .mockResolvedValueOnce(withActive);
+
+    const result = await session.requireAdminUser();
+
+    expect(result.authorization?.active_assignment).toMatchObject({ assignment_id: "a-1" });
+    expect(mockApiRequest.mock.calls.map(([path]) => path)).toEqual([
+      "/auth/me",
+      "/auth/me/context",
+      "/auth/me",
+    ]);
+    // Without `fresh`, Next would hand back the answer from before the write.
+    expect(mockApiRequest.mock.calls[2][1]).toMatchObject({ fresh: true });
   });
 
   it("sets persistent httpOnly cookies when refreshing from the refresh token", async () => {

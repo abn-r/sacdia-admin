@@ -1,10 +1,10 @@
 import { redirect } from "next/navigation";
 import {
   buildRefreshPath,
+  canAttemptSessionRefresh,
   getCurrentUser,
-  hasRefreshToken,
 } from "@/lib/auth/session";
-import { hasAdminRole } from "@/lib/auth/roles";
+import { canAccessAdminPanel } from "@/lib/auth/permission-utils";
 
 export default async function AuthLayout({
   children,
@@ -13,11 +13,11 @@ export default async function AuthLayout({
 }) {
   const user = await getCurrentUser();
 
-  if (user && hasAdminRole(user)) {
+  if (user && canAccessAdminPanel(user)) {
     redirect("/dashboard");
   }
 
-  if (!user && (await hasRefreshToken())) {
+  if (!user && (await canAttemptSessionRefresh())) {
     redirect(buildRefreshPath("/dashboard"));
   }
 

@@ -21,27 +21,6 @@ export type RequestSection = {
   name: string;
 };
 
-type ApiUser = {
-  user_id?: string;
-  first_name?: string | null;
-  name?: string | null;
-  last_name?: string | null;
-  paternal_last_name?: string | null;
-  maternal_last_name?: string | null;
-  email?: string | null;
-  photo?: string | null;
-  user_image?: string | null;
-};
-
-type ApiSection = {
-  section_id?: number;
-  club_section_id?: number;
-  name?: string | null;
-  club_type?: { name?: string | null } | null;
-  club_types?: { name?: string | null } | null;
-  clubs?: { name?: string | null } | null;
-};
-
 // ─── Transfer request types ───────────────────────────────────────────────────
 
 export type TransferRequest = {
@@ -60,30 +39,11 @@ export type TransferRequestDetail = TransferRequest & {
   reviewed_by?: RequestUser | null;
 };
 
-// ─── Assignment request types ─────────────────────────────────────────────────
-
-export type AssignmentRequest = {
-  request_id: number | string;
-  status: RequestStatus;
-  role_to_assign?: string | null;
-  comment?: string | null;
-  created_at: string;
-  reviewed_at?: string | null;
-  target_user?: RequestUser | null;
-  section?: RequestSection | null;
-  requested_by?: RequestUser | null;
-};
-
-export type AssignmentRequestDetail = AssignmentRequest & {
-  reviewed_by?: RequestUser | null;
-};
-
 // ─── Query types ──────────────────────────────────────────────────────────────
 
 export type RequestsQuery = {
   status?: RequestStatus;
   section_id?: number;
-  sectionId?: number;
 };
 
 // ─── Request payloads ─────────────────────────────────────────────────────────
@@ -104,87 +64,89 @@ function extractList<T>(payload: unknown): T[] {
   return [];
 }
 
-type RawTransferRequest = {
-  id?: number | string;
-  transfer_request_id?: number | string;
-  request_id?: number | string;
-  status?: unknown;
+function extractItem(payload: unknown): unknown {
+  if (payload && typeof payload === "object" && "data" in payload) {
+    return (payload as { data: unknown }).data;
+  }
+  return payload;
+}
+
+// ─── Backend contract ─────────────────────────────────────────────────────────
+//
+// `RequestsService` returns Prisma rows with their includes: lowercase status,
+// `transfer_request_id`, users as `{ name, paternal_last_name }` and sections
+// as `{ club_section_id, clubs.name, club_types.name }`. The screens use the
+// shapes above, so every read goes through these mappers.
+
+type ApiUser = {
+  user_id: string;
+  name?: string | null;
+  paternal_last_name?: string | null;
+  email?: string | null;
+} | null;
+
+type ApiSection = {
+  club_section_id: number;
+  clubs?: { name?: string | null } | null;
+  club_types?: { name?: string | null } | null;
+} | null;
+
+type ApiTransferRequest = {
+  transfer_request_id: string;
+  status: string;
   reason?: string | null;
-  comment?: string | null;
   review_comment?: string | null;
-  created_at?: string;
+  created_at: string;
   reviewed_at?: string | null;
-  requester?: ApiUser | null;
-  user?: ApiUser | null;
-  from_section?: ApiSection | null;
-  to_section?: ApiSection | null;
+  user?: ApiUser;
+  from_section?: ApiSection;
+  to_section?: ApiSection;
+  reviewer?: ApiUser;
 };
 
-function normalizeStatus(status: unknown): RequestStatus {
-  const normalized = String(status ?? "pending").toUpperCase();
-  if (
-    normalized === "PENDING" ||
-    normalized === "APPROVED" ||
-    normalized === "REJECTED"
-  ) {
-    return normalized;
-  }
-  return "PENDING";
+function toStatus(status: string): RequestStatus {
+  return status.toUpperCase() as RequestStatus;
 }
 
-function getSectionName(section: ApiSection): string {
-  return (
-    section?.name ??
-    section?.club_types?.name ??
-    section?.club_type?.name ??
-    section?.clubs?.name ??
-    "—"
-  );
-}
-
-function normalizeTransferRequest(raw: RawTransferRequest): TransferRequest {
-  const requester = raw.requester ?? raw.user ?? null;
-  const fromSection = raw.from_section ?? null;
-  const toSection = raw.to_section ?? null;
-  const derivedLastName = requester
-    ? [requester.paternal_last_name, requester.maternal_last_name]
-        .filter(Boolean)
-        .join(" ")
-    : "";
-  const lastName = requester
-    ? requester.last_name ?? (derivedLastName.length > 0 ? derivedLastName : null)
-    : null;
-
+function toUser(user: ApiUser | undefined): RequestUser | null {
+  if (!user) return null;
   return {
-    request_id: raw.transfer_request_id ?? raw.request_id ?? raw.id ?? "",
-    status: normalizeStatus(raw.status),
-    reason: raw.reason ?? null,
-    comment: raw.review_comment ?? raw.comment ?? null,
-    created_at: raw.created_at ?? "",
-    reviewed_at: raw.reviewed_at ?? null,
-    requester: requester
-      ? {
-          user_id: requester.user_id ?? "",
-          first_name: requester.first_name ?? requester.name ?? null,
-          last_name: lastName,
-          email: requester.email ?? null,
-          photo: requester.photo ?? requester.user_image ?? null,
-        }
-      : null,
-    from_section: fromSection
-      ? {
-          section_id:
-            fromSection.section_id ?? fromSection.club_section_id ?? 0,
-          name: getSectionName(fromSection),
-        }
-      : null,
-    to_section: toSection
-      ? {
-          section_id: toSection.section_id ?? toSection.club_section_id ?? 0,
-          name: getSectionName(toSection),
-        }
-      : null,
+    user_id: user.user_id,
+    first_name: user.name ?? null,
+    last_name: user.paternal_last_name ?? null,
+    email: user.email ?? null,
   };
+}
+
+function toSection(section: ApiSection | undefined): RequestSection | null {
+  if (!section) return null;
+  const name = [section.clubs?.name, section.club_types?.name]
+    .filter(Boolean)
+    .join(" · ");
+  return { section_id: section.club_section_id, name };
+}
+
+function toTransferRequest(row: ApiTransferRequest): TransferRequestDetail {
+  return {
+    request_id: row.transfer_request_id,
+    status: toStatus(row.status),
+    reason: row.reason ?? null,
+    comment: row.review_comment ?? null,
+    created_at: row.created_at,
+    reviewed_at: row.reviewed_at ?? null,
+    requester: toUser(row.user),
+    from_section: toSection(row.from_section),
+    to_section: toSection(row.to_section),
+    reviewed_by: toUser(row.reviewer),
+  };
+}
+
+function toQueryParams(query: RequestsQuery) {
+  const params: Record<string, string | number | boolean | undefined> = {};
+  // The API filters by lowercase status and reads `sectionId`.
+  if (query.status) params.status = query.status.toLowerCase();
+  if (query.section_id) params.sectionId = query.section_id;
+  return params;
 }
 
 // ─── Transfer API functions ───────────────────────────────────────────────────
@@ -196,13 +158,10 @@ function normalizeTransferRequest(raw: RawTransferRequest): TransferRequest {
 export async function getTransferRequests(
   query: RequestsQuery = {},
 ): Promise<TransferRequest[]> {
-  const params: Record<string, string | number | boolean | undefined> = {};
-  if (query.status) params.status = query.status.toLowerCase();
-  const sectionId = query.sectionId ?? query.section_id;
-  if (sectionId) params.sectionId = sectionId;
-
-  const res = await apiRequest<unknown>("/requests/transfers", { params });
-  return extractList<RawTransferRequest>(res).map(normalizeTransferRequest);
+  const res = await apiRequest<unknown>("/requests/transfers", {
+    params: toQueryParams(query),
+  });
+  return extractList<ApiTransferRequest>(res).map(toTransferRequest);
 }
 
 /**
@@ -212,15 +171,8 @@ export async function getTransferRequests(
 export async function getTransferRequestDetail(
   requestId: number | string,
 ): Promise<TransferRequestDetail> {
-  const res = await apiRequest<RawTransferRequest | { data: RawTransferRequest }>(
-    `/requests/transfers/${requestId}`,
-  );
-  if (res && typeof res === "object" && "data" in res) {
-    return normalizeTransferRequest(
-      (res as { data: RawTransferRequest }).data,
-    ) as TransferRequestDetail;
-  }
-  return normalizeTransferRequest(res) as TransferRequestDetail;
+  const res = await apiRequest<unknown>(`/requests/transfers/${requestId}`);
+  return toTransferRequest(extractItem(res) as ApiTransferRequest);
 }
 
 /**
@@ -234,54 +186,6 @@ export async function reviewTransferRequest(
 ): Promise<unknown> {
   return apiRequestFromClient<unknown>(
     `/requests/transfers/${requestId}/review`,
-    { method: "POST", body: payload },
-  );
-}
-
-// ─── Assignment API functions ─────────────────────────────────────────────────
-
-/**
- * GET /api/v1/requests/assignments?status=&section_id=
- * List role assignment requests optionally filtered by status and section.
- */
-export async function getAssignmentRequests(
-  query: RequestsQuery = {},
-): Promise<AssignmentRequest[]> {
-  const params: Record<string, string | number | boolean | undefined> = {};
-  if (query.status) params.status = query.status;
-  if (query.section_id) params.section_id = query.section_id;
-
-  const res = await apiRequest<unknown>("/requests/assignments", { params });
-  return extractList<AssignmentRequest>(res);
-}
-
-/**
- * GET /api/v1/requests/assignments/:requestId
- * Assignment request detail.
- */
-export async function getAssignmentRequestDetail(
-  requestId: number | string,
-): Promise<AssignmentRequestDetail> {
-  const res = await apiRequest<AssignmentRequestDetail | { data: AssignmentRequestDetail }>(
-    `/requests/assignments/${requestId}`,
-  );
-  if (res && typeof res === "object" && "data" in res) {
-    return (res as { data: AssignmentRequestDetail }).data;
-  }
-  return res as AssignmentRequestDetail;
-}
-
-/**
- * POST /api/v1/requests/assignments/:requestId/review
- * Approve or reject a role assignment request.
- * Client-side only (mutation).
- */
-export async function reviewAssignmentRequest(
-  requestId: number | string,
-  payload: ReviewRequestPayload,
-): Promise<unknown> {
-  return apiRequestFromClient<unknown>(
-    `/requests/assignments/${requestId}/review`,
     { method: "POST", body: payload },
   );
 }

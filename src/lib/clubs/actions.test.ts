@@ -1,14 +1,11 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
+import { buildAuthUser } from "@/lib/auth/testing/auth-user-fixture";
+
 const mockRequireAdminUser = vi.fn();
-const mockCreateClub = vi.fn();
-const mockCreateClubSection = vi.fn();
-const mockCreateClassCounselorAssignment = vi.fn();
-const mockAssignInitialClubSectionDirector = vi.fn();
 const mockSucceedClubSectionDirector = vi.fn();
-const mockUpdateClubSection = vi.fn();
-const mockUpdateClassCounselorAssignment = vi.fn();
-const mockRevokeClassCounselorAssignment = vi.fn();
+const mockDesignateClubSectionDirector = vi.fn();
+const mockReplaceClubSectionDirectorDesignation = vi.fn();
 
 vi.mock("next/cache", () => ({
   revalidatePath: vi.fn(),
@@ -36,30 +33,18 @@ vi.mock("@/lib/api/clubs", async (importOriginal) => {
   const actual = await importOriginal<typeof import("@/lib/api/clubs")>();
   return {
     ...actual,
-    createClub: (...args: unknown[]) => mockCreateClub(...args),
-    createClubSection: (...args: unknown[]) => mockCreateClubSection(...args),
-    createClassCounselorAssignment: (...args: unknown[]) =>
-      mockCreateClassCounselorAssignment(...args),
-    assignInitialClubSectionDirector: (...args: unknown[]) =>
-      mockAssignInitialClubSectionDirector(...args),
-    updateClassCounselorAssignment: (...args: unknown[]) =>
-      mockUpdateClassCounselorAssignment(...args),
-    revokeClassCounselorAssignment: (...args: unknown[]) =>
-      mockRevokeClassCounselorAssignment(...args),
     succeedClubSectionDirector: (...args: unknown[]) =>
       mockSucceedClubSectionDirector(...args),
-    updateClubSection: (...args: unknown[]) => mockUpdateClubSection(...args),
+    designateClubSectionDirector: (...args: unknown[]) =>
+      mockDesignateClubSectionDirector(...args),
+    replaceClubSectionDirectorDesignation: (...args: unknown[]) =>
+      mockReplaceClubSectionDirectorDesignation(...args),
   };
 });
 
 import {
-  createClubWithSectionsAction,
-  createClassCounselorAssignmentAction,
-  assignInitialClubSectionDirectorAction,
-  revokeClassCounselorAssignmentAction,
   succeedClubSectionDirectorAction,
-  updateClassCounselorAssignmentAction,
-  updateClubSectionAction,
+  designateClubSectionDirectorAction,
 } from "@/lib/clubs/actions";
 
 function makeFormData(entries: Record<string, string>) {
@@ -70,105 +55,26 @@ function makeFormData(entries: Record<string, string>) {
   return formData;
 }
 
-describe("createClubWithSectionsAction", () => {
-  beforeEach(() => {
-    vi.clearAllMocks();
-    mockRequireAdminUser.mockResolvedValue({
-      id: "actor-1",
-      email: "actor@example.com",
-      roles: ["director-lf"],
-      authorization: {
-        effective: {
-          scope: {
-            global: {
-              local_field: { id: 10, name: "Campo Local" },
-            },
-          },
-        },
-      },
-    });
-    mockCreateClub.mockResolvedValue({ club_id: 55 });
-    mockCreateClubSection.mockResolvedValue({ club_section_id: 77 });
-  });
-
-  it("sends the backend district field when creating a club", async () => {
-    await createClubWithSectionsAction(
-      {},
-      makeFormData({
-        name: "Club Central",
-        description: "Club de prueba",
-        local_field_id: "10",
-        district_id: "20",
-        church_id: "30",
-        address: "Calle 123",
-        section_club_type_id_0: "2",
-        section_name_0: "Conquistadores",
-      }),
-    );
-
-    expect(mockCreateClub).toHaveBeenCalledWith({
-      name: "Club Central",
-      description: "Club de prueba",
-      local_field_id: 10,
-      districlub_type_id: 20,
-      church_id: 30,
-      address: "Calle 123",
-      coordinates: undefined,
-    });
-    expect(mockCreateClub.mock.calls[0]?.[0]).not.toHaveProperty("district_id");
-  });
-});
-
 describe("succeedClubSectionDirectorAction", () => {
+  const ASSIGN_AND_REVOKE = ["club_roles:assign", "club_roles:revoke"];
+
+  function setupUser(roles: string[], permissions = ASSIGN_AND_REVOKE) {
+    mockRequireAdminUser.mockResolvedValue(
+      buildAuthUser({ id: "actor-1", roles, permissions }),
+    );
+  }
+
   beforeEach(() => {
     vi.clearAllMocks();
-    mockRequireAdminUser.mockResolvedValue({
-      id: "actor-1",
-      email: "actor@example.com",
-      roles: ["director-lf"],
-    });
+    setupUser(["director-lf"]);
     mockSucceedClubSectionDirector.mockResolvedValue({
       ended_assignment_id: "old-assignment",
       new_assignment_id: "new-assignment",
     });
-    mockUpdateClubSection.mockResolvedValue({
-      club_section_id: 7,
-      active: false,
-    });
   });
 
-  it("allows admin users to call the director succession endpoint", async () => {
-    mockRequireAdminUser.mockResolvedValue({
-      id: "actor-1",
-      email: "actor@example.com",
-      roles: ["admin"],
-    });
-
-    const result = await succeedClubSectionDirectorAction(
-      10,
-      7,
-      {},
-      makeFormData({
-        current_assignment_id: "old-assignment",
-        successor_user_id: "successor-user",
-        ecclesiastical_year_id: "2026",
-      }),
-    );
-
-    expect(result.success).toBeTruthy();
-    expect(mockSucceedClubSectionDirector).toHaveBeenCalledWith(10, 7, {
-      current_assignment_id: "old-assignment",
-      successor_user_id: "successor-user",
-      ecclesiastical_year_id: 2026,
-    });
-  });
-
-  it("allows super-admin users to call the director succession endpoint", async () => {
-    mockRequireAdminUser.mockResolvedValue({
-      id: "actor-1",
-      email: "actor@example.com",
-      roles: ["super-admin"],
-    });
+  it("lets admin with assign and revoke call the API", async () => {
+    setupUser(["admin"]);
 
     const result = await succeedClubSectionDirectorAction(
       10,
@@ -185,14 +91,10 @@ describe("succeedClubSectionDirectorAction", () => {
     expect(mockSucceedClubSectionDirector).toHaveBeenCalled();
   });
 
-  it("rejects unrelated admin-panel roles before calling the API", async () => {
-    mockRequireAdminUser.mockResolvedValue({
-      id: "actor-1",
-      email: "actor@example.com",
-      roles: ["coordinator"],
-    });
+  it("rejects director-union and admin without revoke before calling the API", async () => {
+    setupUser(["director-union"]);
 
-    const result = await succeedClubSectionDirectorAction(
+    const union = await succeedClubSectionDirectorAction(
       10,
       7,
       {},
@@ -203,7 +105,22 @@ describe("succeedClubSectionDirectorAction", () => {
       }),
     );
 
-    expect(result.error).toMatch(/admin|super-admin|director-lf|assistant-lf/i);
+    expect(union.error).toBe("forbidden");
+    expect(mockSucceedClubSectionDirector).not.toHaveBeenCalled();
+
+    setupUser(["admin"], ["club_roles:assign"]);
+    const missingRevoke = await succeedClubSectionDirectorAction(
+      10,
+      7,
+      {},
+      makeFormData({
+        current_assignment_id: "old-assignment",
+        successor_user_id: "successor-user",
+        ecclesiastical_year_id: "2026",
+      }),
+    );
+
+    expect(missingRevoke.error).toBeTruthy();
     expect(mockSucceedClubSectionDirector).not.toHaveBeenCalled();
   });
 
@@ -230,179 +147,181 @@ describe("succeedClubSectionDirectorAction", () => {
   });
 });
 
-describe("assignInitialClubSectionDirectorAction", () => {
+describe("designateClubSectionDirectorAction", () => {
+  const ALLOWED_ROLES = ["super-admin", "admin", "director-lf", "assistant-lf"];
+
+  // Gate = `clubs.designate_director` capability: club_roles:assign AND one of
+  // ALLOWED_ROLES (literal match, as the backend service).
+  function setupUser(roles: string[], permissions = ["club_roles:assign"]) {
+    mockRequireAdminUser.mockResolvedValue(
+      buildAuthUser({ id: "actor-1", roles, permissions }),
+    );
+  }
+
   beforeEach(() => {
     vi.clearAllMocks();
-    mockRequireAdminUser.mockResolvedValue({
-      id: "actor-1",
-      email: "actor@example.com",
-      roles: ["admin"],
+    setupUser(["director-lf"]);
+    mockDesignateClubSectionDirector.mockResolvedValue({
+      succession_id: "succ-new",
+      user_id: "00000000-0000-0000-0000-000000000002",
+      ecclesiastical_year_id: 2027,
+      status: "scheduled",
+      version: 1,
+      outgoing_assignment_id: null,
     });
-    mockAssignInitialClubSectionDirector.mockResolvedValue({
-      assignment_id: "director-assignment",
+    mockReplaceClubSectionDirectorDesignation.mockResolvedValue({
+      succession_id: "succ-new",
+      user_id: "00000000-0000-0000-0000-000000000002",
+      ecclesiastical_year_id: 2027,
+      status: "scheduled",
+      version: 2,
+      outgoing_assignment_id: null,
     });
   });
 
-  it("allows admin users to assign the initial section director", async () => {
-    const result = await assignInitialClubSectionDirectorAction(
+  it.each(ALLOWED_ROLES)("allows %s to designate", async (role) => {
+    setupUser([role]);
+    const result = await designateClubSectionDirectorAction(
       10,
       7,
       {},
       makeFormData({
-        user_id: "director-user",
-        ecclesiastical_year_id: "2026",
-        start_date: "2026-01-15",
+        user_id: "00000000-0000-0000-0000-000000000002",
+        ecclesiastical_year_id: "2027",
       }),
     );
 
+    expect(result.error).toBeUndefined();
     expect(result.success).toBeTruthy();
-    expect(mockAssignInitialClubSectionDirector).toHaveBeenCalledWith(10, 7, {
-      user_id: "director-user",
-      ecclesiastical_year_id: 2026,
-      start_date: "2026-01-15",
-    });
-  });
-
-  it("rejects unrelated roles before assigning the initial director", async () => {
-    mockRequireAdminUser.mockResolvedValue({
-      id: "actor-1",
-      email: "actor@example.com",
-      roles: ["coordinator"],
-    });
-
-    const result = await assignInitialClubSectionDirectorAction(
+    expect(mockDesignateClubSectionDirector).toHaveBeenCalledWith(
       10,
       7,
-      {},
-      makeFormData({
-        user_id: "director-user",
-        ecclesiastical_year_id: "2026",
-      }),
-    );
-
-    expect(result.error).toMatch(/admin|super-admin|director-lf|assistant-lf/i);
-    expect(mockAssignInitialClubSectionDirector).not.toHaveBeenCalled();
-  });
-});
-
-describe("updateClubSectionAction", () => {
-  beforeEach(() => {
-    vi.clearAllMocks();
-    mockRequireAdminUser.mockResolvedValue({
-      id: "actor-1",
-      email: "actor@example.com",
-      roles: ["admin"],
-    });
-    mockUpdateClubSection.mockResolvedValue({
-      club_section_id: 7,
-      active: false,
-    });
-  });
-
-  it("sends section operational fields and active status to the API", async () => {
-    const result = await updateClubSectionAction(
-      10,
-      7,
-      {},
-      makeFormData({
-        name: "Conquistadores Central",
-        souls_target: "12",
-        fee: "150",
-        meeting_day: "Saturday",
-        meeting_time: "10:30",
-        active: "false",
-      }),
-    );
-
-    expect(result.success).toBeTruthy();
-    expect(mockUpdateClubSection).toHaveBeenCalledWith(10, 7, {
-      name: "Conquistadores Central",
-      active: false,
-      souls_target: 12,
-      fee: 150,
-      meeting_day: [{ day: "Saturday" }],
-      meeting_time: [{ time: "10:30" }],
-    });
-  });
-});
-
-describe("class counselor assignment actions", () => {
-  beforeEach(() => {
-    vi.clearAllMocks();
-    mockRequireAdminUser.mockResolvedValue({
-      id: "actor-1",
-      email: "actor@example.com",
-      roles: ["director"],
-    });
-    mockCreateClassCounselorAssignment.mockResolvedValue({
-      assignment_id: "assignment-1",
-    });
-    mockUpdateClassCounselorAssignment.mockResolvedValue({
-      assignment_id: "assignment-1",
-    });
-    mockRevokeClassCounselorAssignment.mockResolvedValue({
-      assignment_id: "assignment-1",
-    });
-  });
-
-  it("creates a class counselor assignment from form data", async () => {
-    const result = await createClassCounselorAssignmentAction(
-      10,
-      7,
-      {},
-      makeFormData({
-        user_id: "user-1",
-        class_id: "3",
-        ecclesiastical_year_id: "2026",
-        responsibility_type: "primary",
-        exceptional: "true",
-        exception_reason: "Apoyo temporal",
-      }),
-    );
-
-    expect(result.success).toBeTruthy();
-    expect(mockCreateClassCounselorAssignment).toHaveBeenCalledWith(10, 7, {
-      user_id: "user-1",
-      class_id: 3,
-      ecclesiastical_year_id: 2026,
-      responsibility_type: "primary",
-      exceptional: true,
-      exception_reason: "Apoyo temporal",
-    });
-  });
-
-  it("updates and revokes a class counselor assignment", async () => {
-    const updateResult = await updateClassCounselorAssignmentAction(
-      10,
-      7,
-      "assignment-1",
-      {},
-      makeFormData({
-        responsibility_type: "assistant",
-        exceptional: "false",
-        exception_reason: "",
-      }),
-    );
-
-    const revokeResult = await revokeClassCounselorAssignmentAction(
-      10,
-      7,
-      "assignment-1",
-      {},
-      new FormData(),
-    );
-
-    expect(updateResult.success).toBeTruthy();
-    expect(revokeResult.success).toBeTruthy();
-    expect(mockUpdateClassCounselorAssignment).toHaveBeenCalledWith(
-      "assignment-1",
       {
-        responsibility_type: "assistant",
-        exceptional: false,
+        user_id: "00000000-0000-0000-0000-000000000002",
+        ecclesiastical_year_id: 2027,
       },
+      expect.objectContaining({
+        headers: expect.objectContaining({
+          "Idempotency-Key": expect.stringMatching(
+            /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i,
+          ),
+        }),
+      }),
     );
-    expect(mockRevokeClassCounselorAssignment).toHaveBeenCalledWith(
-      "assignment-1",
+  });
+
+  it("rejects an allowed role without club_roles:assign", async () => {
+    setupUser(["director-lf"], []);
+
+    const result = await designateClubSectionDirectorAction(
+      10,
+      7,
+      {},
+      makeFormData({
+        user_id: "00000000-0000-0000-0000-000000000002",
+        ecclesiastical_year_id: "2027",
+      }),
     );
+
+    expect(result.error).toBeTruthy();
+    expect(mockDesignateClubSectionDirector).not.toHaveBeenCalled();
+  });
+
+  it("rejects assistant-admin (no alias expansion for service-level rules)", async () => {
+    setupUser(["assistant-admin"]);
+
+    const result = await designateClubSectionDirectorAction(
+      10,
+      7,
+      {},
+      makeFormData({
+        user_id: "00000000-0000-0000-0000-000000000002",
+        ecclesiastical_year_id: "2027",
+      }),
+    );
+
+    expect(result.error).toBeTruthy();
+    expect(mockDesignateClubSectionDirector).not.toHaveBeenCalled();
+  });
+
+  it("rejects members without allowed roles", async () => {
+    setupUser(["member"]);
+
+    const result = await designateClubSectionDirectorAction(
+      10,
+      7,
+      {},
+      makeFormData({
+        user_id: "00000000-0000-0000-0000-000000000002",
+        ecclesiastical_year_id: "2027",
+      }),
+    );
+
+    expect(result.error).toBeTruthy();
+    expect(mockDesignateClubSectionDirector).not.toHaveBeenCalled();
+  });
+
+  it("returns error when user_id is missing", async () => {
+    const result = await designateClubSectionDirectorAction(
+      10,
+      7,
+      {},
+      makeFormData({ ecclesiastical_year_id: "2027" }),
+    );
+
+    expect(result.error).toBeTruthy();
+    expect(mockDesignateClubSectionDirector).not.toHaveBeenCalled();
+  });
+
+  it("returns error when ecclesiastical_year_id is missing", async () => {
+    const result = await designateClubSectionDirectorAction(
+      10,
+      7,
+      {},
+      makeFormData({ user_id: "00000000-0000-0000-0000-000000000002" }),
+    );
+
+    expect(result.error).toBeTruthy();
+    expect(mockDesignateClubSectionDirector).not.toHaveBeenCalled();
+  });
+
+  it("calls replaceClubSectionDirectorDesignation when replace=true", async () => {
+    const result = await designateClubSectionDirectorAction(
+      10,
+      7,
+      {},
+      makeFormData({
+        user_id: "00000000-0000-0000-0000-000000000002",
+        ecclesiastical_year_id: "2027",
+        replace: "true",
+        succession_id: "succ-1",
+        version: "1",
+      }),
+    );
+
+    expect(result.success).toBeTruthy();
+    expect(mockReplaceClubSectionDirectorDesignation).toHaveBeenCalledWith(10, 7, {
+      succession_id: "succ-1",
+      version: 1,
+      successor_user_id: "00000000-0000-0000-0000-000000000002",
+    });
+    expect(mockDesignateClubSectionDirector).not.toHaveBeenCalled();
+  });
+
+  it("rejects replace without succession_id and version", async () => {
+    const result = await designateClubSectionDirectorAction(
+      10,
+      7,
+      {},
+      makeFormData({
+        user_id: "00000000-0000-0000-0000-000000000002",
+        ecclesiastical_year_id: "2027",
+        replace: "true",
+      }),
+    );
+
+    expect(result.error).toBeTruthy();
+    expect(mockReplaceClubSectionDirectorDesignation).not.toHaveBeenCalled();
+    expect(mockDesignateClubSectionDirector).not.toHaveBeenCalled();
   });
 });

@@ -1,32 +1,29 @@
 "use client";
 
-import { TrendingUp, TrendingDown, Wallet } from "lucide-react";
-import { Card, CardContent } from "@/components/ui/card";
+import { Calendar } from "lucide-react";
+import { useTranslations } from "next-intl";
+import { KpiStrip, KpiStripItem } from "@/components/shared/kpi-strip";
 import { Skeleton } from "@/components/ui/skeleton";
 import type { FinanceSummary } from "@/lib/api/finances";
-import { useFormatCurrency } from "@/lib/format-locale";
-import { useTranslations } from "next-intl";
+import { useFinanceDates } from "@/lib/finances/dates";
+import { openingBalance } from "@/lib/finances/ledger";
+import { useFinanceMoney } from "@/lib/finances/money";
+import type { FinancePeriod } from "@/lib/finances/period";
+import { cn } from "@/lib/utils";
 
 // ─── Skeleton ─────────────────────────────────────────────────────────────────
 
 export function FinancesSummaryCardsSkeleton() {
   return (
-    <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-      {[0, 1, 2].map((i) => (
-        <Card key={i}>
-          <CardContent className="p-5">
-            <div className="flex items-start justify-between">
-              <div className="space-y-2">
-                <Skeleton className="h-4 w-24" />
-                <Skeleton className="h-7 w-32" />
-                <Skeleton className="h-3 w-16" />
-              </div>
-              <Skeleton className="size-10 rounded-lg" />
-            </div>
-          </CardContent>
-        </Card>
+    <KpiStrip rowFrom="xl">
+      {[0, 1, 2, 3, 4].map((i) => (
+        <div key={i} role="listitem" className="space-y-2 px-4 py-3.5">
+          <Skeleton className="h-4 w-24" />
+          <Skeleton className="h-7 w-32" />
+          <Skeleton className="h-3 w-16" />
+        </div>
       ))}
-    </div>
+    </KpiStrip>
   );
 }
 
@@ -34,77 +31,116 @@ export function FinancesSummaryCardsSkeleton() {
 
 interface FinancesSummaryCardsProps {
   summary: FinanceSummary;
+  period: FinancePeriod;
+  /** Movements per type of the period (from the by-category breakdown); null while it loads. */
+  counts: { income: number; expense: number } | null;
 }
 
-export function FinancesSummaryCards({ summary }: FinancesSummaryCardsProps) {
-  const t = useTranslations("finances");
-  const formatCurrency = useFormatCurrency();
-  const isPositiveBalance = summary.balance >= 0;
+/**
+ * Five figures: opening balance, income, expenses, net and cumulative balance
+ * (the one that answers the screen). The opening balance is derived exactly as
+ * cumulative balance − the period's net, never from loaded rows.
+ */
+export function FinancesSummaryCards({ summary, period, counts }: FinancesSummaryCardsProps) {
+  const t = useTranslations("finances.figures");
+  const money = useFinanceMoney();
+  const dates = useFinanceDates();
 
-  function formatAmount(cents: number): string {
-    return formatCurrency(cents / 100);
-  }
+  const opening = openingBalance(summary);
+  const month = period.month;
+  const now = new Date();
+  const closed = summary.period_closed === true;
 
-  const movementsSub =
-    summary.movement_count === 1
-      ? t("summary.movementsCount", { count: summary.movement_count })
-      : t("summary.movementsCountPlural", { count: summary.movement_count });
+  const startLabel = month
+    ? t("openingMonth", { date: dates.dayMonth(`${period.year}-${String(month).padStart(2, "0")}-01`), year: period.year })
+    : t("openingYear", { year: period.year });
 
-  const cards = [
-    {
-      label: t("summary.totalIncome"),
-      value: formatAmount(summary.total_income),
-      icon: TrendingUp,
-      iconClass: "text-success",
-      iconBg: "bg-success/10",
-      valueClass: "text-success",
-      sub: movementsSub,
-    },
-    {
-      label: t("summary.totalExpense"),
-      value: formatAmount(summary.total_expense),
-      icon: TrendingDown,
-      iconClass: "text-destructive",
-      iconBg: "bg-destructive/10",
-      valueClass: "text-destructive",
-      sub: t("summary.inPeriod"),
-    },
-    {
-      label: t("summary.balance"),
-      value: formatAmount(summary.balance),
-      icon: Wallet,
-      iconClass: isPositiveBalance ? "text-primary" : "text-destructive",
-      iconBg: isPositiveBalance ? "bg-primary/10" : "bg-destructive/10",
-      valueClass: isPositiveBalance ? "text-foreground" : "text-destructive",
-      sub: isPositiveBalance
-        ? t("summary.positiveBalance")
-        : t("summary.negativeBalance"),
-    },
-  ];
+  const endLabel = month
+    ? closed
+      ? t("closingMonth", { month: dates.monthName(month) })
+      : t("closingOpenMonth", { date: dates.dayMonth(todayIso(now)) })
+    : period.year < now.getFullYear()
+      ? t("closingYear", { year: period.year })
+      : t("closingToday", { date: dates.dayMonth(todayIso(now)) });
+
+  const count = (value: number | undefined) =>
+    value === undefined ? undefined : t("movements", { count: value });
 
   return (
-    <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-      {cards.map((card) => {
-        const Icon = card.icon;
-        return (
-          <Card key={card.label} className="group transition-all hover:border-primary/20">
-            <CardContent className="p-5">
-              <div className="flex items-start justify-between">
-                <div className="space-y-1">
-                  <p className="text-sm text-muted-foreground">{card.label}</p>
-                  <p className={`text-2xl font-bold tabular-nums ${card.valueClass}`}>
-                    {card.value}
-                  </p>
-                  <p className="text-[11px] text-muted-foreground">{card.sub}</p>
-                </div>
-                <div className={`flex size-10 items-center justify-center rounded-lg ${card.iconBg}`}>
-                  <Icon className={`size-5 ${card.iconClass}`} />
-                </div>
-              </div>
-            </CardContent>
-          </Card>
-        );
-      })}
-    </div>
+    <KpiStrip rowFrom="xl" aria-label={t("label")}>
+      <KpiStripItem
+        label={t("opening")}
+        value={money.balance(opening)}
+        valueClassName={opening < 0 ? "text-destructive" : undefined}
+        subline={startLabel}
+      />
+      <KpiStripItem
+        label={t("income")}
+        value={money.plain(summary.total_income)}
+        subline={count(counts?.income)}
+      />
+      <KpiStripItem
+        label={t("expenses")}
+        value={money.plain(summary.total_expense)}
+        subline={count(counts?.expense)}
+      />
+      <KpiStripItem
+        label={month ? t("netMonth") : t("netPeriod")}
+        value={money.signed(summary.net)}
+        valueClassName={summary.net < 0 ? "text-destructive" : undefined}
+        subline={t("netHint")}
+      />
+      <KpiStripItem
+        label={t("balance")}
+        value={money.balance(summary.balance)}
+        valueClassName={summary.balance < 0 ? "text-destructive" : undefined}
+        subline={endLabel}
+        emphasis
+      />
+    </KpiStrip>
+  );
+}
+
+function todayIso(now: Date): string {
+  const month = String(now.getMonth() + 1).padStart(2, "0");
+  const day = String(now.getDate()).padStart(2, "0");
+  return `${now.getFullYear()}-${month}-${day}`;
+}
+
+/**
+ * The ecclesiastical-year accumulation, kept but labelled by its own name and
+ * range (the period itself is the calendar month or year). Only a month view
+ * has it: that is what the backend calculates.
+ */
+export function ChurchYearLine({
+  summary,
+  className,
+}: {
+  summary: FinanceSummary;
+  className?: string;
+}) {
+  const t = useTranslations("finances.figures");
+  const money = useFinanceMoney();
+  const dates = useFinanceDates();
+  const year = summary.ecclesiastical_year;
+  if (!year) return null;
+
+  return (
+    <p
+      className={cn("flex items-start gap-2 text-sm tabular-nums", className)}
+      data-testid="church-year-line"
+    >
+      <Calendar className="mt-0.5 size-4 shrink-0 text-muted-foreground" aria-hidden />
+      <span>
+        <b className="font-semibold">{t("churchYear", { name: year.name })}</b>{" "}
+        <span className="text-muted-foreground">
+          {t("churchYearRange", { from: dates.day(year.start_date), to: dates.day(year.end_date) })}
+        </span>{" "}
+        {t("churchYearTotals", {
+          income: money.plain(summary.year_income),
+          expenses: money.plain(summary.year_expenses),
+        })}
+      </span>
+    </p>
   );
 }

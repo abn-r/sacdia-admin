@@ -1,3 +1,5 @@
+import { cache } from "react";
+import { getTranslations } from "next-intl/server";
 import { requireAdminUser } from "@/lib/auth/session";
 import {
   filterLocalFieldsByTerritory,
@@ -15,6 +17,10 @@ import {
   type RankingTier,
 } from "@/lib/api/annual-rankings";
 import { ApiError } from "@/lib/api/client";
+import {
+  findRankingConfigCreateGap,
+  type AnnualFolderGap,
+} from "@/lib/prerequisites/annual-folder-gaps";
 
 export type RankingConfigPageData = {
   loadError: string | null;
@@ -24,7 +30,7 @@ export type RankingConfigPageData = {
   localFields: LocalField[];
   clubTypes: ClubType[];
   ecclesiasticalYears: EcclesiasticalYear[];
-  missingCatalogs: boolean;
+  createGap: AnnualFolderGap | null;
 };
 
 async function listRankingConfigLocalFieldsForScope(
@@ -60,10 +66,11 @@ async function listRankingConfigUnionsForScope(
   const territoryScope = resolveAdminTerritoryScope(user);
 
   if (territoryScope.level === "union") {
+    const t = await getTranslations("evaluation.progress.annual.config");
     return [
       {
         union_id: territoryScope.unionId,
-        name: territoryScope.unionName ?? `Unión #${territoryScope.unionId}`,
+        name: territoryScope.unionName ?? t("unionFallback", { id: territoryScope.unionId }),
         division_id: territoryScope.divisionId ?? undefined,
         country_id: 0,
         active: true,
@@ -82,7 +89,11 @@ async function listRankingConfigUnionsForScope(
   return [];
 }
 
-export async function loadRankingConfigPageData(): Promise<RankingConfigPageData> {
+/**
+ * Memoized per request: on a direct load of `/ranking-config/new` both the list
+ * underneath and the modal call it, and they share one round of API calls.
+ */
+export const loadRankingConfigPageData = cache(async function loadRankingConfigPageData(): Promise<RankingConfigPageData> {
   const user = await requireAdminUser();
 
   let loadError: string | null = null;
@@ -126,16 +137,19 @@ export async function loadRankingConfigPageData(): Promise<RankingConfigPageData
   ].find((result) => result.status === "rejected");
 
   if (firstRejected?.status === "rejected") {
+    const t = await getTranslations("evaluation.progress.annual.config");
     loadError =
       firstRejected.reason instanceof ApiError
         ? firstRejected.reason.message
-        : "No se pudo cargar la configuración anual de rankings.";
+        : t("loadError");
   }
 
-  const missingCatalogs =
-    (localFields.length === 0 && unions.length === 0) ||
-    clubTypes.length === 0 ||
-    ecclesiasticalYears.length === 0;
+  const createGap = findRankingConfigCreateGap({
+    unions,
+    localFields,
+    clubTypes,
+    ecclesiasticalYears,
+  });
 
   return {
     loadError,
@@ -145,6 +159,6 @@ export async function loadRankingConfigPageData(): Promise<RankingConfigPageData
     localFields,
     clubTypes,
     ecclesiasticalYears,
-    missingCatalogs,
+    createGap,
   };
-}
+});

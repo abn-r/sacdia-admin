@@ -1,76 +1,54 @@
-import { Settings2 } from "lucide-react";
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
-import { PageHeader } from "@/components/shared/page-header";
-import { EmptyState } from "@/components/shared/empty-state";
+
+import { EditRankingConfigModalContent } from "@/components/annual-rankings/edit-ranking-config-modal-content";
 import { EndpointErrorBanner } from "@/components/shared/endpoint-error-banner";
-import { AnnualBudgetConfigForm } from "@/components/annual-rankings/annual-budget-config-form";
+import { FormPageFrame } from "@/components/shared/form-modal";
+import { PageAccessForbidden } from "@/components/shared/page-access-forbidden";
 import { loadRankingConfigPageData } from "@/lib/annual-rankings/load-ranking-config-page-data";
+import { configReturnHref } from "@/lib/annual-rankings/progress-scope";
+import { canCapability } from "@/lib/auth/screen-catalog";
+import { requireAdminUser } from "@/lib/auth/session";
 
-const ROUTE_BASE = "/dashboard/annual-folders/ranking-config";
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("evaluation.progress.annual.formPages");
+  return { title: t("editTitle") };
+}
 
-type PageProps = {
+/** Direct load / refresh of «Editar presupuesto»: the form as a page. */
+export default async function EditAnnualRankingConfigPage({
+  params,
+  searchParams,
+}: {
   params: Promise<{ id: string }>;
-};
-
-export default async function EditAnnualRankingConfigPage({ params }: PageProps) {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
+  const user = await requireAdminUser();
   const { id } = await params;
-  const t = await getTranslations("annual_folders.pageRankingConfig");
-  const tNav = await getTranslations("nav.items");
+  const backHref = configReturnHref(await searchParams);
+  const t = await getTranslations("evaluation.progress.annual.formPages");
+
+  if (!canCapability(user, "annual-folders-ranking-config", "manage_budgets")) {
+    return <PageAccessForbidden />;
+  }
+
   const data = await loadRankingConfigPageData();
-  const config = data.configs.find(
-    (item) => item.annual_ranking_config_id === id,
-  );
-
-  const breadcrumbs = [
-    { label: tNav("dashboard"), href: "/dashboard" },
-    { label: tNav("annual_folders"), href: "/dashboard/annual-folders" },
-    { label: t("breadcrumbRankingConfig"), href: ROUTE_BASE },
-    { label: t("breadcrumbEdit") },
-  ];
-
-  if (!data.loadError && !data.missingCatalogs && !config) {
-    notFound();
-  }
-
-  if (data.loadError) {
-    return (
-      <div className="flex flex-col gap-6">
-        <PageHeader title={t("editTitle")} breadcrumbs={breadcrumbs} />
-        <EndpointErrorBanner state="missing" detail={data.loadError} />
-      </div>
-    );
-  }
-
-  if (data.missingCatalogs || !config) {
-    return (
-      <div className="flex flex-col gap-6">
-        <PageHeader title={t("editTitle")} breadcrumbs={breadcrumbs} />
-        <EmptyState
-          icon={Settings2}
-          title={t("unavailableTitle")}
-          description={t("unavailableDescription")}
-        />
-      </div>
-    );
-  }
+  const config = data.configs.find((item) => item.annual_ranking_config_id === id);
+  if (!data.loadError && !config) notFound();
 
   return (
-    <div className="flex flex-col gap-6">
-      <PageHeader
-        title={t("editTitle")}
-        description={t("editDescription")}
-        breadcrumbs={breadcrumbs}
-      />
-
-      <AnnualBudgetConfigForm
-        mode="edit"
-        config={config}
-        unions={data.unions}
-        localFields={data.localFields}
-        clubTypes={data.clubTypes}
-        ecclesiasticalYears={data.ecclesiasticalYears}
-      />
-    </div>
+    <FormPageFrame
+      title={t("editTitle")}
+      description={t("editDescription")}
+      backHref={backHref}
+      backLabel={t("back")}
+    >
+      {config ? (
+        <EditRankingConfigModalContent data={data} config={config} />
+      ) : (
+        <EndpointErrorBanner state="missing" detail={data.loadError ?? ""} />
+      )}
+    </FormPageFrame>
   );
 }

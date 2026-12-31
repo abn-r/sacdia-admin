@@ -8,7 +8,7 @@
  *
  * Follows the same pattern as lib/generic-catalogs-i18n/actions.ts:
  *   - requireAdminUser for auth
- *   - hasAnyPermission for RBAC
+ *   - canCapability for RBAC (screen catalog, no dead camporees:* OR)
  *   - revalidatePath + redirect on success
  *   - getActionErrorMessage on failure
  */
@@ -16,22 +16,14 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { getActionErrorMessage } from "@/lib/api/action-error";
+import { camporeeScreenId, canCapability } from "@/lib/auth/screen-catalog";
 import { requireAdminUser } from "@/lib/auth/session";
-import { hasAnyPermission } from "@/lib/auth/permission-utils";
 import {
   listLocalFieldsForTerritory,
   listUnionsForTerritory,
   resolveAdminTerritoryScope,
 } from "@/lib/auth/territory-scope";
 import type { AuthUser } from "@/lib/auth/types";
-import {
-  CAMPOREE_EVENTS_CREATE,
-  CAMPOREE_EVENTS_UPDATE,
-  CAMPOREE_EVENTS_DELETE,
-  CAMPOREES_CREATE,
-  CAMPOREES_UPDATE,
-  CAMPOREES_DELETE,
-} from "@/lib/auth/permissions";
 import {
   createCamporeeEventTemplate,
   updateCamporeeEventTemplate,
@@ -56,10 +48,25 @@ import {
   replaceCamporeeEventRubrics,
   type CamporeeTemplateRubricInput,
 } from "@/lib/api/camporee-scoring";
+import { shouldSyncRubrics } from "@/lib/camporee-events/rubric-sync";
 
 // ─── Shared action state ───────────────────────────────────────────────────────
 
-export type CamporeeEventActionState = { error?: string };
+export type CamporeeEventActionState = {
+  error?: string;
+  field?: string;
+  /**
+   * The event itself was saved but the follow-up rubric save failed. The
+   * value is the (Spanish) reason; the client closes the form and warns,
+   * so the user never re-submits (and duplicates) an already saved event.
+   */
+  warning?: string;
+  /**
+   * The agenda event form saved cleanly. The action returns instead of
+   * redirecting so the form can confirm with a toast before it closes.
+   */
+  saved?: "created" | "updated";
+};
 
 // ─── FormData helpers ──────────────────────────────────────────────────────────
 
@@ -105,6 +112,64 @@ function getJson<T>(formData: FormData, key: string): T | undefined {
   }
 }
 
+/**
+ * Strip read-only / relation fields from schedule blocks before API write.
+ * Backend ValidationPipe uses forbidNonWhitelisted — sending assignment IDs,
+ * nested camporee_club/club_section, audit fields, etc. fails hard.
+ */
+function sanitizeScheduleBlocksForWrite(
+  blocks: CamporeeEventScheduleBlock[],
+): CamporeeEventScheduleBlock[] {
+  return blocks.map((block) => {
+    const startsAt =
+      typeof block.starts_at === "string" && block.starts_at.trim()
+        ? block.starts_at.trim()
+        : null;
+    const endsAt =
+      typeof block.ends_at === "string" && block.ends_at.trim()
+        ? block.ends_at.trim()
+        : null;
+
+    const assignments = (block.assignments ?? [])
+      .map((assignment) => {
+        const clubSectionId = Number(assignment.club_section_id);
+        if (!Number.isFinite(clubSectionId) || clubSectionId < 1) return null;
+        const camporeeClubId =
+          assignment.camporee_club_id != null
+            ? Number(assignment.camporee_club_id)
+            : null;
+        return {
+          club_section_id: clubSectionId,
+          ...(camporeeClubId != null &&
+          Number.isFinite(camporeeClubId) &&
+          camporeeClubId >= 1
+            ? { camporee_club_id: camporeeClubId }
+            : {}),
+        };
+      })
+      .filter((item): item is NonNullable<typeof item> => item != null);
+
+    return {
+      title: block.title?.trim() ? block.title.trim() : undefined,
+      description: block.description?.trim() ? block.description.trim() : undefined,
+      day_number:
+        typeof block.day_number === "number" && block.day_number >= 1
+          ? block.day_number
+          : 1,
+      ...(startsAt ? { starts_at: startsAt } : {}),
+      ...(endsAt ? { ends_at: endsAt } : {}),
+      ...(typeof block.venue_id === "number" && block.venue_id >= 1
+        ? { venue_id: block.venue_id }
+        : {}),
+      ...(typeof block.capacity === "number" && block.capacity >= 0
+        ? { capacity: block.capacity }
+        : {}),
+      ...(block.notes?.trim() ? { notes: block.notes.trim() } : {}),
+      ...(assignments.length > 0 ? { assignments } : {}),
+    };
+  });
+}
+
 function extractCreatedEventId(payload: unknown): number | null {
   if (!payload || typeof payload !== "object") return null;
   const root = payload as Record<string, unknown>;
@@ -116,13 +181,57 @@ function extractCreatedEventId(payload: unknown): number | null {
   return Number.isFinite(id) && id > 0 ? id : null;
 }
 
-async function syncRubricsFromForm(eventId: number, formData: FormData) {
-  if (!formData.has("scoring_enabled") && !formData.has("rubrics")) return;
+/**
+ * Saves the event rubrics once the event itself is already persisted.
+ * Never throws: a failure here must not be reported as "the event was not
+ * saved". Returns the failure reason, or null when saved / nothing to do.
+ */
+async function syncRubricsAfterSave(
+  eventId: number,
+  formData: FormData,
+): Promise<string | null> {
+  if (!shouldSyncRubrics(formData)) return null;
 
-  await replaceCamporeeEventRubrics(eventId, {
-    scoring_enabled: getBoolean(formData, "scoring_enabled"),
-    items: getJson<CamporeeTemplateRubricInput[]>(formData, "rubrics") ?? [],
-  });
+  try {
+    await replaceCamporeeEventRubrics(eventId, {
+      scoring_enabled: getBoolean(formData, "scoring_enabled"),
+      items: getJson<CamporeeTemplateRubricInput[]>(formData, "rubrics") ?? [],
+    });
+    return null;
+  } catch (error) {
+    return getActionErrorMessage(error, "No se pudieron guardar las rúbricas.", {
+      endpointLabel: `/camporee-events/${eventId}/rubrics`,
+    });
+  }
+}
+
+/**
+ * Ends a successful event save. With a rubric warning the event is already
+ * saved, so the action returns instead of redirecting and the form closes
+ * itself with a warning toast.
+ */
+function finishEventSave(
+  basePath: string,
+  rubricWarning: string | null,
+): CamporeeEventActionState {
+  revalidatePath(basePath);
+  if (rubricWarning) return { warning: rubricWarning };
+  redirect(`${basePath}?tab=events`);
+}
+
+/**
+ * Ends a successful save of the agenda event form (modal or full page). It
+ * returns the outcome instead of redirecting: the client toasts, then closes
+ * the form and refreshes the events list behind it.
+ */
+function finishAgendaEventSave(
+  basePath: string,
+  rubricWarning: string | null,
+  saved: "created" | "updated",
+): CamporeeEventActionState {
+  revalidatePath(basePath);
+  if (rubricWarning) return { warning: rubricWarning };
+  return { saved };
 }
 
 /**
@@ -130,7 +239,7 @@ async function syncRubricsFromForm(eventId: number, formData: FormData) {
  */
 function buildTemplatePayload(
   formData: FormData,
-): CreateCamporeeEventTemplatePayload | { validationError: string } {
+): CreateCamporeeEventTemplatePayload | { validationError: string; field?: string } {
   const scope = getString(formData, "scope") as TemplateScope;
   if (scope !== "union" && scope !== "local_field") {
     return { validationError: "El alcance del template es inválido." };
@@ -138,22 +247,22 @@ function buildTemplatePayload(
 
   const event_type_id = getPositiveInt(formData, "event_type_id");
   if (!event_type_id) {
-    return { validationError: "El tipo de evento es obligatorio." };
+    return { validationError: "El tipo de evento es obligatorio.", field: "event_type_id" };
   }
 
   const title = getString(formData, "title");
   if (!title) {
-    return { validationError: "El título es obligatorio." };
+    return { validationError: "El título es obligatorio.", field: "title" };
   }
 
   const max_points = getNonNegativeInt(formData, "max_points");
   if (max_points === null) {
-    return { validationError: "El puntaje máximo es obligatorio." };
+    return { validationError: "El puntaje máximo es obligatorio.", field: "max_points" };
   }
 
   const participants_mode = getString(formData, "participants_mode") as ParticipantsMode;
   if (participants_mode !== "count" && participants_mode !== "by_class") {
-    return { validationError: "El modo de participantes es inválido." };
+    return { validationError: "El modo de participantes es inválido.", field: "participants_mode" };
   }
 
   const union_id = getPositiveInt(formData, "union_id");
@@ -231,20 +340,38 @@ async function assertTemplatePayloadInActorScope(
 
 // ─── Template actions ──────────────────────────────────────────────────────────
 
-const TEMPLATES_PATH = "/dashboard/camporees/event-templates";
+
+const TEMPLATES_PATH = "/dashboard/campamentos/plantillas";
+
+function denyUnlessCapability(
+  user: AuthUser,
+  screenId: string,
+  capabilityId: string,
+  error: string,
+): string | null {
+  return canCapability(user, screenId, capabilityId) ? null : error;
+}
+
+function eventScreenIdFromForm(formData: FormData): string {
+  return camporeeScreenId(formData.get("is_union") === "true" ? "union" : "local");
+}
 
 export async function createCamporeeEventTemplateAction(
   _: CamporeeEventActionState,
   formData: FormData,
 ): Promise<CamporeeEventActionState> {
   const user = await requireAdminUser();
-  if (!hasAnyPermission(user, [CAMPOREE_EVENTS_CREATE, CAMPOREES_CREATE])) {
-    return { error: "Sin permisos para crear templates." };
-  }
+  const denied = denyUnlessCapability(
+    user,
+    "campamentos-plantillas",
+    "create",
+    "Sin permisos para crear templates.",
+  );
+  if (denied) return { error: denied };
 
   const payload = buildTemplatePayload(formData);
   if ("validationError" in payload) {
-    return { error: payload.validationError };
+    return { error: payload.validationError, field: payload.field };
   }
 
   const scopeError = await assertTemplatePayloadInActorScope(user, payload);
@@ -269,21 +396,30 @@ export async function updateCamporeeEventTemplateAction(
   formData: FormData,
 ): Promise<CamporeeEventActionState> {
   const user = await requireAdminUser();
-  if (!hasAnyPermission(user, [CAMPOREE_EVENTS_UPDATE, CAMPOREES_UPDATE])) {
-    return { error: "Sin permisos para editar templates." };
-  }
+  const denied = denyUnlessCapability(
+    user,
+    "campamentos-plantillas",
+    "update",
+    "Sin permisos para editar templates.",
+  );
+  if (denied) return { error: denied };
 
   const id = getPositiveInt(formData, "id");
   if (!id) return { error: "No se pudo identificar el template a editar." };
 
   const built = buildTemplatePayload(formData);
   if ("validationError" in built) {
-    return { error: built.validationError };
+    return { error: built.validationError, field: built.field };
   }
 
-  const payload: UpdateCamporeeEventTemplatePayload = built;
-  const scopeError = await assertTemplatePayloadInActorScope(user, payload);
+  const scopeError = await assertTemplatePayloadInActorScope(user, built);
   if (scopeError) return { error: scopeError };
+
+  // The owner is fixed at creation: the update DTO rejects these fields.
+  const payload: Partial<typeof built> = { ...built };
+  delete payload.scope;
+  delete payload.union_id;
+  delete payload.local_field_id;
 
   try {
     await updateCamporeeEventTemplate(id, payload);
@@ -304,9 +440,13 @@ export async function deleteCamporeeEventTemplateAction(
   formData: FormData,
 ): Promise<CamporeeEventActionState> {
   const user = await requireAdminUser();
-  if (!hasAnyPermission(user, [CAMPOREE_EVENTS_DELETE, CAMPOREES_DELETE])) {
-    return { error: "Sin permisos para eliminar templates." };
-  }
+  const denied = denyUnlessCapability(
+    user,
+    "campamentos-plantillas",
+    "delete",
+    "Sin permisos para eliminar templates.",
+  );
+  if (denied) return { error: denied };
 
   const id = getPositiveInt(formData, "id");
   if (!id) return { error: "No se pudo identificar el template a eliminar." };
@@ -333,25 +473,25 @@ export async function deleteCamporeeEventTemplateAction(
  */
 function buildInstancePayload(
   formData: FormData,
-): CreateCamporeeEventPayload | { validationError: string } {
+): CreateCamporeeEventPayload | { validationError: string; field?: string } {
   const event_type_id = getPositiveInt(formData, "event_type_id");
   if (!event_type_id) {
-    return { validationError: "El tipo de evento es obligatorio." };
+    return { validationError: "El tipo de evento es obligatorio.", field: "event_type_id" };
   }
 
   const title = getString(formData, "title");
   if (!title) {
-    return { validationError: "El título es obligatorio." };
+    return { validationError: "El título es obligatorio.", field: "title" };
   }
 
   const max_points = getNonNegativeInt(formData, "max_points");
   if (max_points === null) {
-    return { validationError: "El puntaje máximo es obligatorio." };
+    return { validationError: "El puntaje máximo es obligatorio.", field: "max_points" };
   }
 
   const participants_mode = getString(formData, "participants_mode") as ParticipantsMode;
   if (participants_mode !== "count" && participants_mode !== "by_class") {
-    return { validationError: "El modo de participantes es inválido." };
+    return { validationError: "El modo de participantes es inválido.", field: "participants_mode" };
   }
 
   const min_points = getNonNegativeInt(formData, "min_points") ?? 0;
@@ -389,20 +529,24 @@ export async function createLocalCamporeeEventAction(
   formData: FormData,
 ): Promise<CamporeeEventActionState> {
   const user = await requireAdminUser();
-  if (!hasAnyPermission(user, [CAMPOREE_EVENTS_CREATE, CAMPOREES_CREATE])) {
-    return { error: "Sin permisos para crear eventos." };
-  }
+  const denied = denyUnlessCapability(
+    user,
+    camporeeScreenId("local"),
+    "events.create",
+    "Sin permisos para crear eventos.",
+  );
+  if (denied) return { error: denied };
 
   const camporeeId = getPositiveInt(formData, "camporee_id");
   if (!camporeeId) return { error: "No se pudo identificar el camporee." };
 
   const payload = buildInstancePayload(formData);
-  if ("validationError" in payload) return { error: payload.validationError };
+  if ("validationError" in payload) return { error: payload.validationError, field: payload.field };
 
+  let eventId: number | null = null;
   try {
     const created = await createLocalCamporeeEvent(camporeeId, payload);
-    const eventId = extractCreatedEventId(created);
-    if (eventId) await syncRubricsFromForm(eventId, formData);
+    eventId = extractCreatedEventId(created);
   } catch (error) {
     return {
       error: getActionErrorMessage(error, "No se pudo crear el evento.", {
@@ -411,8 +555,8 @@ export async function createLocalCamporeeEventAction(
     };
   }
 
-  revalidatePath(`/dashboard/camporees/${camporeeId}`);
-  redirect(`/dashboard/camporees/${camporeeId}?tab=events`);
+  const rubricWarning = eventId ? await syncRubricsAfterSave(eventId, formData) : null;
+  return finishEventSave(`/dashboard/campamentos/${camporeeId}`, rubricWarning);
 }
 
 /** Create a custom event on a union camporee. */
@@ -421,20 +565,24 @@ export async function createUnionCamporeeEventAction(
   formData: FormData,
 ): Promise<CamporeeEventActionState> {
   const user = await requireAdminUser();
-  if (!hasAnyPermission(user, [CAMPOREE_EVENTS_CREATE, CAMPOREES_CREATE])) {
-    return { error: "Sin permisos para crear eventos." };
-  }
+  const denied = denyUnlessCapability(
+    user,
+    camporeeScreenId("union"),
+    "events.create",
+    "Sin permisos para crear eventos.",
+  );
+  if (denied) return { error: denied };
 
   const camporeeId = getPositiveInt(formData, "camporee_id");
   if (!camporeeId) return { error: "No se pudo identificar el camporee." };
 
   const payload = buildInstancePayload(formData);
-  if ("validationError" in payload) return { error: payload.validationError };
+  if ("validationError" in payload) return { error: payload.validationError, field: payload.field };
 
+  let eventId: number | null = null;
   try {
     const created = await createUnionCamporeeEvent(camporeeId, payload);
-    const eventId = extractCreatedEventId(created);
-    if (eventId) await syncRubricsFromForm(eventId, formData);
+    eventId = extractCreatedEventId(created);
   } catch (error) {
     return {
       error: getActionErrorMessage(error, "No se pudo crear el evento.", {
@@ -443,8 +591,8 @@ export async function createUnionCamporeeEventAction(
     };
   }
 
-  revalidatePath(`/dashboard/camporees/union/${camporeeId}`);
-  redirect(`/dashboard/camporees/union/${camporeeId}?tab=events`);
+  const rubricWarning = eventId ? await syncRubricsAfterSave(eventId, formData) : null;
+  return finishEventSave(`/dashboard/campamentos/union/${camporeeId}`, rubricWarning);
 }
 
 /** Clone a template into a local camporee. */
@@ -453,9 +601,13 @@ export async function cloneTemplateToLocalCamporeeAction(
   formData: FormData,
 ): Promise<CamporeeEventActionState> {
   const user = await requireAdminUser();
-  if (!hasAnyPermission(user, [CAMPOREE_EVENTS_CREATE, CAMPOREES_CREATE])) {
-    return { error: "Sin permisos para agregar eventos." };
-  }
+  const denied = denyUnlessCapability(
+    user,
+    camporeeScreenId("local"),
+    "events.create",
+    "Sin permisos para agregar eventos.",
+  );
+  if (denied) return { error: denied };
 
   const camporeeId = getPositiveInt(formData, "camporee_id");
   const templateId = getPositiveInt(formData, "template_id");
@@ -472,8 +624,8 @@ export async function cloneTemplateToLocalCamporeeAction(
     };
   }
 
-  revalidatePath(`/dashboard/camporees/${camporeeId}`);
-  redirect(`/dashboard/camporees/${camporeeId}?tab=events`);
+  revalidatePath(`/dashboard/campamentos/${camporeeId}`);
+  redirect(`/dashboard/campamentos/${camporeeId}?tab=events`);
 }
 
 /** Clone a template into a union camporee. */
@@ -482,9 +634,13 @@ export async function cloneTemplateToUnionCamporeeAction(
   formData: FormData,
 ): Promise<CamporeeEventActionState> {
   const user = await requireAdminUser();
-  if (!hasAnyPermission(user, [CAMPOREE_EVENTS_CREATE, CAMPOREES_CREATE])) {
-    return { error: "Sin permisos para agregar eventos." };
-  }
+  const denied = denyUnlessCapability(
+    user,
+    camporeeScreenId("union"),
+    "events.create",
+    "Sin permisos para agregar eventos.",
+  );
+  if (denied) return { error: denied };
 
   const camporeeId = getPositiveInt(formData, "camporee_id");
   const templateId = getPositiveInt(formData, "template_id");
@@ -501,8 +657,8 @@ export async function cloneTemplateToUnionCamporeeAction(
     };
   }
 
-  revalidatePath(`/dashboard/camporees/union/${camporeeId}`);
-  redirect(`/dashboard/camporees/union/${camporeeId}?tab=events`);
+  revalidatePath(`/dashboard/campamentos/union/${camporeeId}`);
+  redirect(`/dashboard/campamentos/union/${camporeeId}?tab=events`);
 }
 
 /** Update an existing event instance. */
@@ -511,9 +667,13 @@ export async function updateCamporeeEventAction(
   formData: FormData,
 ): Promise<CamporeeEventActionState> {
   const user = await requireAdminUser();
-  if (!hasAnyPermission(user, [CAMPOREE_EVENTS_UPDATE, CAMPOREES_UPDATE])) {
-    return { error: "Sin permisos para editar eventos." };
-  }
+  const denied = denyUnlessCapability(
+    user,
+    eventScreenIdFromForm(formData),
+    "events.update",
+    "Sin permisos para editar eventos.",
+  );
+  if (denied) return { error: denied };
 
   const id = getPositiveInt(formData, "id");
   if (!id) return { error: "No se pudo identificar el evento a editar." };
@@ -522,11 +682,10 @@ export async function updateCamporeeEventAction(
   const isUnion = formData.get("is_union") === "true";
 
   const payload = buildInstancePayload(formData);
-  if ("validationError" in payload) return { error: payload.validationError };
+  if ("validationError" in payload) return { error: payload.validationError, field: payload.field };
 
   try {
     await updateCamporeeEvent(id, payload);
-    await syncRubricsFromForm(id, formData);
   } catch (error) {
     return {
       error: getActionErrorMessage(error, "No se pudo actualizar el evento.", {
@@ -535,15 +694,17 @@ export async function updateCamporeeEventAction(
     };
   }
 
+  const rubricWarning = await syncRubricsAfterSave(id, formData);
+
   if (camporeeId) {
     const basePath = isUnion
-      ? `/dashboard/camporees/union/${camporeeId}`
-      : `/dashboard/camporees/${camporeeId}`;
-    revalidatePath(basePath);
-    redirect(`${basePath}?tab=events`);
+      ? `/dashboard/campamentos/union/${camporeeId}`
+      : `/dashboard/campamentos/${camporeeId}`;
+    return finishEventSave(basePath, rubricWarning);
   }
 
-  redirect("/dashboard/camporees");
+  if (rubricWarning) return { warning: rubricWarning };
+  redirect("/dashboard/campamentos");
 }
 
 /** Delete an event instance. */
@@ -552,9 +713,13 @@ export async function deleteCamporeeEventAction(
   formData: FormData,
 ): Promise<CamporeeEventActionState> {
   const user = await requireAdminUser();
-  if (!hasAnyPermission(user, [CAMPOREE_EVENTS_DELETE, CAMPOREES_DELETE])) {
-    return { error: "Sin permisos para eliminar eventos." };
-  }
+  const denied = denyUnlessCapability(
+    user,
+    eventScreenIdFromForm(formData),
+    "events.delete",
+    "Sin permisos para eliminar eventos.",
+  );
+  if (denied) return { error: denied };
 
   const id = getPositiveInt(formData, "id");
   if (!id) return { error: "No se pudo identificar el evento a eliminar." };
@@ -574,13 +739,13 @@ export async function deleteCamporeeEventAction(
 
   if (camporeeId) {
     const basePath = isUnion
-      ? `/dashboard/camporees/union/${camporeeId}`
-      : `/dashboard/camporees/${camporeeId}`;
+      ? `/dashboard/campamentos/union/${camporeeId}`
+      : `/dashboard/campamentos/${camporeeId}`;
     revalidatePath(basePath);
     redirect(`${basePath}?tab=events`);
   }
 
-  redirect("/dashboard/camporees");
+  redirect("/dashboard/campamentos");
 }
 
 // ─── Agenda-aware instance actions (PR6a/6b/6c) ────────────────────────────────
@@ -591,9 +756,9 @@ export async function deleteCamporeeEventAction(
  */
 function buildAgendaPayload(
   formData: FormData,
-): CreateCamporeeEventPayload | { validationError: string } {
+): CreateCamporeeEventPayload | { validationError: string; field?: string } {
   const title = getString(formData, "title");
-  if (!title) return { validationError: "El título es obligatorio." };
+  if (!title) return { validationError: "El título es obligatorio.", field: "title" };
 
   const day_number = getPositiveInt(formData, "day_number") ?? 1;
   const starts_at = getOptionalString(formData, "starts_at");
@@ -602,13 +767,13 @@ function buildAgendaPayload(
   // Validate time format HH:MM if provided
   const timeRegex = /^([01]\d|2[0-3]):[0-5]\d$/;
   if (starts_at && !timeRegex.test(starts_at)) {
-    return { validationError: "Formato de hora de inicio inválido (HH:MM)." };
+    return { validationError: "Formato de hora de inicio inválido (HH:MM).", field: "starts_at" };
   }
   if (ends_at && !timeRegex.test(ends_at)) {
-    return { validationError: "Formato de hora de fin inválido (HH:MM)." };
+    return { validationError: "Formato de hora de fin inválido (HH:MM).", field: "ends_at" };
   }
   if (starts_at && ends_at && starts_at >= ends_at) {
-    return { validationError: "La hora de fin debe ser posterior a la hora de inicio." };
+    return { validationError: "La hora de fin debe ser posterior a la hora de inicio.", field: "ends_at" };
   }
 
   const display_category = getString(formData, "display_category") as CreateCamporeeEventPayload["display_category"];
@@ -629,12 +794,27 @@ function buildAgendaPayload(
     sections = [];
   }
 
-  const capacity = getNonNegativeInt(formData, "capacity");
-  const registered_count = getNonNegativeInt(formData, "registered_count") ?? 0;
   const max_points = getNonNegativeInt(formData, "max_points") ?? 0;
+  const min_points = getNonNegativeInt(formData, "min_points") ?? 0;
+  if (min_points > max_points) {
+    return {
+      validationError: "Los puntos mínimos no pueden superar los puntos máximos.",
+      field: "min_points",
+    };
+  }
+  const penalties =
+    getJson<import("@/lib/api/camporee-events").PenaltyRule[]>(
+      formData,
+      "penalties",
+    ) ?? [];
   const event_type_id = getPositiveInt(formData, "event_type_id");
-  const schedule_blocks =
-    getJson<CamporeeEventScheduleBlock[]>(formData, "schedule_blocks") ?? [];
+  const schedule_blocks = sanitizeScheduleBlocksForWrite(
+    getJson<CamporeeEventScheduleBlock[]>(formData, "schedule_blocks") ?? [],
+  );
+  const honorIdsRaw = getJson<number[]>(formData, "honor_ids");
+  const honor_ids = Array.isArray(honorIdsRaw)
+    ? honorIdsRaw.filter((id) => Number.isInteger(id) && id > 0)
+    : [];
 
   return {
     ...(event_type_id ? { event_type_id } : {}),
@@ -650,16 +830,13 @@ function buildAgendaPayload(
     leader_name_override: leader_name_override || null,
     leader_role: leader_role || null,
     sections: (sections as import("@/lib/api/camporee-events").CamporeeEventSection[]) ?? [],
-    capacity: capacity ?? null,
-    registered_count,
     max_points,
-    min_points: 0,
-    penalties: [],
+    min_points,
+    penalties,
     participants_mode: "count",
     participants_count: 1,
-    active: true,
-    display_order: getNonNegativeInt(formData, "display_order") ?? 0,
     schedule_blocks,
+    honor_ids,
   };
 }
 
@@ -669,20 +846,25 @@ export async function createCamporeeAgendaEventAction(
   formData: FormData,
 ): Promise<CamporeeEventActionState> {
   const user = await requireAdminUser();
-  if (!hasAnyPermission(user, [CAMPOREE_EVENTS_CREATE, CAMPOREES_CREATE])) {
-    return { error: "Sin permisos para crear eventos." };
-  }
+  const denied = denyUnlessCapability(
+    user,
+    eventScreenIdFromForm(formData),
+    "events.create",
+    "Sin permisos para crear eventos.",
+  );
+  if (denied) return { error: denied };
 
   const camporeeId = getPositiveInt(formData, "camporee_id");
   if (!camporeeId) return { error: "No se pudo identificar el camporee." };
 
   const payload = buildAgendaPayload(formData);
-  if ("validationError" in payload) return { error: payload.validationError };
+  if ("validationError" in payload) return { error: payload.validationError, field: payload.field };
+  payload.status = "programado";
 
+  let eventId: number | null = null;
   try {
     const created = await createLocalCamporeeEvent(camporeeId, payload);
-    const eventId = extractCreatedEventId(created);
-    if (eventId) await syncRubricsFromForm(eventId, formData);
+    eventId = extractCreatedEventId(created);
   } catch (error) {
     return {
       error: getActionErrorMessage(error, "No se pudo crear el evento.", {
@@ -691,8 +873,8 @@ export async function createCamporeeAgendaEventAction(
     };
   }
 
-  revalidatePath(`/dashboard/camporees/${camporeeId}`);
-  redirect(`/dashboard/camporees/${camporeeId}?tab=events`);
+  const rubricWarning = eventId ? await syncRubricsAfterSave(eventId, formData) : null;
+  return finishAgendaEventSave(`/dashboard/campamentos/${camporeeId}`, rubricWarning, "created");
 }
 
 /** Create a union camporee event with full agenda fields. */
@@ -701,20 +883,25 @@ export async function createUnionCamporeeAgendaEventAction(
   formData: FormData,
 ): Promise<CamporeeEventActionState> {
   const user = await requireAdminUser();
-  if (!hasAnyPermission(user, [CAMPOREE_EVENTS_CREATE, CAMPOREES_CREATE])) {
-    return { error: "Sin permisos para crear eventos." };
-  }
+  const denied = denyUnlessCapability(
+    user,
+    eventScreenIdFromForm(formData),
+    "events.create",
+    "Sin permisos para crear eventos.",
+  );
+  if (denied) return { error: denied };
 
   const camporeeId = getPositiveInt(formData, "camporee_id");
   if (!camporeeId) return { error: "No se pudo identificar el camporee." };
 
   const payload = buildAgendaPayload(formData);
-  if ("validationError" in payload) return { error: payload.validationError };
+  if ("validationError" in payload) return { error: payload.validationError, field: payload.field };
+  payload.status = "programado";
 
+  let eventId: number | null = null;
   try {
     const created = await createUnionCamporeeEvent(camporeeId, payload);
-    const eventId = extractCreatedEventId(created);
-    if (eventId) await syncRubricsFromForm(eventId, formData);
+    eventId = extractCreatedEventId(created);
   } catch (error) {
     return {
       error: getActionErrorMessage(error, "No se pudo crear el evento.", {
@@ -723,8 +910,8 @@ export async function createUnionCamporeeAgendaEventAction(
     };
   }
 
-  revalidatePath(`/dashboard/camporees/union/${camporeeId}`);
-  redirect(`/dashboard/camporees/union/${camporeeId}?tab=events`);
+  const rubricWarning = eventId ? await syncRubricsAfterSave(eventId, formData) : null;
+  return finishAgendaEventSave(`/dashboard/campamentos/union/${camporeeId}`, rubricWarning, "created");
 }
 
 /** Update a camporee event with full agenda fields. */
@@ -733,9 +920,13 @@ export async function updateCamporeeAgendaEventAction(
   formData: FormData,
 ): Promise<CamporeeEventActionState> {
   const user = await requireAdminUser();
-  if (!hasAnyPermission(user, [CAMPOREE_EVENTS_UPDATE, CAMPOREES_UPDATE])) {
-    return { error: "Sin permisos para editar eventos." };
-  }
+  const denied = denyUnlessCapability(
+    user,
+    eventScreenIdFromForm(formData),
+    "events.update",
+    "Sin permisos para editar eventos.",
+  );
+  if (denied) return { error: denied };
 
   const id = getPositiveInt(formData, "id");
   if (!id) return { error: "No se pudo identificar el evento a editar." };
@@ -744,11 +935,10 @@ export async function updateCamporeeAgendaEventAction(
   const isUnion = formData.get("is_union") === "true";
 
   const payload = buildAgendaPayload(formData);
-  if ("validationError" in payload) return { error: payload.validationError };
+  if ("validationError" in payload) return { error: payload.validationError, field: payload.field };
 
   try {
     await updateCamporeeEvent(id, payload);
-    await syncRubricsFromForm(id, formData);
   } catch (error) {
     return {
       error: getActionErrorMessage(error, "No se pudo actualizar el evento.", {
@@ -757,15 +947,48 @@ export async function updateCamporeeAgendaEventAction(
     };
   }
 
+  const rubricWarning = await syncRubricsAfterSave(id, formData);
+
   if (camporeeId) {
     const basePath = isUnion
-      ? `/dashboard/camporees/union/${camporeeId}`
-      : `/dashboard/camporees/${camporeeId}`;
-    revalidatePath(basePath);
-    redirect(`${basePath}?tab=events`);
+      ? `/dashboard/campamentos/union/${camporeeId}`
+      : `/dashboard/campamentos/${camporeeId}`;
+    return finishAgendaEventSave(basePath, rubricWarning, "updated");
   }
 
-  redirect("/dashboard/camporees");
+  if (rubricWarning) return { warning: rubricWarning };
+  return { saved: "updated" };
+}
+
+/** Route ids bound server-side to the agenda event form (see `.bind` in event-form-data). */
+export type CamporeeAgendaEventBinding = {
+  camporeeId: number;
+  eventId?: number;
+  isUnion: boolean;
+};
+
+/**
+ * Agenda event submit with the route ids bound on the server, so the form's
+ * hidden `camporee_id` / `id` / `is_union` inputs cannot redirect the write.
+ */
+export async function submitBoundCamporeeAgendaEventAction(
+  binding: CamporeeAgendaEventBinding,
+  prev: CamporeeEventActionState,
+  formData: FormData,
+): Promise<CamporeeEventActionState> {
+  formData.set("camporee_id", String(binding.camporeeId));
+  // The screen (`camporeeScreenId`) the capability gate reads comes from the
+  // binding too, never from a hidden input the client could flip.
+  formData.set("is_union", binding.isUnion ? "true" : "false");
+
+  if (binding.eventId) {
+    formData.set("id", String(binding.eventId));
+    return updateCamporeeAgendaEventAction(prev, formData);
+  }
+
+  return binding.isUnion
+    ? createUnionCamporeeAgendaEventAction(prev, formData)
+    : createCamporeeAgendaEventAction(prev, formData);
 }
 
 /** Cancel an event (sets status = 'cancelado'). Requires AlertDialog confirm on the caller side. */
@@ -774,9 +997,13 @@ export async function cancelCamporeeEventAction(
   formData: FormData,
 ): Promise<CamporeeEventActionState> {
   const user = await requireAdminUser();
-  if (!hasAnyPermission(user, [CAMPOREE_EVENTS_UPDATE, CAMPOREES_UPDATE])) {
-    return { error: "Sin permisos para cancelar eventos." };
-  }
+  const denied = denyUnlessCapability(
+    user,
+    eventScreenIdFromForm(formData),
+    "events.update",
+    "Sin permisos para cancelar eventos.",
+  );
+  if (denied) return { error: denied };
 
   const id = getPositiveInt(formData, "id");
   if (!id) return { error: "No se pudo identificar el evento a cancelar." };
@@ -796,13 +1023,13 @@ export async function cancelCamporeeEventAction(
 
   if (camporeeId) {
     const basePath = isUnion
-      ? `/dashboard/camporees/union/${camporeeId}`
-      : `/dashboard/camporees/${camporeeId}`;
+      ? `/dashboard/campamentos/union/${camporeeId}`
+      : `/dashboard/campamentos/${camporeeId}`;
     revalidatePath(basePath);
     redirect(`${basePath}?tab=events`);
   }
 
-  redirect("/dashboard/camporees");
+  redirect("/dashboard/campamentos");
 }
 
 /** Soft-delete an event (sets active = false). Requires AlertDialog confirm on the caller side. */
@@ -811,9 +1038,13 @@ export async function softDeleteCamporeeEventAction(
   formData: FormData,
 ): Promise<CamporeeEventActionState> {
   const user = await requireAdminUser();
-  if (!hasAnyPermission(user, [CAMPOREE_EVENTS_DELETE, CAMPOREES_DELETE])) {
-    return { error: "Sin permisos para eliminar eventos." };
-  }
+  const denied = denyUnlessCapability(
+    user,
+    eventScreenIdFromForm(formData),
+    "events.delete",
+    "Sin permisos para eliminar eventos.",
+  );
+  if (denied) return { error: denied };
 
   const id = getPositiveInt(formData, "id");
   if (!id) return { error: "No se pudo identificar el evento a eliminar." };
@@ -834,13 +1065,13 @@ export async function softDeleteCamporeeEventAction(
 
   if (camporeeId) {
     const basePath = isUnion
-      ? `/dashboard/camporees/union/${camporeeId}`
-      : `/dashboard/camporees/${camporeeId}`;
+      ? `/dashboard/campamentos/union/${camporeeId}`
+      : `/dashboard/campamentos/${camporeeId}`;
     revalidatePath(basePath);
     redirect(`${basePath}?tab=events`);
   }
 
-  redirect("/dashboard/camporees");
+  redirect("/dashboard/campamentos");
 }
 
 /** Reorder an event instance. */
@@ -849,9 +1080,13 @@ export async function reorderCamporeeEventAction(
   formData: FormData,
 ): Promise<CamporeeEventActionState> {
   const user = await requireAdminUser();
-  if (!hasAnyPermission(user, [CAMPOREE_EVENTS_UPDATE, CAMPOREES_UPDATE])) {
-    return { error: "Sin permisos para reordenar eventos." };
-  }
+  const denied = denyUnlessCapability(
+    user,
+    eventScreenIdFromForm(formData),
+    "events.update",
+    "Sin permisos para reordenar eventos.",
+  );
+  if (denied) return { error: denied };
 
   const id = getPositiveInt(formData, "id");
   if (!id) return { error: "No se pudo identificar el evento." };
@@ -874,8 +1109,8 @@ export async function reorderCamporeeEventAction(
 
   if (camporeeId) {
     const basePath = isUnion
-      ? `/dashboard/camporees/union/${camporeeId}`
-      : `/dashboard/camporees/${camporeeId}`;
+      ? `/dashboard/campamentos/union/${camporeeId}`
+      : `/dashboard/campamentos/${camporeeId}`;
     revalidatePath(basePath);
   }
 

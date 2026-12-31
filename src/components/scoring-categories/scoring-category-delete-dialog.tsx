@@ -1,8 +1,8 @@
 "use client";
 
+import { getActionErrorMessage } from "@/lib/api/action-error";
 import { useState } from "react";
 import { useTranslations } from "next-intl";
-import { Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import {
@@ -49,7 +49,9 @@ export function ScoringCategoryDeleteDialog({
       onOpenChange(false);
     } catch (err: unknown) {
       const message =
-        err instanceof Error ? err.message : t("errors.delete_failed");
+        getActionErrorMessage(err, t("errors.delete_failed"), {
+          endpointLabel: "/scoring-categories",
+        });
       toast.error(message);
     } finally {
       setIsDeleting(false);
@@ -60,29 +62,22 @@ export function ScoringCategoryDeleteDialog({
     <AlertDialog open={open} onOpenChange={onOpenChange}>
       <AlertDialogContent>
         <AlertDialogHeader>
-          <AlertDialogTitle>Eliminar categoría</AlertDialogTitle>
+          <AlertDialogTitle>{t("deleteDialog.title")}</AlertDialogTitle>
           <AlertDialogDescription>
-            ¿Estás seguro que querés eliminar la categoría{" "}
-            <strong>&quot;{category?.name}&quot;</strong>? Esta acción la desactivará y no
-            podrá usarse en nuevos registros. Los registros históricos se
-            conservarán.
+            {t.rich("deleteDialog.description", {
+              name: category?.name ?? "",
+              strong: (chunks) => <strong>{chunks}</strong>,
+            })}
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
-          <AlertDialogCancel disabled={isDeleting}>Cancelar</AlertDialogCancel>
+          <AlertDialogCancel disabled={isDeleting}>{t("deleteDialog.cancel")}</AlertDialogCancel>
           <Button
+            loading={isDeleting}
             variant="destructive"
             onClick={handleConfirm}
-            disabled={isDeleting}
           >
-            {isDeleting ? (
-              <>
-                <Loader2 className="size-4 animate-spin" />
-                Eliminando...
-              </>
-            ) : (
-              "Eliminar"
-            )}
+            {isDeleting ? t("deleteDialog.deleting") : t("deleteDialog.delete")}
           </Button>
         </AlertDialogFooter>
       </AlertDialogContent>

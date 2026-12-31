@@ -1,14 +1,22 @@
 "use client";
 
-import { useState, useCallback } from "react";
+import { useState, useCallback, useEffect, useMemo } from "react";
+import { useQueryClient } from "@tanstack/react-query";
+import { useTranslations } from "next-intl";
 import { PlusCircle, RefreshCw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { CamporeeClubsPanel } from "@/components/camporees/camporee-clubs-panel";
 import { EnrollClubDialog } from "@/components/camporees/enroll-club-dialog";
 import { getEnrolledClubs, getUnionEnrolledClubs } from "@/lib/api/camporees";
 import type { CamporeeClub } from "@/lib/api/camporees";
+import {
+  enrichCamporeeClubsWithRegistrarProfiles,
+  normalizeCamporeeClubs,
+} from "@/lib/camporees/club-display";
+import { sharedSectionMembersLoader } from "@/lib/clubs/section-members-query";
 
 export interface CamporeeClubsTabProps {
+  canDecide?: boolean;
   camporeeId: number;
   initialClubs: CamporeeClub[];
   isUnionCamporee?: boolean;
@@ -22,6 +30,7 @@ export interface CamporeeClubsTabProps {
 }
 
 export function CamporeeClubsTab({
+  canDecide = true,
   camporeeId,
   initialClubs,
   isUnionCamporee = false,
@@ -31,10 +40,27 @@ export function CamporeeClubsTab({
   includesMasterGuides = false,
   onAfterChange,
 }: CamporeeClubsTabProps) {
-  const [clubs, setClubs] = useState<CamporeeClub[]>(initialClubs);
+  const t = useTranslations("camporees.clubsTab");
+  const queryClient = useQueryClient();
+  const loadSectionMembers = useMemo(() => sharedSectionMembersLoader(queryClient), [queryClient]);
+  const [clubs, setClubs] = useState<CamporeeClub[]>(
+    normalizeCamporeeClubs(initialClubs),
+  );
   const [isLoading, setIsLoading] = useState(false);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [enrollOpen, setEnrollOpen] = useState(false);
+
+  useEffect(() => {
+    let cancelled = false;
+    void (async () => {
+      const normalized = normalizeCamporeeClubs(initialClubs);
+      const enriched = await enrichCamporeeClubsWithRegistrarProfiles(normalized, loadSectionMembers);
+      if (!cancelled) setClubs(enriched);
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [initialClubs, loadSectionMembers]);
 
   const refreshClubs = useCallback(async () => {
     setIsLoading(true);
@@ -43,36 +69,25 @@ export function CamporeeClubsTab({
       const payload = isUnionCamporee
         ? await getUnionEnrolledClubs(camporeeId)
         : await getEnrolledClubs(camporeeId);
-      const raw = payload as unknown;
-      let list: CamporeeClub[] = [];
-      if (Array.isArray(raw)) {
-        list = raw as CamporeeClub[];
-      } else if (raw && typeof raw === "object") {
-        const r = raw as Record<string, unknown>;
-        if (Array.isArray(r.data)) {
-          list = r.data as CamporeeClub[];
-        }
-      }
-      setClubs(list);
+      const normalized = normalizeCamporeeClubs(payload);
+      const enriched = await enrichCamporeeClubsWithRegistrarProfiles(normalized, loadSectionMembers);
+      setClubs(enriched);
       onAfterChange?.();
     } catch (err: unknown) {
       const message =
-        err instanceof Error
-          ? err.message
-          : "No se pudo actualizar la lista de clubes";
+        err instanceof Error ? err.message : t("loadFailed");
       setLoadError(message);
     } finally {
       setIsLoading(false);
     }
-  }, [camporeeId, isUnionCamporee, onAfterChange]);
+  }, [camporeeId, isUnionCamporee, loadSectionMembers, onAfterChange, t]);
 
   return (
     <div className="space-y-4">
-      {/* Toolbar */}
       <div className="flex items-center justify-between">
         <p className="text-sm text-muted-foreground">
           <span className="font-medium text-foreground">{clubs.length}</span>{" "}
-          {clubs.length === 1 ? "club inscrito" : "clubes inscritos"}
+          {clubs.length === 1 ? t("countSingular") : t("countPlural")}
         </p>
         <div className="flex items-center gap-2">
           <Button
@@ -80,19 +95,20 @@ export function CamporeeClubsTab({
             size="icon-sm"
             onClick={refreshClubs}
             disabled={isLoading}
-            title="Actualizar lista"
+            title={t("refreshListTitle")}
           >
             <RefreshCw className={`size-3.5 ${isLoading ? "animate-spin" : ""}`} />
-            <span className="sr-only">Actualizar</span>
+            <span className="sr-only">{t("refreshLabel")}</span>
           </Button>
-          <Button size="sm" onClick={() => setEnrollOpen(true)}>
-            <PlusCircle className="size-4" />
-            Inscribir club
-          </Button>
+          {canDecide ? (
+            <Button size="sm" onClick={() => setEnrollOpen(true)}>
+              <PlusCircle className="size-4" />
+              {t("enrollClub")}
+            </Button>
+          ) : null}
         </div>
       </div>
 
-      {/* Error */}
       {loadError && (
         <div className="rounded-lg border border-destructive/30 bg-destructive/5 px-4 py-3 text-sm text-destructive">
           {loadError}
@@ -100,6 +116,7 @@ export function CamporeeClubsTab({
       )}
 
       <CamporeeClubsPanel
+          canDecide={canDecide}
         camporeeId={camporeeId}
         clubs={clubs}
         onClubsChange={refreshClubs}

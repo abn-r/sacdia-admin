@@ -1,17 +1,29 @@
-import type { AuthUser } from "@/lib/auth/types";
+import type { AuthorizationTerritory, AuthUser } from "@/lib/auth/types";
 import type { Division, LocalField, Union } from "@/lib/api/geography";
 import { listLocalFields, listUnions } from "@/lib/api/geography";
 
 export type AdminTerritoryScope =
   | { level: "all" }
-  | { level: "division"; divisionId: number; divisionName?: string | null }
-  | { level: "union"; unionId: number; unionName?: string | null; divisionId?: number | null }
+  | {
+      level: "division";
+      divisionId: number;
+      divisionName?: string | null;
+      countryId?: number | null;
+    }
+  | {
+      level: "union";
+      unionId: number;
+      unionName?: string | null;
+      divisionId?: number | null;
+      countryId?: number | null;
+    }
   | {
       level: "local_field";
       localFieldId: number;
       localFieldName?: string | null;
       unionId?: number | null;
       divisionId?: number | null;
+      countryId?: number | null;
     };
 
 type ScopeNode = {
@@ -28,63 +40,115 @@ type EffectiveGlobalScope = {
   country?: ScopeNode;
 };
 
+type UserLike = Pick<AuthUser, "authorization"> | null | undefined;
+
 function toPositiveNumber(value: unknown): number | null {
   const parsed = typeof value === "number" ? value : Number(value);
   return Number.isFinite(parsed) && parsed > 0 ? parsed : null;
 }
 
-function readEffectiveGlobalScope(
-  user: Pick<AuthUser, "authorization"> | null | undefined,
-): EffectiveGlobalScope | null {
+/** Names of the anchors (display only); the level comes from `territory`. */
+function readEffectiveGlobalScope(user: UserLike): EffectiveGlobalScope | null {
   const effective = (user?.authorization as Record<string, unknown> | undefined)
     ?.effective as { scope?: { global?: EffectiveGlobalScope } } | undefined;
 
   return effective?.scope?.global ?? null;
 }
 
-export function resolveAdminTerritoryScope(
-  user: Pick<AuthUser, "authorization"> | null | undefined,
-): AdminTerritoryScope {
-  const globalScope = readEffectiveGlobalScope(user);
+const TERRITORY_LEVELS = new Set<AuthorizationTerritory["level"]>([
+  "all",
+  "open",
+  "unconfigured",
+  "division",
+  "union",
+  "local_field",
+]);
 
-  if (!globalScope) {
-    return { level: "all" };
+/**
+ * `authorization.territory` as published by `/auth/me`. The backend resolves
+ * the actor's anchor from its roles (`resolveActorTerritoryScope`); the panel
+ * only reads the result. Absent (backend not yet publishing it) → `open`: no
+ * UI narrowing, the API still scopes every call.
+ */
+export function readAuthorizationTerritory(user: UserLike): AuthorizationTerritory {
+  const raw = user?.authorization?.territory;
+  if (!raw || typeof raw !== "object" || !TERRITORY_LEVELS.has(raw.level)) {
+    return { level: "open", division_id: null, union_id: null, local_field_id: null };
   }
+  return {
+    level: raw.level,
+    division_id: toPositiveNumber(raw.division_id),
+    union_id: toPositiveNumber(raw.union_id),
+    local_field_id: toPositiveNumber(raw.local_field_id),
+  };
+}
 
-  const localFieldId = toPositiveNumber(globalScope.local_field?.id);
-  if (localFieldId) {
+/**
+ * True when the backend answered `territory.level === "unconfigured"`: a
+ * territorial or admin role with no territory to anchor to. Those accounts get
+ * 403 ADMIN_USER_SCOPE_MISSING from every scoped call, so the panel blocks
+ * them with an explanation instead of treating them as global.
+ */
+export function isTerritoryUnconfigured(user: UserLike): boolean {
+  return readAuthorizationTerritory(user).level === "unconfigured";
+}
+
+export function resolveAdminTerritoryScope(user: UserLike): AdminTerritoryScope {
+  const territory = readAuthorizationTerritory(user);
+  const globalScope = readEffectiveGlobalScope(user);
+  const countryId = toPositiveNumber(globalScope?.country?.id);
+  const divisionId =
+    territory.division_id ??
+    toPositiveNumber(globalScope?.union?.division_id) ??
+    toPositiveNumber(globalScope?.local_field?.division_id) ??
+    toPositiveNumber(globalScope?.division?.id);
+  const unionId =
+    territory.union_id ??
+    toPositiveNumber(globalScope?.local_field?.union_id) ??
+    toPositiveNumber(globalScope?.union?.id);
+
+  if (territory.level === "local_field" && territory.local_field_id) {
     return {
       level: "local_field",
-      localFieldId,
-      localFieldName: globalScope.local_field?.name ?? null,
-      unionId: toPositiveNumber(globalScope.local_field?.union_id) ?? toPositiveNumber(globalScope.union?.id),
-      divisionId:
-        toPositiveNumber(globalScope.local_field?.division_id) ??
-        toPositiveNumber(globalScope.union?.division_id) ??
-        toPositiveNumber(globalScope.division?.id),
+      localFieldId: territory.local_field_id,
+      localFieldName: globalScope?.local_field?.name ?? null,
+      unionId,
+      divisionId,
+      countryId,
     };
   }
 
-  const unionId = toPositiveNumber(globalScope.union?.id);
-  if (unionId) {
+  if (territory.level === "union" && territory.union_id) {
     return {
       level: "union",
-      unionId,
-      unionName: globalScope.union?.name ?? null,
-      divisionId: toPositiveNumber(globalScope.union?.division_id) ?? toPositiveNumber(globalScope.division?.id),
+      unionId: territory.union_id,
+      unionName: globalScope?.union?.name ?? null,
+      divisionId,
+      countryId,
     };
   }
 
-  const divisionId = toPositiveNumber(globalScope.division?.id);
-  if (divisionId) {
+  if (territory.level === "division" && territory.division_id) {
     return {
       level: "division",
-      divisionId,
-      divisionName: globalScope.division?.name ?? null,
+      divisionId: territory.division_id,
+      divisionName: globalScope?.division?.name ?? null,
+      countryId,
     };
   }
 
+  // `all`, `open`, `unconfigured` (blocked by the layout) and malformed
+  // anchors: no UI narrowing; the API scopes every call anyway.
   return { level: "all" };
+}
+
+/** Union, division and system admins can pick a local field; LF-scoped admins cannot. */
+export function canAdminFilterByLocalField(scope: AdminTerritoryScope): boolean {
+  return (
+    scope.level === "all" ||
+    scope.level === "division" ||
+    scope.level === "union"
+  );
 }
 
 export function applyTerritoryToReportSearchParams<T extends Record<string, string | undefined>>(
@@ -213,18 +277,48 @@ export async function listLocalFieldsForTerritory(
   return listLocalFields();
 }
 
+export function unionOptionFromTerritory(scope: AdminTerritoryScope): Union | null {
+  if (scope.level === "union") {
+    return {
+      union_id: scope.unionId,
+      name: scope.unionName ?? `Unión #${scope.unionId}`,
+      country_id: scope.countryId ?? 0,
+      division_id: scope.divisionId ?? undefined,
+      active: true,
+    };
+  }
+
+  if (scope.level === "local_field" && scope.unionId) {
+    return {
+      union_id: scope.unionId,
+      name: `Unión #${scope.unionId}`,
+      country_id: scope.countryId ?? 0,
+      division_id: scope.divisionId ?? undefined,
+      active: true,
+    };
+  }
+
+  return null;
+}
+
 export async function listUnionsForTerritory(
   user: Pick<AuthUser, "authorization"> | null | undefined,
 ): Promise<Union[]> {
   const scope = resolveAdminTerritoryScope(user);
 
-  if (scope.level === "division") {
-    return listUnions({ divisionId: scope.divisionId });
-  }
-
   if (scope.level === "all") {
     return listUnions();
   }
 
-  return [];
+  if (scope.level === "division") {
+    return listUnions({ divisionId: scope.divisionId });
+  }
+
+  const unions = filterUnionsByTerritory(await listUnions(), scope);
+  if (unions.length > 0) {
+    return unions;
+  }
+
+  const fallback = unionOptionFromTerritory(scope);
+  return fallback ? [fallback] : [];
 }

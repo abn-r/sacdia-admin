@@ -6,7 +6,10 @@ import { useTranslations } from "next-intl";
 import { Plus, Pencil, Trash2, Tags, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
+import { RowActions, RowActionsHead } from "@/components/shared/row-actions";
 import { Badge } from "@/components/ui/badge";
+import { StatusBadge } from "@/components/ui/status-badge";
+import { flagStatusIntent } from "@/lib/status/flag-status";
 import { Switch } from "@/components/ui/switch";
 import { Card } from "@/components/ui/card";
 import {
@@ -23,6 +26,10 @@ import {
   SortableHeader,
   type SortDirection,
 } from "@/components/shared/sortable-header";
+import { getActionErrorMessage } from "@/lib/api/action-error";
+import { ApiError } from "@/lib/api/client";
+import { useAuth } from "@/lib/auth/auth-context";
+import { canAccessCatalogEditor } from "@/lib/auth/catalog-editor-access";
 import {
   DEFAULT_SCORING_CATEGORY_MAX_POINTS_CAP,
   getScoringCategoryMaxPointsCap,
@@ -74,21 +81,16 @@ function TableSkeleton() {
       <Table>
         <TableHeader>
           <TableRow>
-            {[
-              t("colName"),
-              t("colMaxPoints"),
-              "Tipo",
-              t("colOrigin"),
-              t("colStatus"),
-              t("colActions"),
-            ].map((h) => (
-              <TableHead
-                key={h}
-                className="h-9 px-3 text-xs font-medium uppercase tracking-wider text-muted-foreground"
-              >
-                {h}
-              </TableHead>
-            ))}
+            {[t("colName"), t("colMaxPoints"), t("colOrigin"), t("colStatus"), t("colActions")].map(
+              (h) => (
+                <TableHead
+                  key={h}
+                  className="h-9 px-3 text-xs font-medium text-muted-foreground"
+                >
+                  {h}
+                </TableHead>
+              ),
+            )}
           </TableRow>
         </TableHeader>
         <TableBody>
@@ -99,9 +101,6 @@ function TableSkeleton() {
               </TableCell>
               <TableCell className="px-3 py-2.5">
                 <Skeleton className="h-4 w-12" />
-              </TableCell>
-              <TableCell className="px-3 py-2.5">
-                <Skeleton className="h-5 w-24 rounded-full" />
               </TableCell>
               <TableCell className="px-3 py-2.5">
                 <Skeleton className="h-5 w-20 rounded-full" />
@@ -124,10 +123,6 @@ function TableSkeleton() {
 
 type SortField = "name" | "max_points" | "active";
 
-function getScoringModeLabel(mode?: ScoringCategory["scoring_mode"]) {
-  return mode === "boolean_full" ? "Todo o nada" : "Numérico";
-}
-
 // ─── Props ────────────────────────────────────────────────────────────────────
 
 interface ScoringCategoriesTableProps {
@@ -145,7 +140,10 @@ interface ScoringCategoriesTableProps {
   /** Delete function for the editable level. */
   onDelete: (id: number) => Promise<void>;
   /** Optional: toggle active status for quick switch. */
-  onToggleActive?: (id: number, active: boolean) => Promise<ScoringCategory>;
+  onToggleActive?: (
+    id: number,
+    active: boolean,
+  ) => Promise<ScoringCategory>;
   /** Whether to show the origin badge column (union and local field views need it). */
   showOriginBadge?: boolean;
 }
@@ -163,6 +161,9 @@ export function ScoringCategoriesTable({
 }: ScoringCategoriesTableProps) {
   const t = useTranslations("scoring_categories");
   const tTable = useTranslations("scoring_categories.table");
+  const { user } = useAuth();
+  // GET /system-config is admin-only: field roles would only collect a 403.
+  const canReadSystemConfig = canAccessCatalogEditor(user);
   const [categories, setCategories] = useState<ScoringCategory[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -178,14 +179,14 @@ export function ScoringCategoriesTable({
   const [editCategory, setEditCategory] = useState<ScoringCategory | null>(
     null,
   );
-  const [deleteCategory, setDeleteCategory] = useState<ScoringCategory | null>(
-    null,
-  );
+  const [deleteCategory, setDeleteCategory] =
+    useState<ScoringCategory | null>(null);
   const [deleteOpen, setDeleteOpen] = useState(false);
   const [togglingIds, setTogglingIds] = useState<Set<number>>(new Set());
   const [maxPointsCap, setMaxPointsCap] = useState(
     DEFAULT_SCORING_CATEGORY_MAX_POINTS_CAP,
   );
+  const [maxPointsCapLoaded, setMaxPointsCapLoaded] = useState(false);
 
   const loadCategories = useCallback(async () => {
     setLoading(true);
@@ -194,7 +195,12 @@ export function ScoringCategoriesTable({
       const data = await fetchCategories();
       setCategories(data);
     } catch (err: unknown) {
-      const message = err instanceof Error ? err.message : tTable("loadFailed");
+      // Never surface the raw backend text (guard/RBAC internals): only say
+      // whether the role lacks access or the list could not be loaded.
+      const message =
+        err instanceof ApiError && (err.status === 401 || err.status === 403)
+          ? tTable("forbidden")
+          : tTable("loadFailed");
       setError(message);
       toast.error(message);
     } finally {
@@ -207,12 +213,14 @@ export function ScoringCategoriesTable({
   }, [loadCategories]);
 
   useEffect(() => {
+    if (!canReadSystemConfig) return;
     let mounted = true;
 
     async function loadMaxPointsCap() {
       const resolved = await getScoringCategoryMaxPointsCap();
       if (!mounted) return;
       setMaxPointsCap(resolved);
+      setMaxPointsCapLoaded(true);
     }
 
     void loadMaxPointsCap();
@@ -220,7 +228,7 @@ export function ScoringCategoriesTable({
     return () => {
       mounted = false;
     };
-  }, []);
+  }, [canReadSystemConfig]);
 
   // ─── Save handler (create or update) ───────────────────────────────────────
 
@@ -250,7 +258,9 @@ export function ScoringCategoriesTable({
   }
 
   function handleDeleteSuccess(id: number) {
-    setCategories((prev) => prev.filter((c) => c.scoring_category_id !== id));
+    setCategories((prev) =>
+      prev.filter((c) => c.scoring_category_id !== id),
+    );
   }
 
   // ─── Toggle active ──────────────────────────────────────────────────────────
@@ -272,7 +282,9 @@ export function ScoringCategoriesTable({
       );
     } catch (err: unknown) {
       const message =
-        err instanceof Error ? err.message : t("errors.status_change_failed");
+        getActionErrorMessage(err, t("errors.status_change_failed"), {
+          endpointLabel: "/scoring-categories",
+        });
       toast.error(message);
     } finally {
       setTogglingIds((prev) => {
@@ -350,10 +362,11 @@ export function ScoringCategoriesTable({
           {tTable("newCategory")}
         </Button>
       </div>
-      <p className="text-sm text-muted-foreground">
-        Puntaje máximo permitido por el sistema: {maxPointsCap} puntos por
-        aspecto.
-      </p>
+      {maxPointsCapLoaded ? (
+        <p className="text-sm text-muted-foreground">
+          {tTable("maxPointsNote", { max: maxPointsCap })}
+        </p>
+      ) : null}
 
       {/* Table or empty */}
       {sortedCategories.length === 0 ? (
@@ -374,73 +387,34 @@ export function ScoringCategoriesTable({
               <TableRow>
                 <TableHead
                   className="h-9 px-3"
-                  aria-sort={
-                    sortField === "name"
-                      ? sortDirection === "asc"
-                        ? "ascending"
-                        : "descending"
-                      : "none"
-                  }
+                  aria-sort={sortField === "name" ? (sortDirection === "asc" ? "ascending" : "descending") : "none"}
                 >
-                  <SortableHeader
-                    field="name"
-                    activeField={sortField}
-                    direction={sortDirection}
-                    onSort={handleSort}
-                  >
+                  <SortableHeader field="name" activeField={sortField} direction={sortDirection} onSort={handleSort}>
                     {tTable("colName")}
                   </SortableHeader>
                 </TableHead>
                 <TableHead
                   className="h-9 px-3"
-                  aria-sort={
-                    sortField === "max_points"
-                      ? sortDirection === "asc"
-                        ? "ascending"
-                        : "descending"
-                      : "none"
-                  }
+                  aria-sort={sortField === "max_points" ? (sortDirection === "asc" ? "ascending" : "descending") : "none"}
                 >
-                  <SortableHeader
-                    field="max_points"
-                    activeField={sortField}
-                    direction={sortDirection}
-                    onSort={handleSort}
-                    align="right"
-                  >
+                  <SortableHeader field="max_points" activeField={sortField} direction={sortDirection} onSort={handleSort} align="right">
                     {tTable("colMaxPoints")}
                   </SortableHeader>
                 </TableHead>
-                <TableHead className="h-9 px-3 text-xs font-medium uppercase tracking-wider text-muted-foreground">
-                  Tipo
-                </TableHead>
                 {showOriginBadge && (
-                  <TableHead className="h-9 px-3 text-xs font-medium uppercase tracking-wider text-muted-foreground">
+                  <TableHead className="h-9 px-3 text-xs font-medium text-muted-foreground">
                     {tTable("colOrigin")}
                   </TableHead>
                 )}
                 <TableHead
                   className="h-9 px-3"
-                  aria-sort={
-                    sortField === "active"
-                      ? sortDirection === "asc"
-                        ? "ascending"
-                        : "descending"
-                      : "none"
-                  }
+                  aria-sort={sortField === "active" ? (sortDirection === "asc" ? "ascending" : "descending") : "none"}
                 >
-                  <SortableHeader
-                    field="active"
-                    activeField={sortField}
-                    direction={sortDirection}
-                    onSort={handleSort}
-                  >
+                  <SortableHeader field="active" activeField={sortField} direction={sortDirection} onSort={handleSort}>
                     {tTable("colStatus")}
                   </SortableHeader>
                 </TableHead>
-                <TableHead className="h-9 px-3 w-[100px] text-xs font-medium uppercase tracking-wider text-muted-foreground">
-                  {tTable("colActions")}
-                </TableHead>
+                <RowActionsHead className="h-9 px-3" />
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -459,30 +433,16 @@ export function ScoringCategoriesTable({
                     <TableCell className="px-3 py-2.5 align-middle text-right text-sm tabular-nums">
                       {cat.max_points}
                     </TableCell>
-                    <TableCell className="px-3 py-2.5 align-middle">
-                      <Badge
-                        variant={
-                          cat.scoring_mode === "boolean_full"
-                            ? "default"
-                            : "secondary"
-                        }
-                        className="text-xs"
-                      >
-                        {getScoringModeLabel(cat.scoring_mode)}
-                      </Badge>
-                    </TableCell>
                     {showOriginBadge && (
                       <TableCell className="px-3 py-2.5 align-middle">
                         <Badge
-                          variant={ORIGIN_BADGE_VARIANTS[cat.origin_level]}
+                          variant={
+                            ORIGIN_BADGE_VARIANTS[cat.origin_level]
+                          }
                           className="text-xs"
                         >
                           {cat.origin_badge ||
-                            tTable(
-                              `origin.${cat.origin_level.toLowerCase()}` as Parameters<
-                                typeof tTable
-                              >[0],
-                            )}
+                            tTable(`origin.${cat.origin_level.toLowerCase()}` as Parameters<typeof tTable>[0])}
                         </Badge>
                       </TableCell>
                     )}
@@ -504,41 +464,30 @@ export function ScoringCategoriesTable({
                           )}
                         </div>
                       ) : (
-                        <Badge
-                          variant={cat.active ? "success" : "secondary"}
-                          className="text-xs"
-                        >
-                          {cat.active
-                            ? tTable("statusActive")
-                            : tTable("statusInactive")}
-                        </Badge>
+                        <StatusBadge intent={flagStatusIntent(cat.active)} label={cat.active ? tTable("statusActive") : tTable("statusInactive")} size="sm" />
                       )}
                     </TableCell>
                     <TableCell className="px-3 py-2.5 align-middle">
                       {isEditable ? (
-                        <div className="flex gap-1">
-                          <Button
-                            variant="ghost"
-                            size="icon"
-                            className="size-8 hover:bg-muted"
-                            onClick={() => setEditCategory(cat)}
-                            title={tTable("edit")}
-                          >
-                            <Pencil className="size-3.5" />
-                          </Button>
-                          <Button
-                            variant="ghost"
-                            size="icon"
-                            className="size-8 text-destructive hover:text-destructive hover:bg-muted"
-                            onClick={() => {
-                              setDeleteCategory(cat);
-                              setDeleteOpen(true);
-                            }}
-                            title={tTable("delete")}
-                          >
-                            <Trash2 className="size-3.5" />
-                          </Button>
-                        </div>
+                        <RowActions
+                          label={cat.name}
+                          actions={[
+                            {
+                              label: tTable("edit"),
+                              icon: Pencil,
+                              onSelect: () => setEditCategory(cat),
+                            },
+                            {
+                              label: `${tTable("delete")}…`,
+                              icon: Trash2,
+                              destructive: true,
+                              onSelect: () => {
+                                setDeleteCategory(cat);
+                                setDeleteOpen(true);
+                              },
+                            },
+                          ]}
+                        />
                       ) : (
                         <span className="text-xs text-muted-foreground">
                           {tTable("readOnly")}

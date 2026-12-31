@@ -3,14 +3,18 @@
 import { useActionState, useState } from "react";
 import { useFormStatus } from "react-dom";
 import Image from "next/image";
-import { Loader2, Eye, EyeOff, AlertCircle, ArrowRight } from "lucide-react";
+import Link from "next/link";
+import { Eye, EyeOff, AlertCircle, ArrowRight, Clock } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { loginAction } from "@/lib/auth/actions";
+import { ACCESS_LOGO_SRC } from "@/components/auth/public-auth-parts";
 import type { AuthActionState } from "@/lib/auth/types";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { PAGE_ENTER_CLASSES } from "@/lib/animations";
 import { cn } from "@/lib/utils";
+import { keepValuesOnSubmit } from "@/lib/forms/keep-values-on-submit";
 
 const initialState: AuthActionState = {};
 
@@ -19,20 +23,15 @@ function SubmitButton() {
   const { pending } = useFormStatus();
   return (
     <Button
+      loading={pending}
       type="submit"
-      disabled={pending}
       size="lg"
       className="group w-full gap-2 text-sm font-semibold"
     >
-      {pending ? (
-        <>
-          <Loader2 className="size-4 animate-spin" />
-          {t("submit_loading")}
-        </>
-      ) : (
+      {pending ? t("submit_loading") : (
         <>
           {t("submit_idle")}
-          <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" />
+          <ArrowRight className="size-4 transition-transform motion-reduce:transition-none [@media(hover:hover)_and_(pointer:fine)]:group-hover:translate-x-0.5" />
         </>
       )}
     </Button>
@@ -41,10 +40,13 @@ function SubmitButton() {
 
 type Props = {
   nextParam: string;
+  /** The session could not be refreshed because the backend was unreachable. */
+  refreshUnavailable?: boolean;
 };
 
-export function LoginForm({ nextParam }: Props) {
+export function LoginForm({ nextParam, refreshUnavailable = false }: Props) {
   const t = useTranslations("auth.login");
+  const tAccess = useTranslations("admin.access.login");
   const [state, formAction] = useActionState(loginAction, initialState);
   const [showPassword, setShowPassword] = useState(false);
 
@@ -52,51 +54,69 @@ export function LoginForm({ nextParam }: Props) {
     <div
       className={cn(
         "w-full max-w-[380px]",
-        "animate-in fade-in slide-in-from-bottom-4 duration-700 ease-out"
+        PAGE_ENTER_CLASSES,
       )}
     >
       {/* Mobile-only brand mark above form */}
       <div className="mb-8 flex items-center gap-3 lg:hidden">
-        <div className="grid size-10 place-items-center rounded-xl border border-border bg-card shadow-xs">
-          <Image
-            src="/svg/LogoSACDIA.svg"
-            alt="SACDIA"
-            width={22}
-            height={22}
-            priority
-          />
-        </div>
+        <Image
+          src={ACCESS_LOGO_SRC}
+          alt="SACDIA"
+          width={40}
+          height={40}
+          className="size-10 rounded-[10px]"
+          priority
+        />
         <div className="leading-tight">
-          <div className="text-base font-bold tracking-tight text-foreground">
+          <div className="text-base font-semibold tracking-tight text-foreground">
             SACDIA
           </div>
-          <div className="font-mono text-[11px] uppercase tracking-[0.08em] text-muted-foreground">
+          <div className="font-mono text-2xs text-muted-foreground">
             {t("brand_subtitle")}
           </div>
         </div>
       </div>
 
-      <div className="mb-2.5 font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-primary">
-        {t("eyebrow")}
-      </div>
-
-      <h1 className="mb-2 text-xl font-semibold leading-tight tracking-tight text-foreground sm:text-2xl">
+      <h1 className="mb-2 font-heading text-3xl font-semibold leading-[1.1] tracking-tight text-foreground sm:text-3xl">
         {t("welcome_title")}
       </h1>
       <p className="mb-8 text-sm leading-relaxed text-muted-foreground">
-        {t("welcome_description")}
+        {tAccess("description")}
       </p>
 
-      <form action={formAction} className="flex flex-col gap-4">
+      <form action={formAction} onSubmit={keepValuesOnSubmit(formAction)} className="flex flex-col gap-4">
         <input type="hidden" name="next" value={nextParam} />
 
-        {state.error && (
+        {state.rateLimited && (
+          <div
+            role="alert"
+            className="flex items-start gap-2.5 rounded-lg border border-destructive/20 bg-destructive/5 px-3.5 py-3 text-sm text-destructive dark:border-destructive/30 dark:bg-destructive/10"
+          >
+            <Clock className="mt-0.5 size-4 shrink-0" />
+            <div>
+              <b className="block font-semibold">{tAccess("rateLimitedTitle")}</b>
+              <span>{tAccess("rateLimitedBody")}</span>
+            </div>
+          </div>
+        )}
+
+        {state.error && !state.rateLimited && (
           <div
             role="alert"
             className="flex items-start gap-2.5 rounded-lg border border-destructive/20 bg-destructive/5 px-3.5 py-3 text-sm text-destructive dark:border-destructive/30 dark:bg-destructive/10"
           >
             <AlertCircle className="mt-0.5 size-4 shrink-0" />
             <span>{state.error}</span>
+          </div>
+        )}
+
+        {!state.error && !state.rateLimited && refreshUnavailable && (
+          <div
+            role="status"
+            className="flex items-start gap-2.5 rounded-lg border border-border bg-muted/50 px-3.5 py-3 text-sm text-muted-foreground"
+          >
+            <AlertCircle className="mt-0.5 size-4 shrink-0" />
+            <span>{t("session_refresh_unavailable")}</span>
           </div>
         )}
 
@@ -134,7 +154,6 @@ export function LoginForm({ nextParam }: Props) {
               placeholder="••••••••"
               required
               autoComplete="current-password"
-              minLength={8}
               className="h-11 pr-10"
             />
             <button
@@ -152,6 +171,15 @@ export function LoginForm({ nextParam }: Props) {
               )}
             </button>
           </div>
+        </div>
+
+        <div className="-mt-2 flex justify-end">
+          <Link
+            href="/forgot-password"
+            className="text-sm font-medium text-primary hover:underline"
+          >
+            {tAccess("forgotLink")}
+          </Link>
         </div>
 
         <div className="pt-2">

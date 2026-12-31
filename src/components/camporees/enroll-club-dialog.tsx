@@ -83,7 +83,6 @@ function detectSectionKind(section: RawClubSection): SectionKind {
   if (section.club_types?.name) candidates.push(section.club_types.name);
   if (section.club_type?.name) candidates.push(section.club_type.name);
   if (section.club_type?.slug) candidates.push(section.club_type.slug);
-  if (section.name) candidates.push(section.name);
 
   for (const raw of candidates) {
     const slug = normalize(raw);
@@ -314,7 +313,7 @@ export function EnrollClubDialog({
               onValueChange={setClubId}
               disabled={isLoadingClubs || isSubmitting || clubs.length === 0}
             >
-              <SelectTrigger id="enroll-club-select" aria-required="true">
+              <SelectTrigger id="enroll-club-select" aria-required="true" className="w-full">
                 <SelectValue
                   placeholder={
                     isLoadingClubs
@@ -365,7 +364,7 @@ export function EnrollClubDialog({
                 eligibleSections.length === 0
               }
             >
-              <SelectTrigger id="enroll-section-select" aria-required="true">
+              <SelectTrigger id="enroll-section-select" aria-required="true" className="w-full">
                 <SelectValue
                   placeholder={
                     !clubId

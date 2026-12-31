@@ -2,7 +2,7 @@
 
 import { useActionState, useEffect, useState } from "react";
 import { useFormStatus } from "react-dom";
-import { Loader2, Plus, PenLine, Check, AlertCircle } from "lucide-react";
+import { Plus, Pencil, Check, AlertCircle } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import {
@@ -27,21 +27,17 @@ import {
 import type { EntityField } from "@/lib/catalogs/entities";
 import type { CatalogItem } from "@/lib/catalogs/service";
 import { showAppAlert } from "@/lib/ui/app-alerts";
+import { keepValuesOnSubmit } from "@/lib/forms/keep-values-on-submit";
 
-function SubmitButton({ isEdit }: { isEdit: boolean }) {
+function SubmitButton({ isEdit, createLabel }: { isEdit: boolean; createLabel: string }) {
   const { pending } = useFormStatus();
   const t = useTranslations("catalogs.crudPage");
   return (
-    <Button type="submit" variant="default" disabled={pending}>
-      {pending ? (
-        <>
-          <Loader2 className="size-4 animate-spin" />
-          {t("saving")}
-        </>
-      ) : (
+    <Button loading={pending} type="submit" variant="default">
+      {pending ? t("saving") : (
         <>
           {isEdit ? <Check className="size-4" /> : <Plus className="size-4" />}
-          {isEdit ? "Guardar cambios" : "Crear"}
+          {isEdit ? t("saveChanges") : createLabel}
         </>
       )}
     </Button>
@@ -60,6 +56,8 @@ interface CatalogFormDialogProps {
   onOpenChange: (open: boolean) => void;
   title: string;
   singularTitle?: string;
+  /** Text of the create button («Crear año eclesiástico»). */
+  createLabel?: string;
   description?: string;
   fields: EntityField[];
   initialValues?: CatalogItem | null;
@@ -75,6 +73,7 @@ export function CatalogFormDialog({
   onOpenChange,
   title,
   singularTitle,
+  createLabel,
   description,
   fields,
   initialValues,
@@ -134,7 +133,7 @@ export function CatalogFormDialog({
           <DialogTitle>
             <span className="flex items-center gap-2">
               {isEdit
-                ? <PenLine className="size-5 text-muted-foreground" />
+                ? <Pencil className="size-5 text-muted-foreground" />
                 : <Plus className="size-5 text-muted-foreground" />
               }
               {singularTitle
@@ -144,11 +143,11 @@ export function CatalogFormDialog({
             </span>
           </DialogTitle>
           <DialogDescription>
-            {description ?? (isEdit ? "Modificá los campos necesarios" : "Completá los campos requeridos")}
+            {description ?? (isEdit ? "Modifica los campos necesarios" : "Completa los campos requeridos")}
           </DialogDescription>
         </DialogHeader>
 
-        <form action={action} className="space-y-5">
+        <form action={action} onSubmit={keepValuesOnSubmit(action)} className="space-y-5">
           {state.error && (
             <div className="rounded-lg bg-destructive/10 border border-destructive/20 px-3 py-2.5 flex items-start gap-2">
               <AlertCircle className="size-4 text-destructive mt-0.5 shrink-0" />
@@ -197,10 +196,14 @@ export function CatalogFormDialog({
                     required={field.required}
                   >
                     <SelectTrigger
+                      id={field.name}
+                      className="w-full"
                       aria-invalid={ariaInvalid(field.name)}
                       aria-describedby={describedBy(field.name)}
                     >
-                      <SelectValue placeholder={`Seleccionar ${t(field.label as Parameters<typeof t>[0]).toLowerCase()}`} />
+                      <SelectValue placeholder={t("crudPage.selectPlaceholder", {
+                          field: t(field.label as Parameters<typeof t>[0]).toLowerCase(),
+                        })} />
                     </SelectTrigger>
                     <SelectContent>
                       {validOptions.map((opt, idx) => (
@@ -248,7 +251,13 @@ export function CatalogFormDialog({
                   id={field.name}
                   name={field.name}
                   type={field.type === "date" ? "date" : field.type === "number" ? "number" : "text"}
-                  defaultValue={defaultValue != null ? String(defaultValue) : ""}
+                  defaultValue={
+                    defaultValue == null
+                      ? ""
+                      : field.type === "date"
+                        ? String(defaultValue).slice(0, 10)
+                        : String(defaultValue)
+                  }
                   placeholder={field.placeholder}
                   required={field.required}
                   aria-invalid={ariaInvalid(field.name)}
@@ -263,7 +272,10 @@ export function CatalogFormDialog({
             <Button type="button" variant="ghost" onClick={() => onOpenChange(false)}>
               Cancelar
             </Button>
-            <SubmitButton isEdit={isEdit} />
+            <SubmitButton
+              isEdit={isEdit}
+              createLabel={createLabel ?? t("crudPage.create")}
+            />
           </DialogFooter>
         </form>
       </DialogContent>

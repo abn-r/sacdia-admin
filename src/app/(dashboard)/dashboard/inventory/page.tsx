@@ -1,205 +1,125 @@
-import { Package } from "lucide-react";
+import type { Metadata } from "next";
+import type { ReactNode } from "react";
+import { redirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
+import { InventoryLanding } from "@/components/inventory/inventory-landing";
 import { PageHeader } from "@/components/shared/page-header";
-import { EmptyState } from "@/components/shared/empty-state";
-import { EndpointErrorBanner } from "@/components/shared/endpoint-error-banner";
-import { InventoryView } from "@/components/inventory/inventory-view";
-import { apiRequest, ApiError } from "@/lib/api/client";
-import { listInventoryCategories, listClubInventory } from "@/lib/api/inventory";
+import { TerritoryUnconfigured } from "@/components/shared/territory-unconfigured";
+import { errorStateFromError } from "@/lib/api/error-state";
+import { getInventorySummary, type InventorySummaryClub } from "@/lib/api/inventory";
+import { canViewScreen } from "@/lib/auth/screen-catalog";
 import { requireAdminUser } from "@/lib/auth/session";
-import type { InventoryItem, InventoryCategory } from "@/lib/api/inventory";
+import { isInventoryScopeMissing } from "@/lib/inventory/errors";
+import { summaryFields } from "@/lib/inventory/overview";
+import { inventoryClubHref, legacyInventoryHref, positiveIntParam } from "@/lib/inventory/routes";
 
-// ─── Types ─────────────────────────────────────────────────────────────────────
+type SearchParams = Promise<Record<string, string | string[] | undefined>>;
 
-type AnyRecord = Record<string, unknown>;
+const WARN_TEXT = "font-medium text-warning-foreground dark:text-warning";
 
-type InventoryClubOption = {
-  club_section_id: number;
-  main_club_id: number | null;
-  name: string;
-  club_type_id: number;
-};
-
-// ─── Normalizers ───────────────────────────────────────────────────────────────
-
-function extractArray(payload: unknown): AnyRecord[] {
-  if (Array.isArray(payload)) return payload as AnyRecord[];
-  if (payload && typeof payload === "object") {
-    const root = payload as AnyRecord;
-    if (Array.isArray(root.data)) return root.data as AnyRecord[];
-  }
-  return [];
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("inventory.landing");
+  return { title: t("metaTitle") };
 }
 
-function clubTypeNameToId(name: unknown): number {
-  const normalized = String(name ?? "").toLowerCase();
-  if (normalized.includes("aventurer")) return 1;
-  if (normalized.includes("guía") || normalized.includes("guia")) return 3;
-  return 2;
-}
+/** «Inventario de clubes»: the clubs of the actor's territory (I1). */
+export default async function InventoryPage({ searchParams }: { searchParams: SearchParams }) {
+  const user = await requireAdminUser();
+  if (!canViewScreen(user, "club-inventory")) redirect("/dashboard");
 
-function normalizeClubOptions(raw: AnyRecord): InventoryClubOption[] {
-  const mainClubId = Number(raw.club_id ?? raw.id ?? 0) || null;
-  const clubName = String(raw.name ?? `Club ${raw.club_id ?? "?"}`);
-  const sections = Array.isArray(raw.club_sections)
-    ? (raw.club_sections as AnyRecord[])
-    : [];
+  const raw = await searchParams;
+  // Old club-context links (`?club=&section=`) open the club page.
+  const legacy = legacyInventoryHref(raw);
+  if (legacy) redirect(legacy);
 
-  if (sections.length === 0) {
-    const sectionId = Number(raw.club_section_id ?? 0);
-    if (sectionId <= 0) return [];
-    return [
-      {
-        club_section_id: sectionId,
-        main_club_id: mainClubId,
-        name: clubName,
-        club_type_id: Number(raw.club_type_id ?? 2),
-      },
-    ];
+  const t = await getTranslations("inventory.landing");
+  const fieldParam = positiveIntParam(raw.field);
+
+  // One read of the whole territory: the field select needs every field even while one is chosen.
+  const [summaryResult] = await Promise.allSettled([getInventorySummary()]);
+
+  if (summaryResult.status === "rejected") {
+    if (isInventoryScopeMissing(summaryResult.reason)) return <TerritoryUnconfigured />;
+    const failure = errorStateFromError(summaryResult.reason);
+    return (
+      <div className="space-y-6">
+        <PageHeader title={t("title")} description={t("finding.error")} />
+        <InventoryLanding clubs={null} loadFailure={failure} multiField={false} fields={[]} fieldFilter={null} />
+      </div>
+    );
   }
 
-  return sections
-    .map((section) => {
-      const sectionId = Number(section.club_section_id ?? 0);
-      if (sectionId <= 0) return null;
-      const clubTypes =
-        section.club_types && typeof section.club_types === "object"
-          ? (section.club_types as AnyRecord)
-          : null;
-      const typeName = String(clubTypes?.name ?? "");
-      return {
-        club_section_id: sectionId,
-        main_club_id: mainClubId,
-        name: `${clubName} · ${typeName || `Sección ${sectionId}`}`,
-        club_type_id: clubTypeNameToId(typeName),
-      };
-    })
-    .filter((option): option is InventoryClubOption => option !== null);
-}
-
-function normalizeCategory(raw: AnyRecord): InventoryCategory {
-  return {
-    inventory_category_id: Number(raw.inventory_category_id ?? raw.id ?? 0),
-    name: String(raw.name ?? ""),
-    description: typeof raw.description === "string" ? raw.description : null,
-  };
-}
-
-function normalizeItem(raw: AnyRecord): InventoryItem {
-  const category =
-    raw.inventory_category && typeof raw.inventory_category === "object"
-      ? (raw.inventory_category as AnyRecord)
-      : raw.category && typeof raw.category === "object"
-        ? (raw.category as AnyRecord)
+  const summary = summaryResult.value;
+  const fields = summaryFields(summary.clubs);
+  const fieldFilter =
+    summary.viewer.multi_field && fieldParam !== null && fields.some((f) => f.local_field_id === fieldParam)
+      ? fieldParam
       : null;
+  const clubs: InventorySummaryClub[] =
+    fieldFilter === null ? summary.clubs : summary.clubs.filter((c) => c.local_field.local_field_id === fieldFilter);
 
-  return {
-    inventory_id: Number(raw.inventory_id ?? raw.id ?? 0),
-    name: String(raw.name ?? ""),
-    description: typeof raw.description === "string" ? raw.description : null,
-    inventory_category_id: Number(raw.inventory_category_id ?? 0),
-    inventory_category: category
-      ? {
-          inventory_category_id: Number(category.inventory_category_id ?? 0),
-          name: String(category.name ?? ""),
-          description:
-            typeof category.description === "string" ? category.description : null,
-        }
-      : null,
-    club_id: raw.club_id == null ? null : Number(raw.club_id),
-    club_section_id:
-      raw.club_section_id == null ? null : Number(raw.club_section_id),
-    amount: Number(raw.amount ?? 0),
-    active: raw.active !== false,
-    created_at: typeof raw.created_at === "string" ? raw.created_at : null,
-    updated_at: typeof raw.updated_at === "string" ? raw.updated_at : null,
-  };
-}
-
-function clubTypeToInstanceType(clubTypeId: number): "adv" | "pathf" | "mg" {
-  if (clubTypeId === 1) return "adv";
-  if (clubTypeId === 3) return "mg";
-  return "pathf";
-}
-
-// ─── Page ──────────────────────────────────────────────────────────────────────
-
-export default async function InventoryPage() {
-  await requireAdminUser();
-  const t = await getTranslations("inventory");
-
-  let clubs: InventoryClubOption[] = [];
-  let categories: InventoryCategory[] = [];
-  let initialItems: InventoryItem[] = [];
-  let loadError: string | null = null;
-
-  // 1. Load clubs and categories in parallel
-  const [clubsResult, categoriesResult] = await Promise.allSettled([
-    apiRequest<unknown>("/clubs"),
-    listInventoryCategories(),
-  ]);
-
-  if (clubsResult.status === "fulfilled") {
-    const rawClubs = extractArray(clubsResult.value);
-    clubs = rawClubs.flatMap(normalizeClubOptions);
-  } else {
-    const err = clubsResult.reason;
-    loadError =
-      err instanceof ApiError
-        ? err.message
-        : t("errors.failed_load_clubs");
-  }
-
-  if (categoriesResult.status === "fulfilled") {
-    const rawCategories = extractArray(categoriesResult.value);
-    categories = rawCategories
-      .map(normalizeCategory)
-      .filter((c) => c.inventory_category_id > 0);
-  }
-  // categories failure is non-fatal — user can still view items without category filter
-
-  // 2. Fetch initial items for the first club (best effort)
-  if (clubs.length > 0 && !loadError) {
-    const firstClub = clubs[0];
-    const instanceType = clubTypeToInstanceType(firstClub.club_type_id);
-    try {
-      const payload = await listClubInventory(firstClub.club_section_id, {
-        instanceType,
-      });
-      const rawItems = extractArray(payload);
-      initialItems = rawItems.map(normalizeItem);
-    } catch (err) {
-      console.warn("Failed to load initial inventory items:", err);
-    }
+  // A reader with a single club in reach goes straight to it.
+  if (fieldFilter === null && summary.clubs.length === 1) {
+    redirect(inventoryClubHref(summary.clubs[0]!.club_id));
   }
 
   return (
     <div className="space-y-6">
-      <PageHeader
-        title={t("page.title")}
-        description={t("page.description")}
+      <PageHeader title={t("title")} description={await finding(clubs, fields, fieldFilter)} />
+      <InventoryLanding
+        clubs={clubs}
+        loadFailure={null}
+        multiField={summary.viewer.multi_field}
+        fields={fields}
+        fieldFilter={fieldFilter}
       />
-
-      {loadError && (
-        <EndpointErrorBanner state="missing" detail={loadError} />
-      )}
-
-      {!loadError && clubs.length === 0 && (
-        <EmptyState
-          icon={Package}
-          title={t("page.empty_no_clubs_title")}
-          description={t("page.empty_no_clubs_description")}
-        />
-      )}
-
-      {!loadError && clubs.length > 0 && (
-        <InventoryView
-          clubs={clubs}
-          categories={categories}
-          initialItems={initialItems}
-          initialClubSectionId={clubs[0]?.club_section_id ?? null}
-        />
-      )}
     </div>
+  );
+}
+
+/** «2 clubes piden atención · 3 artículos en mal estado · 12 clubes en Campo Orión». */
+async function finding(
+  clubs: InventorySummaryClub[],
+  fields: Array<{ local_field_id: number; name: string }>,
+  fieldFilter: number | null,
+): Promise<ReactNode> {
+  const t = await getTranslations("inventory.landing.finding");
+  const asking = clubs.filter((c) => c.attention).length;
+  const bad = clubs.reduce((sum, c) => sum + c.bad, 0);
+  const shownFields = new Set(clubs.map((c) => c.local_field.local_field_id));
+  const fieldName =
+    fieldFilter !== null
+      ? fields.find((f) => f.local_field_id === fieldFilter)?.name
+      : shownFields.size === 1
+        ? clubs[0]?.local_field.name
+        : undefined;
+  const parts: ReactNode[] = [
+    <b key="ask" className="font-semibold text-foreground">
+      {asking > 0 ? t("attention", { count: asking }) : t("none")}
+    </b>,
+  ];
+  if (bad > 0) {
+    parts.push(
+      <span key="bad" className={WARN_TEXT}>
+        {t("bad", { count: bad })}
+      </span>,
+    );
+  }
+  parts.push(
+    <span key="scope">
+      {fieldName
+        ? t("scopeField", { count: clubs.length, field: fieldName })
+        : t("scopeMany", { count: clubs.length, fields: shownFields.size })}
+    </span>,
+  );
+  return (
+    <span>
+      {parts.map((part, i) => (
+        <span key={i}>
+          {i > 0 ? " · " : null}
+          {part}
+        </span>
+      ))}
+    </span>
   );
 }

@@ -10,6 +10,11 @@ export type ApiRequestOptions = {
   token?: string;
   cache?: RequestCache;
   params?: Record<string, string | number | boolean | undefined>;
+  /**
+   * Server only: ask the API even when the same GET already ran in this render.
+   * Needed after a write that changes the answer.
+   */
+  fresh?: boolean;
 };
 
 export class ApiError extends Error {
@@ -136,11 +141,47 @@ function normalizeUnexpectedError(error: unknown): ApiError {
     return error;
   }
 
+  // The API did not answer in time.
+  if (error instanceof DOMException && error.name === "TimeoutError") {
+    return new ApiError("Request timed out", 504, null);
+  }
+
   if (error instanceof Error && typeof error.message === "string" && error.message.trim().length > 0) {
     return new ApiError(error.message, 500, null);
   }
 
   return new ApiError("Error inesperado", 500, null);
+}
+
+// Longer than the slowest answer seen (a cold API start, 85 s), so only a hung
+// connection is cut. Writes get more: they carry uploads.
+const READ_TIMEOUT_MS = 90_000;
+const WRITE_TIMEOUT_MS = 300_000;
+
+export function requestTimeoutMs(method: string): number {
+  return method === "GET" ? READ_TIMEOUT_MS : WRITE_TIMEOUT_MS;
+}
+
+/**
+ * Rejects after `ms` without passing a signal to `fetch`: Next merges equal
+ * GETs of one render only when they carry no `signal`. The abandoned request
+ * ends on its own.
+ */
+async function withReadTimeout<T>(read: Promise<T>, ms: number): Promise<T> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const timeout = new Promise<never>((_, reject) => {
+    timer = setTimeout(() => reject(new DOMException("Request timed out", "TimeoutError")), ms);
+  });
+  try {
+    return await Promise.race([read, timeout]);
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+/** The API is saturated or down (429 or 5xx). Says nothing about the session. */
+export function isApiUnavailable(error: unknown): error is ApiError {
+  return error instanceof ApiError && (error.status === 429 || error.status >= 500);
 }
 
 function buildRequestUrl(path: string, params?: ApiRequestOptions["params"]) {
@@ -210,6 +251,11 @@ export function clearClientAuthTokenCache() {
   cachedClientAuthToken = null;
   pendingClientAuthToken = null;
   pendingClientAuthRefresh = null;
+}
+
+/** Solo 401 (sesión expirada). 403 es permiso denegado: no matar la sesión. */
+export function shouldRedirectToLoginOnApiError(status: number): boolean {
+  return status === 401;
 }
 
 async function fetchClientAuthToken(): Promise<string | null> {
@@ -423,13 +469,12 @@ function ensureClientInterceptors() {
         }
       }
 
-      if (normalized.status === 403) {
-        clearClientAuthTokenCache();
-      }
-
+      // 403 = sin permiso, sesión sigue viva. Redirigir a login mataba el
+      // formulario de camporee (GET /admin/local-fields) y cualquier otra
+      // acción denegada: bounce a /login y de vuelta al dashboard.
       if (
         typeof window !== "undefined" &&
-        (normalized.status === 401 || normalized.status === 403) &&
+        shouldRedirectToLoginOnApiError(normalized.status) &&
         !window.location.pathname.startsWith("/login")
       ) {
         const next = window.location.pathname + window.location.search;
@@ -452,7 +497,7 @@ export async function apiRequest<T>(path: string, options: ApiRequestOptions = {
     return apiRequestFromClient<T>(path, options);
   }
 
-  const { method = "GET", body, headers, token, params, cache } = options;
+  const { method = "GET", body, headers, token, params, cache, fresh = false } = options;
   const resolvedToken = await resolveToken(token);
   const requestHeaders = new Headers(toRecord(headers));
   const requestUrl = buildRequestUrl(path, params);
@@ -463,6 +508,12 @@ export async function apiRequest<T>(path: string, options: ApiRequestOptions = {
 
   if (resolvedToken && !requestHeaders.has("Authorization")) {
     requestHeaders.set("Authorization", `Bearer ${resolvedToken}`);
+  }
+
+  // Server-side only: let the backend see the real client IP (trusted proxy).
+  const { getForwardedClientIpHeaders } = await import("./forwarded-client-ip");
+  for (const [name, value] of Object.entries(await getForwardedClientIpHeaders())) {
+    requestHeaders.set(name, value);
   }
 
   let requestBody: BodyInit | undefined;
@@ -477,14 +528,21 @@ export async function apiRequest<T>(path: string, options: ApiRequestOptions = {
     }
   }
 
-  try {
+  const timeoutMs = requestTimeoutMs(method);
+  const mergeable = method === "GET" && !fresh;
+  const send = async () => {
     const response = await fetch(requestUrl, {
       method,
       headers: requestHeaders,
       body: requestBody,
       cache,
+      ...(mergeable ? {} : { signal: AbortSignal.timeout(timeoutMs) }),
     });
-    const payload = await parseResponsePayload(response);
+    return { response, payload: await parseResponsePayload(response) };
+  };
+
+  try {
+    const { response, payload } = await (mergeable ? withReadTimeout(send(), timeoutMs) : send());
 
     if (!response.ok) {
       throw new ApiError(extractMessage(payload, response.status), response.status, payload);
@@ -506,6 +564,7 @@ export async function apiRequestFromClient<T>(path: string, options: ApiRequestO
       method,
       data: body,
       params,
+      timeout: requestTimeoutMs(method),
       headers: {
         ...toRecord(headers),
       },

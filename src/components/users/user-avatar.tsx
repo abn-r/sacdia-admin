@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Image from "next/image";
+import { shouldOptimizeImage } from "@/lib/images/optimizable-image";
 import { cn } from "@/lib/utils";
 
 interface UserAvatarProps {
@@ -19,8 +20,9 @@ function getInitials(name?: string | null, email?: string | null): string {
 }
 
 export function UserAvatar({ src, name, email, size = 40, className, priority }: UserAvatarProps) {
-  const [imgError, setImgError] = useState(false);
-  const showImage = !!src && !imgError;
+  // Remembers which URL failed: photo links expire, and a renewed one must load.
+  const [failedSrc, setFailedSrc] = useState<string | null>(null);
+  const showImage = !!src && failedSrc !== src;
   const initials = getInitials(name, email);
 
   return (
@@ -36,9 +38,10 @@ export function UserAvatar({ src, name, email, size = 40, className, priority }:
           src={src}
           alt={name ?? email ?? "Usuario"}
           fill
+          unoptimized={!shouldOptimizeImage(src)}
           sizes={`${size}px`}
           className="object-cover"
-          onError={() => setImgError(true)}
+          onError={() => setFailedSrc(src)}
           priority={priority}
           loading={priority ? "eager" : undefined}
         />

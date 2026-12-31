@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Check, ChevronsUpDown, X, Loader2 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { cn } from "@/lib/utils";
@@ -19,7 +19,6 @@ import {
   PopoverTrigger,
 } from "@/components/ui/popover";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { useQuery } from "@tanstack/react-query";
 import {
   listClubMembers,
   listNormalizedClubSectionMembers,
@@ -75,25 +74,48 @@ export function MemberCombobox({
   // Delay enabling the query until the popover is opened at least once,
   // and only when no external list was provided.
   const [hasOpened, setHasOpened] = useState(false);
+  const [fetchedMembers, setFetchedMembers] = useState<ClubSectionMember[]>([]);
+  // Which request last finished, and how. Loading and error derive from it
+  // during render, so the effect only sets state once the request settles.
+  const [settled, setSettled] = useState<{ key: string; error: Error | null } | null>(
+    null,
+  );
 
-  const {
-    data: fetchedMembers = [],
-    isFetching: loading,
-    error: fetchError,
-  } = useQuery({
-    queryKey: ["club-members", clubId, sectionId ?? "all"],
-    queryFn: async () => {
-      const data = sectionId
-        ? await listNormalizedClubSectionMembers(clubId, sectionId, {
-            active: true,
-          })
-        : await listClubMembers(clubId);
-      onMembersLoaded?.(data);
-      return data;
-    },
-    enabled: hasOpened && externalMembers === undefined,
-    staleTime: 60_000,
-  });
+  const requestKey =
+    externalMembers === undefined && hasOpened ? `${clubId}:${sectionId ?? ""}` : null;
+
+  useEffect(() => {
+    if (requestKey === null) return;
+
+    let cancelled = false;
+
+    const loadMembers = sectionId
+      ? listNormalizedClubSectionMembers(clubId, sectionId, { active: true })
+      : listClubMembers(clubId);
+
+    loadMembers
+      .then((data) => {
+        if (cancelled) return;
+        onMembersLoaded?.(data);
+        setFetchedMembers(data);
+        setSettled({ key: requestKey, error: null });
+      })
+      .catch((error) => {
+        if (cancelled) return;
+        setSettled({
+          key: requestKey,
+          error: error instanceof Error ? error : new Error(t("loadError")),
+        });
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [clubId, onMembersLoaded, requestKey, sectionId, t]);
+
+  const loading = requestKey !== null && settled?.key !== requestKey;
+  const fetchError =
+    requestKey !== null && settled?.key === requestKey ? settled.error : null;
 
   const members: ClubSectionMember[] = externalMembers ?? fetchedMembers;
   const error = fetchError
@@ -143,14 +165,14 @@ export function MemberCombobox({
                 {selected.picture_url && (
                   <AvatarImage src={selected.picture_url} alt={selected.name} />
                 )}
-                <AvatarFallback className="text-[10px]">
+                <AvatarFallback className="text-2xs">
                   {getInitials(selected.name)}
                 </AvatarFallback>
               </Avatar>
               <span className="min-w-0">
                 <span className="block truncate text-sm">{selected.name}</span>
                 {selected.current_class_name && (
-                  <span className="block truncate text-[11px] text-muted-foreground">
+                  <span className="block truncate text-2xs text-muted-foreground">
                     {selected.current_class_name}
                   </span>
                 )}
@@ -219,7 +241,7 @@ export function MemberCombobox({
                           alt={member.name}
                         />
                       )}
-                      <AvatarFallback className="text-[10px]">
+                      <AvatarFallback className="text-2xs">
                         {getInitials(member.name)}
                       </AvatarFallback>
                     </Avatar>

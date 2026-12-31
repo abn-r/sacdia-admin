@@ -19,23 +19,37 @@ type BadgeVariant = NonNullable<VariantProps<typeof badgeVariants>["variant"]>;
 
 const intentToBadgeVariant: Record<StatusIntent, BadgeVariant> = {
   neutral: "outline",
-  info: "soft-info",
-  success: "soft-success",
-  warning: "soft-warning",
+  info: "outline",
+  success: "outline",
+  warning: "outline",
   destructive: "destructive",
-  primary: "soft",
+  primary: "default",
   "progress-1": "outline",
   "progress-2": "outline",
   "progress-3": "outline",
 };
 
-const progressClasses: Partial<Record<StatusIntent, string>> = {
+// Crisp: frequent row-level states sit on a neutral pill; hue lives only in the icon.
+const NEUTRAL_PILL = "border-border bg-background text-foreground dark:bg-input/30";
+
+const intentClasses: Partial<Record<StatusIntent, string>> = {
+  neutral: `${NEUTRAL_PILL} text-muted-foreground`,
+  info: NEUTRAL_PILL,
+  success: NEUTRAL_PILL,
+  warning: NEUTRAL_PILL,
+  primary: "border-transparent bg-primary-solid text-primary-foreground",
   "progress-1":
-    "bg-[color-mix(in_oklch,var(--chart-1)_12%,transparent)] text-[var(--chart-1)] border-[color-mix(in_oklch,var(--chart-1)_25%,transparent)]",
+    "bg-[color-mix(in_srgb,var(--chart-1)_12%,transparent)] text-[color-mix(in_oklch,var(--chart-1),black_40%)] dark:text-[var(--chart-1)] border-[color-mix(in_srgb,var(--chart-1)_25%,transparent)]",
   "progress-2":
-    "bg-[color-mix(in_oklch,var(--chart-2)_12%,transparent)] text-[var(--chart-2)] border-[color-mix(in_oklch,var(--chart-2)_25%,transparent)]",
+    "bg-[color-mix(in_srgb,var(--chart-2)_12%,transparent)] text-[color-mix(in_oklch,var(--chart-2),black_40%)] dark:text-[var(--chart-2)] border-[color-mix(in_srgb,var(--chart-2)_25%,transparent)]",
   "progress-3":
-    "bg-[color-mix(in_oklch,var(--chart-3)_12%,transparent)] text-[var(--chart-3)] border-[color-mix(in_oklch,var(--chart-3)_25%,transparent)]",
+    "bg-[color-mix(in_srgb,var(--chart-3)_12%,transparent)] text-[color-mix(in_oklch,var(--chart-3),black_40%)] dark:text-[var(--chart-3)] border-[color-mix(in_srgb,var(--chart-3)_25%,transparent)]",
+};
+
+const intentIconClasses: Partial<Record<StatusIntent, string>> = {
+  info: "text-info",
+  success: "text-success",
+  warning: "text-warning",
 };
 
 // Default icons per intent — ensures WCAG 1.4.1 (not color-only distinction)
@@ -65,7 +79,7 @@ export function StatusBadge({
   className,
 }: StatusBadgeProps) {
   const variant = intentToBadgeVariant[intent];
-  const progressClass = progressClasses[intent];
+  const intentClass = intentClasses[intent];
 
   // Resolve icon: explicit prop wins; null suppresses; undefined falls back to default
   const ResolvedIcon =
@@ -82,14 +96,14 @@ export function StatusBadge({
       variant={variant}
       className={cn(
         "gap-1",
-        size === "xs" && "h-5 px-1.5 text-[10px]",
+        size === "xs" && "h-5 px-1.5 text-2xs",
         size === "sm" && "h-5 px-2 text-xs",
-        progressClass,
+        intentClass,
         className,
       )}
     >
       {ResolvedIcon && (
-        <ResolvedIcon className={cn(iconSizeClass, "shrink-0")} aria-hidden="true" />
+        <ResolvedIcon className={cn(iconSizeClass, "shrink-0", intentIconClasses[intent])} aria-hidden="true" />
       )}
       {label}
     </Badge>

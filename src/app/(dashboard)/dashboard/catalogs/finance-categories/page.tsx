@@ -1,8 +1,8 @@
+import type { Metadata } from "next";
 import { DollarSign } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import dynamic from "next/dynamic";
 import { Skeleton } from "@/components/ui/skeleton";
-import { EndpointErrorBanner } from "@/components/shared/endpoint-error-banner";
 
 const PhaseECatalogCrudPage = dynamic(
   () =>
@@ -25,62 +25,92 @@ const PhaseECatalogCrudPage = dynamic(
     ),
   }
 );
-import { ApiError } from "@/lib/api/client";
 import { listAdminFinanceCategories } from "@/lib/api/phase-e-catalogs";
-import { extractItems, extractMeta, readParam, readPositiveNumberParam } from "@/lib/phase-e-catalogs/fetch-helpers";
-import { requireAdminUser } from "@/lib/auth/session";
-import { hasAnyPermission } from "@/lib/auth/permission-utils";
-import { CATALOGS_CREATE, CATALOGS_UPDATE, CATALOGS_DELETE, FINANCE_CATEGORIES_MANAGE } from "@/lib/auth/permissions";
+import { extractItems, readParam, readPositiveNumberParam, paginateLoadedItems } from "@/lib/phase-e-catalogs/fetch-helpers";
+import { filterByStatus, otherStatusTotal, readStatus, statusCounts } from "@/lib/phase-e-catalogs/status-counts";
+import { CatalogEditorForbidden } from "@/components/catalogs/catalog-editor-forbidden";
+import { CatalogLoadError } from "@/components/catalogs/catalog-load-error";
+import { catalogLoadFailure, type CatalogLoadFailure } from "@/lib/catalogs/load-failure";
+import { loadCatalogEditorSession } from "@/lib/auth/catalog-editor-session";
+import { canCapability } from "@/lib/auth/screen-catalog";
+import {
+  FINANCE_CATEGORY_TYPE_EXPENSE,
+  FINANCE_CATEGORY_TYPE_INCOME,
+} from "@/lib/phase-e-catalogs/finance-category-type";
 import {
   createFinanceCategoryAction,
   updateFinanceCategoryAction,
   deleteFinanceCategoryAction,
+  reactivateFinanceCategoryAction,
 } from "@/lib/phase-e-catalogs/actions";
 
 type SearchParams = Promise<Record<string, string | string[] | undefined>>;
 
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("catalogs.pages.financeCategories");
+  return { title: t("title") };
+}
+
 export default async function AdminFinanceCategoriesPage({ searchParams }: { searchParams: SearchParams }) {
-  const user = await requireAdminUser();
+  const { user, allowed } = await loadCatalogEditorSession();
+  if (!allowed) {
+    return <CatalogEditorForbidden />;
+  }
   const t = await getTranslations("catalogs.pages.financeCategories");
   const raw = await searchParams;
 
   const page = readPositiveNumberParam(raw, "page") ?? 1;
-  const limit = readPositiveNumberParam(raw, "limit") ?? 20;
+  const limit = readPositiveNumberParam(raw, "limit") ?? 50;
   const search = readParam(raw, "search") ?? readParam(raw, "name") ?? readParam(raw, "q");
-  const activeRaw = readParam(raw, "active");
+  const status = readStatus(raw);
 
   let items: Record<string, unknown>[] = [];
   let meta = { page, limit, total: 0, totalPages: 1 };
-  let loadError: string | null = null;
+  let loadFailure: CatalogLoadFailure | null = null;
+  let counts = { active: 0, inactive: 0 };
 
   try {
     const params: Record<string, string | number | boolean> = { page, limit };
     if (search) params.search = search;
-    if (activeRaw === "true") params.active = true;
-    if (activeRaw === "false") params.active = false;
+    params.active = status === "active";
 
     const payload = await listAdminFinanceCategories(params);
-    items = extractItems(payload);
-    meta = extractMeta(payload, page, limit, items.length);
+    items = filterByStatus(extractItems(payload), status);
+    ({ items, meta } = paginateLoadedItems(items, payload, page, limit));
+    counts = statusCounts(
+      status,
+      meta.total,
+      await otherStatusTotal({ fetchList: listAdminFinanceCategories, params, status }),
+    );
   } catch (error) {
-    if (!(error instanceof ApiError && error.status === 429)) {
-      loadError = error instanceof ApiError ? error.message : t("loadError");
-    }
+    loadFailure = catalogLoadFailure(error);
   }
 
-  const canCreate = hasAnyPermission(user, [FINANCE_CATEGORIES_MANAGE, CATALOGS_CREATE]);
-  const canEdit = hasAnyPermission(user, [FINANCE_CATEGORIES_MANAGE, CATALOGS_UPDATE]);
-  const canDelete = hasAnyPermission(user, [FINANCE_CATEGORIES_MANAGE, CATALOGS_DELETE]);
+  const canCreate = canCapability(user, "catalogs-finance-categories", "create");
+  const canEdit = canCapability(user, "catalogs-finance-categories", "update");
+  const canDelete = canCapability(user, "catalogs-finance-categories", "delete");
+
+  if (loadFailure) {
+    return <CatalogLoadError failure={loadFailure} title={t("title")} description={t("description")} />;
+  }
 
   return (
     <div className="space-y-6">
-      {loadError && <EndpointErrorBanner state="missing" detail={loadError} />}
       <PhaseECatalogCrudPage
         title={t("title")}
         description={t("description")}
         entityLabel={t("entityLabel")}
         emptyIcon={<DollarSign />}
         includeDescription={false}
+        typeField={{
+          name: "type",
+          label: t("typeLabel"),
+          placeholder: t("typePlaceholder"),
+          options: [
+            { value: String(FINANCE_CATEGORY_TYPE_INCOME), label: t("typeIncome") },
+            { value: String(FINANCE_CATEGORY_TYPE_EXPENSE), label: t("typeExpense") },
+          ],
+        }}
         idField="finance_category_id"
         nameField="name"
         items={items}
@@ -91,6 +121,9 @@ export default async function AdminFinanceCategoriesPage({ searchParams }: { sea
         createAction={createFinanceCategoryAction}
         updateAction={updateFinanceCategoryAction}
         deleteAction={deleteFinanceCategoryAction}
+        reactivateAction={reactivateFinanceCategoryAction}
+        slug="finance-categories"
+        counts={counts}
       />
     </div>
   );

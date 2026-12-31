@@ -1,5 +1,7 @@
 import { getTranslations } from "next-intl/server";
-import { requireAdminUser } from "@/lib/auth/session";
+import { CatalogEditorForbidden } from "@/components/catalogs/catalog-editor-forbidden";
+import { loadCatalogEditorSession } from "@/lib/auth/catalog-editor-session";
+import { canCapability } from "@/lib/auth/screen-catalog";
 import { entityConfigs, type EntityKey } from "@/lib/catalogs/entities";
 import { listEntityItems, getSelectOptions } from "@/lib/catalogs/service";
 import {
@@ -7,30 +9,43 @@ import {
   updateCatalogItemAction,
 } from "@/lib/catalogs/actions";
 import { CatalogCrudPage } from "@/components/catalogs/catalog-crud-page";
-import { EndpointErrorBanner } from "@/components/shared/endpoint-error-banner";
-import { ApiError } from "@/lib/api/client";
+import { CatalogLoadError } from "@/components/catalogs/catalog-load-error";
+import { catalogLoadFailure, type CatalogLoadFailure } from "@/lib/catalogs/load-failure";
 
 interface CatalogEntityPageProps {
   entityKey: EntityKey;
-  hidePageHeader?: boolean;
 }
 
-export async function CatalogEntityPage({
-  entityKey,
-  hidePageHeader = false,
-}: CatalogEntityPageProps) {
-  await requireAdminUser();
-  const t = await getTranslations("catalogs");
+const ENTITY_SCREEN_ID: Partial<Record<EntityKey, string>> = {
+  "ecclesiastical-years": "catalogs-ecclesiastical-years",
+};
+
+export async function CatalogEntityPage({ entityKey }: CatalogEntityPageProps) {
+  const { user, allowed } = await loadCatalogEditorSession();
+  if (!allowed) {
+    return <CatalogEditorForbidden />;
+  }
+  const tEntities = await getTranslations("catalogs.entities");
 
   const config = entityConfigs[entityKey];
+  const screenId = ENTITY_SCREEN_ID[entityKey];
+  const canCreate = screenId
+    ? canCapability(user, screenId, "create")
+    : undefined;
+  const canEdit = screenId
+    ? canCapability(user, screenId, "update")
+    : undefined;
+  const canDelete = screenId
+    ? canCapability(user, screenId, "delete")
+    : undefined;
 
   let items: Record<string, unknown>[] = [];
-  let loadError: string | null = null;
+  let loadFailure: CatalogLoadFailure | null = null;
 
   try {
     items = await listEntityItems(entityKey);
   } catch (error) {
-    loadError = error instanceof ApiError ? error.message : t("errors.load_data_failed");
+    loadFailure = catalogLoadFailure(error);
   }
 
   const selectOptionsMap: Record<string, { label: string; value: number }[]> = {};
@@ -44,13 +59,10 @@ export async function CatalogEntityPage({
         // Always include inactive entries in form options so:
         // (a) Edit dialogs can preselect an existing inactive parent
         // (b) Parent dropdowns show all records for both create and edit
-        const [formOptions, displayOptions] = await Promise.all([
-          getSelectOptions(field.optionsEntityKey, true),
-          getSelectOptions(field.optionsEntityKey, true),
-        ]);
+        const options = await getSelectOptions(field.optionsEntityKey, true);
 
-        selectOptionsMap[field.optionsEntityKey] = formOptions;
-        displaySelectOptionsMap[field.optionsEntityKey] = displayOptions;
+        selectOptionsMap[field.optionsEntityKey] = options;
+        displaySelectOptionsMap[field.optionsEntityKey] = options;
       } catch {
         selectOptionsMap[field.optionsEntityKey!] = [];
         displaySelectOptionsMap[field.optionsEntityKey!] = [];
@@ -60,22 +72,13 @@ export async function CatalogEntityPage({
 
   const boundCreateAction = createCatalogItemAction.bind(null, entityKey, config.routeBase);
 
-  if (loadError) {
+  if (loadFailure) {
     return (
-      <div className="space-y-6">
-        <EndpointErrorBanner state="missing" detail={loadError} />
-        <CatalogCrudPage
-          config={config}
-          items={[]}
-          selectOptions={selectOptionsMap}
-          displaySelectOptions={displaySelectOptionsMap}
-          createAction={boundCreateAction}
-          updateActionBase={updateCatalogItemAction}
-          entityKey={entityKey}
-          routeBase={config.routeBase}
-          hidePageHeader={hidePageHeader}
-        />
-      </div>
+      <CatalogLoadError
+        failure={loadFailure}
+        title={tEntities(`${config.key}.title`)}
+        description={tEntities(`${config.key}.description`)}
+      />
     );
   }
 
@@ -89,7 +92,9 @@ export async function CatalogEntityPage({
       updateActionBase={updateCatalogItemAction}
       entityKey={entityKey}
       routeBase={config.routeBase}
-      hidePageHeader={hidePageHeader}
+      canCreate={canCreate}
+      canEdit={canEdit}
+      canDelete={canDelete}
     />
   );
 }

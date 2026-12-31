@@ -1,4 +1,5 @@
 import { apiRequest, apiRequestFromClient } from "@/lib/api/client";
+import { unwrapApiData } from "@/lib/api/unwrap";
 
 // ─── Types ───────────────────────────────────────────────────────────────────
 
@@ -130,7 +131,7 @@ export type AchievementPayload = {
   repeatable?: boolean;
   max_repeats?: number;
   category_id?: number;
-  prerequisite_id?: number;
+  prerequisite_id?: number | null;
   criteria: AchievementCriteria;
   active?: boolean;
 };
@@ -217,26 +218,63 @@ export async function deleteAchievement(achievementId: number) {
   });
 }
 
+/** GET /admin/achievements/events — the event names an achievement rule can use (the API rejects any other). */
+export async function listAchievementEvents(): Promise<string[]> {
+  const payload = await apiRequest<unknown>("/admin/achievements/events");
+  const data = unwrapApiData<unknown>(payload);
+  const list = Array.isArray(data)
+    ? data
+    : data && typeof data === "object" && Array.isArray((data as { events?: unknown }).events)
+      ? (data as { events: unknown[] }).events
+      : [];
+  return list.flatMap((item) => {
+    if (typeof item === "string") return [item];
+    if (item && typeof item === "object" && typeof (item as { name?: unknown }).name === "string") {
+      return [(item as { name: string }).name];
+    }
+    return [];
+  });
+}
+
 export async function getAchievementStats() {
   return apiRequest<AchievementStats>("/admin/achievements/stats");
 }
 
-export async function uploadAchievementImage(achievementId: number, file: File) {
+export type UploadedBadgeImage = { badge_image_key: string; badge_image_url: string };
+
+/**
+ * Uploads the badge image. The backend answers `{ status, data }` and the
+ * browser client does not unwrap it, so the URL is read from `data`.
+ */
+export async function uploadAchievementImage(
+  achievementId: number,
+  file: File,
+): Promise<UploadedBadgeImage> {
   const formData = new FormData();
   formData.append("file", file);
 
-  return apiRequestFromClient<{ badge_image_key: string; badge_image_url: string }>(
+  const payload = await apiRequestFromClient<unknown>(
     `/admin/achievements/${achievementId}/image`,
     {
       method: "POST",
       body: formData,
     },
   );
+  const result = unwrapApiData<Partial<UploadedBadgeImage> | null>(payload);
+  if (!result || typeof result.badge_image_url !== "string" || !result.badge_image_url) {
+    throw new Error("Badge upload response without an image URL");
+  }
+  return {
+    badge_image_key: result.badge_image_key ?? "",
+    badge_image_url: result.badge_image_url,
+  };
 }
 
-export async function triggerRetroactiveEvaluation(achievementId: number) {
-  return apiRequestFromClient<{ message: string; processed: number }>(
-    `/admin/achievements/retroactive/${achievementId}`,
-    { method: "POST" },
-  );
+/** Queue the evaluation of every active member who has not completed the achievement. */
+export async function triggerRetroactiveEvaluation(achievementId: number): Promise<{ users_queued: number }> {
+  const payload = await apiRequest<unknown>(`/admin/achievements/retroactive/${achievementId}`, {
+    method: "POST",
+  });
+  const data = unwrapApiData<{ users_queued?: number } | null>(payload);
+  return { users_queued: typeof data?.users_queued === "number" ? data.users_queued : 0 };
 }

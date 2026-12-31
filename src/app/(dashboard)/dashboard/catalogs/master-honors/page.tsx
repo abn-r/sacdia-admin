@@ -1,8 +1,8 @@
-import { Star } from "lucide-react";
+import type { Metadata } from "next";
+import { Trophy } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import dynamic from "next/dynamic";
 import { Skeleton } from "@/components/ui/skeleton";
-import { EndpointErrorBanner } from "@/components/shared/endpoint-error-banner";
 
 const PhaseECatalogCrudPage = dynamic(
   () =>
@@ -25,126 +25,111 @@ const PhaseECatalogCrudPage = dynamic(
     ),
   }
 );
-import { ApiError } from "@/lib/api/client";
-import { listAdminHonorsCatalog, listAdminMasterHonors } from "@/lib/api/phase-e-catalogs";
-import { listDivisions } from "@/lib/api/geography";
-import { listHonorCategoriesAdmin } from "@/lib/api/honor-categories";
-import { extractItems, extractMeta, readParam, readPositiveNumberParam } from "@/lib/phase-e-catalogs/fetch-helpers";
+import { listAdminHonorCategories } from "@/lib/api/admin-honor-categories";
+import { listAdminHonorsCatalog } from "@/lib/api/admin-honors-catalog";
+import { listAdminDivisions } from "@/lib/api/admin-divisions";
+import { listAdminMasterHonors } from "@/lib/api/phase-e-catalogs";
+import { extractItems, readParam, readPositiveNumberParam, paginateLoadedItems } from "@/lib/phase-e-catalogs/fetch-helpers";
+import { filterByStatus, otherStatusTotal, readStatus, statusCounts } from "@/lib/phase-e-catalogs/status-counts";
+import { CatalogEditorForbidden } from "@/components/catalogs/catalog-editor-forbidden";
+import { CatalogLoadError } from "@/components/catalogs/catalog-load-error";
+import { catalogLoadFailure, type CatalogLoadFailure } from "@/lib/catalogs/load-failure";
 import { requireAdminUser } from "@/lib/auth/session";
-import { hasAnyPermission } from "@/lib/auth/permission-utils";
-import { CATALOGS_CREATE, CATALOGS_UPDATE, CATALOGS_DELETE, MASTER_HONORS_MANAGE } from "@/lib/auth/permissions";
+import { canCapability, canViewScreen } from "@/lib/auth/screen-catalog";
 import {
   createMasterHonorAction,
   updateMasterHonorAction,
   deleteMasterHonorAction,
+  reactivateMasterHonorAction,
   recalculateMasterHonorAction,
 } from "@/lib/phase-e-catalogs/actions";
-import type {
-  MasterHonorAuxCategory,
-  MasterHonorAuxDivision,
-  MasterHonorAuxHonor,
-} from "@/components/catalogs/master-honor-rules-editor";
+import type { MasterHonorAuxCategory, MasterHonorAuxDivision, MasterHonorAuxHonor } from "@/components/catalogs/master-honor-rules-editor";
 
 type SearchParams = Promise<Record<string, string | string[] | undefined>>;
 
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("catalogs.pages.masterHonors");
+  return { title: t("title") };
+}
+
 export default async function AdminMasterHonorsPage({ searchParams }: { searchParams: SearchParams }) {
   const user = await requireAdminUser();
+  if (!canViewScreen(user, "catalogs-master-honors")) {
+    return <CatalogEditorForbidden />;
+  }
   const t = await getTranslations("catalogs.pages.masterHonors");
   const raw = await searchParams;
 
   const page = readPositiveNumberParam(raw, "page") ?? 1;
-  const limit = readPositiveNumberParam(raw, "limit") ?? 20;
+  const limit = readPositiveNumberParam(raw, "limit") ?? 50;
   const search = readParam(raw, "search") ?? readParam(raw, "name") ?? readParam(raw, "q");
-  const activeRaw = readParam(raw, "active");
+  const status = readStatus(raw);
 
   let items: Record<string, unknown>[] = [];
   let meta = { page, limit, total: 0, totalPages: 1 };
-  let loadError: string | null = null;
-  let masterHonorsConfig:
-    | {
-        honors: MasterHonorAuxHonor[];
-        honorCategories: MasterHonorAuxCategory[];
-        divisions: MasterHonorAuxDivision[];
-        recalculateAction: typeof recalculateMasterHonorAction;
-      }
-    | null = null;
+  let loadFailure: CatalogLoadFailure | null = null;
+  let counts = { active: 0, inactive: 0 };
+  let honors: MasterHonorAuxHonor[] = [];
+  let honorCategories: MasterHonorAuxCategory[] = [];
+  let divisions: MasterHonorAuxDivision[] = [];
 
   try {
     const params: Record<string, string | number | boolean> = { page, limit };
     if (search) params.search = search;
-    if (activeRaw === "true") params.active = true;
-    if (activeRaw === "false") params.active = false;
+    params.active = status === "active";
 
-    const payload = await listAdminMasterHonors(params);
-
-    items = extractItems(payload);
-    meta = extractMeta(payload, page, limit, items.length);
-  } catch (error) {
-    if (!(error instanceof ApiError && error.status === 429)) {
-      loadError = error instanceof ApiError ? error.message : t("loadError");
-    }
-  }
-
-  try {
-    const [honorsPayload, honorCategoriesPayload, divisionsPayload] = await Promise.all([
-      listAdminHonorsCatalog(),
-      listHonorCategoriesAdmin({ page: 1, limit: 100 }),
-      listDivisions(),
+    const [payload, honorsResult, categoriesResult, divisionsResult] = await Promise.all([
+      listAdminMasterHonors(params),
+      listAdminHonorsCatalog().then(
+        (rows) => rows,
+        () => [] as Awaited<ReturnType<typeof listAdminHonorsCatalog>>,
+      ),
+      listAdminHonorCategories({ page: 1, limit: 200 }).then(
+        (result) => result,
+        () => ({ items: [] as Awaited<ReturnType<typeof listAdminHonorCategories>>["items"] }),
+      ),
+      listAdminDivisions().then(
+        (rows) => rows,
+        () => [] as Awaited<ReturnType<typeof listAdminDivisions>>,
+      ),
     ]);
 
-    const honors = extractItems(honorsPayload);
-    const honorCategories = extractItems(honorCategoriesPayload);
-    const divisions = extractItems(divisionsPayload);
-
-    masterHonorsConfig = {
-      honors: honors
-        .map((honor) => ({
-          honor_id: Number(honor.honor_id),
-          name: typeof honor.name === "string" ? honor.name : `#${honor.honor_id}`,
-        }))
-        .filter((honor) => Number.isFinite(honor.honor_id) && honor.honor_id > 0),
-      honorCategories: honorCategories
-        .map((category) => ({
-          honor_category_id: Number(category.honor_category_id ?? category.category_id),
-          name: typeof category.name === "string" ? category.name : `#${category.honor_category_id ?? category.category_id}`,
-        }))
-        .filter(
-          (category) => Number.isFinite(category.honor_category_id) && category.honor_category_id > 0,
-        ),
-      divisions: divisions
-        .map((division) => ({
-          division_id: Number(division.division_id),
-          name: typeof division.name === "string" ? division.name : `#${division.division_id}`,
-        }))
-        .filter((division) => Number.isFinite(division.division_id) && division.division_id > 0),
-      recalculateAction: recalculateMasterHonorAction,
-    };
+    items = filterByStatus(extractItems(payload), status);
+    ({ items, meta } = paginateLoadedItems(items, payload, page, limit));
+    counts = statusCounts(
+      status,
+      meta.total,
+      await otherStatusTotal({ fetchList: listAdminMasterHonors, params, status }),
+    );
+    honors = honorsResult.map((honor) => ({ honor_id: honor.honor_id, name: honor.name }));
+    honorCategories = categoriesResult.items.map((category) => ({
+      honor_category_id: category.honor_category_id,
+      name: category.name,
+    }));
+    divisions = divisionsResult.map((division) => ({
+      division_id: division.division_id,
+      name: division.name,
+    }));
   } catch (error) {
-    masterHonorsConfig = {
-      honors: [],
-      honorCategories: [],
-      divisions: [],
-      recalculateAction: recalculateMasterHonorAction,
-    };
-
-    if (!loadError && !(error instanceof ApiError && error.status === 429)) {
-      loadError = error instanceof ApiError ? error.message : t("loadError");
-    }
+    loadFailure = catalogLoadFailure(error);
   }
 
-  const canCreate = hasAnyPermission(user, [MASTER_HONORS_MANAGE, CATALOGS_CREATE]);
-  const canEdit = hasAnyPermission(user, [MASTER_HONORS_MANAGE, CATALOGS_UPDATE]);
-  const canDelete = hasAnyPermission(user, [MASTER_HONORS_MANAGE, CATALOGS_DELETE]);
+  const canCreate = canCapability(user, "catalogs-master-honors", "create");
+  const canEdit = canCapability(user, "catalogs-master-honors", "update");
+  const canDelete = canCapability(user, "catalogs-master-honors", "delete");
+
+  if (loadFailure) {
+    return <CatalogLoadError failure={loadFailure} title={t("title")} description={t("description")} />;
+  }
 
   return (
     <div className="space-y-6">
-      {loadError && <EndpointErrorBanner state="missing" detail={loadError} />}
       <PhaseECatalogCrudPage
         title={t("title")}
         description={t("description")}
         entityLabel={t("entityLabel")}
-        emptyIcon={<Star />}
-        includeDescription={true}
+        emptyIcon={<Trophy />}
+        includeDescription={false}
         idField="master_honor_id"
         nameField="name"
         items={items}
@@ -155,7 +140,16 @@ export default async function AdminMasterHonorsPage({ searchParams }: { searchPa
         createAction={createMasterHonorAction}
         updateAction={updateMasterHonorAction}
         deleteAction={deleteMasterHonorAction}
-        masterHonorsConfig={masterHonorsConfig ?? undefined}
+        reactivateAction={reactivateMasterHonorAction}
+        slug="master-honors"
+        counts={counts}
+        pageEditing={{ basePath: "/dashboard/catalogs/master-honors" }}
+        masterHonorsConfig={{
+          honors,
+          honorCategories,
+          divisions,
+          recalculateAction: recalculateMasterHonorAction,
+        }}
       />
     </div>
   );

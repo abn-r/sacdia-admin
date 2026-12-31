@@ -1,62 +1,47 @@
-import { Settings2 } from "lucide-react";
+import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
-import { PageHeader } from "@/components/shared/page-header";
-import { EmptyState } from "@/components/shared/empty-state";
-import { EndpointErrorBanner } from "@/components/shared/endpoint-error-banner";
-import { AnnualBudgetConfigForm } from "@/components/annual-rankings/annual-budget-config-form";
+
+import { NewRankingConfigModalContent } from "@/components/annual-rankings/new-ranking-config-modal-content";
+import { FormPageFrame } from "@/components/shared/form-modal";
+import { PageAccessForbidden } from "@/components/shared/page-access-forbidden";
 import { loadRankingConfigPageData } from "@/lib/annual-rankings/load-ranking-config-page-data";
+import { configReturnHref, readPositiveInt } from "@/lib/annual-rankings/progress-scope";
+import { canCapability } from "@/lib/auth/screen-catalog";
+import { requireAdminUser } from "@/lib/auth/session";
 
-const ROUTE_BASE = "/dashboard/annual-folders/ranking-config";
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("evaluation.progress.annual.formPages");
+  return { title: t("newTitle") };
+}
 
-export default async function NewAnnualRankingConfigPage() {
-  const t = await getTranslations("annual_folders.pageRankingConfig");
-  const tNav = await getTranslations("nav.items");
+/** Direct load / refresh of «Nuevo presupuesto»: the form as a page. */
+export default async function NewAnnualRankingConfigPage({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
+  const user = await requireAdminUser();
+  const t = await getTranslations("evaluation.progress.annual.formPages");
+
+  if (!canCapability(user, "annual-folders-ranking-config", "manage_budgets")) {
+    return <PageAccessForbidden />;
+  }
+
+  const params = await searchParams;
   const data = await loadRankingConfigPageData();
 
-  const breadcrumbs = [
-    { label: tNav("dashboard"), href: "/dashboard" },
-    { label: tNav("annual_folders"), href: "/dashboard/annual-folders" },
-    { label: t("breadcrumbRankingConfig"), href: ROUTE_BASE },
-    { label: t("breadcrumbNew") },
-  ];
-
-  if (data.loadError) {
-    return (
-      <div className="flex flex-col gap-6">
-        <PageHeader title={t("newTitle")} breadcrumbs={breadcrumbs} />
-        <EndpointErrorBanner state="missing" detail={data.loadError} />
-      </div>
-    );
-  }
-
-  if (data.missingCatalogs) {
-    return (
-      <div className="flex flex-col gap-6">
-        <PageHeader title={t("newTitle")} breadcrumbs={breadcrumbs} />
-        <EmptyState
-          icon={Settings2}
-          title={t("missingCatalogsTitle")}
-          description={t("missingCatalogsDescription")}
-        />
-      </div>
-    );
-  }
-
   return (
-    <div className="flex flex-col gap-6">
-      <PageHeader
-        title={t("newTitle")}
-        description={t("newDescription")}
-        breadcrumbs={breadcrumbs}
+    <FormPageFrame
+      title={t("newTitle")}
+      description={t("newDescription")}
+      backHref={configReturnHref(params)}
+      backLabel={t("back")}
+    >
+      <NewRankingConfigModalContent
+        data={data}
+        initialClubTypeId={readPositiveInt(params.club_type_id)}
+        initialYearId={readPositiveInt(params.year_id)}
       />
-
-      <AnnualBudgetConfigForm
-        mode="create"
-        unions={data.unions}
-        localFields={data.localFields}
-        clubTypes={data.clubTypes}
-        ecclesiasticalYears={data.ecclesiasticalYears}
-      />
-    </div>
+    </FormPageFrame>
   );
 }

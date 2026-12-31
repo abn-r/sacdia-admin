@@ -1,83 +1,24 @@
 import { apiRequest } from "@/lib/api/client";
 
-// ─── Types ────────────────────────────────────────────────────────────────────
-
-export type InvestiturePipelineItem = {
-  status: string;
-  label: string;
-  count: number;
-};
-
-export type InvestitureSummary = {
-  total_pending: number;
-  in_review: number;
-  overdue: number;
-  pipeline: InvestiturePipelineItem[];
-};
-
-export type ValidationSummary = {
-  class_sections_pending: number;
-  honors_pending: number;
-  total_pending: number;
-};
-
-export type CamporeeSummary = {
-  clubs_pending: number;
-  members_pending: number;
-  payments_pending: number;
-};
-
-export type TimingMetrics = {
-  avg_days_to_submit: number | null;
-  avg_days_club_approval: number | null;
-  avg_days_coordinator_approval: number | null;
-  avg_days_field_approval: number | null;
-  avg_days_total: number | null;
-};
-
-export type ThroughputWeek = {
-  week: string;
-  approved: number;
-  rejected: number;
-};
-
-export type ApprovalRate = {
-  resolved: number;
-  approved: number;
-  rate: number;
-};
-
-export type SlaDashboard = {
-  investiture: InvestitureSummary;
-  validation: ValidationSummary;
-  camporee: CamporeeSummary;
-  timing: TimingMetrics;
-  throughput: ThroughputWeek[];
-  approval_rate: ApprovalRate;
-  computed_at: string;
-  cached: boolean;
-};
-
-// ─── API functions ────────────────────────────────────────────────────────────
-
-export async function getSlaDashboard(): Promise<SlaDashboard> {
-  const res = await apiRequest<{ status: string; data: SlaDashboard }>(
-    "/admin/analytics/sla-dashboard",
-  );
-  return res.data;
-}
-
 // ─── Jobs & Queues ────────────────────────────────────────────────────────────
 
-export type KnownQueueName = 'notifications' | 'email' | 'achievements' | 'background-jobs';
+export type KnownQueueName =
+  | 'notifications'
+  | 'emails'
+  | 'achievements'
+  | 'background-jobs'
+  | 'master-honors'
+  | 'certificate-import-ocr';
 
 export type JobCounts = {
   name: string;
   waiting: number;
   active: number;
+  /** Kept by the API but not shown: Redis trims finished jobs, so it is not a total. */
   completed: number;
   failed: number;
   delayed: number;
+  /** Always 0 today. */
   paused?: number;
 };
 
@@ -85,6 +26,7 @@ export type FailedJob = {
   job_id: string | number | null;
   queue: string;
   name: string;
+  /** Already sanitized by the backend. */
   failed_reason: string | null;
   attempts: number;
   timestamp: string | null;
@@ -122,6 +64,8 @@ export type CronRecentRun = {
   duration_ms: number | null;
   items_processed: number | null;
   error_message: string | null;
+  trigger: "manual" | "scheduled";
+  triggered_by: string | null;
 };
 
 export type CronJobStats = {
@@ -131,6 +75,10 @@ export type CronJobStats = {
   last_success: string | null;
   last_failure: string | null;
   total_runs_7d: number;
+  /** Failed runs in the last 7 days. */
+  failures_7d: number;
+  /** Failed runs since the job's last completed run (skipped and running ignored). */
+  consecutive_failures: number;
 };
 
 export type CronRunsSummary = {
@@ -184,4 +132,108 @@ export async function getCronRunsHistory(params: {
   const url = `/admin/analytics/cron-runs/history${qs.toString() ? `?${qs}` : ""}`;
   const res = await apiRequest<{ status: string; data: CronHistoryPage }>(url);
   return res.data;
+}
+
+// ─── Cron Jobs (run on demand) ────────────────────────────────────────────────
+
+export interface CronJobDefinition {
+  job_name: string;
+  schedule: string;
+  /** null when the job has no explicit time zone (server default applies). */
+  time_zone: string | null;
+  runnable: boolean;
+  description: string;
+  /** Next scheduled run, ISO. null when the backend cannot compute it. */
+  next_run_at: string | null;
+}
+
+export type CronRunResultStatus = "completed" | "failed" | "skipped";
+
+export interface CronRunResult {
+  job_name: string;
+  /** null when the job is queue-backed (the worker writes its own row later). */
+  run_id: number | null;
+  /** true when the work was only enqueued in BullMQ; the worker finishes it. */
+  enqueued: boolean;
+  status: CronRunResultStatus;
+  items_processed: number | null;
+  duration_ms: number | null;
+  error_message: string | null;
+}
+
+export async function listCronJobs(): Promise<CronJobDefinition[]> {
+  const res = await apiRequest<{ data: { jobs: CronJobDefinition[] } }>(
+    "/admin/cron-jobs",
+  );
+  return res.data.jobs;
+}
+
+/** Runs a scheduled job now. Awaited by the backend, so it can take a while. */
+export async function runCronJob(jobName: string): Promise<CronRunResult> {
+  const res = await apiRequest<{ data: CronRunResult }>(
+    `/admin/cron-jobs/${encodeURIComponent(jobName)}/run`,
+    { method: "POST" },
+  );
+  return res.data;
+}
+
+/** True when a history run was triggered manually (`metadata.trigger === 'manual'`). */
+export function isManualCronRun(
+  metadata: Record<string, unknown> | null | undefined,
+): boolean {
+  return metadata?.trigger === "manual";
+}
+
+// ─── Cron alerts ──────────────────────────────────────────────────────────────
+
+export type CronAlertCondition = "consecutive_failures" | "duration" | "failure_rate";
+
+export interface CronAlert {
+  id: number;
+  job_name: string;
+  condition: CronAlertCondition | (string & {});
+  /** Carries an English `conditionDetail`; never shown raw. */
+  details: Record<string, unknown> | null;
+  alerted_at: string;
+  resolved_at: string | null;
+}
+
+export interface CronAlertsPage {
+  total: number;
+  page: number;
+  limit: number;
+  items: CronAlert[];
+}
+
+/** Open (unresolved) cron alerts, newest first. Readable by admin and super-admin. */
+export async function getOpenCronAlerts(limit = 50): Promise<CronAlertsPage> {
+  const res = await apiRequest<{ status: string; data: CronAlertsPage }>(
+    `/admin/cron-alerts?unresolved=true&limit=${limit}`,
+  );
+  return res.data;
+}
+
+/** Closes an open alert. Super-admin only; changes no system data. */
+export async function resolveCronAlert(id: number): Promise<void> {
+  await apiRequest(`/admin/cron-alerts/${id}/resolve`, { method: "POST" });
+}
+
+// ─── Health ───────────────────────────────────────────────────────────────────
+
+export interface HealthDetails {
+  status: "ok" | "degraded";
+  timestamp: string;
+  /** Seconds since the API process started. */
+  uptime: number;
+  dependencies: {
+    database: { ok: boolean };
+    cache: { ok: boolean };
+    fcm: { configured: boolean; initialized: boolean };
+    sentry: { configured: boolean };
+  };
+}
+
+/** GET /health/details answers the object itself (no `{ data }` wrapper). Admin and super-admin. */
+export async function getHealthDetails(): Promise<HealthDetails> {
+  return apiRequest<HealthDetails>("/health/details");
 }

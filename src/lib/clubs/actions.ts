@@ -5,29 +5,31 @@ import { redirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { getActionErrorMessage } from "@/lib/api/action-error";
 import {
-  assignInitialClubSectionDirector,
-  createClassCounselorAssignment,
   createClub,
   createClubSection,
   createClubRoleAssignment,
   deleteClub,
-  revokeClassCounselorAssignment,
+  reactivateClub,
   revokeClubRoleAssignment,
   succeedClubSectionDirector,
-  updateClassCounselorAssignment,
+  designateClubSectionDirector,
+  replaceClubSectionDirectorDesignation,
   updateClub,
   updateClubSection,
   updateClubRoleAssignment,
+  type ClubPayload,
 } from "@/lib/api/clubs";
-import type { ClassCounselorResponsibilityType } from "@/lib/api/clubs";
 import { unwrapObject } from "@/lib/api/response";
-import { requireAdminUser } from "@/lib/auth/session";
-import { extractRoles } from "@/lib/auth/roles";
-import { canUseDirectorSuccession } from "@/lib/auth/director-succession";
-import { canManageClubsByRole } from "@/lib/auth/permission-utils";
+import { requireCapability } from "@/lib/auth/require-capability";
 import { listLocalFieldsForTerritory } from "@/lib/auth/territory-scope";
 import type { AuthUser } from "@/lib/auth/types";
-import { collectSelectedClubSections } from "@/lib/clubs/create-form-options";
+import { unwrapApiData } from "@/lib/api/unwrap";
+import { listClubTypes } from "@/lib/api/catalogs";
+import {
+  collectSelectedClubSections,
+  toClubTypeOptions,
+  type SelectOption,
+} from "@/lib/clubs/create-form-options";
 
 type ClubsTranslator = Awaited<ReturnType<typeof getTranslations<"clubs">>>;
 
@@ -54,10 +56,6 @@ function buildClubSectionPath(clubId: number, sectionId: number) {
   return `/dashboard/clubs/${clubId}/sections/${sectionId}`;
 }
 
-function buildClubDetailPath(clubId: number) {
-  return `/dashboard/clubs/${clubId}`;
-}
-
 function parseRequiredNumber(
   t: ClubsTranslator,
   formData: FormData,
@@ -72,24 +70,6 @@ function parseRequiredNumber(
   const parsed = Number(value);
   if (!Number.isFinite(parsed)) {
     throw new Error(t("validation.field_invalid", { field: label }));
-  }
-
-  return parsed;
-}
-
-function parseOptionalNumber(
-  t: ClubsTranslator,
-  formData: FormData,
-  fieldName: string,
-) {
-  const value = readString(formData, fieldName);
-  if (!value) {
-    return undefined;
-  }
-
-  const parsed = Number(value);
-  if (!Number.isFinite(parsed)) {
-    throw new Error(t("validation.field_invalid", { field: fieldName }));
   }
 
   return parsed;
@@ -135,45 +115,11 @@ function parseOptionalPositiveNumber(
   return parsed;
 }
 
-function parseOptionalNonNegativeInteger(
+function buildCreatePayload(
   t: ClubsTranslator,
   formData: FormData,
-  fieldName: string,
-) {
-  if (!formData.has(fieldName)) {
-    return undefined;
-  }
-
-  const value = readString(formData, fieldName);
-  if (!value) {
-    return undefined;
-  }
-
-  const parsed = Number(value);
-  if (!Number.isInteger(parsed) || parsed < 0) {
-    throw new Error(t("validation.field_invalid", { field: fieldName }));
-  }
-
-  return parsed;
-}
-
-function parseOptionalBooleanField(formData: FormData, fieldName: string) {
-  if (!formData.has(fieldName)) return undefined;
-  const value = readString(formData, fieldName);
-  return value === "on" || value === "true" || value === "1";
-}
-
-function parseResponsibilityType(
-  value: string,
-): ClassCounselorResponsibilityType | undefined {
-  if (value === "primary" || value === "assistant" || value === "substitute") {
-    return value;
-  }
-
-  return undefined;
-}
-
-function buildCreatePayload(t: ClubsTranslator, formData: FormData) {
+  clubTypes: SelectOption[] = [],
+): ClubPayload {
   const name = readString(formData, "name");
   if (!name) {
     throw new Error(t("validation.club_name_required"));
@@ -202,12 +148,16 @@ function buildCreatePayload(t: ClubsTranslator, formData: FormData) {
     ),
     address: readString(formData, "address") || undefined,
     coordinates: parseCoordinates(t, formData),
+    enabled_club_type_ids: collectSelectedClubSections(formData, clubTypes).map(
+      (section) => section.clubTypeId,
+    ),
   };
 }
 
 function collectFieldErrors(
   t: ClubsTranslator,
   formData: FormData,
+  clubTypes: SelectOption[] = [],
 ): Record<string, string> {
   const errors: Record<string, string> = {};
 
@@ -240,51 +190,59 @@ function collectFieldErrors(
     errors.coordinates = t("validation.coordinates_invalid");
   }
 
+  if (collectSelectedClubSections(formData, clubTypes).length === 0) {
+    errors.sections = t("validation.sections_required");
+  }
+
   return errors;
 }
 
+async function loadCreateClubTypeOptions(): Promise<SelectOption[]> {
+  try {
+    const items = unwrapApiData<unknown>(await listClubTypes());
+    if (!Array.isArray(items)) return [];
+    return toClubTypeOptions(
+      items.map((item) =>
+        item && typeof item === "object"
+          ? { ...(item as Record<string, unknown>), active: true }
+          : {},
+      ),
+    );
+  } catch {
+    return [];
+  }
+}
+
+/**
+ * PATCH /clubs/:clubId body (`UpdateClubDto`): name, description, address,
+ * coordinates. Church, district and local field are not editable, so they are
+ * never sent. A present text field is always sent, even when empty, so an edit
+ * form can clear description/address. `active` is not part of it: the API
+ * rejects it (deactivate and reactivate are `setClubActive`, clubs:delete).
+ */
 function buildUpdatePayload(t: ClubsTranslator, formData: FormData) {
   const payload: Record<string, unknown> = {};
 
-  const name = readString(formData, "name");
-  const description = readString(formData, "description");
-  const address = readString(formData, "address");
-
-  if (name) {
+  if (formData.has("name")) {
+    const name = readString(formData, "name");
+    if (!name) {
+      throw new Error(t("validation.club_name_required"));
+    }
     payload.name = name;
   }
 
-  if (description) {
-    payload.description = description;
+  if (formData.has("description")) {
+    payload.description = readString(formData, "description");
   }
 
-  if (address) {
-    payload.address = address;
+  if (formData.has("address")) {
+    payload.address = readString(formData, "address");
   }
 
-  const localFieldId = parseOptionalNumber(t, formData, "local_field_id");
-  const districtId = parseOptionalNumber(t, formData, "district_id");
-  const churchId = parseOptionalNumber(t, formData, "church_id");
-
-  if (localFieldId !== undefined) {
-    payload.local_field_id = localFieldId;
-  }
-
-  if (districtId !== undefined) {
-    payload.district_id = districtId;
-  }
-
-  if (churchId !== undefined) {
-    payload.church_id = churchId;
-  }
-
+  // The API cannot clear coordinates, so an empty pair is omitted (kept as is).
   const coordinates = parseCoordinates(t, formData);
   if (coordinates) {
     payload.coordinates = coordinates;
-  }
-
-  if (formData.has("active")) {
-    payload.active = formData.get("active") === "on" || formData.get("active") === "true";
   }
 
   if (Object.keys(payload).length === 0) {
@@ -335,33 +293,23 @@ function normalizeCreatedClubId(payload: unknown) {
   return null;
 }
 
-function normalizeCreatedSectionId(payload: unknown) {
-  const created = unwrapObject<Record<string, unknown>>(payload);
-  const candidateIds = [created?.club_section_id, created?.id];
-  for (const candidateId of candidateIds) {
-    const parsed = Number(candidateId);
-    if (Number.isFinite(parsed) && parsed > 0) {
-      return parsed;
-    }
-  }
-
-  return undefined;
-}
-
 export async function createClubAction(
   _: ClubActionState,
   formData: FormData,
 ): Promise<ClubActionState> {
-  const user = await requireAdminUser();
+  const gate = await requireCapability("clubs", "create");
+  if (!gate.ok) return { error: gate.error };
+  const user = gate.user;
   const t = await getTranslations("clubs");
 
-  const fieldErrors = collectFieldErrors(t, formData);
+  const clubTypes = await loadCreateClubTypeOptions();
+  const fieldErrors = collectFieldErrors(t, formData, clubTypes);
   if (Object.keys(fieldErrors).length > 0) {
     return { fieldErrors };
   }
 
   try {
-    const payload = buildCreatePayload(t, formData);
+    const payload = buildCreatePayload(t, formData, clubTypes);
     await ensureClubPayloadInActorScope(user, payload);
     await createClub(payload);
   } catch (error) {
@@ -380,10 +328,13 @@ export async function createClubWithSectionsAction(
   _: ClubActionState,
   formData: FormData,
 ): Promise<ClubActionState> {
-  const user = await requireAdminUser();
+  const gate = await requireCapability("clubs", "create");
+  if (!gate.ok) return { error: gate.error };
+  const user = gate.user;
   const t = await getTranslations("clubs");
 
-  const fieldErrors = collectFieldErrors(t, formData);
+  const clubTypes = await loadCreateClubTypeOptions();
+  const fieldErrors = collectFieldErrors(t, formData, clubTypes);
   if (Object.keys(fieldErrors).length > 0) {
     return { fieldErrors };
   }
@@ -391,7 +342,7 @@ export async function createClubWithSectionsAction(
   let clubId: number | null = null;
 
   try {
-    const payload = buildCreatePayload(t, formData);
+    const payload = buildCreatePayload(t, formData, clubTypes);
     await ensureClubPayloadInActorScope(user, payload);
     const createdPayload = await createClub(payload);
     clubId = normalizeCreatedClubId(createdPayload);
@@ -409,43 +360,8 @@ export async function createClubWithSectionsAction(
     };
   }
 
-  const sectionResults: ClubSectionSyncResult[] = [];
-  for (const section of collectSelectedClubSections(formData)) {
-    try {
-      const result = await createClubSection(clubId, {
-        club_type_id: section.clubTypeId,
-        name: section.name,
-      });
-      sectionResults.push({
-        action: "created",
-        ok: true,
-        message: t("success.section_created_short"),
-        sectionId: normalizeCreatedSectionId(result),
-      });
-    } catch (error) {
-      sectionResults.push({
-        action: "failed",
-        ok: false,
-        message: getActionErrorMessage(error, t("errors.create_section_failed"), {
-          endpointLabel: `/clubs/${clubId}/sections`,
-        }),
-      });
-    }
-  }
-
   revalidatePath("/dashboard/clubs");
   revalidatePath(`/dashboard/clubs/${clubId}`);
-
-  const failed = sectionResults.filter((r) => !r.ok);
-  if (failed.length > 0) {
-    return {
-      error: t("errors.club_created_sections_failed"),
-      success: t("success.retry_failed_sections"),
-      createdClubId: clubId,
-      sectionResults,
-    };
-  }
-
   redirect(`/dashboard/clubs/${clubId}`);
 }
 
@@ -458,19 +374,6 @@ function collectUpdateFieldErrors(
   const name = readString(formData, "name");
   if (formData.has("name") && !name) {
     errors.name = t("validation.club_name_required");
-  }
-
-  for (const field of ["local_field_id", "district_id", "church_id"] as const) {
-    const value = readString(formData, field);
-    if (value && !Number.isFinite(Number(value))) {
-      const label =
-        field === "local_field_id"
-          ? t("fields.local_field")
-          : field === "district_id"
-            ? t("fields.district")
-            : t("fields.church");
-      errors[field] = t("validation.field_invalid", { field: label });
-    }
   }
 
   const latRaw = readString(formData, "coordinates_lat");
@@ -493,7 +396,9 @@ export async function updateClubAction(
   _: ClubActionState,
   formData: FormData,
 ): Promise<ClubActionState> {
-  const user = await requireAdminUser();
+  const gate = await requireCapability("clubs", "update");
+  if (!gate.ok) return { error: gate.error };
+  const user = gate.user;
   const t = await getTranslations("clubs");
 
   const fieldErrors = collectUpdateFieldErrors(t, formData);
@@ -515,7 +420,9 @@ export async function updateClubAction(
 
   revalidatePath("/dashboard/clubs");
   revalidatePath(`/dashboard/clubs/${clubId}`);
-  redirect("/dashboard/clubs");
+  // No redirect: the form closes itself (`useFormModal().complete()`), which
+  // returns to the page the user opened it from (list or detail).
+  return { success: t("success.club_updated") };
 }
 
 export async function syncClubSectionsAction(
@@ -523,11 +430,14 @@ export async function syncClubSectionsAction(
   _: ClubActionState,
   formData: FormData,
 ): Promise<ClubActionState> {
-  await requireAdminUser();
+  const sectionIdRaw = readString(formData, "section_id");
+  const gate = await requireCapability(
+    "clubs",
+    sectionIdRaw ? "sections.update" : "sections.create",
+  );
+  if (!gate.ok) return { error: gate.error };
   const t = await getTranslations("clubs");
 
-  const sectionIdRaw = readString(formData, "section_id");
-  const name = readString(formData, "name");
   const clubTypeIdRaw = readString(formData, "club_type_id");
   const activeRaw = readString(formData, "active");
 
@@ -542,7 +452,6 @@ export async function syncClubSectionsAction(
     if (sectionId && Number.isFinite(sectionId)) {
       // Update existing section
       const payload: Record<string, unknown> = {};
-      if (name) payload.name = name;
       if (clubTypeId) payload.club_type_id = clubTypeId;
       if (activeRaw) payload.active = activeRaw === "true";
 
@@ -553,7 +462,6 @@ export async function syncClubSectionsAction(
       // Create new section
       await createClubSection(clubId, {
         club_type_id: clubTypeId,
-        name: name || undefined,
       });
       revalidatePath(`/dashboard/clubs/${clubId}`);
       return { success: t("success.section_created") };
@@ -567,17 +475,46 @@ export async function syncClubSectionsAction(
   }
 }
 
-export async function deleteClubAction(formData: FormData) {
-  await requireAdminUser();
+/**
+ * DELETE /clubs/:clubId and POST /clubs/:clubId/reactivate (`clubs:delete`):
+ * super-admin and the local field, inside its territory. The club board edits
+ * the club but never changes `active`.
+ */
+async function setClubActive(clubId: number, active: boolean): Promise<ClubActionState> {
+  const gate = await requireCapability("clubs", "delete");
+  if (!gate.ok) return { error: gate.error };
+  const t = await getTranslations("clubs");
+  const failed = t(active ? "errors.reactivate_club_failed" : "errors.deactivate_club_failed");
 
-  const clubId = Number(formData.get("id"));
-  if (!Number.isFinite(clubId) || clubId <= 0) {
-    return;
+  if (!Number.isInteger(clubId) || clubId <= 0) {
+    return { error: failed };
   }
 
-  await deleteClub(clubId);
+  try {
+    if (active) {
+      await reactivateClub(clubId);
+    } else {
+      await deleteClub(clubId);
+    }
+  } catch (error) {
+    return {
+      error: getActionErrorMessage(error, failed, {
+        endpointLabel: active ? `/clubs/${clubId}/reactivate` : `/clubs/${clubId}`,
+      }),
+    };
+  }
+
   revalidatePath("/dashboard/clubs");
-  redirect("/dashboard/clubs");
+  revalidatePath(`/dashboard/clubs/${clubId}`);
+  return { success: t(active ? "success.club_reactivated" : "success.club_deactivated") };
+}
+
+export async function deactivateClubAction(clubId: number): Promise<ClubActionState> {
+  return setClubActive(clubId, false);
+}
+
+export async function reactivateClubAction(clubId: number): Promise<ClubActionState> {
+  return setClubActive(clubId, true);
 }
 
 export async function createClubSectionAction(
@@ -585,7 +522,8 @@ export async function createClubSectionAction(
   _: ClubActionState,
   formData: FormData,
 ): Promise<ClubActionState> {
-  await requireAdminUser();
+  const gate = await requireCapability("clubs", "sections.create");
+  if (!gate.ok) return { error: gate.error };
   const t = await getTranslations("clubs");
 
   const clubTypeIdRaw = readString(formData, "club_type_id");
@@ -597,10 +535,10 @@ export async function createClubSectionAction(
   if (!Number.isFinite(clubTypeId) || clubTypeId <= 0) {
     sectionFieldErrors.club_type_id = t("validation.club_type_invalid");
   }
-  if (!Number.isInteger(soulsTarget) || soulsTarget < 0) {
+  if (!Number.isFinite(soulsTarget) || soulsTarget < 0) {
     sectionFieldErrors.souls_target = t("validation.souls_target_positive");
   }
-  if (!Number.isInteger(fee) || fee < 0) {
+  if (!Number.isFinite(fee) || fee < 0) {
     sectionFieldErrors.fee = t("validation.fee_positive");
   }
   if (Object.keys(sectionFieldErrors).length > 0) {
@@ -614,8 +552,6 @@ export async function createClubSectionAction(
     club_type_id: clubTypeId,
   };
 
-  const name = readString(formData, "name");
-  if (name) payload.name = name;
   payload.souls_target = soulsTarget;
   payload.fee = fee;
   if (meetingDayRaw) payload.meeting_day = [{ day: meetingDayRaw }];
@@ -641,14 +577,11 @@ export async function updateClubSectionAction(
   _: ClubActionState,
   formData: FormData,
 ): Promise<ClubActionState> {
-  await requireAdminUser();
+  const gate = await requireCapability("clubs", "sections.update");
+  if (!gate.ok) return { error: gate.error };
   const t = await getTranslations("clubs");
 
-  const payload: Parameters<typeof updateClubSection>[2] = {};
-  const name = readString(formData, "name");
-  if (name) {
-    payload.name = name;
-  }
+  const payload: { active?: boolean; club_type_id?: number } = {};
 
   const activeRaw = readString(formData, "active");
   if (activeRaw) {
@@ -661,32 +594,6 @@ export async function updateClubSectionAction(
   const clubTypeId = parseOptionalPositiveNumber(t, formData, "club_type_id");
   if (clubTypeId !== undefined) {
     payload.club_type_id = clubTypeId;
-  }
-
-  try {
-    const soulsTarget = parseOptionalNonNegativeInteger(t, formData, "souls_target");
-    if (soulsTarget !== undefined) {
-      payload.souls_target = soulsTarget;
-    }
-
-    const fee = parseOptionalNonNegativeInteger(t, formData, "fee");
-    if (fee !== undefined) {
-      payload.fee = fee;
-    }
-  } catch (error) {
-    return {
-      error: error instanceof Error ? error.message : t("validation.field_invalid", { field: "section" }),
-    };
-  }
-
-  if (formData.has("meeting_day")) {
-    const meetingDay = readString(formData, "meeting_day");
-    payload.meeting_day = meetingDay ? [{ day: meetingDay }] : [];
-  }
-
-  if (formData.has("meeting_time")) {
-    const meetingTime = readString(formData, "meeting_time").slice(0, 5);
-    payload.meeting_time = meetingTime ? [{ time: meetingTime }] : [];
   }
 
   if (Object.keys(payload).length === 0) {
@@ -708,173 +615,14 @@ export async function updateClubSectionAction(
   return { success: t("success.section_updated") };
 }
 
-export async function createClassCounselorAssignmentAction(
-  clubId: number,
-  sectionId: number,
-  _: ClubActionState,
-  formData: FormData,
-): Promise<ClubActionState> {
-  await requireAdminUser();
-  const t = await getTranslations("clubs");
-
-  const userId = readString(formData, "user_id");
-  if (!userId) {
-    return { error: t("validation.user_id_required") };
-  }
-
-  let classId = 0;
-  try {
-    classId = parseRequiredNumber(t, formData, "class_id", "Clase");
-  } catch (error) {
-    return {
-      error:
-        error instanceof Error
-          ? error.message
-          : t("validation.field_invalid", { field: "class_id" }),
-    };
-  }
-
-  const responsibilityType =
-    parseResponsibilityType(readString(formData, "responsibility_type")) ??
-    "primary";
-  const exceptional = parseOptionalBooleanField(formData, "exceptional") ?? false;
-  const exceptionReason = readString(formData, "exception_reason");
-  const ecclesiasticalYearId = parseOptionalNumber(
-    t,
-    formData,
-    "ecclesiastical_year_id",
-  );
-  const startDate = readString(formData, "start_date");
-  const endDate = readString(formData, "end_date");
-
-  const payload: Parameters<typeof createClassCounselorAssignment>[2] = {
-    user_id: userId,
-    class_id: classId,
-    responsibility_type: responsibilityType,
-    exceptional,
-  };
-
-  if (ecclesiasticalYearId !== undefined) {
-    payload.ecclesiastical_year_id = ecclesiasticalYearId;
-  }
-  if (exceptionReason) payload.exception_reason = exceptionReason;
-  if (startDate) payload.start_date = startDate;
-  if (endDate) payload.end_date = endDate;
-
-  try {
-    await createClassCounselorAssignment(clubId, sectionId, payload);
-  } catch (error) {
-    return {
-      error: getActionErrorMessage(
-        error,
-        t("errors.create_class_assignment_failed"),
-        {
-          endpointLabel: `/clubs/${clubId}/sections/${sectionId}/class-counselor-assignments`,
-        },
-      ),
-    };
-  }
-
-  revalidatePath(buildClubDetailPath(clubId));
-  revalidatePath(buildClubSectionPath(clubId, sectionId));
-  return { success: t("success.class_assignment_created") };
-}
-
-export async function updateClassCounselorAssignmentAction(
-  clubId: number,
-  sectionId: number,
-  assignmentId: string,
-  _: ClubActionState,
-  formData: FormData,
-): Promise<ClubActionState> {
-  await requireAdminUser();
-  const t = await getTranslations("clubs");
-
-  if (!assignmentId) {
-    return { error: t("validation.assignment_not_identified") };
-  }
-
-  const responsibilityType = parseResponsibilityType(
-    readString(formData, "responsibility_type"),
-  );
-  const exceptional = parseOptionalBooleanField(formData, "exceptional");
-  const exceptionReason = readString(formData, "exception_reason");
-  const startDate = readString(formData, "start_date");
-  const endDate = readString(formData, "end_date");
-
-  const payload: Parameters<typeof updateClassCounselorAssignment>[1] = {};
-  if (responsibilityType) payload.responsibility_type = responsibilityType;
-  if (exceptional !== undefined) payload.exceptional = exceptional;
-  if (exceptionReason) payload.exception_reason = exceptionReason;
-  if (startDate) payload.start_date = startDate;
-  if (endDate) payload.end_date = endDate;
-
-  if (Object.keys(payload).length === 0) {
-    return { error: t("validation.no_changes") };
-  }
-
-  try {
-    await updateClassCounselorAssignment(assignmentId, payload);
-  } catch (error) {
-    return {
-      error: getActionErrorMessage(
-        error,
-        t("errors.update_class_assignment_failed"),
-        {
-          endpointLabel: `/class-counselor-assignments/${assignmentId}`,
-        },
-      ),
-    };
-  }
-
-  revalidatePath(buildClubDetailPath(clubId));
-  revalidatePath(buildClubSectionPath(clubId, sectionId));
-  return { success: t("success.class_assignment_updated") };
-}
-
-export async function revokeClassCounselorAssignmentAction(
-  clubId: number,
-  sectionId: number,
-  assignmentId: string,
-  _: ClubActionState,
-  _formData: FormData,
-): Promise<ClubActionState> {
-  void _;
-  void _formData;
-
-  await requireAdminUser();
-  const t = await getTranslations("clubs");
-
-  if (!assignmentId) {
-    return { error: t("validation.assignment_remove_not_identified") };
-  }
-
-  try {
-    await revokeClassCounselorAssignment(assignmentId);
-  } catch (error) {
-    return {
-      error: getActionErrorMessage(
-        error,
-        t("errors.revoke_class_assignment_failed"),
-        {
-          endpointLabel: `/class-counselor-assignments/${assignmentId}`,
-        },
-      ),
-    };
-  }
-
-  revalidatePath(buildClubDetailPath(clubId));
-  revalidatePath(buildClubSectionPath(clubId, sectionId));
-  return { success: t("success.class_assignment_revoked") };
-}
-
 export async function addClubSectionMemberAction(
   clubId: number,
   sectionId: number,
   _: ClubActionState,
   formData: FormData,
 ): Promise<ClubActionState> {
-  await requireAdminUser();
+  const gate = await requireCapability("clubs", "manage_roles");
+  if (!gate.ok) return { error: gate.error };
   const t = await getTranslations("clubs");
 
   const userId = readString(formData, "user_id");
@@ -932,7 +680,8 @@ export async function updateClubSectionMemberRoleAction(
   _: ClubActionState,
   formData: FormData,
 ): Promise<ClubActionState> {
-  await requireAdminUser();
+  const gate = await requireCapability("clubs", "manage_roles");
+  if (!gate.ok) return { error: gate.error };
   const t = await getTranslations("clubs");
 
   if (!userId) {
@@ -990,7 +739,8 @@ export async function removeClubSectionMemberAction(
   _: ClubActionState,
   formData: FormData,
 ): Promise<ClubActionState> {
-  await requireAdminUser();
+  const gate = await requireCapability("clubs", "revoke_roles");
+  if (!gate.ok) return { error: gate.error };
   const t = await getTranslations("clubs");
 
   const assignmentId = readString(formData, "assignment_id");
@@ -1019,14 +769,11 @@ export async function succeedClubSectionDirectorAction(
   _: ClubActionState,
   formData: FormData,
 ): Promise<ClubActionState> {
-  const currentUser = await requireAdminUser();
-
-  if (!canUseDirectorSuccession(extractRoles(currentUser))) {
-    return {
-      error:
-        "Solo admin, super-admin, director-lf y assistant-lf pueden ejecutar la sucesión anual de director.",
-    };
-  }
+  // Mirrors POST /clubs/:clubId/sections/:sectionId/director-succession:
+  // club_roles:assign + club_roles:revoke + `club_roles.succeed_director`
+  // (the literal super-admin/admin/lf rule lives in the backend service).
+  const gate = await requireCapability("clubs", "succeed_director");
+  if (!gate.ok) return { error: gate.error };
 
   const t = await getTranslations("clubs");
   const currentAssignmentId = readString(formData, "current_assignment_id");
@@ -1075,22 +822,21 @@ export async function succeedClubSectionDirectorAction(
   return { success: "Director actualizado correctamente" };
 }
 
-export async function assignInitialClubSectionDirectorAction(
+// ─── Director Designation (future year) ──────────────────────────────────────
+
+export async function designateClubSectionDirectorAction(
   clubId: number,
   sectionId: number,
   _: ClubActionState,
   formData: FormData,
 ): Promise<ClubActionState> {
-  const currentUser = await requireAdminUser();
-
-  if (!canUseDirectorSuccession(extractRoles(currentUser))) {
-    return {
-      error:
-        "Solo admin, super-admin, director-lf y assistant-lf pueden asignar el director inicial.",
-    };
-  }
+  // Mirrors POST /clubs/:clubId/sections/:sectionId/director-designation:
+  // club_roles:assign + `club_roles.designate_director` (service rule).
+  const gate = await requireCapability("clubs", "designate_director");
+  if (!gate.ok) return { error: gate.error };
 
   const t = await getTranslations("clubs");
+
   const userId = readString(formData, "user_id");
   if (!userId) {
     return { error: t("validation.user_id_required") };
@@ -1106,141 +852,68 @@ export async function assignInitialClubSectionDirectorAction(
     );
   } catch (error) {
     return {
-      error: error instanceof Error ? error.message : t("validation.ecclesiastical_year_invalid"),
+      error:
+        error instanceof Error
+          ? error.message
+          : t("validation.ecclesiastical_year_invalid"),
     };
   }
 
-  const startDate = readString(formData, "start_date") || undefined;
+  const isReplace = readString(formData, "replace") === "true";
 
   try {
-    await assignInitialClubSectionDirector(clubId, sectionId, {
-      user_id: userId,
-      ecclesiastical_year_id: ecclesiasticalYearId,
-      ...(startDate ? { start_date: startDate } : {}),
-    });
+    if (isReplace) {
+      const successionId = readString(formData, "succession_id");
+      let version = 0;
+      try {
+        version = parseRequiredNumber(
+          t,
+          formData,
+          "version",
+          t("fields.version"),
+        );
+      } catch (error) {
+        return {
+          error:
+            error instanceof Error
+              ? error.message
+              : t("validation.field_required", { field: "version" }),
+        };
+      }
+      if (!successionId || !Number.isInteger(version)) {
+        return {
+          error: t("validation.field_required", { field: "succession_id" }),
+        };
+      }
+      await replaceClubSectionDirectorDesignation(clubId, sectionId, {
+        succession_id: successionId,
+        version,
+        successor_user_id: userId,
+      });
+    } else {
+      await designateClubSectionDirector(
+        clubId,
+        sectionId,
+        {
+          user_id: userId,
+          ecclesiastical_year_id: ecclesiasticalYearId,
+        },
+        { headers: { "Idempotency-Key": crypto.randomUUID() } },
+      );
+    }
   } catch (error) {
     return {
-      error: getActionErrorMessage(error, "No se pudo asignar el director inicial", {
-        endpointLabel: `/clubs/${clubId}/sections/${sectionId}/director-assignment`,
-      }),
+      error: getActionErrorMessage(
+        error,
+        "No se pudo designar al director para el próximo año",
+        {
+          endpointLabel: `/clubs/${clubId}/sections/${sectionId}/director-designation`,
+        },
+      ),
     };
   }
 
   revalidatePath(`/dashboard/clubs/${clubId}`);
   revalidatePath(buildClubSectionPath(clubId, sectionId));
-  return { success: "Director asignado correctamente" };
-}
-
-// ─── Bulk import ──────────────────────────────────────────────────────────────
-
-export type BulkClubRow = {
-  rowNumber: number;
-  name: string;
-  local_field_id: number;
-  district_id: number;
-  church_id: number;
-  description?: string;
-  address?: string;
-  coordinates?: { lat: number; lng: number };
-};
-
-export type BulkClubRowResult = {
-  rowNumber: number;
-  name: string;
-  ok: boolean;
-  message?: string;
-  clubId?: number;
-};
-
-export type BulkClubsImportResult = {
-  results: BulkClubRowResult[];
-  created: number;
-  failed: number;
-  forbidden?: boolean;
-};
-
-export async function bulkCreateClubsAction(
-  rows: BulkClubRow[],
-): Promise<BulkClubsImportResult> {
-  const user = await requireAdminUser();
-  const t = await getTranslations("clubs");
-
-  if (!canManageClubsByRole(user)) {
-    return {
-      results: [],
-      created: 0,
-      failed: 0,
-      forbidden: true,
-    };
-  }
-
-  if (!Array.isArray(rows) || rows.length === 0) {
-    return { results: [], created: 0, failed: 0 };
-  }
-
-  const allowedLocalFields = await listLocalFieldsForTerritory(user);
-  const allowedLocalFieldIds = new Set(allowedLocalFields.map((field) => field.local_field_id));
-
-  const results: BulkClubRowResult[] = [];
-  let created = 0;
-  let failed = 0;
-
-  for (const row of rows) {
-    if (
-      !row.name ||
-      !Number.isFinite(row.local_field_id) ||
-      !Number.isFinite(row.district_id) ||
-      !Number.isFinite(row.church_id)
-    ) {
-      failed++;
-      results.push({
-        rowNumber: row.rowNumber,
-        name: row.name ?? "",
-        ok: false,
-        message: t("validation.bulk_row_invalid"),
-      });
-      continue;
-    }
-
-    try {
-      if (allowedLocalFieldIds.size > 0 && !allowedLocalFieldIds.has(row.local_field_id)) {
-        throw new Error("El campo local seleccionado está fuera de tu alcance.");
-      }
-
-      const payload = {
-        name: row.name,
-        description: row.description,
-        local_field_id: row.local_field_id,
-        districlub_type_id: row.district_id,
-        church_id: row.church_id,
-        address: row.address,
-        coordinates: row.coordinates,
-      };
-      const createdPayload = await createClub(payload);
-      const clubId = normalizeCreatedClubId(createdPayload) ?? undefined;
-      created++;
-      results.push({
-        rowNumber: row.rowNumber,
-        name: row.name,
-        ok: true,
-        clubId,
-      });
-    } catch (error) {
-      failed++;
-      results.push({
-        rowNumber: row.rowNumber,
-        name: row.name,
-        ok: false,
-        message: getActionErrorMessage(error, t("errors.create_club_failed"), {
-          endpointLabel: "/clubs",
-        }),
-      });
-    }
-  }
-
-  if (created > 0) {
-    revalidatePath("/dashboard/clubs");
-  }
-
-  return { results, created, failed };
+  return { success: "Director designado correctamente para el próximo año." };
 }

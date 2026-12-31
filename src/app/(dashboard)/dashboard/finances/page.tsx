@@ -1,111 +1,151 @@
+import type { Metadata } from "next";
+import { cookies } from "next/headers";
+import { redirect } from "next/navigation";
 import { DollarSign } from "lucide-react";
 import { getTranslations } from "next-intl/server";
-import { PageHeader } from "@/components/shared/page-header";
+import { ClubContextBar } from "@/components/shared/club-context-bar";
 import { EmptyState } from "@/components/shared/empty-state";
-import { EndpointErrorBanner } from "@/components/shared/endpoint-error-banner";
-import { FinancesClubSelector } from "@/components/finances/finances-club-selector";
-import { apiRequest, ApiError } from "@/lib/api/client";
+import { ErrorState } from "@/components/shared/error-state";
+import { PageHeader } from "@/components/shared/page-header";
+import { FinancesDashboard } from "@/components/finances/finances-dashboard";
+import { FinancesOverview } from "@/components/finances/finances-overview";
+import { getActiveEcclesiasticalYearId, listClubTypes, listEcclesiasticalYears } from "@/lib/api/catalogs";
+import { errorStateFromError } from "@/lib/api/error-state";
+import type { LocalField } from "@/lib/api/geography";
+import { canViewScreen } from "@/lib/auth/screen-catalog";
 import { requireAdminUser } from "@/lib/auth/session";
+import { canAdminFilterByLocalField, listLocalFieldsForTerritory, resolveAdminTerritoryScope } from "@/lib/auth/territory-scope";
+import { loadClubContextClubs } from "@/lib/club-context/load-clubs";
+import { CLUB_CONTEXT_COOKIE, resolveClubContext } from "@/lib/club-context/scope";
+import { canViewFinancesOverview } from "@/lib/finances/overview-access";
 
-// ─── Types ────────────────────────────────────────────────────────────────────
-
-type ClubSection = {
-  club_section_id: number;
-  club_type_id: number;
-  name: string;
-  club_type?: { name?: string; slug?: string } | null;
-};
-
-type Club = {
-  club_id?: number;
-  id?: number;
-  name?: string;
-  active?: boolean;
-  sections?: ClubSection[];
-  [key: string]: unknown;
-};
-
-type ClubOption = {
-  club_id: number;
-  name: string;
-  sections: ClubSection[];
-};
-
-// ─── Data fetching ────────────────────────────────────────────────────────────
-
-type FetchClubsError =
-  | { kind: "api"; message: string }
-  | { kind: "unexpected" };
-
-async function fetchClubs(): Promise<{ clubs: ClubOption[]; fetchError?: FetchClubsError }> {
-  try {
-    const payload = await apiRequest<unknown>("/clubs");
-    let raw: Club[] = [];
-
-    if (Array.isArray(payload)) {
-      raw = payload as Club[];
-    } else if (payload && typeof payload === "object") {
-      const res = payload as { data?: unknown };
-      if (Array.isArray(res.data)) {
-        raw = res.data as Club[];
-      }
-    }
-
-    const clubs: ClubOption[] = raw
-      .filter((c) => c.active !== false)
-      .map((c) => ({
-        club_id: Number(c.club_id ?? c.id),
-        name: c.name ?? `Club ${c.club_id ?? c.id}`,
-        sections: Array.isArray(c.sections) ? c.sections : [],
-      }))
-      .filter((c) => c.club_id > 0);
-
-    return { clubs };
-  } catch (error) {
-    if (error instanceof ApiError) {
-      return { clubs: [], fetchError: { kind: "api", message: error.message } };
-    }
-    return { clubs: [], fetchError: { kind: "unexpected" } };
-  }
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("finances");
+  return { title: t("page.title") };
 }
 
-// ─── Page ─────────────────────────────────────────────────────────────────────
-
-export default async function FinancesPage() {
-  await requireAdminUser();
+export default async function FinancesPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ club?: string | string[]; section?: string | string[] }>;
+}) {
+  const user = await requireAdminUser();
+  if (!canViewScreen(user, "finances")) {
+    redirect("/dashboard");
+  }
   const t = await getTranslations("finances");
+  const search = await searchParams;
+  const cookieStore = await cookies();
+  const territoryScope = resolveAdminTerritoryScope(user);
+  const isTerritoryRole = canViewFinancesOverview(user);
 
-  const { clubs, fetchError } = await fetchClubs();
+  const [clubTypes, localFields] = await Promise.all([
+    listClubTypes().catch(() => []),
+    canAdminFilterByLocalField(territoryScope)
+      ? listLocalFieldsForTerritory(user).catch((): LocalField[] => [])
+      : Promise.resolve<LocalField[]>([]),
+  ]);
+  const loaded = await loadClubContextClubs(clubTypes, localFields);
 
-  const errorMessage = fetchError
-    ? fetchError.kind === "api"
-      ? fetchError.message
-      : t("page.error_unexpected")
-    : undefined;
+  if (!loaded.ok) {
+    const { kind, detail } = errorStateFromError(loaded.error);
+    return (
+      <div className="space-y-6">
+        <PageHeader title={t("page.title")} />
+        <ErrorState kind={kind} detail={detail} retry />
+      </div>
+    );
+  }
 
-  return (
-    <div className="space-y-6">
-      <PageHeader
-        title={t("page.title")}
-        description={t("page.description")}
-      />
-
-      {errorMessage && (
-        <EndpointErrorBanner
-          state="missing"
-          detail={errorMessage}
-        />
-      )}
-
-      {!errorMessage && clubs.length === 0 ? (
+  const clubs = loaded.clubs;
+  if (clubs.length === 0) {
+    return (
+      <div className="space-y-6">
+        <PageHeader title={t("page.title")} />
         <EmptyState
           icon={DollarSign}
           title={t("page.empty_no_clubs_title")}
           description={t("page.empty_no_clubs_description")}
         />
-      ) : (
-        <FinancesClubSelector clubs={clubs} />
-      )}
+      </div>
+    );
+  }
+
+  // The territorial entry is ALWAYS the club table: the ledger opens when a club is
+  // chosen (`?club=`). The remembered cookie never decides it for them.
+  const hasClubParam = Array.isArray(search.club) ? search.club.length > 0 : !!search.club;
+  const { club, section } =
+    isTerritoryRole && !hasClubParam
+      ? { club: null, section: null }
+      : resolveClubContext({
+          clubs,
+          searchParams: search,
+          cookie: cookieStore.get(CLUB_CONTEXT_COOKIE)?.value ?? null,
+        });
+  // Club roles have one club: they go straight to it, with nothing to pick.
+  const fixed = !isTerritoryRole && clubs.length === 1 && (club?.sections.length ?? 0) <= 1;
+  const localFieldName = club?.local_field_id
+    ? localFields.find((field) => field.local_field_id === club.local_field_id)?.name
+    : undefined;
+
+  // The ledger picks the section with its own segmented control; the shared bar
+  // only remains for club roles that reach several clubs.
+  const bar =
+    !isTerritoryRole && clubs.length > 1 ? (
+      <ClubContextBar
+        clubs={clubs}
+        clubId={club?.club_id ?? null}
+        sectionId={section?.club_section_id ?? null}
+        fixed={fixed}
+        allowAllSections
+      />
+    ) : null;
+
+  if (club) {
+    return (
+      <div className="space-y-6">
+        {bar}
+        <FinancesDashboard
+          key={club.club_id}
+          clubId={club.club_id}
+          clubName={club.name}
+          localFieldName={localFieldName ?? club.group}
+          sections={club.sections}
+          sectionId={section?.club_section_id ?? "all"}
+          showBreadcrumb={isTerritoryRole}
+        />
+      </div>
+    );
+  }
+
+  if (isTerritoryRole) {
+    const [years, activeYearId] = await Promise.all([
+      listEcclesiasticalYears().catch(() => []),
+      getActiveEcclesiasticalYearId().catch(() => null),
+    ]);
+    return (
+      <div className="space-y-6">
+        <FinancesOverview
+          mode="clubs"
+          localFields={localFields}
+          showLocalFieldFilter={canAdminFilterByLocalField(territoryScope) && localFields.length > 1}
+          years={years}
+          activeYearId={activeYearId}
+          defaultMonth={new Date().getMonth() + 1}
+        />
+      </div>
+    );
+  }
+
+  return (
+    <div className="space-y-6">
+      {bar}
+      <PageHeader title={t("page.title")} />
+      <EmptyState
+        icon={DollarSign}
+        title={t("clubSelector.emptyTitle")}
+        description={t("clubSelector.emptyDescription")}
+      />
     </div>
   );
 }

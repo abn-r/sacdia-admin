@@ -1,4 +1,4 @@
-import { apiRequest, apiRequestFromClient } from "@/lib/api/client";
+import { apiRequestFromClient } from "@/lib/api/client";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -6,12 +6,6 @@ export type InsuranceType =
   | "GENERAL_ACTIVITIES"
   | "CAMPOREE"
   | "HIGH_RISK";
-
-export const INSURANCE_TYPE_LABELS: Record<InsuranceType, string> = {
-  GENERAL_ACTIVITIES: "Actividades generales",
-  CAMPOREE: "Camporee",
-  HIGH_RISK: "Alto riesgo",
-};
 
 export type InsuranceRecord = {
   insurance_id: number;
@@ -30,95 +24,55 @@ export type InsuranceRecord = {
   modified_by_name: string | null;
 };
 
-export type MemberInsurance = {
+// ─── People of the annual model ──────────────────────────────────────────
+
+export type InsurancePersonStatus =
+  | "covered"
+  | "in_order"
+  | "in_review"
+  | "proof_rejected"
+  | "uninsured";
+
+export type InsuranceCoverageSource =
+  | "paid_here"
+  | "paid_elsewhere"
+  | "reassigned";
+
+export type InsuranceOverviewCoverage = {
+  source: InsuranceCoverageSource;
+  paid_in_section_name: string | null;
+  paid_in_club_name: string | null;
+  order_folio: string | null;
+  approved_at: string | null;
+  valid_until: string | null;
+  reassigned_from_name: string | null;
+  reassigned_by_name: string | null;
+  reassigned_at: string | null;
+  /** Of the confirmed purchase; null for legacy coverages. Absent on older API builds. */
+  classification?: "ORDINARY" | "EXTRAORDINARY" | null;
+};
+
+export type InsuranceOverviewActiveOrder = {
+  order_id: string;
+  folio: string;
+  status: string;
+  expires_at: string | null;
+  /** When the proof was uploaded. Absent on older API builds. */
+  proof_submitted_at?: string | null;
+};
+
+export type InsuranceOverviewPerson = {
   user_id: string;
   name: string | null;
-  paternal_last_name: string | null;
-  maternal_last_name: string | null;
-  user_image: string | null;
-  current_class?: { name: string } | null;
-  insurance: InsuranceRecord | null;
+  picture: string | null;
+  role_label: string | null;
+  is_staff: boolean;
+  status: InsurancePersonStatus;
+  coverage: InsuranceOverviewCoverage | null;
+  active_order: InsuranceOverviewActiveOrder | null;
 };
 
-export type MemberInsuranceDetail = {
-  user_id: string;
-  user: {
-    user_id: string;
-    name: string | null;
-    paternal_last_name: string | null;
-    maternal_last_name: string | null;
-    user_image: string | null;
-    current_class?: { name: string } | null;
-  };
-  current_class?: { name: string } | null;
-  insurance: InsuranceRecord | null;
-};
-
-export type CreateInsurancePayload = {
-  insurance_type: InsuranceType;
-  start_date: string;
-  end_date: string;
-  policy_number?: string;
-  provider?: string;
-  coverage_amount?: number;
-  evidence?: File | null;
-};
-
-export type UpdateInsurancePayload = Partial<CreateInsurancePayload> & {
-  active?: boolean;
-};
-
-// ─── Expiring insurance types ─────────────────────────────────────────────────
-
-export type ExpiringInsurance = {
-  insurance_id: number;
-  user_id: string;
-  user_name: string | null;
-  name: string | null;
-  paternal_last_name: string | null;
-  maternal_last_name: string | null;
-  local_field_id: number | null;
-  club: { club_id: number; name: string } | null;
-  club_section: { club_section_id: number; name: string } | null;
-  insurance_type: InsuranceType | null;
-  policy_number: string | null;
-  provider: string | null;
-  start_date: string | null;
-  end_date: string | null;
-  coverage_amount: number | null;
-  days_remaining: number;
-  is_expiring_soon: boolean;
-};
-
-// ─── Server-side API functions ────────────────────────────────────────────────
-
-export async function getExpiringInsurance(
-  daysAhead = 30,
-  localFieldId?: number,
-): Promise<ExpiringInsurance[]> {
-  const params: Record<string, number> = { days_ahead: daysAhead };
-  if (localFieldId !== undefined) {
-    params.local_field_id = localFieldId;
-  }
-  const payload = await apiRequest<{ status: string; data: ExpiringInsurance[] }>(
-    "/insurance/expiring",
-    { params },
-  );
-  return Array.isArray(payload?.data) ? payload.data : [];
-}
-
-export async function listMembersInsurance(
-  clubId: number,
-  sectionId: number,
-): Promise<unknown> {
-  return apiRequest(
-    `/clubs/${clubId}/sections/${sectionId}/members/insurance`,
-  );
-}
-
-export async function getMemberInsurance(memberId: string): Promise<unknown> {
-  return apiRequest(`/users/${memberId}/insurance`);
-}
+// ─── Member insurance record (camporee registration auto-fill) ────────────────
 
 export async function getMemberInsuranceFromClient(
   memberId: string,
@@ -128,61 +82,4 @@ export async function getMemberInsuranceFromClient(
     data: InsuranceRecord | null;
   }>(`/users/${memberId}/insurance`);
   return payload?.data ?? null;
-}
-
-// ─── Client-side API functions ────────────────────────────────────────────────
-
-export async function createInsurance(
-  memberId: string,
-  payload: CreateInsurancePayload,
-): Promise<unknown> {
-  const formData = new FormData();
-  formData.append("insurance_type", payload.insurance_type);
-  formData.append("start_date", payload.start_date);
-  formData.append("end_date", payload.end_date);
-  if (payload.policy_number) formData.append("policy_number", payload.policy_number);
-  if (payload.provider) formData.append("provider", payload.provider);
-  if (payload.coverage_amount !== undefined)
-    formData.append("coverage_amount", String(payload.coverage_amount));
-  if (payload.evidence) formData.append("evidence", payload.evidence);
-
-  // Use apiRequestFromClient with FormData body — client.ts detects BodyInit and skips Content-Type override
-  return apiRequestFromClient(`/users/${memberId}/insurance`, {
-    method: "POST",
-    body: formData,
-  });
-}
-
-export async function updateInsurance(
-  insuranceId: number,
-  payload: UpdateInsurancePayload,
-): Promise<unknown> {
-  const formData = new FormData();
-  if (payload.insurance_type) formData.append("insurance_type", payload.insurance_type);
-  if (payload.start_date) formData.append("start_date", payload.start_date);
-  if (payload.end_date) formData.append("end_date", payload.end_date);
-  if (payload.policy_number !== undefined) formData.append("policy_number", payload.policy_number);
-  if (payload.provider !== undefined) formData.append("provider", payload.provider);
-  if (payload.coverage_amount !== undefined)
-    formData.append("coverage_amount", String(payload.coverage_amount));
-  if (payload.active !== undefined) formData.append("active", String(payload.active));
-  if (payload.evidence) formData.append("evidence", payload.evidence);
-
-  return apiRequestFromClient(`/insurance/${insuranceId}`, {
-    method: "PATCH",
-    body: formData,
-  });
-}
-
-/** Soft-delete: PATCH active=false */
-export async function deactivateInsurance(
-  insuranceId: number,
-): Promise<unknown> {
-  const formData = new FormData();
-  formData.append("active", "false");
-
-  return apiRequestFromClient(`/insurance/${insuranceId}`, {
-    method: "PATCH",
-    body: formData,
-  });
 }

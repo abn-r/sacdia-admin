@@ -1,12 +1,11 @@
 "use client";
 
 import { useState } from "react";
-import { CheckCircle2, Loader2, UserMinus, Users, XCircle } from "lucide-react";
+import { UserMinus, Users } from "lucide-react";
 import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { Button } from "@/components/ui/button";
-import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import {
   Table,
   TableBody,
@@ -16,6 +15,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { EmptyState } from "@/components/shared/empty-state";
+import { RowActions, RowActionsHead } from "@/components/shared/row-actions";
 import {
   removeCamporeeMember,
   removeUnionCamporeeMember,
@@ -31,6 +31,8 @@ import {
 } from "@/components/camporees/camporee-approval-dialog";
 import { useTranslations } from "next-intl";
 import { ApiError } from "@/lib/api/client";
+import { useRoleLabel } from "@/lib/auth/role-labels";
+import { UserAvatar } from "@/components/users/user-avatar";
 
 // ─── Member status badge ───────────────────────────────────────────────────────
 
@@ -69,16 +71,54 @@ function InsuranceBadge({ status, t }: { status?: string | null; t: ReturnType<t
     return <StatusBadge intent="warning" label={t("membersPanel.insuranceNone")} />;
   }
 
+  const normalized = status.toLowerCase();
   const isVerified =
-    status.toLowerCase() === "verified" ||
-    status.toLowerCase() === "activo" ||
-    status.toLowerCase() === "active";
+    normalized === "verified" ||
+    normalized === "activo" ||
+    normalized === "active";
 
   if (isVerified) {
     return <StatusBadge intent="success" label={t("membersPanel.insuranceVerified")} />;
   }
 
+  if (normalized === "expired" || normalized === "vencido") {
+    return <StatusBadge intent="destructive" label={t("membersPanel.insuranceExpired")} />;
+  }
+
   return <StatusBadge intent="warning" label={t("membersPanel.insurancePending")} />;
+}
+
+function MemberIdentityCell({ member, t }: { member: CamporeeMember; t: ReturnType<typeof useTranslations<"camporees">> }) {
+  const translateRole = useRoleLabel();
+  const displayName = member.name?.trim() || member.user_id;
+  const roleLabel =
+    translateRole(member.role_display_name) ||
+    member.role_display_name ||
+    null;
+  const metaParts = [
+    member.class_name ? t("membersPanel.classLabel", { name: member.class_name }) : null,
+    roleLabel ? t("membersPanel.roleLabel", { name: roleLabel }) : null,
+  ].filter(Boolean);
+
+  return (
+    <div className="flex min-w-0 items-center gap-3">
+      <UserAvatar
+        src={member.picture_url}
+        name={displayName}
+        email={member.email}
+        size={36}
+        className="size-9"
+      />
+      <div className="min-w-0">
+        <p className="truncate text-sm font-medium text-foreground">{displayName}</p>
+        {metaParts.length > 0 ? (
+          <p className="truncate text-xs text-muted-foreground">{metaParts.join(" · ")}</p>
+        ) : (
+          <p className="truncate text-xs text-muted-foreground">{t("membersPanel.noClassOrRole")}</p>
+        )}
+      </div>
+    </div>
+  );
 }
 
 // ─── Dialog state ─────────────────────────────────────────────────────────────
@@ -91,6 +131,7 @@ type DialogState = {
 // ─── Props ─────────────────────────────────────────────────────────────────────
 
 interface CamporeeMembersPanelProps {
+  canDecide?: boolean;
   camporeeId: number;
   members: CamporeeMember[];
   onMembersChange: () => void;
@@ -100,6 +141,7 @@ interface CamporeeMembersPanelProps {
 // ─── Component ────────────────────────────────────────────────────────────────
 
 export function CamporeeMembersPanel({
+  canDecide = true,
   camporeeId,
   members,
   onMembersChange,
@@ -191,22 +233,22 @@ export function CamporeeMembersPanel({
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead className="h-9 px-3 text-xs font-medium uppercase tracking-wider text-muted-foreground">
+              <TableHead className="h-9 px-3 text-xs font-medium text-muted-foreground">
                 {t("membersPanel.colMember")}
               </TableHead>
-              <TableHead className="h-9 px-3 text-xs font-medium uppercase tracking-wider text-muted-foreground">
+              <TableHead className="h-9 px-3 text-xs font-medium text-muted-foreground">
                 {t("membersPanel.colClub")}
               </TableHead>
-              <TableHead className="h-9 px-3 text-xs font-medium uppercase tracking-wider text-muted-foreground">
+              <TableHead className="h-9 px-3 text-xs font-medium text-muted-foreground">
                 {t("membersPanel.colStatus")}
               </TableHead>
-              <TableHead className="h-9 px-3 text-xs font-medium uppercase tracking-wider text-muted-foreground">
+              <TableHead className="h-9 px-3 text-xs font-medium text-muted-foreground">
                 {t("membersPanel.colType")}
               </TableHead>
-              <TableHead className="h-9 px-3 text-xs font-medium uppercase tracking-wider text-muted-foreground">
+              <TableHead className="h-9 px-3 text-xs font-medium text-muted-foreground">
                 {t("membersPanel.colInsurance")}
               </TableHead>
-              <TableHead className="h-9 w-28 px-3" />
+              <RowActionsHead className="h-9 w-72 px-3" />
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -217,14 +259,12 @@ export function CamporeeMembersPanel({
               const isApproving =
                 member.camporee_member_id != null &&
                 approvingMemberId === member.camporee_member_id;
-              const canApprove = isPending && member.camporee_member_id != null;
+              const canApprove = canDecide && isPending && member.camporee_member_id != null;
 
               return (
                 <TableRow key={member.user_id} className="hover:bg-muted/30">
                   <TableCell className="px-3 py-2.5 align-middle">
-                    <span className="text-sm font-medium">
-                      {member.name ?? member.user_id}
-                    </span>
+                    <MemberIdentityCell member={member} t={t} />
                   </TableCell>
                   <TableCell className="px-3 py-2.5 align-middle text-sm text-muted-foreground">
                     {member.club_name ?? "—"}
@@ -243,65 +283,39 @@ export function CamporeeMembersPanel({
                     <InsuranceBadge status={member.insurance_status} t={t} />
                   </TableCell>
                   <TableCell className="px-3 py-2.5 align-middle">
-                    <div className="flex items-center justify-end gap-1">
-                      {canApprove && (
-                        <>
-                          <Tooltip>
-                            <TooltipTrigger asChild>
-                              <Button
-                                variant="ghost"
-                                size="icon-sm"
-                                className="text-success hover:bg-success/10 hover:text-success"
-                                onClick={() => handleApprove(member)}
-                                disabled={isApproving}
-                                aria-label={t("membersPanel.approveLabel")}
-                              >
-                                {isApproving ? (
-                                  <Loader2 className="size-4 animate-spin" />
-                                ) : (
-                                  <CheckCircle2 className="size-4" />
-                                )}
-                              </Button>
-                            </TooltipTrigger>
-                            <TooltipContent>{t("membersPanel.approveLabel")}</TooltipContent>
-                          </Tooltip>
-
-                          <Tooltip>
-                            <TooltipTrigger asChild>
-                              <Button
-                                variant="ghost"
-                                size="icon-sm"
-                                className="text-destructive hover:bg-destructive/10 hover:text-destructive"
-                                onClick={() => setDialog({ member, mode: "reject" })}
-                                aria-label={t("membersPanel.rejectLabel")}
-                              >
-                                <XCircle className="size-4" />
-                              </Button>
-                            </TooltipTrigger>
-                            <TooltipContent>{t("membersPanel.rejectLabel")}</TooltipContent>
-                          </Tooltip>
-                        </>
-                      )}
-
-                      {isRemovable && (
-                        <Tooltip>
-                          <TooltipTrigger asChild>
+                    <RowActions
+                      label={member.name ?? member.user_id}
+                      actions={[
+                        {
+                          label: t("membersPanel.removeLabel"),
+                          icon: UserMinus,
+                          destructive: true,
+                          disabled: removingUserId === member.user_id,
+                          hidden: !canDecide || !isRemovable,
+                          onSelect: () => handleRemove(member.user_id, member.name),
+                        },
+                      ]}
+                      primary={
+                        canApprove ? (
+                          <>
                             <Button
-                              variant="ghost"
-                              size="icon-sm"
-                              onClick={() => handleRemove(member.user_id, member.name)}
-                              disabled={removingUserId === member.user_id}
-                              aria-label={t("membersPanel.removeLabel")}
-                              className="text-destructive hover:text-destructive"
+                              variant="outline"
+                              size="sm"
+                              onClick={() => setDialog({ member, mode: "reject" })}
                             >
-                              <UserMinus className="size-3.5" />
-                              <span className="sr-only">{t("membersPanel.removeLabel")}</span>
+                              {t("membersPanel.rejectLabel")}
                             </Button>
-                          </TooltipTrigger>
-                          <TooltipContent>{t("membersPanel.removeLabel")}</TooltipContent>
-                        </Tooltip>
-                      )}
-                    </div>
+                            <Button
+                              size="sm"
+                              loading={isApproving}
+                              onClick={() => handleApprove(member)}
+                            >
+                              {t("membersPanel.approveLabel")}
+                            </Button>
+                          </>
+                        ) : undefined
+                      }
+                    />
                   </TableCell>
                 </TableRow>
               );

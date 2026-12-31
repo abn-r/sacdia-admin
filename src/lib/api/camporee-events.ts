@@ -9,6 +9,7 @@
  */
 
 import { apiRequest } from "@/lib/api/client";
+import type { CamporeeEventStaffAssignment } from "@/lib/api/camporee-staff";
 import type {
   CamporeeEventRubric,
   CamporeeEventTemplateRubric,
@@ -165,6 +166,38 @@ export type CamporeeEventScheduleBlock = {
   assignments?: CamporeeEventScheduleBlockAssignment[];
 };
 
+export type CamporeeEventHonor = {
+  honor_id: number;
+  name: string;
+  honor_image?: string | null;
+  material_url?: string | null;
+  honors_category_id?: number | null;
+  category_name?: string | null;
+  skill_level?: number | null;
+  active?: boolean;
+  display_order?: number;
+};
+
+/** File attached to a camporee event (PDF or image). `url` is signed (~15 min). */
+export type CamporeeEventAttachment = {
+  attachment_id: string;
+  file_name: string;
+  mime_type: string;
+  size_bytes: number;
+  url: string;
+  created_at: string;
+};
+
+export const CAMPOREE_ATTACHMENT_MAX_BYTES = 10 * 1024 * 1024;
+export const CAMPOREE_ATTACHMENT_MAX_PER_EVENT = 10;
+export const CAMPOREE_ATTACHMENT_ALLOWED_MIME = [
+  "application/pdf",
+  "image/jpeg",
+  "image/png",
+  "image/webp",
+] as const;
+export const CAMPOREE_ATTACHMENT_ACCEPT = CAMPOREE_ATTACHMENT_ALLOWED_MIME.join(",");
+
 /**
  * Backend response shape for a camporee event instance.
  * Previously exported as `CamporeeEvent` — renamed to avoid collision with
@@ -212,6 +245,9 @@ export type BackendCamporeeEvent = {
   registered_count: number;
   agenda_visible?: boolean;
   schedule_blocks?: CamporeeEventScheduleBlock[];
+  honors?: CamporeeEventHonor[];
+  attachments?: CamporeeEventAttachment[];
+  staff_assignments?: CamporeeEventStaffAssignment[];
   // ── Joined relations (present when backend includes them) ──────────────────
   leader?: CamporeeEventLeader | null;
   venue?: CamporeeEventVenueRef | null;
@@ -261,6 +297,7 @@ export type CreateCamporeeEventPayload = {
   capacity?: number | null;
   registered_count?: number;
   schedule_blocks?: CamporeeEventScheduleBlock[];
+  honor_ids?: number[];
 };
 
 export type UpdateCamporeeEventPayload = Partial<CreateCamporeeEventPayload>;
@@ -410,4 +447,35 @@ export async function reorderCamporeeEvent(
     method: "PATCH",
     body: payload,
   });
+}
+
+// ─── Attachments (camporee-events/:id/attachments) ────────────────────────────
+
+type AttachmentEnvelope<T> = { status?: string; data: T };
+
+export async function listCamporeeEventAttachments(eventId: number) {
+  const res = await apiRequest<AttachmentEnvelope<CamporeeEventAttachment[]>>(
+    `/camporee-events/${eventId}/attachments`,
+  );
+  return res.data ?? [];
+}
+
+export async function uploadCamporeeEventAttachment(eventId: number, file: File) {
+  const body = new FormData();
+  body.append("file", file);
+  const res = await apiRequest<AttachmentEnvelope<CamporeeEventAttachment>>(
+    `/camporee-events/${eventId}/attachments`,
+    { method: "POST", body },
+  );
+  return res.data;
+}
+
+export async function deleteCamporeeEventAttachment(
+  eventId: number,
+  attachmentId: string,
+) {
+  return apiRequest<{ status: string }>(
+    `/camporee-events/${eventId}/attachments/${attachmentId}`,
+    { method: "DELETE" },
+  );
 }

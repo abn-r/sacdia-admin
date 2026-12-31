@@ -1,3 +1,4 @@
+import { classifyActionError, toEndpointState } from "@/lib/api/action-error";
 import {
   ApiError,
   apiRequest,
@@ -58,6 +59,18 @@ export type AdminUser = {
     name?: string | null;
   } | null;
   roles?: string[];
+  /** Global (system) roles only; `roles` mixes them with club roles. */
+  global_roles?: string[];
+  /** Latest active operational enrollment, or null. */
+  current_class?: { name?: string | null; asset_code?: string | null } | null;
+  club_assignments?: Array<{
+    assignment_id?: string | null;
+    role_name?: string | null;
+    /** `active`, or `pending` while the assignment awaits approval. */
+    status?: string | null;
+    section_name?: string | null;
+    club_name?: string | null;
+  }>;
   users_roles?: Array<{
     roles?: {
       role_name?: string | null;
@@ -71,6 +84,157 @@ export type AdminUser = {
   } | null;
   created_at?: string | null;
   updated_at?: string | null;
+};
+
+export type AdminGuardianshipStatus = "pending" | "verified" | "revoked";
+
+export type AdminGuardianshipAsDependent = {
+  guardianship_id: string;
+  /** Null for club custody or an external (account-less) guardian. */
+  guardian: {
+    user_id: string;
+    display_name: string;
+    email: string | null;
+  } | null;
+  custodian_club: { club_id: number; name: string } | null;
+  external_name: string | null;
+  relationship_type_name: string | null;
+  is_primary: boolean;
+  is_custodian: boolean;
+  consent_status: AdminGuardianshipStatus | string;
+  verification_method: string | null;
+  verified_at: string | null;
+  verified_by: { user_id: string; display_name: string } | null;
+  evidence_uploaded: boolean;
+  is_test_data: boolean;
+  created_at: string | null;
+  revoked_at: string | null;
+  revoked_reason: string | null;
+};
+
+export type AdminGuardianshipAsGuardian = {
+  guardianship_id: string;
+  dependent: { user_id: string; display_name: string; birthday: string | null };
+  relationship_type_name: string | null;
+  is_primary: boolean;
+  consent_status: AdminGuardianshipStatus | string;
+};
+
+export type AdminDependentProfile = {
+  created_at: string | null;
+  created_by_user_id: string | null;
+  frozen_at: string | null;
+  purge_after: string | null;
+  /**
+   * Phase 4 (release at majority). All null for a profile that never reached the
+   * notice window, or when the backend predates the release fields. Read-only.
+   */
+  majority_notice_sent_at: string | null;
+  released_at: string | null;
+  release_deadline_at: string | null;
+  release_accepted_at: string | null;
+  release_completed_at: string | null;
+  release_source: string | null;
+  /** `majority_release` for a release freeze (never auto-purged); legacy freezes are null. */
+  frozen_reason: string | null;
+};
+
+/**
+ * Family block of the user detail. The whole object is `null` when the caller
+ * lacks `guardianship:read` (or the transitional `users:read_detail`).
+ */
+export type AdminGuardianships = {
+  as_dependent: AdminGuardianshipAsDependent[];
+  as_guardian: AdminGuardianshipAsGuardian[];
+  dependent_profile: AdminDependentProfile | null;
+};
+
+export type AdminGuardianshipEvidence = {
+  /** Signed, short-lived URL (never public). */
+  url: string;
+  expires_in: number;
+  content_type: string;
+  uploaded_at: string;
+};
+
+/** Who the supervision of a minor with their own access stands in. */
+export type AdminFamilySupervision = "pending_guardian" | "active";
+
+export type AdminSupervisedLoginStatus = "active" | "pending_guardian" | "disabled";
+export type AdminSupervisedLoginMethod = "email" | "handle";
+export type AdminSupervisedLoginOrigin = "self_registered" | "guardian_enabled";
+export type AdminSupervisedLoginDisabledReason = "guardian" | "admin" | "unlinked_purged";
+
+export type AdminSupervisedLogin = {
+  status: AdminSupervisedLoginStatus;
+  method: AdminSupervisedLoginMethod;
+  /** Only returned to admins who hold the sensitive guardianship permission. */
+  login_handle: string | null;
+  origin: AdminSupervisedLoginOrigin;
+  enabled_at: string | null;
+  enabled_by: { user_id: string; display_name: string } | null;
+  disabled_at: string | null;
+  disabled_reason: AdminSupervisedLoginDisabledReason | null;
+  password_set_by: "guardian" | "self";
+  pending_since: string | null;
+};
+
+export type AdminLinkedDevice = {
+  linked_device_id: string;
+  label: string;
+  platform: "ios" | "android" | null;
+  app_version: string | null;
+  status: "active" | "revoked";
+  paired_by: { user_id: string; display_name: string } | null;
+  paired_at: string | null;
+  last_seen_at: string | null;
+  absolute_expires_at: string | null;
+  revoked_at: string | null;
+  revoked_reason: string | null;
+};
+
+/**
+ * "Family access" block of the user detail: own login of a minor and the
+ * devices linked by a guardian. The whole object is `null` when the caller
+ * lacks the sensitive `guardianship` permission.
+ */
+export type AdminFamilyAccess = {
+  supervision: AdminFamilySupervision | null;
+  supervised_login: AdminSupervisedLogin | null;
+  linked_devices: AdminLinkedDevice[];
+};
+
+export type AdminDisabledSupervisedLogin = {
+  supervised_login: {
+    status: AdminSupervisedLoginStatus;
+    method: AdminSupervisedLoginMethod | null;
+    origin: AdminSupervisedLoginOrigin | null;
+    enabled_at: string | null;
+    disabled_at: string | null;
+    disabled_reason: AdminSupervisedLoginDisabledReason | null;
+    password_set_by: "guardian" | "self" | null;
+  };
+};
+
+export type AdminRevokedLinkedDevice = {
+  linked_device_id: string;
+  revoked_at: string | null;
+  revoked_reason: string | null;
+};
+
+/** `kind: 'device'` is a session minted by a linked device of a child. */
+export type AdminUserSessionKind = "user" | "device";
+
+/** The sessions endpoint answers camelCase (unlike the rest of the admin API). */
+export type AdminUserSession = {
+  sessionId: string;
+  userId: string;
+  createdAt: string | null;
+  expiresAt: string | null;
+  ipAddress: string | null;
+  userAgent: string | null;
+  kind: AdminUserSessionKind;
+  linkedDeviceId: string | null;
 };
 
 export type AdminUserDetail = AdminUser & {
@@ -90,8 +254,30 @@ export type AdminUserDetail = AdminUser & {
     medicines?: unknown[];
   } | null;
   emergency_contacts?: unknown[] | null;
-  legal_representative?: Record<string, unknown> | null;
+  guardianships?: AdminGuardianships | null;
+  family_access?: AdminFamilyAccess | null;
+  /**
+   * True while the admin invitation has not been accepted (email not verified
+   * and no social sign-in). Absent while the backend is behind → treated as
+   * `false` (no resend action).
+   */
+  invitation_pending?: boolean;
+  /**
+   * How the person signs in: `password` first, then social providers
+   * (`google`, `apple`). Absent while the backend is behind (unknown).
+   */
+  sign_in_methods?: string[];
+  /** The class the person is enrolled in now (summary "Clase actual"); null when none. */
+  current_enrollment?: AdminCurrentEnrollment | null;
   scope?: ScopeMeta | null;
+};
+
+export type AdminCurrentEnrollment = {
+  enrollment_id: number;
+  class_id: number;
+  class_name: string | null;
+  ecclesiastical_year_id: number;
+  investiture_status: string;
 };
 
 export type AdminUsersResult = {
@@ -112,16 +298,10 @@ export type AdminUsersQuery = {
   localFieldId?: number;
   page?: number;
   limit?: number;
+  sortBy?: "name" | "created_at";
+  sortOrder?: "asc" | "desc";
   q?: string;
   status?: "active" | "inactive" | "pending" | "approved";
-};
-
-export type AdminApprovalDecision = "approve" | "reject";
-
-export type UpdateAdminUserApprovalPayload = {
-  userId: string;
-  decision: AdminApprovalDecision;
-  reason?: string;
 };
 
 function asRecord(value: unknown): Record<string, unknown> | null {
@@ -229,6 +409,36 @@ function normalizeRoles(value: unknown): string[] {
   }
 
   return roles;
+}
+
+function normalizeClubAssignments(
+  value: unknown,
+): AdminUser["club_assignments"] {
+  if (!Array.isArray(value)) {
+    return undefined;
+  }
+
+  const rows: NonNullable<AdminUser["club_assignments"]> = [];
+
+  for (const item of value) {
+    const record = asRecord(item);
+    if (!record) {
+      continue;
+    }
+    const roleName = pickString(record.role_name);
+    if (!roleName) {
+      continue;
+    }
+    rows.push({
+      assignment_id: pickString(record.assignment_id),
+      role_name: roleName,
+      status: pickString(record.status),
+      section_name: pickString(record.section_name),
+      club_name: pickString(record.club_name),
+    });
+  }
+
+  return rows.length > 0 ? rows : undefined;
 }
 
 function normalizeUsersRoles(value: unknown): AdminUser["users_roles"] | undefined {
@@ -471,11 +681,22 @@ function normalizeAdminUser(item: Record<string, unknown>): AdminUser | null {
           }
         : null,
     roles: uniqueRoles,
+    global_roles: Array.isArray(item.global_roles)
+      ? item.global_roles.map(pickString).filter((role): role is string => Boolean(role))
+      : [],
+    current_class: normalizeCurrentClass(item.current_class),
+    club_assignments: normalizeClubAssignments(item.club_assignments),
     users_roles: usersRoles,
     post_registration: normalizePostRegistration(item.post_registration),
     created_at: pickString(item.created_at) ?? pickString(item.createdAt),
     updated_at: pickString(item.updated_at) ?? pickString(item.updatedAt),
   };
+}
+
+function normalizeCurrentClass(value: unknown): AdminUser["current_class"] {
+  const record = asRecord(value);
+  const name = pickString(record?.name);
+  return name ? { name, asset_code: pickString(record?.asset_code) } : null;
 }
 
 function extractRawUsersList(payload: unknown): unknown[] {
@@ -547,6 +768,198 @@ function normalizeListMeta(payload: unknown): AdminUsersListMeta | null {
   };
 }
 
+function normalizeGuardianships(value: unknown): AdminGuardianships | null {
+  const record = asRecord(value);
+  if (!record) {
+    return null;
+  }
+
+  const rows = (input: unknown) =>
+    Array.isArray(input)
+      ? input.map(asRecord).filter((row): row is Record<string, unknown> => row !== null)
+      : [];
+
+  const asDependent = rows(record.as_dependent).map((row): AdminGuardianshipAsDependent => {
+    const guardian = asRecord(row.guardian);
+    const club = asRecord(row.custodian_club);
+    const verifier = asRecord(row.verified_by);
+    return {
+      guardianship_id: pickString(row.guardianship_id) ?? "",
+      guardian: guardian
+        ? {
+            user_id: pickString(guardian.user_id) ?? "",
+            display_name: pickString(guardian.display_name) ?? "",
+            email: pickString(guardian.email),
+          }
+        : null,
+      custodian_club: club
+        ? { club_id: pickNumber(club.club_id) ?? 0, name: pickString(club.name) ?? "" }
+        : null,
+      external_name: pickString(row.external_name),
+      relationship_type_name: pickString(row.relationship_type_name),
+      is_primary: pickBoolean(row.is_primary) === true,
+      is_custodian: pickBoolean(row.is_custodian) === true,
+      consent_status: pickString(row.consent_status) ?? "pending",
+      verification_method: pickString(row.verification_method),
+      verified_at: pickString(row.verified_at),
+      verified_by: verifier
+        ? {
+            user_id: pickString(verifier.user_id) ?? "",
+            display_name: pickString(verifier.display_name) ?? "",
+          }
+        : null,
+      evidence_uploaded: pickBoolean(row.evidence_uploaded) === true,
+      is_test_data: pickBoolean(row.is_test_data) === true,
+      created_at: pickString(row.created_at),
+      revoked_at: pickString(row.revoked_at),
+      revoked_reason: pickString(row.revoked_reason),
+    };
+  });
+
+  const asGuardian = rows(record.as_guardian).map((row): AdminGuardianshipAsGuardian => {
+    const dependent = asRecord(row.dependent);
+    return {
+      guardianship_id: pickString(row.guardianship_id) ?? "",
+      dependent: {
+        user_id: pickString(dependent?.user_id) ?? "",
+        display_name: pickString(dependent?.display_name) ?? "",
+        birthday: pickString(dependent?.birthday),
+      },
+      relationship_type_name: pickString(row.relationship_type_name),
+      is_primary: pickBoolean(row.is_primary) === true,
+      consent_status: pickString(row.consent_status) ?? "pending",
+    };
+  });
+
+  const profile = asRecord(record.dependent_profile);
+
+  return {
+    as_dependent: asDependent,
+    as_guardian: asGuardian,
+    dependent_profile: profile
+      ? {
+          created_at: pickString(profile.created_at),
+          created_by_user_id: pickString(profile.created_by_user_id),
+          frozen_at: pickString(profile.frozen_at),
+          purge_after: pickString(profile.purge_after),
+          majority_notice_sent_at: pickString(profile.majority_notice_sent_at),
+          released_at: pickString(profile.released_at),
+          release_deadline_at: pickString(profile.release_deadline_at),
+          release_accepted_at: pickString(profile.release_accepted_at),
+          release_completed_at: pickString(profile.release_completed_at),
+          release_source: pickString(profile.release_source),
+          frozen_reason: pickString(profile.frozen_reason),
+        }
+      : null,
+  };
+}
+
+function pickEnum<T extends string>(value: unknown, allowed: readonly T[]): T | null {
+  return typeof value === "string" && (allowed as readonly string[]).includes(value)
+    ? (value as T)
+    : null;
+}
+
+function normalizePerson(value: unknown): { user_id: string; display_name: string } | null {
+  const record = asRecord(value);
+  if (!record) {
+    return null;
+  }
+  return {
+    user_id: pickString(record.user_id) ?? "",
+    display_name: pickString(record.display_name) ?? "",
+  };
+}
+
+function normalizeSupervisedLogin(value: unknown): AdminSupervisedLogin | null {
+  const record = asRecord(value);
+  if (!record) {
+    return null;
+  }
+  return {
+    // An unknown status is treated as disabled: the card never offers to
+    // "disable" something we cannot classify as active.
+    status:
+      pickEnum(record.status, ["active", "pending_guardian", "disabled"] as const) ?? "disabled",
+    method: pickEnum(record.method, ["email", "handle"] as const) ?? "email",
+    login_handle: pickString(record.login_handle),
+    origin:
+      pickEnum(record.origin, ["self_registered", "guardian_enabled"] as const) ??
+      "self_registered",
+    enabled_at: pickString(record.enabled_at),
+    enabled_by: normalizePerson(record.enabled_by),
+    disabled_at: pickString(record.disabled_at),
+    disabled_reason: pickEnum(record.disabled_reason, [
+      "guardian",
+      "admin",
+      "unlinked_purged",
+    ] as const),
+    password_set_by: pickEnum(record.password_set_by, ["guardian", "self"] as const) ?? "self",
+    pending_since: pickString(record.pending_since),
+  };
+}
+
+function normalizeLinkedDevices(value: unknown): AdminLinkedDevice[] {
+  if (!Array.isArray(value)) {
+    return [];
+  }
+  return value.flatMap((item): AdminLinkedDevice[] => {
+    const row = asRecord(item);
+    const id = row ? pickString(row.linked_device_id) : null;
+    if (!row || !id) {
+      return [];
+    }
+    return [
+      {
+        linked_device_id: id,
+        label: pickString(row.label) ?? "",
+        platform: pickEnum(row.platform, ["ios", "android"] as const),
+        app_version: pickString(row.app_version),
+        // Anything that is not explicitly "active" is shown as revoked, so the
+        // revoke action is never offered on a row we cannot classify.
+        status: row.status === "active" ? "active" : "revoked",
+        paired_by: normalizePerson(row.paired_by),
+        paired_at: pickString(row.paired_at),
+        last_seen_at: pickString(row.last_seen_at),
+        absolute_expires_at: pickString(row.absolute_expires_at),
+        revoked_at: pickString(row.revoked_at),
+        revoked_reason: pickString(row.revoked_reason),
+      },
+    ];
+  });
+}
+
+function normalizeFamilyAccess(value: unknown): AdminFamilyAccess | null {
+  const record = asRecord(value);
+  if (!record) {
+    return null;
+  }
+  return {
+    supervision: pickEnum(record.supervision, ["pending_guardian", "active"] as const),
+    supervised_login: normalizeSupervisedLogin(record.supervised_login),
+    linked_devices: normalizeLinkedDevices(record.linked_devices),
+  };
+}
+
+function normalizeCurrentEnrollment(value: unknown): AdminCurrentEnrollment | null {
+  const record = asRecord(value);
+  if (!record) {
+    return null;
+  }
+  const enrollmentId = pickNumber(record.enrollment_id);
+  const classId = pickNumber(record.class_id);
+  if (enrollmentId === null || classId === null) {
+    return null;
+  }
+  return {
+    enrollment_id: enrollmentId,
+    class_id: classId,
+    class_name: pickString(record.class_name),
+    ecclesiastical_year_id: pickNumber(record.ecclesiastical_year_id) ?? 0,
+    investiture_status: pickString(record.investiture_status) ?? "IN_PROGRESS",
+  };
+}
+
 function normalizeDetailPayload(payload: unknown): AdminUserDetail | null {
   const record = readRecordAtPath(payload, ["data"]) ?? asRecord(payload);
   if (!record) {
@@ -577,30 +990,31 @@ function normalizeDetailPayload(payload: unknown): AdminUserDetail | null {
         : Array.isArray(record.emergency_contacts)
           ? record.emergency_contacts
           : undefined,
-    legal_representative: asRecord(record.legal_representative),
+    guardianships: normalizeGuardianships(record.guardianships),
+    family_access: normalizeFamilyAccess(record.family_access),
+    invitation_pending: pickBoolean(record.invitation_pending) === true,
+    sign_in_methods: Array.isArray(record.sign_in_methods)
+      ? record.sign_in_methods.filter((method): method is string => typeof method === "string")
+      : undefined,
+    current_enrollment: normalizeCurrentEnrollment(record.current_operational_enrollment),
     scope: normalizeScope(record.scope),
   };
 }
 
 function normalizeEndpointState(error: ApiError): AdminUsersResult["endpointState"] {
-  if (error.status === 401 || error.status === 403) {
-    return "forbidden";
-  }
-
-  if (error.status === 429) {
-    return "rate-limited";
-  }
-
-  return "missing";
+  return toEndpointState(error);
 }
 
 function normalizeEndpointDetail(error: ApiError): string {
-  if (error.status === 401) {
+  const { kind, forbiddenReason } = classifyActionError(error);
+  if (kind === "unauthenticated") {
     return "Sesión expirada o token inválido. Cierra sesión y vuelve a iniciar.";
   }
 
-  if (error.status === 403) {
-    return "Tu rol no tiene alcance configurado para consultar usuarios. Contacta a un super-admin.";
+  if (kind === "forbidden") {
+    return forbiddenReason === "scope_missing" || forbiddenReason === "status"
+      ? "Tu rol no tiene alcance configurado para consultar usuarios. Contacta a un super-admin."
+      : "Tu rol no tiene permisos para consultar usuarios.";
   }
 
   if (error.status === 429) {
@@ -608,13 +1022,13 @@ function normalizeEndpointDetail(error: ApiError): string {
   }
 
   if (error.status >= 500) {
-    return "El backend no esta disponible temporalmente para consultar usuarios.";
+    return "El servicio no está disponible temporalmente para consultar usuarios.";
   }
 
-  return "Endpoint no publicado o metodo no habilitado en backend.";
+  return "La consulta de usuarios no está disponible en este momento.";
 }
 
-function buildListParams(query: AdminUsersQuery) {
+export function buildListParams(query: AdminUsersQuery) {
   const params: Record<string, string | number | boolean | undefined> = {};
 
   const search =
@@ -648,6 +1062,9 @@ function buildListParams(query: AdminUsersQuery) {
   if (typeof query.localFieldId === "number" && Number.isFinite(query.localFieldId)) {
     params.localFieldId = Math.floor(query.localFieldId);
   }
+
+  params.sortBy = query.sortBy === "created_at" ? "created_at" : "name";
+  params.sortOrder = query.sortOrder === "desc" ? "desc" : "asc";
 
   if (typeof query.page === "number" && Number.isFinite(query.page) && query.page > 0) {
     params.page = Math.floor(query.page);
@@ -797,149 +1214,244 @@ export async function getAdminUserDetail(userId: string): Promise<AdminUserDetai
   return detail;
 }
 
-function normalizeApprovalPayload(payload: UpdateAdminUserApprovalPayload) {
-  const approved = payload.decision === "approve";
-  const rejectionReason =
-    !approved && payload.reason && payload.reason.trim().length > 0
-      ? payload.reason.trim()
-      : undefined;
+/**
+ * GET /admin/users/:userId/guardianships/:guardianshipId/consent-evidence
+ * Signed URL (TTL 900 s) of the current signed consent form. Client-side only
+ * (triggered by a click). Requires `guardianship:read` (or the
+ * transitional `users:read_detail`); every read is audited by the backend.
+ */
+export async function getAdminGuardianshipConsentEvidenceFromClient(
+  userId: string,
+  guardianshipId: string,
+): Promise<AdminGuardianshipEvidence> {
+  const payload = await apiRequestFromClient<unknown>(
+    `/admin/users/${encodeURIComponent(userId)}/guardianships/${encodeURIComponent(guardianshipId)}/consent-evidence`,
+  );
+  const data =
+    payload && typeof payload === "object" && "data" in payload
+      ? (payload as { data: unknown }).data
+      : payload;
+  return data as AdminGuardianshipEvidence;
+}
 
-  return {
-    approved,
-    approval: approved ? 1 : 0,
-    status: approved ? "approved" : "rejected",
-    rejection_reason: rejectionReason,
-  };
+// ─── Family access (supervised login + linked devices) ──────────────────────
+
+/** Minimum length of the reason the backend requires (trimmed). */
+export const FAMILY_ACCESS_REASON_MIN_LENGTH = 5;
+export const FAMILY_ACCESS_REASON_MAX_LENGTH = 500;
+
+function buildReasonBody(reason: string): { reason: string } {
+  const trimmed = reason.trim();
+  if (trimmed.length < FAMILY_ACCESS_REASON_MIN_LENGTH) {
+    throw new Error("El motivo debe tener al menos 5 caracteres");
+  }
+  return { reason: trimmed.slice(0, FAMILY_ACCESS_REASON_MAX_LENGTH) };
+}
+
+function unwrapData<T>(payload: unknown): T {
+  return payload && typeof payload === "object" && "data" in payload
+    ? (payload as { data: T }).data
+    : (payload as T);
+}
+
+/**
+ * POST /admin/users/:userId/supervised-login/disable
+ * Turns off the own login of a minor. Irreversible for the admin: there is no
+ * admin route to enable, reactivate or reset a password (the guardian does it).
+ * Requires `users:update_admin` + the sensitive `guardianship:update`.
+ */
+export async function disableSupervisedLoginFromClient(
+  userId: string,
+  reason: string,
+): Promise<AdminDisabledSupervisedLogin> {
+  const body = buildReasonBody(reason);
+  const payload = await apiRequestFromClient<unknown>(
+    `/admin/users/${encodeURIComponent(userId)}/supervised-login/disable`,
+    { method: "POST", body },
+  );
+  return unwrapData<AdminDisabledSupervisedLogin>(payload);
+}
+
+/**
+ * POST /admin/users/:userId/linked-devices/:deviceId/revoke
+ * Revokes a device a guardian linked to a child (idempotent).
+ */
+export async function revokeLinkedDeviceFromClient(
+  userId: string,
+  deviceId: string,
+  reason: string,
+): Promise<AdminRevokedLinkedDevice> {
+  const body = buildReasonBody(reason);
+  const payload = await apiRequestFromClient<unknown>(
+    `/admin/users/${encodeURIComponent(userId)}/linked-devices/${encodeURIComponent(deviceId)}/revoke`,
+    { method: "POST", body },
+  );
+  return unwrapData<AdminRevokedLinkedDevice>(payload);
+}
+
+/**
+ * GET /admin/users/:userId/sessions
+ * Active sessions; items answer camelCase and carry `kind` ("user" | "device")
+ * and `linkedDeviceId`. Client-side only.
+ */
+export async function listAdminUserSessionsFromClient(
+  userId: string,
+): Promise<AdminUserSession[]> {
+  const payload = await apiRequestFromClient<unknown>(
+    `/admin/users/${encodeURIComponent(userId)}/sessions`,
+  );
+  const data = asRecord(unwrapData<unknown>(payload));
+  const rows = Array.isArray(data?.sessions) ? data.sessions : [];
+  return rows.flatMap((item): AdminUserSession[] => {
+    const row = asRecord(item);
+    const sessionId = row ? pickString(row.sessionId) : null;
+    if (!row || !sessionId) {
+      return [];
+    }
+    return [
+      {
+        sessionId,
+        userId: pickString(row.userId) ?? "",
+        createdAt: pickString(row.createdAt),
+        expiresAt: pickString(row.expiresAt),
+        ipAddress: pickString(row.ipAddress),
+        userAgent: pickString(row.userAgent),
+        kind: row.kind === "device" ? "device" : "user",
+        linkedDeviceId: pickString(row.linkedDeviceId),
+      },
+    ];
+  });
+}
+
+/**
+ * GET /admin/users/:userId/mfa/status
+ * Whether the person has two-step verification enrolled. `users:update_admin`.
+ */
+export async function getAdminUserMfaStatusFromClient(userId: string): Promise<boolean> {
+  const payload = await apiRequestFromClient<unknown>(
+    `/admin/users/${encodeURIComponent(userId)}/mfa/status`,
+  );
+  const data = asRecord(unwrapData<unknown>(payload));
+  return data?.mfaEnabled === true;
+}
+
+/**
+ * DELETE /admin/users/:userId/mfa
+ * Admin override: the person enrolls again at the next panel sign-in. 400
+ * `ADMIN_USER_MFA_NOT_ENABLED` when there is nothing to reset; 403
+ * `GUARD_PERMISSION_DENIED` for a peer, a higher tier or the own account.
+ */
+export async function resetAdminUserMfaFromClient(userId: string): Promise<void> {
+  await apiRequestFromClient<unknown>(`/admin/users/${encodeURIComponent(userId)}/mfa`, {
+    method: "DELETE",
+  });
+}
+
+/**
+ * POST /admin/users/:userId/password
+ * Sets a new password without the current one; the sessions stay open. 404 is
+ * "no credential account" (Google sign-in), 400 the password rule. The
+ * password is sent once and never stored by the client.
+ */
+export async function setAdminUserPasswordFromClient(
+  userId: string,
+  newPassword: string,
+): Promise<void> {
+  await apiRequestFromClient<unknown>(`/admin/users/${encodeURIComponent(userId)}/password`, {
+    method: "POST",
+    body: { newPassword },
+  });
+}
+
+/**
+ * DELETE /admin/users/:userId/sessions
+ * Closes every open session; answers how many were revoked.
+ */
+export async function revokeAllAdminUserSessionsFromClient(userId: string): Promise<number> {
+  const payload = await apiRequestFromClient<unknown>(
+    `/admin/users/${encodeURIComponent(userId)}/sessions`,
+    { method: "DELETE" },
+  );
+  const data = asRecord(unwrapData<unknown>(payload));
+  return typeof data?.revokedCount === "number" ? data.revokedCount : 0;
+}
+
+// ─── History ────────────────────────────────────────────────────────────────
+
+export type AdminUserHistoryActor = {
+  user_id: string;
+  name: string | null;
+  paternal_last_name: string | null;
+};
+
+/** Whitelisted facts of an event: `fields` is a comma-joined string of column names, `count` an integer. */
+export type AdminUserHistoryDetails = Record<string, string | number | boolean | null>;
+
+export type AdminUserHistoryItem = {
+  audit_log_id: string;
+  /** Stable event code the panel words; unknown codes get a generic label. */
+  kind: string;
+  actor: AdminUserHistoryActor | null;
+  created_at: string;
+  details: AdminUserHistoryDetails | null;
+};
+
+export type AdminUserHistoryPage = {
+  items: AdminUserHistoryItem[];
+  next_cursor: string | null;
+};
+
+/**
+ * GET /admin/users/:userId/history?limit=&cursor=
+ * Super-admin, admin and assistant-admin only (403 for territory roles); 400
+ * VALIDATION_FAILED on a bad cursor; 404 ADMIN_USER_NOT_FOUND outside scope.
+ */
+export async function getAdminUserHistoryFromClient(
+  userId: string,
+  opts: { limit?: number; cursor?: string | null } = {},
+): Promise<AdminUserHistoryPage> {
+  const params = new URLSearchParams();
+  if (opts.limit) params.set("limit", String(opts.limit));
+  if (opts.cursor) params.set("cursor", opts.cursor);
+  const qs = params.toString();
+  const payload = await apiRequestFromClient<unknown>(
+    `/admin/users/${encodeURIComponent(userId)}/history${qs ? `?${qs}` : ""}`,
+  );
+  const data = asRecord(unwrapData<unknown>(payload));
+  const rows = Array.isArray(data?.items) ? data.items : [];
+  const items = rows.flatMap((item): AdminUserHistoryItem[] => {
+    const row = asRecord(item);
+    const id = row ? pickString(row.audit_log_id) : null;
+    const createdAt = row ? pickString(row.created_at) : null;
+    if (!row || !id || !createdAt) {
+      return [];
+    }
+    const actor = asRecord(row.actor);
+    const details = asRecord(row.details);
+    return [
+      {
+        audit_log_id: id,
+        kind: pickString(row.kind) ?? "",
+        actor: actor
+          ? {
+              user_id: pickString(actor.user_id) ?? "",
+              name: pickString(actor.name),
+              paternal_last_name: pickString(actor.paternal_last_name),
+            }
+          : null,
+        created_at: createdAt,
+        details: details ? (details as AdminUserHistoryDetails) : null,
+      },
+    ];
+  });
+  return { items, next_cursor: pickString(data?.next_cursor) };
 }
 
 export type UpdateAdminUserPayload = {
   access_app?: boolean;
   access_panel?: boolean;
   active?: boolean;
-  approval_status?: "pending" | "approved" | "rejected";
-  /** Numeric approval value accepted by PATCH /admin/users/:id (0=pending, 1=approved, -1=rejected) */
-  approval?: number;
-  /** Boolean approved flag accepted by some backend variants */
-  approved?: boolean;
 };
-
-export async function updateAdminUserApproval(payload: UpdateAdminUserApprovalPayload) {
-  const userId = payload.userId.trim();
-
-  if (!userId) {
-    throw new Error("Usuario invalido");
-  }
-
-  const data = normalizeApprovalPayload(payload);
-  const attempts = [
-    {
-      path: `/admin/users/${encodeURIComponent(userId)}/approval`,
-      body: {
-        approved: data.approved,
-        rejection_reason: data.rejection_reason,
-      },
-    },
-    {
-      path: `/admin/users/${encodeURIComponent(userId)}`,
-      body: {
-        approval: data.approval,
-        status: data.status,
-        rejection_reason: data.rejection_reason,
-      },
-    },
-  ] as const;
-
-  let lastKnownError: ApiError | null = null;
-
-  for (const attempt of attempts) {
-    try {
-      return await apiRequest<unknown>(attempt.path, {
-        method: "PATCH",
-        body: attempt.body,
-      });
-    } catch (error) {
-      if (error instanceof ApiError) {
-        lastKnownError = error;
-
-        if ([404, 405, 422].includes(error.status)) {
-          continue;
-        }
-
-        throw error;
-      }
-
-      throw error;
-    }
-  }
-
-  if (lastKnownError) {
-    throw lastKnownError;
-  }
-
-  throw new Error("No se pudo actualizar la aprobación del usuario");
-}
-
-/**
- * Client-side version of updateAdminUserApproval.
- * Uses apiRequestFromClient so it attaches the Bearer token from the browser cookie.
- * Tries PATCH /admin/users/:userId/approval first (dedicated endpoint), then falls
- * back to generic PATCH /admin/users/:userId on 404/405/422.
- */
-export async function updateAdminUserApprovalFromClient(payload: UpdateAdminUserApprovalPayload) {
-  const userId = payload.userId.trim();
-
-  if (!userId) {
-    throw new Error("Usuario invalido");
-  }
-
-  const data = normalizeApprovalPayload(payload);
-  const attempts = [
-    {
-      path: `/admin/users/${encodeURIComponent(userId)}/approval`,
-      body: {
-        approved: data.approved,
-        rejection_reason: data.rejection_reason,
-      },
-    },
-    {
-      path: `/admin/users/${encodeURIComponent(userId)}`,
-      body: {
-        approval: data.approval,
-        status: data.status,
-        rejection_reason: data.rejection_reason,
-      },
-    },
-  ] as const;
-
-  let lastKnownError: ApiError | null = null;
-
-  for (const attempt of attempts) {
-    try {
-      return await apiRequestFromClient<unknown>(attempt.path, {
-        method: "PATCH",
-        body: attempt.body,
-      });
-    } catch (error) {
-      if (error instanceof ApiError) {
-        lastKnownError = error;
-
-        if ([404, 405, 422].includes(error.status)) {
-          continue;
-        }
-
-        throw error;
-      }
-
-      throw error;
-    }
-  }
-
-  if (lastKnownError) {
-    throw lastKnownError;
-  }
-
-  throw new Error("No se pudo actualizar la aprobación del usuario");
-}
 
 export type AdminCreatableRole =
   | "user"
@@ -1015,6 +1527,21 @@ export async function createAdminUserFromClient(
     body: buildCreateUserBody(payload),
   });
   return unwrapCreateResponse(raw);
+}
+
+/**
+ * POST /admin/users/:userId/invitation
+ * Issues a new 7-day invitation and invalidates the earlier ones. Same
+ * permission as user creation. Failures the UI maps by status: 409 (already
+ * accepted), 429 (cooldown), 503 (email transport unavailable).
+ */
+export async function resendAdminUserInvitationFromClient(
+  userId: string,
+): Promise<void> {
+  await apiRequestFromClient<unknown>(
+    `/admin/users/${encodeURIComponent(userId)}/invitation`,
+    { method: "POST" },
+  );
 }
 
 // ─── Bulk upload ───────────────────────────────────────────────────────────────

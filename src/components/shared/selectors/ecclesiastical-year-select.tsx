@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Check, ChevronsUpDown, X, Loader2 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { cn } from "@/lib/utils";
@@ -19,7 +19,6 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover";
-import { useQuery } from "@tanstack/react-query";
 import {
   listEcclesiasticalYears,
   type EcclesiasticalYear,
@@ -69,23 +68,40 @@ export function EcclesiasticalYearSelect({
 }: EcclesiasticalYearSelectProps) {
   const t = useTranslations("selectors.ecclesiasticalYear");
   const [open, setOpen] = useState(false);
-  // Lazy load: only enable the query once the popover has been opened at least once.
   const [hasOpened, setHasOpened] = useState(false);
+  const [fetchedYears, setFetchedYears] = useState<EcclesiasticalYear[]>([]);
+  // Whether the request has finished, and how. Loading and error derive from
+  // it during render, so the effect only sets state once the request settles.
+  const [settled, setSettled] = useState<{ error: Error | null } | null>(null);
 
-  const {
-    data: fetchedYears = [],
-    isFetching: loading,
-    error: fetchError,
-  } = useQuery({
-    queryKey: ["ecclesiastical-years"],
-    queryFn: async () => {
-      const data = await listEcclesiasticalYears();
-      onYearsLoaded?.(data);
-      return data;
-    },
-    enabled: (hasOpened || value != null) && externalYears === undefined,
-    staleTime: 60_000,
-  });
+  const shouldFetch = externalYears === undefined && (hasOpened || value != null);
+
+  useEffect(() => {
+    if (!shouldFetch) return;
+
+    let cancelled = false;
+
+    listEcclesiasticalYears()
+      .then((data) => {
+        if (cancelled) return;
+        onYearsLoaded?.(data);
+        setFetchedYears(data);
+        setSettled({ error: null });
+      })
+      .catch((error) => {
+        if (cancelled) return;
+        setSettled({
+          error: error instanceof Error ? error : new Error(t("loadError")),
+        });
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [onYearsLoaded, shouldFetch, t]);
+
+  const loading = shouldFetch && settled === null;
+  const fetchError = shouldFetch ? (settled?.error ?? null) : null;
 
   const allYears: EcclesiasticalYear[] = externalYears ?? fetchedYears;
 
@@ -137,7 +153,7 @@ export function EcclesiasticalYearSelect({
             <span className="flex min-w-0 items-center gap-2">
               <span className="truncate text-sm">{selected.name}</span>
               {selected.active && (
-                <Badge variant="soft-success" className="shrink-0">
+                <Badge variant="secondary" className="shrink-0">
                   {t("activeBadge")}
                 </Badge>
               )}
@@ -199,7 +215,7 @@ export function EcclesiasticalYearSelect({
                       <div className="flex items-center gap-2">
                         <span className="truncate text-sm">{year.name}</span>
                         {year.active && (
-                          <Badge variant="soft-success" className="shrink-0">
+                          <Badge variant="secondary" className="shrink-0">
                             {t("activeBadge")}
                           </Badge>
                         )}

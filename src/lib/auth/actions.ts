@@ -4,7 +4,7 @@ import { z } from "zod";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
-import { hasAdminRole } from "@/lib/auth/roles";
+import { canAccessAdminPanel } from "@/lib/auth/permission-utils";
 import { apiRequest, ApiError } from "@/lib/api/client";
 import {
   clearSession,
@@ -15,10 +15,14 @@ import type { AuthActionState, AuthUser, LoginResponse } from "@/lib/auth/types"
 
 type AuthTranslator = Awaited<ReturnType<typeof getTranslations<"auth">>>;
 
-function buildLoginSchema(t: AuthTranslator) {
+type AccessTranslator = Awaited<ReturnType<typeof getTranslations<"admin.access">>>;
+
+function buildLoginSchema(t: AuthTranslator, tAccess: AccessTranslator) {
   return z.object({
     email: z.string().email(t("validation.email_invalid")),
-    password: z.string().min(8, t("validation.password_min")),
+    // Login only checks the field is filled: the backend decides whether the password is right.
+    // Accounts created before the 12-character policy must still be able to sign in.
+    password: z.string().min(1, tAccess("login.passwordRequired")),
   });
 }
 
@@ -47,6 +51,10 @@ function getLoginErrorMessage(
       console.warn("[auth] /auth/me returned 404. Check API configuration.");
       return t("errors.connection");
     }
+  }
+
+  if (error.status === 429) {
+    return t("errors.too_many_attempts");
   }
 
   if (error.status >= 500) {
@@ -168,7 +176,8 @@ function logDeniedAccess(context: "missing_token" | "login_role", email: string,
 
 export async function loginAction(_: AuthActionState, formData: FormData): Promise<AuthActionState> {
   const t = await getTranslations("auth");
-  const loginSchema = buildLoginSchema(t);
+  const tAccess = await getTranslations("admin.access");
+  const loginSchema = buildLoginSchema(t, tAccess);
   const parsed = loginSchema.safeParse({
     email: formData.get("email"),
     password: formData.get("password"),
@@ -186,7 +195,10 @@ export async function loginAction(_: AuthActionState, formData: FormData): Promi
     });
   } catch (error) {
     if (error instanceof ApiError) {
-      return { error: getLoginErrorMessage(t, error, "login") };
+      return {
+        error: getLoginErrorMessage(t, error, "login"),
+        ...(error.status === 429 ? { rateLimited: true } : {}),
+      };
     }
 
     return { error: t("errors.login_failed") };
@@ -195,7 +207,10 @@ export async function loginAction(_: AuthActionState, formData: FormData): Promi
   const { accessToken, refreshToken, expiresAt, user } = normalizeAuthTokenResponse(auth);
   const deniedAccessInfo = getDeniedAccessInfo(t, auth);
 
-  if (user && !hasAdminRole(user)) {
+  // The login payload may omit `authorization`; the authoritative check is on
+  // the `/auth/me` profile below. Deny early only when the payload already
+  // carries capabilities and `admin_panel.access` is not among them.
+  if (user?.authorization?.capabilities && !canAccessAdminPanel(user)) {
     logDeniedAccess("login_role", parsed.data.email, deniedAccessInfo);
     return {
       error: deniedAccessInfo.userMessage,
@@ -216,13 +231,16 @@ export async function loginAction(_: AuthActionState, formData: FormData): Promi
     });
   } catch (error) {
     if (error instanceof ApiError) {
-      return { error: getLoginErrorMessage(t, error, "profile") };
+      return {
+        error: getLoginErrorMessage(t, error, "profile"),
+        ...(error.status === 429 ? { rateLimited: true } : {}),
+      };
     }
 
     return { error: t("errors.profile_validation_failed") };
   }
 
-  if (!hasAdminRole(profile)) {
+  if (!canAccessAdminPanel(profile)) {
     return {
       error: t("errors.admin_role_required"),
     };

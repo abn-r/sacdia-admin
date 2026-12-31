@@ -18,7 +18,6 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover";
-import { useQuery } from "@tanstack/react-query";
 import { listClubSections, type ClubSection } from "@/lib/api/clubs";
 
 // ─── Re-export for consumers ───────────────────────────────────────────────────
@@ -39,6 +38,14 @@ function parseSectionList(payload: unknown): ClubSectionListItem[] {
     if (Array.isArray(envelope.data)) return envelope.data as ClubSectionListItem[];
   }
   return [];
+}
+
+function clubSectionLabel(section: ClubSectionListItem): string {
+  return (
+    section.club_types?.name?.trim() ||
+    section.club_type?.name?.trim() ||
+    ""
+  );
 }
 
 /**
@@ -93,6 +100,12 @@ export function ClubSectionSelect({
   // Lazy load: only enable the query once the popover has been opened at least once.
   const [hasOpened, setHasOpened] = useState(false);
   const previousClubId = useRef<number | null>(clubId ?? null);
+  const [fetchedSections, setFetchedSections] = useState<ClubSectionListItem[]>([]);
+  // Which request last finished, and how. Loading and error derive from it
+  // during render, so the effect only sets state once the request settles.
+  const [settled, setSettled] = useState<{ key: string; error: Error | null } | null>(
+    null,
+  );
 
   // Reset value when clubId changes after the initial mount.
   // This preserves URL-hydrated default section values in GET filter forms.
@@ -106,20 +119,38 @@ export function ClubSectionSelect({
 
   const isDisabled = disabled || clubId == null;
 
-  const {
-    data: fetchedSections = [],
-    isFetching: loading,
-    error: fetchError,
-  } = useQuery({
-    queryKey: ["club-sections-selector", clubId],
-    queryFn: async () => {
-      // clubId is guaranteed non-null here because enabled guards it.
-      const payload = await listClubSections(clubId!);
-      return parseSectionList(payload);
-    },
-    enabled: (hasOpened || value != null) && clubId != null,
-    staleTime: 60_000,
-  });
+  const requestKey =
+    clubId != null && (hasOpened || value != null)
+      ? `${clubId}:${activeOnly === false ? "all" : "active"}`
+      : null;
+
+  useEffect(() => {
+    if (requestKey === null || clubId == null) return;
+
+    let cancelled = false;
+
+    listClubSections(clubId, { includeInactive: activeOnly === false })
+      .then((payload) => {
+        if (cancelled) return;
+        setFetchedSections(parseSectionList(payload));
+        setSettled({ key: requestKey, error: null });
+      })
+      .catch((error) => {
+        if (cancelled) return;
+        setSettled({
+          key: requestKey,
+          error: error instanceof Error ? error : new Error(t("loadError")),
+        });
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [activeOnly, clubId, requestKey, t]);
+
+  const loading = requestKey !== null && settled?.key !== requestKey;
+  const fetchError =
+    requestKey !== null && settled?.key === requestKey ? settled.error : null;
 
   // Resolve the effective club_type_id filter (sectionTypeKey takes precedence).
   const effectiveClubTypeId: number | undefined =
@@ -128,7 +159,8 @@ export function ClubSectionSelect({
       : clubTypeId;
 
   // Apply optional filters.
-  const sections: ClubSectionListItem[] = fetchedSections.filter((s) => {
+  // Without a club there is nothing to list, whatever an earlier club loaded.
+  const sections: ClubSectionListItem[] = (clubId == null ? [] : fetchedSections).filter((s) => {
     if (activeOnly && s.active === false) return false;
     if (effectiveClubTypeId !== undefined && s.club_type_id !== effectiveClubTypeId) return false;
     return true;
@@ -186,9 +218,7 @@ export function ClubSectionSelect({
         >
           {selected ? (
             <span className="truncate text-sm">
-              {selected.club_type?.name
-                ? `${selected.club_type.name}${selected.name ? ` · ${selected.name}` : ""}`
-                : selected.name}
+              {clubSectionLabel(selected)}
             </span>
           ) : (
             <span className="truncate text-sm">{triggerPlaceholder}</span>
@@ -237,9 +267,7 @@ export function ClubSectionSelect({
             {!loading && !error && sections.length > 0 && (
               <CommandGroup>
                 {sections.map((section) => {
-                  const label = section.club_type?.name
-                    ? `${section.club_type.name}${section.name ? ` · ${section.name}` : ""}`
-                    : section.name;
+                  const label = clubSectionLabel(section);
                   return (
                     <CommandItem
                       key={section.club_section_id}

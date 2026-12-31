@@ -2,20 +2,19 @@
 
 import { useState } from "react";
 import { toast } from "sonner";
-import { Loader2 } from "lucide-react";
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from "@/components/ui/alert-dialog";
 import { useTranslations } from "next-intl";
-import { deleteFinance, type Finance } from "@/lib/api/finances";
-import { useFormatCurrency } from "@/lib/format-locale";
+import { ConfirmDialog } from "@/components/shared/confirm-dialog";
+import { ReasonDialog } from "@/components/shared/reason-dialog";
+import {
+  POST_CLOSING_NOTE_MAX,
+  POST_CLOSING_NOTE_MIN,
+  deleteFinance,
+  isFinanceIncome,
+  type Finance,
+} from "@/lib/api/finances";
+import { getClosedPeriodErrorKey } from "@/lib/finances/errors";
+import { useFinanceMoney } from "@/lib/finances/money";
+import { FINANCE_MONTH_KEYS } from "@/lib/finances/period";
 
 export interface DeleteTransactionDialogProps {
   open: boolean;
@@ -24,6 +23,10 @@ export interface DeleteTransactionDialogProps {
   onSuccess: () => void;
 }
 
+/**
+ * Open month: plain confirmation. Closed month: the reason (5-500 characters)
+ * is required and recorded in the audit trail.
+ */
 export function DeleteTransactionDialog({
   open,
   onOpenChange,
@@ -31,64 +34,88 @@ export function DeleteTransactionDialog({
   onSuccess,
 }: DeleteTransactionDialogProps) {
   const t = useTranslations("finances");
-  const formatCurrency = useFormatCurrency();
-  const [isDeleting, setIsDeleting] = useState(false);
+  const tc = useTranslations("ops.club.finances.delete");
+  const money = useFinanceMoney();
+  const [pending, setPending] = useState(false);
 
-  function formatAmount(cents: number): string {
-    return formatCurrency(cents / 100);
-  }
+  const needsReason = finance?.period_closed === true;
+  const isIncome = finance ? isFinanceIncome(finance) : false;
 
-  async function handleDelete() {
+  const errorMessage = (error: unknown) => {
+    const closedKey = getClosedPeriodErrorKey(error);
+    return closedKey ? t(`errors.${closedKey}`) : t("errors.delete_transaction_failed");
+  };
+
+  const monthKey = finance ? FINANCE_MONTH_KEYS[finance.month - 1] : undefined;
+  const monthLabel = finance && monthKey ? `${t(`months.${monthKey}`)} ${finance.year}` : "";
+
+  const description = finance ? (
+    <>
+      {t("delete.descriptionPre")}{" "}
+      <strong className={isIncome ? "text-success" : "text-destructive"}>
+        {money.plain(Math.abs(finance.amount))}
+      </strong>
+      {finance.description ? ` — ${finance.description}` : ""}.{" "}
+      {needsReason ? tc("closedNotice", { month: monthLabel }) : null}{" "}
+      {t("delete.cannotUndo")}
+    </>
+  ) : (
+    t("delete.descriptionFallback")
+  );
+
+  async function remove(reason?: string) {
     if (!finance) return;
-    setIsDeleting(true);
-    try {
-      await deleteFinance(finance.finance_id);
-      toast.success(t("toasts.transaction_deleted"));
-      onSuccess();
-      onOpenChange(false);
-    } catch {
-      toast.error(t("errors.delete_transaction_failed"));
-    } finally {
-      setIsDeleting(false);
-    }
+    if (reason) await deleteFinance(finance.finance_id, reason);
+    else await deleteFinance(finance.finance_id);
+    toast.success(t("toasts.transaction_deleted"));
+    onSuccess();
   }
 
-  const isIncome = finance?.finances_categories?.type === 0;
+  if (needsReason) {
+    return (
+      <ReasonDialog
+        open={open}
+        onOpenChange={onOpenChange}
+        title={tc("closedTitle")}
+        description={description}
+        label={t("delete.reasonLabel")}
+        placeholder={t("delete.reasonPlaceholder")}
+        min={POST_CLOSING_NOTE_MIN}
+        max={POST_CLOSING_NOTE_MAX}
+        confirmLabel={t("delete.confirmButton")}
+        pending={pending}
+        onConfirm={async (reason) => {
+          setPending(true);
+          try {
+            await remove(reason);
+            onOpenChange(false);
+          } catch (error) {
+            toast.error(errorMessage(error));
+          } finally {
+            setPending(false);
+          }
+        }}
+      />
+    );
+  }
 
   return (
-    <AlertDialog open={open} onOpenChange={onOpenChange}>
-      <AlertDialogContent>
-        <AlertDialogHeader>
-          <AlertDialogTitle>{t("delete.title")}</AlertDialogTitle>
-          <AlertDialogDescription>
-            {finance ? (
-              <>
-                {t("delete.descriptionPre")}{" "}
-                <strong className={isIncome ? "text-success" : "text-destructive"}>
-                  {formatAmount(Math.abs(finance.amount))}
-                </strong>
-                {finance.description ? ` — ${finance.description}` : ""}.{" "}
-                {t("delete.cannotUndo")}
-              </>
-            ) : (
-              t("delete.descriptionFallback")
-            )}
-          </AlertDialogDescription>
-        </AlertDialogHeader>
-        <AlertDialogFooter>
-          <AlertDialogCancel disabled={isDeleting}>
-            {t("delete.cancelButton")}
-          </AlertDialogCancel>
-          <AlertDialogAction
-            onClick={handleDelete}
-            disabled={isDeleting}
-            className="bg-destructive text-white hover:bg-destructive/90"
-          >
-            {isDeleting && <Loader2 className="size-4 animate-spin" />}
-            {t("delete.confirmButton")}
-          </AlertDialogAction>
-        </AlertDialogFooter>
-      </AlertDialogContent>
-    </AlertDialog>
+    <ConfirmDialog
+      open={open}
+      onOpenChange={onOpenChange}
+      title={t("delete.title")}
+      description={description}
+      confirmLabel={t("delete.confirmButton")}
+      cancelLabel={t("delete.cancelButton")}
+      tone="destructive"
+      onConfirm={async () => {
+        try {
+          await remove();
+        } catch (error) {
+          // ConfirmDialog keeps itself open and shows this message.
+          throw new Error(errorMessage(error));
+        }
+      }}
+    />
   );
 }

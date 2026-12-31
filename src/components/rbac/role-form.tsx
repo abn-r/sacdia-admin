@@ -1,124 +1,106 @@
 "use client";
 
-import { usePanelPath } from "@/lib/v2/panel-path-context";
-
 import { useState, useTransition } from "react";
-import Link from "next/link";
-import {
-  Lock,
-  Loader2,
-  Save,
-  ArrowLeft,
-} from "lucide-react";
+import { Save } from "lucide-react";
+import { toast } from "sonner";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { NativeSelect } from "@/components/ui/native-select";
 import { Textarea } from "@/components/ui/textarea";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipTrigger,
-} from "@/components/ui/tooltip";
-import { PermissionPicker } from "@/components/rbac/permission-picker";
-import { createRoleAction, updateRoleAction } from "@/lib/rbac/actions";
-import type { Permission, Role, RbacActionState } from "@/lib/rbac/types";
+import { FormModalBody, FormModalFooter, useFormModal } from "@/components/shared/form-modal";
+import { useRoleLabel } from "@/lib/auth/role-labels";
+import { notifyRoleCreated } from "@/lib/rbac/events";
+import { createRoleAction } from "@/lib/rbac/actions";
+import { activePermissionIds, isProtectedRole } from "@/lib/rbac/copy-role-permissions";
+import { ROLE_NAME_MAX_LENGTH, validateRoleName } from "@/lib/rbac/role-name";
+import type { RbacActionState, Role } from "@/lib/rbac/types";
 
-
+const ROLES_PATH = "/dashboard/configuration/roles";
 const MAX_DESCRIPTION = 500;
 
-// ─── Create form ─────────────────────────────────────────────────────────────
 interface CreateRoleFormProps {
-  allPermissions: Permission[];
+  /** Roles the new one can start from (active ones; protected are left out here). */
+  roles: Role[];
 }
 
-export function CreateRoleForm({ allPermissions }: CreateRoleFormProps) {
-  const { toPanelPath } = usePanelPath();
-
+export function CreateRoleForm({ roles }: CreateRoleFormProps) {
   const t = useTranslations("rbac");
+  const modal = useFormModal(ROLES_PATH);
+  const roleLabel = useRoleLabel();
   const [isPending, startTransition] = useTransition();
 
   const [roleName, setRoleName] = useState("");
   const [description, setDescription] = useState("");
   const [roleCategory, setRoleCategory] = useState<"GLOBAL" | "CLUB">("GLOBAL");
-  const [selectedPerms, setSelectedPerms] = useState<Set<string>>(new Set());
+  const [copyFrom, setCopyFrom] = useState("");
   const [error, setError] = useState<string | null>(null);
+  const [roleNameError, setRoleNameError] = useState<string | null>(null);
 
-  // Client-side validation mirrors server-side
-  function validate(): string | null {
-    if (!roleName.trim()) return t("validation.role_name_required");
-    if (!/^[a-z][a-z0-9-]{1,62}[a-z0-9]$/.test(roleName.trim())) {
-      return t("validation.role_name_format");
-    }
-    if (roleName.trim() === "super-admin") {
-      return t("validation.role_name_reserved");
-    }
-    if (description.trim().length < 10) {
-      return t("validation.description_min_length");
-    }
+  const sources = roles.filter((role) => role.active && !isProtectedRole(role));
+
+  function validate(): { field: "role_name" | null; message: string } | null {
+    const nameError = validateRoleName(roleName.trim());
+    if (nameError) return { field: "role_name", message: t(`validation.role_name_${nameError}`) };
+    if (description.trim().length < 10) return { field: null, message: t("validation.description_min_length") };
     if (description.trim().length > MAX_DESCRIPTION) {
-      return t("validation.description_max_length");
+      return { field: null, message: t("validation.description_max_length") };
     }
     return null;
   }
 
   function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
-    const validationError = validate();
-    if (validationError) {
-      setError(validationError);
+    const validation = validate();
+    if (validation) {
+      if (validation.field === "role_name") {
+        setRoleNameError(validation.message);
+        setError(null);
+      } else {
+        setRoleNameError(null);
+        setError(validation.message);
+      }
       return;
     }
     setError(null);
+    setRoleNameError(null);
 
+    const source = sources.find((role) => role.role_id === copyFrom);
     const formData = new FormData();
     formData.set("role_name", roleName.trim());
     formData.set("description", description.trim());
     formData.set("role_category", roleCategory);
-    formData.set("permission_ids", Array.from(selectedPerms).join(","));
+    formData.set("permission_ids", source ? activePermissionIds(source).join(",") : "");
 
     startTransition(async () => {
-      // Server action returns an error state or redirects on success.
-      // Next.js handles the server-side redirect automatically.
       const result = await createRoleAction({} as RbacActionState, formData);
       if (result?.error) {
-        setError(result.error);
+        if (result.field === "role_name") {
+          setRoleNameError(result.error);
+          setError(null);
+        } else {
+          setError(result.error);
+        }
+        return;
+      }
+      if (result?.ok) {
+        toast.success(t("toasts.role_created", { name: roleName.trim() }));
+        if (result.roleId) notifyRoleCreated(result.roleId);
+        modal.complete();
       }
     });
   }
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-6">
-      {error && (
-        <div className="rounded-lg border border-destructive/20 bg-destructive/5 px-4 py-3 text-sm text-destructive animate-in fade-in slide-in-from-top-1">
-          {error}
-        </div>
-      )}
-
-      {/* Card: General info */}
-      <Card>
-        <CardHeader>
-          <CardTitle className="text-base">{t("roleForm.generalInfo")}</CardTitle>
-          <CardDescription>
-            {t("roleForm.generalInfoDesc")}
-          </CardDescription>
-        </CardHeader>
-        <CardContent className="space-y-5">
-          {/* role_name */}
+    <form onSubmit={handleSubmit} noValidate className="flex min-h-0 flex-1 flex-col">
+      <FormModalBody stepKey={0} direction="forward" className="space-y-5">
+        {error && (
+          <p role="alert" className="rounded-md bg-destructive/10 px-3 py-2 text-sm text-destructive">
+            {error}
+          </p>
+        )}
+        <div className="grid gap-x-4 gap-y-5 sm:grid-cols-2">
           <div className="space-y-2">
             <Label htmlFor="role_name">
               {t("roleForm.roleName")} <span className="ml-0.5 text-destructive">*</span>
@@ -126,48 +108,52 @@ export function CreateRoleForm({ allPermissions }: CreateRoleFormProps) {
             <Input
               id="role_name"
               value={roleName}
-              onChange={(e) => setRoleName(e.target.value)}
+              onChange={(e) => {
+                setRoleName(e.target.value);
+                if (roleNameError) setRoleNameError(null);
+              }}
               placeholder={t("roleForm.roleNamePlaceholder")}
-              pattern="^[a-z][a-z0-9-]{1,62}[a-z0-9]$"
               title={t("roleForm.roleNameTitle")}
+              maxLength={ROLE_NAME_MAX_LENGTH}
               autoComplete="off"
+              aria-invalid={roleNameError ? true : undefined}
+              aria-describedby={roleNameError ? "role_name-error" : "role_name-hint"}
               required
             />
-            <p className="text-xs text-muted-foreground">
+            {roleNameError ? (
+              <p id="role_name-error" role="alert" className="text-xs text-destructive">
+                {roleNameError}
+              </p>
+            ) : null}
+            <p id="role_name-hint" className="text-xs text-muted-foreground">
               {t("roleForm.roleNameHint")}
             </p>
           </div>
 
-          {/* role_category */}
           <div className="space-y-2">
             <Label htmlFor="role_category">
               {t("roleForm.category")} <span className="ml-0.5 text-destructive">*</span>
             </Label>
-            <Select
+            <NativeSelect
+              id="role_category"
+              className="w-full"
               value={roleCategory}
-              onValueChange={(v) => setRoleCategory(v as "GLOBAL" | "CLUB")}
+              onChange={(e) => setRoleCategory(e.target.value as "GLOBAL" | "CLUB")}
             >
-              <SelectTrigger id="role_category" className="w-full">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="GLOBAL">{t("roleForm.categoryGlobal")}</SelectItem>
-                <SelectItem value="CLUB">{t("roleForm.categoryClub")}</SelectItem>
-              </SelectContent>
-            </Select>
+              <option value="GLOBAL">{t("roleForm.categoryGlobal")}</option>
+              <option value="CLUB">{t("roleForm.categoryClub")}</option>
+            </NativeSelect>
+            <p className="text-xs text-muted-foreground">{t("roleForm.categoryImmutableTooltip")}</p>
           </div>
 
-          {/* description */}
-          <div className="space-y-2">
+          <div className="space-y-2 sm:col-span-2">
             <div className="flex items-center justify-between">
               <Label htmlFor="description">
                 {t("roleForm.description")} <span className="ml-0.5 text-destructive">*</span>
               </Label>
               <span
                 className={`text-xs tabular-nums ${
-                  description.length > MAX_DESCRIPTION
-                    ? "text-destructive"
-                    : "text-muted-foreground"
+                  description.length > MAX_DESCRIPTION ? "text-destructive" : "text-muted-foreground"
                 }`}
               >
                 {description.length}/{MAX_DESCRIPTION}
@@ -183,246 +169,47 @@ export function CreateRoleForm({ allPermissions }: CreateRoleFormProps) {
               maxLength={MAX_DESCRIPTION}
               required
             />
-            <p className="text-xs text-muted-foreground">
-              {t("roleForm.descriptionHint")}
-            </p>
+            <p className="text-xs text-muted-foreground">{t("roleForm.descriptionHint")}</p>
           </div>
-        </CardContent>
-      </Card>
 
-      {/* Card: Permissions */}
-      <Card>
-        <CardHeader>
-          <CardTitle className="text-base">{t("roleForm.permissions")}</CardTitle>
-          <CardDescription>
-            {t("roleForm.permissionsDesc")}
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <PermissionPicker
-            permissions={allPermissions}
-            selected={selectedPerms}
-            onChange={setSelectedPerms}
-          />
-        </CardContent>
-      </Card>
-
-      {/* Sticky footer */}
-      <div className="sticky bottom-0 z-10 -mx-6 border-t border-border bg-background/95 px-6 py-4 backdrop-blur-sm">
-        <div className="flex items-center justify-end gap-3">
-          <Button type="button" variant="outline" asChild>
-            <Link href={toPanelPath("/dashboard/rbac/roles")}>
-              <ArrowLeft className="size-4" />
-              {t("roleForm.cancel")}
-            </Link>
-          </Button>
-          <Button type="submit" disabled={isPending}>
-            {isPending ? (
-              <>
-                <Loader2 className="size-4 animate-spin" />
-                {t("roleForm.creating")}
-              </>
-            ) : (
-              <>
-                <Save className="size-4" />
-                {t("roleForm.createRole")}
-              </>
-            )}
-          </Button>
+          <div className="space-y-2 sm:col-span-2">
+            <Label htmlFor="copy_from">{t("roleForm.copyFrom")}</Label>
+            <NativeSelect
+              id="copy_from"
+              className="w-full"
+              value={copyFrom}
+              onChange={(e) => setCopyFrom(e.target.value)}
+            >
+              <option value="">{t("roleForm.copyFromNone")}</option>
+              {sources.map((role) => (
+                <option key={role.role_id} value={role.role_id}>
+                  {t("roleForm.copyFromOption", {
+                    name: roleLabel(role.role_name),
+                    count: role.permissions_count ?? activePermissionIds(role).length,
+                  })}
+                </option>
+              ))}
+            </NativeSelect>
+            <p className="text-xs text-muted-foreground">{t("roleForm.copyFromHint")}</p>
+          </div>
         </div>
-      </div>
-    </form>
-  );
-}
+      </FormModalBody>
 
-// ─── Edit form ────────────────────────────────────────────────────────────────
-interface EditRoleFormProps {
-  role: Role;
-  allPermissions: Permission[];
-}
-
-export function EditRoleForm({ role, allPermissions }: EditRoleFormProps) {
-  const { toPanelPath } = usePanelPath();
-
-  const t = useTranslations("rbac");
-  const [isPending, startTransition] = useTransition();
-
-  const initialSelectedIds = new Set(
-    role.role_permissions?.map((rp) => rp.permission_id) ?? [],
-  );
-
-  const [description, setDescription] = useState(role.description ?? "");
-  const [selectedPerms, setSelectedPerms] = useState<Set<string>>(initialSelectedIds);
-  const [error, setError] = useState<string | null>(null);
-
-  // Groups that have selected permissions — auto-open in edit mode
-  const defaultOpenGroups = new Set(
-    Array.from(initialSelectedIds).flatMap((pid) => {
-      const perm = allPermissions.find((p) => p.permission_id === pid);
-      if (!perm) return [];
-      return [perm.permission_name.split(":")[0] ?? "other"];
-    }),
-  );
-
-  function validate(): string | null {
-    if (description.trim().length < 10) {
-      return t("validation.description_min_length");
-    }
-    if (description.trim().length > MAX_DESCRIPTION) {
-      return t("validation.description_max_length");
-    }
-    return null;
-  }
-
-  function handleSubmit(e: React.FormEvent) {
-    e.preventDefault();
-    const validationError = validate();
-    if (validationError) {
-      setError(validationError);
-      return;
-    }
-    setError(null);
-
-    const formData = new FormData();
-    formData.set("description", description.trim());
-    formData.set("permission_ids", Array.from(selectedPerms).join(","));
-
-    const boundAction = updateRoleAction.bind(null, role.role_id);
-
-    startTransition(async () => {
-      const result = await boundAction({} as RbacActionState, formData);
-      if (result?.error) {
-        setError(result.error);
-      }
-    });
-  }
-
-  return (
-    <form onSubmit={handleSubmit} className="space-y-6">
-      {error && (
-        <div className="rounded-lg border border-destructive/20 bg-destructive/5 px-4 py-3 text-sm text-destructive animate-in fade-in slide-in-from-top-1">
-          {error}
-        </div>
-      )}
-
-      {/* Card: General info */}
-      <Card>
-        <CardHeader>
-          <CardTitle className="text-base">{t("roleForm.generalInfo")}</CardTitle>
-          <CardDescription>
-            {t("roleForm.editGeneralInfoDesc")}
-          </CardDescription>
-        </CardHeader>
-        <CardContent className="space-y-5">
-          {/* role_name — static, immutable */}
-          <div className="space-y-2">
-            <div className="flex items-center gap-1.5">
-              <Label>{t("roleForm.roleName")}</Label>
-              <Tooltip>
-                <TooltipTrigger asChild>
-                  <Lock className="size-3.5 text-muted-foreground cursor-help" />
-                </TooltipTrigger>
-                <TooltipContent className="max-w-[220px] text-center">
-                  {t("roleForm.roleNameImmutableTooltip")}
-                </TooltipContent>
-              </Tooltip>
-            </div>
-            <div className="flex h-9 items-center rounded-md border border-input bg-muted/40 px-3">
-              <span className="font-mono text-sm text-foreground">{role.role_name}</span>
-            </div>
-          </div>
-
-          {/* role_category — static, immutable */}
-          <div className="space-y-2">
-            <div className="flex items-center gap-1.5">
-              <Label>{t("roleForm.category")}</Label>
-              <Tooltip>
-                <TooltipTrigger asChild>
-                  <Lock className="size-3.5 text-muted-foreground cursor-help" />
-                </TooltipTrigger>
-                <TooltipContent>{t("roleForm.categoryImmutableTooltip")}</TooltipContent>
-              </Tooltip>
-            </div>
-            <div className="flex h-9 items-center rounded-md border border-input bg-muted/40 px-3">
-              <span className="text-sm text-foreground">{role.role_category}</span>
-            </div>
-          </div>
-
-          {/* description — editable */}
-          <div className="space-y-2">
-            <div className="flex items-center justify-between">
-              <Label htmlFor="description">
-                {t("roleForm.description")} <span className="ml-0.5 text-destructive">*</span>
-              </Label>
-              <span
-                className={`text-xs tabular-nums ${
-                  description.length > MAX_DESCRIPTION
-                    ? "text-destructive"
-                    : "text-muted-foreground"
-                }`}
-              >
-                {description.length}/{MAX_DESCRIPTION}
-              </span>
-            </div>
-            <Textarea
-              id="description"
-              value={description}
-              onChange={(e) => setDescription(e.target.value)}
-              placeholder={t("roleForm.descriptionPlaceholder")}
-              className="min-h-[100px] resize-none"
-              minLength={10}
-              maxLength={MAX_DESCRIPTION}
-              required
-            />
-            <p className="text-xs text-muted-foreground">
-              {t("roleForm.descriptionHint")}
-            </p>
-          </div>
-        </CardContent>
-      </Card>
-
-      {/* Card: Permissions */}
-      <Card>
-        <CardHeader>
-          <CardTitle className="text-base">{t("roleForm.permissions")}</CardTitle>
-          <CardDescription>
-            {t("roleForm.editPermissionsDesc")}
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <PermissionPicker
-            permissions={allPermissions}
-            selected={selectedPerms}
-            onChange={setSelectedPerms}
-            defaultOpenGroups={defaultOpenGroups}
-          />
-        </CardContent>
-      </Card>
-
-      {/* Sticky footer */}
-      <div className="sticky bottom-0 z-10 -mx-6 border-t border-border bg-background/95 px-6 py-4 backdrop-blur-sm">
-        <div className="flex items-center justify-end gap-3">
-          <Button type="button" variant="outline" asChild>
-            <Link href={toPanelPath("/dashboard/rbac/roles")}>
-              <ArrowLeft className="size-4" />
-              {t("roleForm.cancel")}
-            </Link>
-          </Button>
-          <Button type="submit" disabled={isPending}>
-            {isPending ? (
-              <>
-                <Loader2 className="size-4 animate-spin" />
-                {t("roleForm.saving")}
-              </>
-            ) : (
-              <>
-                <Save className="size-4" />
-                {t("roleForm.saveChanges")}
-              </>
-            )}
-          </Button>
-        </div>
-      </div>
+      <FormModalFooter>
+        <Button type="button" variant="outline" onClick={modal.close}>
+          {t("roleForm.cancel")}
+        </Button>
+        <Button loading={isPending} type="submit">
+          {isPending ? (
+            t("roleForm.creating")
+          ) : (
+            <>
+              <Save className="size-4" />
+              {t("roleForm.createRole")}
+            </>
+          )}
+        </Button>
+      </FormModalFooter>
     </form>
   );
 }

@@ -1,10 +1,10 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { Plus, X, ShieldAlert, Loader2, Search } from "lucide-react";
+import { Plus, X, ShieldAlert, Search } from "lucide-react";
 import { toast } from "sonner";
 import { useTranslations } from "next-intl";
-import { useRoleLabel } from "@/lib/auth/role-labels";
+import { useRoleLabel, type RoleTranslator } from "@/lib/auth/role-labels";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -28,6 +28,13 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { apiRequestFromClient } from "@/lib/api/client";
+import {
+  flattenSystemRoleGroups,
+  groupSystemRoles,
+  isGlobalCategoryRole,
+  type SystemRoleGroups,
+} from "@/lib/users/role-buckets";
+import { useCanCapability } from "@/lib/auth/screen-catalog/use-screen-access";
 import type { Role, UserRole } from "@/lib/rbac/types";
 
 interface UserRolesPanelProps {
@@ -52,6 +59,9 @@ export function UserRolesPanel({
   allRoles,
 }: UserRolesPanelProps) {
   const t = useTranslations("rbac");
+  // Assigning and removing global roles is super-admin only (backend
+  // `@GlobalRoles(SUPER_ADMIN)`); everyone else who reaches this panel reads it.
+  const canMutate = useCanCapability("users", "roles.mutate_global");
   const translateRole = useRoleLabel();
   const [userRoles, setUserRoles] = useState<UserRole[]>(initialUserRoles);
   const [addDialogOpen, setAddDialogOpen] = useState(false);
@@ -60,11 +70,15 @@ export function UserRolesPanel({
   const [selectedRoleId, setSelectedRoleId] = useState<string>("");
   const [isPending, startTransition] = useTransition();
 
-  const assignedRoleIds = new Set(userRoles.map((ur) => ur.roles.role_id));
+  const systemAssignableRoles = allRoles.filter(isGlobalCategoryRole);
+  const systemRoleGroups = groupSystemRoles(userRoles);
+  const systemUserRoles = flattenSystemRoleGroups(systemRoleGroups);
 
-  const availableRoles = allRoles.filter(
-    (r) => r.active && !assignedRoleIds.has(r.role_id),
-  );
+  const assignedRoleIds = new Set(systemUserRoles.map((ur) => ur.roles.role_id));
+
+  const availableRoles = canMutate
+    ? systemAssignableRoles.filter((r) => r.active && !assignedRoleIds.has(r.role_id))
+    : [];
 
   const filteredRoles = availableRoles.filter(
     (r) =>
@@ -94,7 +108,7 @@ export function UserRolesPanel({
           },
         );
 
-        const role = allRoles.find((r) => r.role_id === selectedRoleId);
+        const role = systemAssignableRoles.find((r) => r.role_id === selectedRoleId);
         if (role) {
           const newEntry: UserRole = {
             user_role_id: crypto.randomUUID(),
@@ -154,8 +168,8 @@ export function UserRolesPanel({
       <Card>
         <CardHeader className="flex flex-row items-center justify-between pb-3">
           <div className="flex items-center gap-2">
-            <div className="flex size-8 items-center justify-center rounded-lg bg-primary/10">
-              <ShieldAlert className="size-4 text-primary" />
+            <div className="flex size-8 items-center justify-center rounded-lg bg-muted">
+              <ShieldAlert className="size-4 text-foreground" />
             </div>
             <div>
               <CardTitle className="text-base">{t("userRolesPanel.title")}</CardTitle>
@@ -172,7 +186,10 @@ export function UserRolesPanel({
           )}
         </CardHeader>
         <CardContent>
-          {userRoles.length === 0 ? (
+          {!canMutate ? (
+            <p className="mb-3 text-muted-foreground text-xs">{t("userRolesPanel.readOnlyNote")}</p>
+          ) : null}
+          {systemUserRoles.length === 0 ? (
             <div className="flex flex-col items-center gap-3 py-6 text-center">
               <ShieldAlert className="size-8 text-muted-foreground/40" />
               <p className="text-sm text-muted-foreground">
@@ -191,27 +208,14 @@ export function UserRolesPanel({
               )}
             </div>
           ) : (
-            <div className="flex flex-wrap gap-2">
-              {userRoles.map((ur) => (
-                <Badge
-                  key={ur.user_role_id}
-                  variant={getRoleBadgeVariant(ur.roles.role_name)}
-                  className="gap-1.5 pr-1 text-xs"
-                >
-                  {translateRole(ur.roles.role_name)}
-                  <button
-                    type="button"
-                    onClick={() => setRoleToRemove(ur)}
-                    disabled={isPending}
-                    className="ml-0.5 rounded-sm opacity-60 ring-offset-background transition-opacity hover:opacity-100 focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 disabled:pointer-events-none"
-                    title={t("userRolesPanel.removeRoleTitle", { name: translateRole(ur.roles.role_name) })}
-                  >
-                    <X className="size-3" />
-                    <span className="sr-only">{t("userRolesPanel.removeSrOnly")}</span>
-                  </button>
-                </Badge>
-              ))}
-            </div>
+            <SystemRoleGroupsList
+              groups={systemRoleGroups}
+              isPending={isPending}
+              onRemove={setRoleToRemove}
+              canRemove={canMutate}
+              t={t}
+              translateRole={translateRole}
+            />
           )}
         </CardContent>
       </Card>
@@ -283,11 +287,11 @@ export function UserRolesPanel({
               {t("userRolesPanel.cancel")}
             </Button>
             <Button
+              loading={isPending}
               type="button"
               onClick={handleAssign}
-              disabled={isPending || !selectedRoleId}
+              disabled={!selectedRoleId}
             >
-              {isPending && <Loader2 className="size-4 animate-spin" />}
               {t("userRolesPanel.assignRole")}
             </Button>
           </DialogFooter>
@@ -317,10 +321,9 @@ export function UserRolesPanel({
               <AlertDialogCancel disabled={isPending}>{t("userRolesPanel.cancel")}</AlertDialogCancel>
               <AlertDialogAction
                 onClick={handleRemove}
-                disabled={isPending}
-                className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+                loading={isPending}
+                variant="destructive-solid"
               >
-                {isPending && <Loader2 className="size-4 animate-spin" />}
                 {t("userRolesPanel.remove")}
               </AlertDialogAction>
             </AlertDialogFooter>
@@ -328,5 +331,82 @@ export function UserRolesPanel({
         </AlertDialog>
       )}
     </>
+  );
+}
+
+type RbacTranslator = ReturnType<typeof useTranslations<"rbac">>;
+
+function SystemRoleGroupsList({
+  groups,
+  isPending,
+  onRemove,
+  canRemove,
+  t,
+  translateRole,
+}: {
+  groups: SystemRoleGroups;
+  isPending: boolean;
+  onRemove: (role: UserRole) => void;
+  canRemove: boolean;
+  t: RbacTranslator;
+  translateRole: RoleTranslator;
+}) {
+  const sections = [
+    {
+      key: "administrative",
+      title: t("userRolesPanel.administrativeGroup"),
+      roles: groups.administrative,
+    },
+    {
+      key: "operational",
+      title: t("userRolesPanel.operationalGroup"),
+      roles: groups.operational,
+    },
+    {
+      key: "other",
+      title: t("userRolesPanel.otherGroup"),
+      roles: groups.other,
+    },
+  ].filter((section) => section.roles.length > 0);
+
+  const showHeadings = sections.length > 1;
+
+  return (
+    <div className={showHeadings ? "space-y-4" : undefined}>
+      {sections.map((section) => (
+        <div key={section.key}>
+          {showHeadings ? (
+            <p className="mb-2 text-2xs font-semibold text-muted-foreground">
+              {section.title}
+            </p>
+          ) : null}
+          <div className="flex flex-wrap gap-2">
+            {section.roles.map((ur) => (
+              <Badge
+                key={ur.user_role_id}
+                variant={getRoleBadgeVariant(ur.roles.role_name)}
+                className="gap-1.5 pr-1 text-xs"
+              >
+                {translateRole(ur.roles.role_name)}
+                {canRemove ? (
+                <button
+                  type="button"
+                  onClick={() => onRemove(ur)}
+                  disabled={isPending}
+                  className="ml-0.5 rounded-sm opacity-60 ring-offset-background transition-opacity hover:opacity-100 focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 disabled:pointer-events-none"
+                  title={t("userRolesPanel.removeRoleTitle", {
+                    name: translateRole(ur.roles.role_name),
+                  })}
+                >
+                  <X className="size-3" />
+                  <span className="sr-only">{t("userRolesPanel.removeSrOnly")}</span>
+                </button>
+                ) : null}
+              </Badge>
+            ))}
+          </div>
+        </div>
+      ))}
+    </div>
   );
 }

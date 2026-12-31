@@ -1,10 +1,8 @@
 "use client";
 
-import { usePanelPath } from "@/lib/v2/panel-path-context";
 
 import { useState } from "react";
-import Link from "next/link";
-import { CheckCircle2, DollarSign, Loader2, Paperclip, Pencil, XCircle } from "lucide-react";
+import { DollarSign, Paperclip, Pencil } from "lucide-react";
 import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
 import { StatusBadge } from "@/components/ui/status-badge";
@@ -19,6 +17,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { EmptyState } from "@/components/shared/empty-state";
+import { RowActions, RowActionsHead } from "@/components/shared/row-actions";
 import {
   approveCamporeePayment,
   rejectCamporeePayment,
@@ -27,12 +26,17 @@ import {
 } from "@/lib/api/camporees";
 import type { CamporeePayment, PaymentType } from "@/lib/api/camporees";
 import {
+  isLedgerPaymentMutable,
+  resolveCamporeePaymentMemberName,
+  type CamporeeLedgerPayment,
+} from "@/components/camporees/camporee-payment-balance";
+import {
   CamporeeApprovalDialog,
   type ApprovalDialogMode,
 } from "@/components/camporees/camporee-approval-dialog";
 import { useTranslations } from "next-intl";
 import { ApiError } from "@/lib/api/client";
-import { useFormatDate, useFormatCurrency } from "@/lib/format-locale";
+import { formatTimestamp, useFormatCurrency } from "@/lib/format-locale";
 
 // ─── Payment type badge ────────────────────────────────────────────────────────
 
@@ -56,7 +60,8 @@ function PaymentStatusBadge({ status, t }: { status?: string | null; t: ReturnTy
   if (!status) return null;
   const normalized = status.toLowerCase();
 
-  if (normalized === "approved") {
+  // On-time createPayment → `registered`; late review → `approved`.
+  if (normalized === "approved" || normalized === "registered") {
     return <StatusBadge intent="success" label={t("paymentsPanel.statusApproved")} />;
   }
 
@@ -80,12 +85,17 @@ interface PaymentSummaryProps {
   t: ReturnType<typeof useTranslations<"camporees">>;
 }
 
+function parseAmount(amount: unknown): number {
+  const n = typeof amount === "number" ? amount : Number(amount);
+  return Number.isFinite(n) ? n : 0;
+}
+
 function PaymentSummary({ payments, t }: PaymentSummaryProps) {
   const formatCurrency = useFormatCurrency();
-  const total = payments.reduce((sum, p) => sum + p.amount, 0);
+  const total = payments.reduce((sum, p) => sum + parseAmount(p.amount), 0);
 
   const byType = payments.reduce<Record<string, number>>((acc, p) => {
-    acc[p.payment_type] = (acc[p.payment_type] ?? 0) + p.amount;
+    acc[p.payment_type] = (acc[p.payment_type] ?? 0) + parseAmount(p.amount);
     return acc;
   }, {});
 
@@ -93,7 +103,7 @@ function PaymentSummary({ payments, t }: PaymentSummaryProps) {
     <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
       {/* Total */}
       <div className="rounded-xl border border-border bg-card px-4 py-3 shadow-xs">
-        <p className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
+        <p className="text-xs font-medium text-muted-foreground">
           {t("paymentsPanel.summaryTotal")}
         </p>
         <p className="mt-1 text-xl font-bold tabular-nums">{formatCurrency(total)}</p>
@@ -110,7 +120,7 @@ function PaymentSummary({ payments, t }: PaymentSummaryProps) {
         const label = typeLabels[key];
         return (
           <div key={key} className="rounded-xl border border-border bg-card px-4 py-3 shadow-xs">
-            <p className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
+            <p className="text-xs font-medium text-muted-foreground">
               {label}
             </p>
             <p className="mt-1 text-lg font-semibold tabular-nums text-muted-foreground">
@@ -133,8 +143,9 @@ type DialogState = {
 // ─── Props ─────────────────────────────────────────────────────────────────────
 
 interface CamporeePaymentsPanelProps {
+  canDecide?: boolean;
   camporeeId: number;
-  payments: CamporeePayment[];
+  payments: Array<CamporeePayment | CamporeeLedgerPayment>;
   onPaymentsChange?: () => void;
   isUnionCamporee?: boolean;
 }
@@ -142,31 +153,25 @@ interface CamporeePaymentsPanelProps {
 // ─── Component ────────────────────────────────────────────────────────────────
 
 export function CamporeePaymentsPanel({
+  canDecide = true,
   camporeeId,
   payments,
   onPaymentsChange,
   isUnionCamporee = false,
 }: CamporeePaymentsPanelProps) {
-  const { toPanelPath } = usePanelPath();
-
+  
   const t = useTranslations("camporees");
-  const formatDateLocale = useFormatDate();
   const formatCurrency = useFormatCurrency();
   const [approvingId, setApprovingId] = useState<string | null>(null);
   const [dialog, setDialog] = useState<DialogState>(null);
 
   function formatDate(dateStr?: string | null): string {
-    if (!dateStr) return "—";
-    try {
-      return formatDateLocale(dateStr, { day: "numeric", month: "short", year: "numeric" });
-    } catch {
-      return "—";
-    }
+    return formatTimestamp(dateStr);
   }
 
   async function handleApprove(payment: CamporeePayment) {
     const paymentUuid = payment.camporee_payment_id;
-    if (!paymentUuid || approvingId !== null) return;
+    if (!isLedgerPaymentMutable(payment) || !paymentUuid || approvingId !== null) return;
     setApprovingId(paymentUuid);
     try {
       if (isUnionCamporee) {
@@ -192,7 +197,9 @@ export function CamporeePaymentsPanel({
   async function handleRejectConfirm(rejectionReason?: string) {
     if (!dialog) return;
     const paymentUuid = dialog.payment.camporee_payment_id;
-    if (!paymentUuid) throw new Error(t("paymentsPanel.errorNoPaymentUuid"));
+    if (!isLedgerPaymentMutable(dialog.payment) || !paymentUuid) {
+      throw new Error(t("paymentsPanel.errorNoPaymentUuid"));
+    }
     const payload = { rejection_reason: rejectionReason };
     if (isUnionCamporee) {
       await rejectUnionCamporeePayment(paymentUuid, payload);
@@ -206,12 +213,16 @@ export function CamporeePaymentsPanel({
       <EmptyState
         icon={DollarSign}
         title={t("paymentsPanel.emptyTitle")}
-        description={t("paymentsPanel.emptyDescription")}
+        description={t("paymentsPanel.emptyLedgerDescription")}
+        variant="no-results"
       />
     );
   }
 
   const dialogPaymentName =
+    (dialog
+      ? resolveCamporeePaymentMemberName(dialog.payment)
+      : null) ??
     dialog?.payment.member_name ??
     t("paymentsPanel.fallbackPayment", {
       id: dialog?.payment.camporee_payment_id ?? "",
@@ -226,32 +237,32 @@ export function CamporeePaymentsPanel({
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead className="h-9 px-3 text-xs font-medium uppercase tracking-wider text-muted-foreground">
+                <TableHead className="h-9 px-3 text-xs font-medium text-muted-foreground">
                   {t("paymentsPanel.colMember")}
                 </TableHead>
-                <TableHead className="h-9 px-3 text-xs font-medium uppercase tracking-wider text-muted-foreground">
+                <TableHead className="h-9 px-3 text-xs font-medium text-muted-foreground">
                   {t("paymentsPanel.colAmount")}
                 </TableHead>
-                <TableHead className="h-9 px-3 text-xs font-medium uppercase tracking-wider text-muted-foreground">
+                <TableHead className="hidden xl:table-cell h-9 px-3 text-xs font-medium text-muted-foreground">
                   {t("paymentsPanel.colType")}
                 </TableHead>
-                <TableHead className="h-9 px-3 text-xs font-medium uppercase tracking-wider text-muted-foreground">
+                <TableHead className="h-9 px-3 text-xs font-medium text-muted-foreground">
                   {t("paymentsPanel.colStatus")}
                 </TableHead>
-                <TableHead className="h-9 px-3 text-xs font-medium uppercase tracking-wider text-muted-foreground">
+                <TableHead className="hidden xl:table-cell h-9 px-3 text-xs font-medium text-muted-foreground">
                   {t("paymentsPanel.colReference")}
                 </TableHead>
-                <TableHead className="h-9 px-3 text-xs font-medium uppercase tracking-wider text-muted-foreground">
+                <TableHead className="h-9 px-3 text-xs font-medium text-muted-foreground">
                   {t("paymentsPanel.colDate")}
                 </TableHead>
-                <TableHead className="h-9 w-24 px-3" />
+                <RowActionsHead className="h-9 w-64 px-3" />
               </TableRow>
             </TableHeader>
             <TableBody>
               {payments.map((payment) => {
                 const isPending = payment.status?.toLowerCase() === "pending_approval";
-                const hasUuid = Boolean(payment.camporee_payment_id);
-                const canApprove = isPending && hasUuid;
+                const canMutate = isLedgerPaymentMutable(payment);
+                const canApprove = canDecide && isPending && canMutate;
                 const isApproving =
                   payment.camporee_payment_id != null &&
                   approvingId === payment.camporee_payment_id;
@@ -267,7 +278,9 @@ export function CamporeePaymentsPanel({
                     <TableCell className="px-3 py-2.5 align-middle">
                       <div className="flex items-center gap-1.5">
                         <span className="text-sm font-medium">
-                          {payment.member_name ?? payment.member_id}
+                          {resolveCamporeePaymentMemberName(payment) ??
+                            payment.member_name ??
+                            payment.member_id}
                         </span>
                         {payment.voucher_url && (
                           <Tooltip>
@@ -292,86 +305,57 @@ export function CamporeePaymentsPanel({
                     </TableCell>
                     <TableCell className="px-3 py-2.5 align-middle">
                       <span className="text-sm font-semibold tabular-nums">
-                        {formatCurrency(payment.amount)}
+                        {formatCurrency(parseAmount(payment.amount))}
                       </span>
                     </TableCell>
-                    <TableCell className="px-3 py-2.5 align-middle">
+                    <TableCell className="hidden xl:table-cell px-3 py-2.5 align-middle">
                       <PaymentTypeBadge type={payment.payment_type} t={t} />
                     </TableCell>
                     <TableCell className="px-3 py-2.5 align-middle">
                       <PaymentStatusBadge status={payment.status} t={t} />
                     </TableCell>
-                    <TableCell className="px-3 py-2.5 align-middle text-sm text-muted-foreground">
+                    <TableCell className="hidden xl:table-cell px-3 py-2.5 align-middle text-sm text-muted-foreground">
                       {payment.reference ?? "—"}
                     </TableCell>
                     <TableCell className="px-3 py-2.5 align-middle text-sm text-muted-foreground">
                       {formatDate(payment.paid_at ?? payment.created_at)}
                     </TableCell>
                     <TableCell className="px-3 py-2.5 align-middle">
-                      <div className="flex items-center justify-end gap-1">
-                        {canApprove && (
-                          <>
-                            <Tooltip>
-                              <TooltipTrigger asChild>
-                                <Button
-                                  variant="ghost"
-                                  size="icon-sm"
-                                  className="text-success hover:bg-success/10 hover:text-success"
-                                  onClick={() => handleApprove(payment)}
-                                  disabled={isApproving}
-                                  aria-label={t("paymentsPanel.approveLabel")}
-                                >
-                                  {isApproving ? (
-                                    <Loader2 className="size-4 animate-spin" />
-                                  ) : (
-                                    <CheckCircle2 className="size-4" />
-                                  )}
-                                </Button>
-                              </TooltipTrigger>
-                              <TooltipContent>{t("paymentsPanel.approveLabel")}</TooltipContent>
-                            </Tooltip>
-
-                            <Tooltip>
-                              <TooltipTrigger asChild>
-                                <Button
-                                  variant="ghost"
-                                  size="icon-sm"
-                                  className="text-destructive hover:bg-destructive/10 hover:text-destructive"
-                                  onClick={() => setDialog({ payment, mode: "reject" })}
-                                  aria-label={t("paymentsPanel.rejectLabel")}
-                                >
-                                  <XCircle className="size-4" />
-                                </Button>
-                              </TooltipTrigger>
-                              <TooltipContent>{t("paymentsPanel.rejectLabel")}</TooltipContent>
-                            </Tooltip>
-                          </>
-                        )}
-
-                        {payment.camporee_payment_id && !isUnionCamporee && (
-                          <Tooltip>
-                            <TooltipTrigger asChild>
+                      <RowActions
+                        label={
+                          resolveCamporeePaymentMemberName(payment) ??
+                          payment.member_name ??
+                          String(payment.member_id)
+                        }
+                        actions={[
+                          {
+                            label: t("paymentsPanel.editLabel"),
+                            icon: Pencil,
+                            href: `/dashboard/campamentos/${camporeeId}/payments/${payment.camporee_payment_id}/edit`,
+                            hidden: !canDecide || !canMutate || isUnionCamporee,
+                          },
+                        ]}
+                        primary={
+                          canApprove ? (
+                            <>
                               <Button
-                                variant="ghost"
-                                size="icon-sm"
-                                asChild
-                                aria-label={t("paymentsPanel.editLabel")}
+                                variant="outline"
+                                size="sm"
+                                onClick={() => setDialog({ payment, mode: "reject" })}
                               >
-                                <Link
-                                  href={`${toPanelPath(`/dashboard/camporees/${camporeeId}/payments/`)}${payment.camporee_payment_id}/edit`}
-                                  prefetch={false}
-                                >
-                                  <Pencil className="size-3.5" />
-                                  <span className="sr-only">
-                                    {t("paymentsPanel.editLabel")}
-                                  </span>
-                                </Link>
+                                {t("paymentsPanel.rejectLabel")}
                               </Button>
-                            </TooltipTrigger>
-                            <TooltipContent>{t("paymentsPanel.editLabel")}</TooltipContent>
-                          </Tooltip>
-                        )}
-                      </div>
+                              <Button
+                                size="sm"
+                                loading={isApproving}
+                                onClick={() => handleApprove(payment)}
+                              >
+                                {t("paymentsPanel.approveLabel")}
+                              </Button>
+                            </>
+                          ) : undefined
+                        }
+                      />
                     </TableCell>
                   </TableRow>
                 );

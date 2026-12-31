@@ -38,8 +38,13 @@ export type AnnualRankingConfig = {
   updated_by: string | null;
   created_at: string;
   updated_at: string;
-  union?: { union_id: number; name: string } | null;
-  local_field?: { local_field_id: number; name: string; union_id: number } | null;
+  union?: { union_id: number; name: string; division_id?: number | null } | null;
+  local_field?: {
+    local_field_id: number;
+    name: string;
+    union_id: number;
+    unions?: { division_id: number | null } | null;
+  } | null;
   axes?: AnnualRankingAxisConfig[];
   components: AnnualRankingComponentConfig[];
 };
@@ -83,8 +88,10 @@ export type AnnualRankingAxisProgress = {
 };
 
 export type AnnualRankingLeaderboardRow = {
+  /** Sent by the API; the panel never shows it (no places in «Progreso anual»). */
   rank_position: number;
   club_enrollment_id: string;
+  club_section_id: number;
   club_id: number;
   club_name: string;
   club_type_id: number;
@@ -99,7 +106,71 @@ export type AnnualRankingLeaderboardRow = {
   components: AnnualRankingComponentProgress[];
 };
 
+export type AnnualRankingPendingItem = {
+  type: string;
+  title: string;
+  /** pending_delivery | pending_validation | pending_union_validation | pending_review */
+  status: string;
+  due_date: string | null;
+  action_label: string;
+};
+
+/** GET /club-sections/:sectionId/annual-ranking-progress */
+export type AnnualRankingSectionProgress = {
+  section_id: number;
+  club_id: number;
+  club_name: string;
+  club_type: { club_type_id: number; name: string | null };
+  year: { ecclesiastical_year_id: number };
+  current_points: number;
+  max_points: number;
+  progress_percentage: number;
+  current_tier: AnnualRankingTier | null;
+  next_tier: AnnualRankingTier | null;
+  axes: AnnualRankingAxisProgress[];
+  components: AnnualRankingComponentProgress[];
+  pending_items: AnnualRankingPendingItem[];
+  /** Field, union and division of the club (breadcrumbs of the club page). */
+  territory?: {
+    local_field_id: number;
+    local_field_name: string | null;
+    union_id: number | null;
+    union_name: string | null;
+    division_id: number | null;
+    division_name: string | null;
+  };
+};
+
+/** Active section of the field and type with no evaluated folder for the year. */
+export type AnnualRankingWithoutFolder = {
+  club_id: number;
+  club_name: string;
+  club_section_id: number;
+  club_enrollment_id: string | null;
+  folder_status: string | null;
+};
+
+/** GET /annual-rankings: evaluated sections plus the ones still without a folder. */
+export type AnnualRankingLeaderboard = {
+  rows: AnnualRankingLeaderboardRow[];
+  withoutEvaluatedFolder: AnnualRankingWithoutFolder[];
+};
+
 type Envelope<T> = { status?: string; data?: T; total?: number };
+
+type LeaderboardEnvelope = Envelope<AnnualRankingLeaderboardRow[]> & {
+  without_evaluated_folder?: AnnualRankingWithoutFolder[];
+};
+
+function toLeaderboard(payload: LeaderboardEnvelope | AnnualRankingLeaderboardRow[]): AnnualRankingLeaderboard {
+  if (Array.isArray(payload)) return { rows: payload, withoutEvaluatedFolder: [] };
+  return {
+    rows: Array.isArray(payload?.data) ? payload.data : [],
+    withoutEvaluatedFolder: Array.isArray(payload?.without_evaluated_folder)
+      ? payload.without_evaluated_folder
+      : [],
+  };
+}
 
 function unwrapData<T>(payload: T | Envelope<T>): T {
   if (payload && typeof payload === "object" && "data" in payload) {
@@ -205,23 +276,34 @@ export async function deactivateAnnualRankingConfig(id: string): Promise<void> {
 
 export async function listAnnualRankings(
   filters: AnnualRankingLeaderboardFilters,
-): Promise<AnnualRankingLeaderboardRow[]> {
-  const payload = await apiRequest<Envelope<AnnualRankingLeaderboardRow[]>>(
-    "/annual-rankings",
-    { params: leaderboardFiltersToParams(filters) },
+): Promise<AnnualRankingLeaderboard> {
+  const payload = await apiRequest<LeaderboardEnvelope>("/annual-rankings", {
+    params: leaderboardFiltersToParams(filters),
+  });
+
+  return toLeaderboard(payload);
+}
+
+export async function getAnnualRankingSectionProgress(
+  sectionId: number,
+  yearId: number,
+): Promise<AnnualRankingSectionProgress> {
+  const payload = await apiRequest<Envelope<AnnualRankingSectionProgress>>(
+    `/club-sections/${sectionId}/annual-ranking-progress`,
+    { params: { year_id: yearId } },
   );
 
-  return unwrapData(payload) ?? [];
+  return unwrapData(payload);
 }
 
 export async function listAnnualRankingsFromClient(
   filters: AnnualRankingLeaderboardFilters,
-): Promise<AnnualRankingLeaderboardRow[]> {
-  const payload = await apiRequestFromClient<
-    Envelope<AnnualRankingLeaderboardRow[]>
-  >("/annual-rankings", { params: leaderboardFiltersToParams(filters) });
+): Promise<AnnualRankingLeaderboard> {
+  const payload = await apiRequestFromClient<LeaderboardEnvelope>("/annual-rankings", {
+    params: leaderboardFiltersToParams(filters),
+  });
 
-  return unwrapData(payload) ?? [];
+  return toLeaderboard(payload);
 }
 
 export async function listRankingTiers(): Promise<RankingTier[]> {

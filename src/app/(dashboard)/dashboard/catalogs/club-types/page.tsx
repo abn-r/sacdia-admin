@@ -1,104 +1,55 @@
-import { Tent } from "lucide-react";
+import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
-import dynamic from "next/dynamic";
-import { Skeleton } from "@/components/ui/skeleton";
-import { EndpointErrorBanner } from "@/components/shared/endpoint-error-banner";
 
-const PhaseECatalogCrudPage = dynamic(
-  () =>
-    import("@/components/catalogs/phase-e-catalog-crud-page").then((m) => ({
-      default: m.PhaseECatalogCrudPage,
-    })),
-  {
-    loading: () => (
-      <div className="space-y-3">
-        <div className="flex items-center justify-between">
-          <Skeleton className="h-8 w-48 rounded-md" />
-          <Skeleton className="h-9 w-28 rounded-md" />
-        </div>
-        <Skeleton className="h-10 w-full rounded-md" />
-        <Skeleton className="h-12 w-full rounded-md" />
-        <Skeleton className="h-12 w-full rounded-md" />
-        <Skeleton className="h-12 w-full rounded-md" />
-        <Skeleton className="h-12 w-full rounded-md" />
-      </div>
-    ),
+import { ClubTypesPageClient } from "@/components/catalogs/club-types/club-types-page-client";
+import { listAdminClubTypes } from "@/lib/api/admin-club-types";
+import { CatalogEditorForbidden } from "@/components/catalogs/catalog-editor-forbidden";
+import { CatalogLoadError } from "@/components/catalogs/catalog-load-error";
+import { catalogLoadFailure, type CatalogLoadFailure } from "@/lib/catalogs/load-failure";
+import { loadCatalogEditorSession } from "@/lib/auth/catalog-editor-session";
+import { canCapability } from "@/lib/auth/screen-catalog";
+import type { AdminClubType } from "@/lib/catalogs/club-types/types";
+
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("catalogs.entities.club-types");
+  return {
+    title: t("title"),
+    description: t("description"),
+  };
+}
+
+export default async function ClubTypesPage() {
+  const { user, allowed } = await loadCatalogEditorSession();
+  if (!allowed) {
+    return <CatalogEditorForbidden />;
   }
-);
-import { ApiError } from "@/lib/api/client";
-import { listAdminClubTypes } from "@/lib/api/generic-catalogs-i18n";
-import { extractItems, extractMeta, readParam, readPositiveNumberParam } from "@/lib/phase-e-catalogs/fetch-helpers";
-import { requireAdminUser } from "@/lib/auth/session";
-import { hasAnyPermission } from "@/lib/auth/permission-utils";
-import {
-  CLUB_TYPES_CREATE,
-  CLUB_TYPES_UPDATE,
-  CLUB_TYPES_DELETE,
-  CATALOGS_CREATE,
-  CATALOGS_UPDATE,
-  CATALOGS_DELETE,
-} from "@/lib/auth/permissions";
-import {
-  createClubTypeAction,
-  updateClubTypeAction,
-  deleteClubTypeAction,
-} from "@/lib/generic-catalogs-i18n/actions";
+  const t = await getTranslations("catalogs");
 
-type SearchParams = Promise<Record<string, string | string[] | undefined>>;
-
-export default async function ClubTypesPage({ searchParams }: { searchParams: SearchParams }) {
-  const user = await requireAdminUser();
-  const t = await getTranslations("catalogs.pages.clubTypes");
-  const raw = await searchParams;
-
-  const page = readPositiveNumberParam(raw, "page") ?? 1;
-  const limit = readPositiveNumberParam(raw, "limit") ?? 20;
-  const search = readParam(raw, "search") ?? readParam(raw, "name") ?? readParam(raw, "q");
-  const activeRaw = readParam(raw, "active");
-
-  let items: Record<string, unknown>[] = [];
-  let meta = { page, limit, total: 0, totalPages: 1 };
-  let loadError: string | null = null;
+  let clubTypes: AdminClubType[] = [];
+  let loadFailure: CatalogLoadFailure | null = null;
 
   try {
-    const params: Record<string, string | number | boolean> = { page, limit };
-    if (search) params.search = search;
-    if (activeRaw === "true") params.active = true;
-    if (activeRaw === "false") params.active = false;
-
-    const payload = await listAdminClubTypes(params);
-    items = extractItems(payload);
-    meta = extractMeta(payload, page, limit, items.length);
+    clubTypes = await listAdminClubTypes();
   } catch (error) {
-    if (!(error instanceof ApiError && error.status === 429)) {
-      loadError = error instanceof ApiError ? error.message : t("loadError");
-    }
+    loadFailure = catalogLoadFailure(error);
   }
 
-  const canCreate = hasAnyPermission(user, [CLUB_TYPES_CREATE, CATALOGS_CREATE]);
-  const canEdit = hasAnyPermission(user, [CLUB_TYPES_UPDATE, CATALOGS_UPDATE]);
-  const canDelete = hasAnyPermission(user, [CLUB_TYPES_DELETE, CATALOGS_DELETE]);
+  const canCreate = canCapability(user, "catalogs-club-types", "create");
+  const canEdit = canCapability(user, "catalogs-club-types", "update");
+  const canDelete = canCapability(user, "catalogs-club-types", "delete");
+
+  if (loadFailure) {
+    return <CatalogLoadError failure={loadFailure} title={t("entities.club-types.title")} description={t("entities.club-types.description")} />;
+  }
 
   return (
-    <div className="space-y-6">
-      {loadError && <EndpointErrorBanner state="missing" detail={loadError} />}
-      <PhaseECatalogCrudPage
-        title={t("title")}
-        description={t("description")}
-        entityLabel={t("entityLabel")}
-        emptyIcon={<Tent />}
-        includeDescription={false}
-        idField="club_type_id"
-        nameField="name"
-        items={items}
-        meta={meta}
+    <>
+      <ClubTypesPageClient
+        clubTypes={clubTypes}
         canCreate={canCreate}
         canEdit={canEdit}
         canDelete={canDelete}
-        createAction={createClubTypeAction}
-        updateAction={updateClubTypeAction}
-        deleteAction={deleteClubTypeAction}
       />
-    </div>
+    </>
   );
 }

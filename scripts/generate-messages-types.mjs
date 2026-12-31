@@ -30,6 +30,11 @@ function jsonToTsInterface(obj, indent = 0) {
     // Keys with hyphens or other special chars must be quoted in TS interfaces
     const prop = isValidTsIdentifier(k) ? k : `"${k}"`;
     if (v !== null && typeof v === "object" && !Array.isArray(v)) {
+      // An empty namespace has no keys; `{}` would accept any value.
+      if (Object.keys(v).length === 0) {
+        lines.push(`${pad}${prop}: Record<never, never>;`);
+        continue;
+      }
       lines.push(`${pad}${prop}: {`);
       lines.push(...jsonToTsInterface(/** @type {Record<string, unknown>} */ (v), indent + 1));
       lines.push(`${pad}};`);

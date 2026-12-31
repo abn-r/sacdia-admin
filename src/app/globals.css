@@ -1,20 +1,16 @@
 @import "tailwindcss";
 @import "tw-animate-css";
-@import "../styles/presets/brutalist.css";
-@import "../styles/presets/soft-pop.css";
-@import "../styles/presets/tangerine.css";
+@import "shadcn/tailwind.css";
 
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
-  --radius-sm: calc(var(--radius) - 4px);
-  --radius-md: calc(var(--radius) - 2px);
-  --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) + 4px);
-  --radius-2xl: calc(var(--radius) + 8px);
-  --radius-3xl: calc(var(--radius) + 12px);
-  --radius-4xl: calc(var(--radius) + 16px);
-
+  --text-2xs: 0.6875rem;
+  --text-2xs--line-height: 1rem;
+  --font-sans: var(--font-geist), ui-sans-serif, system-ui, sans-serif;
+  --font-heading: var(--font-geist), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-geist), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
@@ -23,6 +19,10 @@
   --color-popover-foreground: var(--popover-foreground);
   --color-primary: var(--primary);
   --color-primary-foreground: var(--primary-foreground);
+  --color-primary-solid: var(--primary-solid);
+  --color-primary-soft: var(--primary-soft);
+  --color-primary-soft-foreground: var(--primary-soft-foreground);
+  --color-primary-track: var(--primary-track);
   --color-secondary: var(--secondary);
   --color-secondary-foreground: var(--secondary-foreground);
   --color-muted: var(--muted);
@@ -30,34 +30,49 @@
   --color-accent: var(--accent);
   --color-accent-foreground: var(--accent-foreground);
   --color-destructive: var(--destructive);
+  --color-destructive-solid: var(--destructive-solid);
   --color-destructive-foreground: var(--destructive-foreground);
+  --color-success: var(--success);
+  --color-success-solid: var(--success-solid);
+  --color-success-foreground: var(--success-foreground);
+  --color-warning: var(--warning);
+  --color-warning-solid: var(--warning-solid);
+  --color-warning-foreground: var(--warning-foreground);
+  --color-info: var(--info);
+  --color-info-solid: var(--info-solid);
+  --color-info-foreground: var(--info-foreground);
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
-
-  --color-success: var(--success);
-  --color-success-foreground: var(--success-foreground);
-  --color-warning: var(--warning);
-  --color-warning-foreground: var(--warning-foreground);
-  --color-info: var(--info);
-  --color-info-foreground: var(--info-foreground);
-  --color-disabled-bg: var(--disabled-bg);
-  --color-disabled-foreground: var(--disabled-foreground);
-
   --color-chart-1: var(--chart-1);
   --color-chart-2: var(--chart-2);
   --color-chart-3: var(--chart-3);
   --color-chart-4: var(--chart-4);
   --color-chart-5: var(--chart-5);
-
   --color-sidebar: var(--sidebar);
   --color-sidebar-foreground: var(--sidebar-foreground);
   --color-sidebar-primary: var(--sidebar-primary);
   --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
   --color-sidebar-accent: var(--sidebar-accent);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-active: var(--sidebar-active);
+  --color-sidebar-active-foreground: var(--sidebar-active-foreground);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-ring: var(--sidebar-ring);
+  --shadow-card: var(--shadow-card);
+  --shadow-card-hover: var(--shadow-card-hover);
+  --color-brand-primary: var(--brand-primary);
+  --color-brand-primary-light: var(--brand-primary-light);
+  --color-brand-primary-dark: var(--brand-primary-dark);
+  --color-brand-primary-surface: var(--brand-primary-surface);
+  --color-brand-secondary: var(--brand-secondary);
+  --color-brand-secondary-light: var(--brand-secondary-light);
+  --color-brand-secondary-dark: var(--brand-secondary-dark);
+  --color-brand-accent: var(--brand-accent);
+  --color-brand-accent-light: var(--brand-accent-light);
+  --color-brand-accent-dark: var(--brand-accent-dark);
+  --color-brand-error: var(--brand-error);
+  --color-brand-info: var(--brand-info);
 
   --color-cat-espiritual: var(--cat-espiritual);
   --color-cat-competencia: var(--cat-competencia);
@@ -70,163 +85,221 @@
   --color-warning-soft: var(--warning-soft);
   --color-warning-soft-foreground: var(--warning-soft-foreground);
 
-  /* Legacy aliases — remap to semantic tokens until brand palette is defined */
-  --color-brand-primary: var(--brand-primary);
-  --color-brand-primary-light: var(--brand-primary-light);
-  --color-brand-primary-dark: var(--brand-primary-dark);
-  --color-brand-primary-surface: var(--brand-primary-surface);
-  --color-brand-secondary: var(--brand-secondary);
-  --color-brand-secondary-light: var(--brand-secondary-light);
-  --color-brand-secondary-dark: var(--brand-secondary-dark);
-  --color-brand-accent: var(--brand-accent);
-  --color-brand-accent-light: var(--brand-accent-light);
-  --color-brand-accent-dark: var(--brand-accent-dark);
-  --color-brand-error: var(--brand-error);
-  --color-brand-error-light: var(--brand-error-light);
-  --color-brand-error-dark: var(--brand-error-dark);
-  --color-brand-info: var(--brand-info);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
 
-  --font-sans: var(--font-geist), ui-sans-serif, system-ui, sans-serif;
-  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
-  --font-heading: var(--font-sans);
+  --shadow-2xs: var(--shadow-2xs);
+  --shadow-xs: var(--shadow-xs);
+  --shadow-sm: var(--shadow-sm);
+  --shadow: var(--shadow);
+  --shadow-md: var(--shadow-md);
+  --shadow-lg: var(--shadow-lg);
+  --shadow-xl: var(--shadow-xl);
+  --shadow-2xl: var(--shadow-2xl);
 }
 
+/* Default = Oficina densa (neutros fríos + azul SACDIA; oscuro grafito). Canon: DESIGN-SYSTEM.md §2. */
 :root {
-  --radius: 0.625rem;
+  --radius: 0.5rem;
 
+  /* Brand: #0b84f0 = app brand blue (loginBrandBlue); marks only, fills use --primary-solid */
+  --brand-primary: #0b84f0;
+  --brand-primary-light: #e6f1fd;
+  --brand-primary-dark: #0a5ba8;
+  --brand-primary-surface: #e6f1fd;
+  --brand-secondary: #4fbf9f;
+  --brand-secondary-light: #e0f5ef;
+  --brand-secondary-dark: #2d8a70;
+  --brand-accent: #fbbd5e;
+  --brand-accent-light: #fff4e0;
+  --brand-accent-dark: #b8862b;
+  --brand-error: #dc2626;
+  --brand-info: #2ea0da;
+
+  --background: #ffffff;
+  --foreground: #131316;
+  --card: #ffffff;
+  --card-foreground: #131316;
+  --popover: #ffffff;
+  --popover-foreground: #131316;
+  --primary: #0a68c2;
+  /* Solid fills under white text (buttons, active steps, checked controls). */
+  --primary-solid: #0070d6;
+  --primary-foreground: #ffffff;
+  /*
+   * Accent ladder: the full blue only on small marks (primary button, data series, active icon);
+   * its pale tints do the area work. Text on a tint uses the deep ink (#0a5ba8, 5.97:1 on #e6f1fd).
+   */
+  --primary-soft: #e6f1fd;
+  --primary-soft-foreground: #0a5ba8;
+  --primary-track: #c9e0fa;
+  --secondary: #f0f2f5;
+  --secondary-foreground: #131316;
+  --muted: #f0f2f5;
+  --muted-foreground: #535a67;
+  --accent: #eef0f3;
+  --accent-foreground: #131316;
+  /*
+   * Semantic hues follow the primary/primary-solid split:
+   * `--x` is text-safe (>=4.5:1 on white and on its own /10 tint) and drives text, borders and tints;
+   * `--x-solid` keeps the brand hex for solid fills under `--x-foreground`.
+   */
+  --destructive: #c81e1e;
+  --destructive-solid: #c81e1e;
+  --destructive-foreground: #ffffff;
+  --success: #1e6b55;
+  --success-solid: #4fbf9f;
+  --success-foreground: #0a0a0a;
+  --warning: #8a5a00;
+  --warning-solid: #fbbd5e;
+  --warning-foreground: #0a0a0a;
+  --info: #0b6699;
+  --info-solid: #2ea0da;
+  --info-foreground: #0a0a0a;
+  --border: #eceef2;
+  --input: #d5d9df;
+  /* Full-strength so the focus border clears 3:1 non-text contrast; halos use ring/50. */
+  --ring: #0b84f0;
+  --chart-1: #0b84f0;
+  --chart-2: #f06151;
+  --chart-3: #4fbf9f;
+  --chart-4: #fbbd5e;
+  --chart-5: #ae69ba;
+  --sidebar: #fafafb;
+  --sidebar-foreground: #535a67;
+  --sidebar-primary: #0070d6;
+  --sidebar-primary-foreground: #ffffff;
+  /* Hover stays neutral grey; only the active item carries the blue tint. */
+  --sidebar-accent: #eef0f3;
+  --sidebar-accent-foreground: #131316;
+  --sidebar-active: #e6f1fd;
+  --sidebar-active-foreground: #0a5ba8;
+  --sidebar-border: #eceef2;
+  --sidebar-ring: #0b84f0;
+
+  /* Elevation: cards are a flat hairline ring; overlays keep a soft shadow */
+  --shadow-color: oklch(0 0 0 / 0.06);
+  --shadow-card: 0 0 0 1px #eceef2;
+  --shadow-card-hover: 0 0 0 1px #d5d9df, 0 2px 6px -1px oklch(0 0 0 / 0.06);
+
+  --shadow-2xs: 0 1px 2px 0 oklch(0 0 0 / 0.04);
+  --shadow-xs: 0 1px 2px 0 oklch(0 0 0 / 0.05);
+  --shadow-sm: 0 0 0 1px oklch(0 0 0 / 0.06), 0 1px 2px 0 oklch(0 0 0 / 0.05);
+  --shadow: 0 0 0 1px oklch(0 0 0 / 0.06), 0 1px 3px 0 oklch(0 0 0 / 0.06);
+  --shadow-md: 0 0 0 1px oklch(0 0 0 / 0.06), 0 4px 8px -2px oklch(0 0 0 / 0.08);
+  --shadow-lg: 0 0 0 1px oklch(0 0 0 / 0.06), 0 8px 24px -4px oklch(0 0 0 / 0.12);
+  --shadow-xl: 0 0 0 1px oklch(0 0 0 / 0.06), 0 16px 40px -8px oklch(0 0 0 / 0.16);
+  --shadow-2xl: 0 0 0 1px oklch(0 0 0 / 0.06), 0 24px 56px -12px oklch(0 0 0 / 0.22);
+
+  /* Motion (canon: src/lib/animations.ts) */
+  --ease-out-expo: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out-expo: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+  --duration-fast: 150ms;
+  --duration-normal: 200ms;
+  --duration-slow: 250ms;
+  --duration-sheet: 300ms;
+
+  /* Camporee timeline: event categories + club sections */
+  --cat-espiritual: oklch(0.62 0.18 285);
+  --cat-competencia: oklch(0.66 0.21 42);
+  --cat-taller: oklch(0.62 0.15 200);
+  --cat-ceremonial: oklch(0.58 0.18 350);
+  --cat-social: oklch(0.66 0.18 140);
+  --section-aventureros: oklch(0.66 0.18 60);
+  --section-conquistadores: oklch(0.55 0.2 260);
+  /* Teal (GM emblem globe), not red: red is reserved for errors/critical state. */
+  --section-guias: oklch(0.55 0.11 185);
+  --warning-soft: #fff4e0;
+  --warning-soft-foreground: #8a5a00;
+
+  /* fonts */
   --font-sans: var(--font-geist);
   --font-mono: var(--font-geist-mono);
-
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.205 0 0);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.97 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
-  --accent: oklch(0.97 0 0);
-  --accent-foreground: oklch(0.205 0 0);
-  --destructive: oklch(0.577 0.245 27.325);
-  --destructive-foreground: oklch(0.985 0 0);
-  --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
-  --ring: oklch(0.708 0 0);
-
-  --success: oklch(0.62 0.14 155);
-  --success-foreground: oklch(0.985 0 0);
-  --warning: oklch(0.78 0.14 80);
-  --warning-foreground: oklch(0.205 0 0);
-  --info: oklch(0.62 0.12 240);
-  --info-foreground: oklch(0.985 0 0);
-
-  --disabled-bg: oklch(0.97 0 0);
-  --disabled-foreground: oklch(0.708 0 0);
-
-  --chart-1: oklch(0.87 0 0);
-  --chart-2: oklch(0.556 0 0);
-  --chart-3: oklch(0.439 0 0);
-  --chart-4: oklch(0.371 0 0);
-  --chart-5: oklch(0.269 0 0);
-
-  --sidebar: oklch(0.985 0 0);
-  --sidebar-foreground: oklch(0.145 0 0);
-  --sidebar-primary: oklch(0.205 0 0);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.97 0 0);
-  --sidebar-accent-foreground: oklch(0.205 0 0);
-  --sidebar-border: oklch(0.922 0 0);
-  --sidebar-ring: oklch(0.708 0 0);
-
-  /* Domain feature colors (decoupled from brand palette) */
-  --cat-espiritual: oklch(0.42 0.09 295);
-  --cat-competencia: oklch(0.55 0.18 25);
-  --cat-taller: oklch(0.62 0.12 240);
-  --cat-ceremonial: oklch(0.55 0.16 10);
-  --cat-social: oklch(0.62 0.14 155);
-  --section-aventureros: oklch(0.72 0.1 220);
-  --section-conquistadores: oklch(0.55 0.18 25);
-  --section-guias: oklch(0.38 0.14 260);
-  --warning-soft: oklch(0.96 0.04 90);
-  --warning-soft-foreground: oklch(0.35 0.08 70);
-
-  /* Legacy brand aliases → semantic tokens (replace when brand palette lands) */
-  --brand-primary: var(--primary);
-  --brand-primary-light: var(--muted);
-  --brand-primary-dark: var(--foreground);
-  --brand-primary-surface: var(--accent);
-  --brand-secondary: var(--success);
-  --brand-secondary-light: var(--muted);
-  --brand-secondary-dark: var(--success-foreground);
-  --brand-accent: var(--warning);
-  --brand-accent-light: var(--warning-soft);
-  --brand-accent-dark: var(--warning-foreground);
-  --brand-error: var(--destructive);
-  --brand-error-light: oklch(0.96 0.03 25);
-  --brand-error-dark: oklch(0.45 0.18 25);
-  --brand-info: var(--info);
 }
 
 .dark {
-  --background: oklch(0.145 0 0);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.205 0 0);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.205 0 0);
-  --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.922 0 0);
-  --primary-foreground: oklch(0.205 0 0);
-  --secondary: oklch(0.269 0 0);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.269 0 0);
-  --muted-foreground: oklch(0.708 0 0);
-  --accent: oklch(0.269 0 0);
-  --accent-foreground: oklch(0.985 0 0);
-  --destructive: oklch(0.704 0.191 22.216);
-  --destructive-foreground: oklch(0.985 0 0);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.556 0 0);
+  --background: #111214;
+  --foreground: #ecedef;
+  --card: #17181b;
+  --card-foreground: #ecedef;
+  --popover: #1f2024;
+  --popover-foreground: #ecedef;
+  /* Text/links/borders on dark surfaces need a lighter blue (7.3:1 on cards). */
+  --primary: #5aacf5;
+  /* Solid fills under white text (buttons, active steps, checked controls). */
+  --primary-solid: #0070d6;
+  --primary-foreground: #ffffff;
+  --primary-soft: #132c47;
+  --primary-soft-foreground: #8cc4f8;
+  --primary-track: #1d4570;
+  --secondary: #24262b;
+  --secondary-foreground: #ecedef;
+  --muted: #26282d;
+  --muted-foreground: #a1a5ad;
+  /* Menu highlight must read against popover #171717. */
+  --accent: #2b2d33;
+  --accent-foreground: #ecedef;
+  /* Brand success/warning/info already clear 4.5:1 on dark cards; red needs a lighter text tone. */
+  --destructive: #fca5a5;
+  --destructive-solid: #c81e1e;
+  --destructive-foreground: #ffffff;
+  --success: #6fd3b6;
+  --success-solid: #4fbf9f;
+  --success-foreground: #0a0a0a;
+  --warning: #fbbd5e;
+  --warning-solid: #fbbd5e;
+  --warning-foreground: #0a0a0a;
+  --info: #7cc4ee;
+  --info-solid: #2ea0da;
+  --info-foreground: #0a0a0a;
+  --border: #25272b;
+  --input: #34373d;
+  --ring: #5aacf5;
+  --chart-1: #3d9df3;
+  --chart-2: #f06151;
+  --chart-3: #4fbf9f;
+  --chart-4: #fbbd5e;
+  --chart-5: #ae69ba;
+  --sidebar: #0d0e10;
+  --sidebar-foreground: #a1a5ad;
+  --sidebar-primary: #0070d6;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #1f2024;
+  --sidebar-accent-foreground: #ecedef;
+  --sidebar-active: #132c47;
+  --sidebar-active-foreground: #8cc4f8;
+  --sidebar-border: #25272b;
+  --sidebar-ring: #5aacf5;
 
-  --success: oklch(0.72 0.14 155);
-  --success-foreground: oklch(0.145 0 0);
-  --warning: oklch(0.82 0.14 80);
-  --warning-foreground: oklch(0.145 0 0);
-  --info: oklch(0.72 0.1 240);
-  --info-foreground: oklch(0.145 0 0);
+  --shadow-color: oklch(0 0 0 / 0.4);
+  --shadow-card: 0 0 0 1px #25272b;
+  --shadow-card-hover: 0 0 0 1px #34373d, 0 2px 6px -1px oklch(0 0 0 / 0.5);
 
-  --disabled-bg: oklch(0.269 0 0);
-  --disabled-foreground: oklch(0.556 0 0);
+  --cat-espiritual: oklch(0.7 0.18 285);
+  --cat-competencia: oklch(0.74 0.21 42);
+  --cat-taller: oklch(0.7 0.15 200);
+  --cat-ceremonial: oklch(0.68 0.18 350);
+  --cat-social: oklch(0.74 0.18 140);
+  --section-aventureros: oklch(0.74 0.18 60);
+  --section-conquistadores: oklch(0.68 0.2 260);
+  --section-guias: oklch(0.72 0.11 185);
+  --warning-soft: #473b28;
+  --warning-soft-foreground: #fbbd5e;
 
-  --chart-1: oklch(0.87 0 0);
-  --chart-2: oklch(0.556 0 0);
-  --chart-3: oklch(0.439 0 0);
-  --chart-4: oklch(0.371 0 0);
-  --chart-5: oklch(0.269 0 0);
-
-  --sidebar: oklch(0.205 0 0);
-  --sidebar-foreground: oklch(0.985 0 0);
-  --sidebar-primary: oklch(0.488 0.243 264.376);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.269 0 0);
-  --sidebar-accent-foreground: oklch(0.985 0 0);
-  --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.556 0 0);
-
-  --cat-espiritual: oklch(0.72 0.06 295);
-  --cat-competencia: oklch(0.72 0.14 25);
-  --cat-taller: oklch(0.72 0.1 220);
-  --cat-ceremonial: oklch(0.68 0.14 10);
-  --cat-social: oklch(0.72 0.14 155);
-  --section-aventureros: oklch(0.72 0.1 220);
-  --section-conquistadores: oklch(0.72 0.14 25);
-  --section-guias: oklch(0.68 0.12 260);
-  --warning-soft: oklch(0.28 0.04 80);
-  --warning-soft-foreground: oklch(0.9 0.08 80);
+  --shadow-2xs: 0 1px 2px 0 oklch(0 0 0 / 0.4);
+  --shadow-xs: 0 1px 2px 0 oklch(0 0 0 / 0.4);
+  --shadow-sm: 0 0 0 1px oklch(1 0 0 / 0.08), 0 1px 2px 0 oklch(0 0 0 / 0.4);
+  --shadow: 0 0 0 1px oklch(1 0 0 / 0.08), 0 1px 3px 0 oklch(0 0 0 / 0.5);
+  --shadow-md: 0 0 0 1px oklch(1 0 0 / 0.08), 0 4px 8px -2px oklch(0 0 0 / 0.5);
+  --shadow-lg: 0 0 0 1px oklch(1 0 0 / 0.08), 0 8px 24px -4px oklch(0 0 0 / 0.5);
+  --shadow-xl: 0 0 0 1px oklch(1 0 0 / 0.08), 0 16px 40px -8px oklch(0 0 0 / 0.5);
+  --shadow-2xl: 0 0 0 1px oklch(1 0 0 / 0.08), 0 24px 56px -12px oklch(0 0 0 / 0.5);
 }
 
 @layer base {
@@ -235,152 +308,101 @@
   }
 
   html {
-    @apply font-sans;
+    --font-sans: var(--font-geist);
+    --font-mono: var(--font-geist-mono);
+    font-family: var(--font-geist), ui-sans-serif, system-ui, sans-serif;
   }
 
   body {
-    @apply bg-background text-foreground antialiased;
-    font-family: var(--font-sans), system-ui, sans-serif;
-  }
-}
-
-@layer utilities {
-  [data-theme-preset]:not([data-theme-preset="default"]) .shadow-2xs {
-    box-shadow: var(--shadow-2xs);
+    @apply bg-background text-foreground;
+    font-family: var(--font-geist), ui-sans-serif, system-ui, sans-serif;
   }
 
-  [data-theme-preset]:not([data-theme-preset="default"]) .shadow-xs {
-    box-shadow: var(--shadow-xs);
-  }
-
-  [data-theme-preset]:not([data-theme-preset="default"]) .shadow-sm {
-    box-shadow: var(--shadow-sm);
-  }
-
-  [data-theme-preset]:not([data-theme-preset="default"]) .shadow {
-    box-shadow: var(--shadow);
-  }
-
-  [data-theme-preset]:not([data-theme-preset="default"]) .shadow-md {
-    box-shadow: var(--shadow-md);
-  }
-
-  [data-theme-preset]:not([data-theme-preset="default"]) .shadow-lg {
-    box-shadow: var(--shadow-lg);
-  }
-
-  [data-theme-preset]:not([data-theme-preset="default"]) .shadow-xl {
-    box-shadow: var(--shadow-xl);
-  }
-
-  [data-theme-preset]:not([data-theme-preset="default"]) .shadow-2xl {
-    box-shadow: var(--shadow-2xl);
+  code,
+  pre {
+    font-family: var(--font-mono);
   }
 }
 
 html {
   overscroll-behavior: none;
+  /* Native-feeling taps: no gray flash (controls have their own :active) and no landscape font inflation. */
+  -webkit-tap-highlight-color: transparent;
+  -webkit-text-size-adjust: 100%;
+}
+
+/* Row actions stay pinned to the right edge: the "⋯" is always reachable and
+   focusing it never scrolls the table sideways (hiding the name column). */
+[data-slot="table-cell"]:has([data-slot="row-actions"]),
+[data-slot="table-head"][data-row-actions] {
+  position: sticky;
+  right: 0;
+  z-index: 10;
+  background: var(--card);
+}
+[data-slot="table-row"]:hover > [data-slot="table-cell"]:has([data-slot="row-actions"]) {
+  background: color-mix(in oklch, var(--muted) 50%, var(--card));
+}
+/* The end fade would wash out the pinned "⋯"; a hairline shadow on the pinned
+   column is the overflow cue instead. */
+[data-slot="table-container"]:has([data-slot="row-actions"]) {
+  mask-image: none !important;
+  -webkit-mask-image: none !important;
+}
+[data-slot="table-container"][data-overflow-end]
+  :is([data-slot="table-cell"]:has([data-slot="row-actions"]), [data-slot="table-head"][data-row-actions]) {
+  box-shadow: -8px 0 8px -8px oklch(0 0 0 / 0.18);
+}
+/* A black shadow vanishes on the dark card, so dark mode adds a border-colored
+   hairline and a deeper shadow to keep the overflow visible. */
+.dark [data-slot="table-container"][data-overflow-end]
+  :is([data-slot="table-cell"]:has([data-slot="row-actions"]), [data-slot="table-head"][data-row-actions]) {
+  box-shadow:
+    -1px 0 0 var(--border),
+    -10px 0 10px -8px oklch(0 0 0 / 0.6);
+}
+
+/* Skip the double-tap-zoom wait so taps fire immediately. */
+button,
+a,
+[role="button"] {
+  touch-action: manipulation;
+}
+
+/* iOS zooms into fields under 16px and never zooms back. Unlayered so it beats
+   text-sm utilities on touch devices only; desktop keeps the compact size. */
+@media (pointer: coarse) {
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+  textarea,
+  select {
+    font-size: 16px;
+  }
+}
+
+[data-sonner-toaster] [data-sonner-toast] {
+  animation-timing-function: var(--ease-out-expo);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-sonner-toaster] [data-sonner-toast] {
+    animation: none !important;
+  }
+
+  .animate-spin,
+  .animate-pulse {
+    animation: none !important;
+  }
 }
 
 .disable-transitions * {
   transition: none !important;
 }
 
-@keyframes birthday-confetti-fall {
-  0% {
-    opacity: 0;
-    transform: translate3d(0, -24px, 0) rotate(0deg);
-  }
-  12% {
-    opacity: 1;
-  }
-  100% {
-    opacity: 0;
-    transform: translate3d(var(--birthday-confetti-drift, 18px), 420px, 0) rotate(360deg);
-  }
-}
-
-@keyframes birthday-float {
-  0%,
-  100% {
-    transform: translateY(0);
-  }
-  50% {
-    transform: translateY(-8px);
-  }
-}
-
-@keyframes birthday-sparkle {
-  0%,
-  100% {
-    opacity: 0.55;
-    transform: scale(0.9) rotate(0deg);
-  }
-  50% {
-    opacity: 1;
-    transform: scale(1.08) rotate(12deg);
-  }
-}
-
-@keyframes birthday-gold-shimmer {
-  0% {
-    background-position: 0% 50%;
-  }
-  100% {
-    background-position: 200% 50%;
-  }
-}
-
-.birthday-confetti-piece {
-  position: absolute;
-  top: -16px;
-  width: 10px;
-  height: 14px;
-  border-radius: 999px;
-  opacity: 0;
-  animation: birthday-confetti-fall 2600ms ease-out forwards;
-}
-
-.birthday-confetti-piece:nth-child(odd) {
-  --birthday-confetti-drift: -22px;
-}
-
-.birthday-float {
-  animation: birthday-float 2400ms ease-in-out infinite;
-}
-
-.birthday-sparkle {
-  animation: birthday-sparkle 1800ms ease-in-out infinite;
-}
-
-.birthday-gold-text {
-  color: transparent;
-  background-image: linear-gradient(90deg, #92400e, #f59e0b, #fff7cc, #d97706, #92400e);
-  background-size: 200% 100%;
-  background-clip: text;
-  -webkit-background-clip: text;
-  text-shadow: 0 12px 28px color-mix(in oklch, var(--warning) 28%, transparent);
-  animation: birthday-gold-shimmer 2400ms ease-in-out infinite alternate;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    animation-duration: 0.01ms !important;
-    transition-duration: 0.01ms !important;
-  }
-
-  .birthday-confetti-piece,
-  .birthday-float,
-  .birthday-sparkle,
-  .birthday-gold-text {
-    animation: none !important;
-  }
-
-  .birthday-confetti-piece {
-    display: none;
-  }
+/* Keyboard-initiated chrome (sidebar ⌘B). Never animate keyboard actions. */
+.instant-motion,
+.instant-motion * {
+  transition: none !important;
+  animation: none !important;
 }
 
 [data-print-root] {

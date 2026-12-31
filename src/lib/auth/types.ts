@@ -1,17 +1,46 @@
-export type AdminRole =
-  | "super-admin"
-  | "admin"
-  | "coordinator"
-  | "zone-coordinator"
-  | "general-coordinator";
-
 export type AuthorizationGrant = {
   assignment_id?: string | null;
   permissions?: string[];
   [key: string]: unknown;
 };
 
+/**
+ * `authorization.territory` of `GET /auth/me`. The backend resolves the actor's
+ * territorial anchor; the admin never derives it from role names again.
+ */
+export type AuthorizationTerritoryLevel =
+  | "all"
+  | "open"
+  | "unconfigured"
+  | "division"
+  | "union"
+  | "local_field";
+
+export type AuthorizationTerritory = {
+  level: AuthorizationTerritoryLevel;
+  /** Name of the anchor; null for `all`, `open` and `unconfigured`. */
+  name?: string | null;
+  division_id: number | null;
+  union_id: number | null;
+  local_field_id: number | null;
+};
+
 export type AuthorizationSnapshot = {
+  /**
+   * Sorted capability keys (`CAPABILITY_KEYS`). "The actor may attempt the
+   * verb on at least one target"; the API still answers 403 when the target
+   * does not match. Absent while the backend is behind → treated as `[]`.
+   */
+  capabilities?: string[];
+  territory?: AuthorizationTerritory;
+  /** Global roles the actor may assign when creating users (sorted). */
+  assignable_global_roles?: string[];
+  /**
+   * Subset of `assignable_global_roles` that the backend requires a local
+   * field for at creation. The only source of truth for the form: clients
+   * never compare role names. Absent while the backend is behind → `[]`.
+   */
+  local_field_required_roles?: string[];
   effective?: {
     permissions?: string[];
     [key: string]: unknown;
@@ -19,6 +48,7 @@ export type AuthorizationSnapshot = {
   grants?: {
     global_roles?: AuthorizationGrant[];
     club_assignments?: AuthorizationGrant[];
+    direct_permissions?: string[];
     [key: string]: unknown;
   };
   active_assignment?: {
@@ -47,6 +77,8 @@ export type AuthUser = {
   permissions?: string[];
   authorization?: AuthorizationSnapshot;
   active?: boolean;
+  /** Only an explicit `false` lets analytics identify the account. */
+  analytics_anonymous?: boolean;
   [key: string]: unknown;
 };
 
@@ -79,4 +111,6 @@ export type LoginResponse = {
 
 export type AuthActionState = {
   error?: string;
+  /** The backend throttled the attempt (429): the form shows a wait notice. */
+  rateLimited?: boolean;
 };

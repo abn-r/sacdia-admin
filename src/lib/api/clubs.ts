@@ -27,6 +27,75 @@ export type ClubListQuery = {
   active?: boolean;
 };
 
+/**
+ * Tabs of the clubs list: one per pending the API counts. `all` is the default
+ * and `needs_action` is every club whose worst step is not `ready`.
+ */
+export const CLUB_SIGNAL_KEYS = [
+  "all",
+  "needs_action",
+  "no_director",
+  "no_director_next_year",
+  "to_enroll",
+  "vacancies",
+  "late_report",
+] as const;
+export type ClubSignalKey = (typeof CLUB_SIGNAL_KEYS)[number];
+
+export function isClubSignalKey(value: unknown): value is ClubSignalKey {
+  return typeof value === "string" && (CLUB_SIGNAL_KEYS as readonly string[]).includes(value);
+}
+
+/** Next step of a section or a club, in order of urgency (`ready` = nothing pending). */
+export const CLUB_STEPS = [
+  "no_director",
+  "no_director_next_year",
+  "to_enroll",
+  "vacancies",
+  "late_report",
+  "ready",
+] as const;
+export type ClubStep = (typeof CLUB_STEPS)[number];
+
+/** `GET /clubs?include=signals`: what the club as a whole needs next. */
+export type ClubSignals = {
+  step: ClubStep;
+  step_section: { club_section_id: number; club_type_name: string } | null;
+  /** Other sections with something pending besides the one named by `step`. */
+  more: number;
+  members: number;
+};
+
+export type ClubNextYearDirector = {
+  status: "none" | "scheduled" | "activated" | "blocked" | "unavailable";
+  user_id?: string;
+  name?: string;
+};
+
+export type ClubReportState = "delivered" | "empty" | "capture" | "late" | "closed_undelivered";
+
+export type ClubSectionReportState = {
+  year: number;
+  month: number;
+  /** `late` is the only state that counts as pending. */
+  state: ClubReportState;
+  days_late: number | null;
+};
+
+/** `GET /clubs?include=signals`: the pending items of one section. */
+export type ClubSectionSignals = {
+  members: number;
+  director: { user_id: string; name: string } | null;
+  next_year_director: ClubNextYearDirector;
+  to_enroll: number;
+  /** Missing posts: `deputy_director`, `secretary`, `treasurer`. */
+  vacancies: string[];
+  /** `null` when the actor does not see reports (coordinator) or the section has none. */
+  report: ClubSectionReportState | null;
+};
+
+export type ClubYearRef = { id: number; label: string };
+
 export type ClubPayload = {
   name: string;
   description?: string;
@@ -39,13 +108,15 @@ export type ClubPayload = {
     lng: number;
   };
   active?: boolean;
+  enabled_club_type_ids: number[];
 };
 
 export type ClubSection = {
   club_section_id: number;
   club_type_id: number;
   club_type?: { name?: string; slug?: string } | null;
-  name: string;
+  club_types?: { club_type_id?: number; name?: string } | null;
+  name?: string | null;
   active: boolean;
   souls_target?: number;
   fee?: number;
@@ -56,7 +127,6 @@ export type ClubSection = {
 
 export type ClubSectionPayload = {
   club_type_id: number;
-  name?: string;
   souls_target?: number;
   fee?: number;
   meeting_day?: Array<{ day: string }>;
@@ -75,6 +145,8 @@ export type ClubSectionMember = {
   club_section_id?: number;
   name: string;
   picture_url?: string | null;
+  /** Whole years; the API never returns the birth date. */
+  age?: number | null;
   role?: string | null;
   role_display_name?: string | null;
   role_id?: string;
@@ -92,6 +164,8 @@ export type ClubSectionMember = {
   enrollment_id?: number | null;
   start_date?: string;
   active?: boolean;
+  /** Can hold a role other than member; undefined when the API did not say. */
+  guide_major_eligible?: boolean;
 };
 
 export type ClubRoleAssignmentCreatePayload = {
@@ -175,14 +249,19 @@ export type ClubDirectorSuccessionPayload = {
   start_date?: string;
 };
 
-export type ClubDirectorInitialAssignmentPayload = {
-  user_id: string;
-  ecclesiastical_year_id: number;
-  start_date?: string;
-};
+/**
+ * Every club list in the panel is a management list. `GET /clubs` alone is the
+ * post-registration directory (every club for an actor without territory);
+ * `scope=managed` limits coordinators, pastors and club roles to the clubs
+ * they cover. Territorial roles get their territory either way.
+ */
+export const MANAGED_CLUBS_SCOPE = "managed";
+export const MANAGED_CLUBS_PATH = `/clubs?scope=${MANAGED_CLUBS_SCOPE}`;
 
 export async function listClubs(query: ClubListQuery = {}) {
-  return apiRequest("/clubs", { params: query });
+  return apiRequest("/clubs", {
+    params: { ...query, scope: MANAGED_CLUBS_SCOPE },
+  });
 }
 
 export async function getClubById(clubId: number) {
@@ -209,8 +288,19 @@ export async function deleteClub(clubId: number) {
   });
 }
 
-export async function listClubSections(clubId: number) {
-  return apiRequest(`/clubs/${clubId}/sections`);
+export async function reactivateClub(clubId: number) {
+  return apiRequest(`/clubs/${clubId}/reactivate`, {
+    method: "POST",
+  });
+}
+
+export async function listClubSections(
+  clubId: number,
+  query: { includeInactive?: boolean } = {},
+) {
+  return apiRequest(`/clubs/${clubId}/sections`, {
+    params: query.includeInactive ? { includeInactive: true } : undefined,
+  });
 }
 
 /**
@@ -248,6 +338,30 @@ export async function listClubSectionMembers(
   return apiRequest(`/clubs/${clubId}/sections/${sectionId}/members`, {
     params: query,
   });
+}
+
+export type AssignableRole = {
+  role_id: string;
+  role_name: string;
+  allowed: boolean;
+  violation_rule: string | null;
+  violation_code: string | null;
+};
+
+export type AssignableRolesResponse = {
+  guide_major_eligible: boolean;
+  section_kind: string;
+  roles: AssignableRole[];
+};
+
+export async function getAssignableRoles(
+  clubId: number,
+  sectionId: number,
+  userId: string,
+) {
+  return apiRequest<AssignableRolesResponse>(
+    `/clubs/${clubId}/sections/${sectionId}/members/${userId}/assignable-roles`,
+  );
 }
 
 export async function createClubRoleAssignment(
@@ -335,13 +449,63 @@ export async function succeedClubSectionDirector(
   });
 }
 
-export async function assignInitialClubSectionDirector(
+// ─── Director Designation (future year) ──────────────────────────────────────
+
+export type ClubDirectorDesignationPayload = {
+  user_id: string;
+  ecclesiastical_year_id: number;
+};
+
+export type ClubDirectorDesignationReplacePayload = {
+  succession_id: string;
+  version: number;
+  successor_user_id: string;
+};
+
+export type ClubDirectorDesignation = {
+  succession_id: string;
+  user_id: string;
+  ecclesiastical_year_id: number;
+  effective_date: string;
+  status: string;
+  version: number;
+  outgoing_assignment_id: string | null;
+  attempt_count?: number;
+  last_attempt_at?: string | null;
+  block_code?: string | null;
+} | null;
+
+export async function getClubSectionDirectorDesignation(
   clubId: number,
   sectionId: number,
-  payload: ClubDirectorInitialAssignmentPayload,
+  yearId: number,
+): Promise<ClubDirectorDesignation> {
+  return apiRequest<ClubDirectorDesignation>(
+    `/clubs/${clubId}/sections/${sectionId}/director-designation`,
+    { params: { yearId } },
+  );
+}
+
+export async function designateClubSectionDirector(
+  clubId: number,
+  sectionId: number,
+  payload: ClubDirectorDesignationPayload,
+  options?: { headers?: HeadersInit },
 ) {
-  return apiRequest(`/clubs/${clubId}/sections/${sectionId}/director-assignment`, {
+  return apiRequest(`/clubs/${clubId}/sections/${sectionId}/director-designation`, {
     method: "POST",
+    body: payload,
+    headers: options?.headers,
+  });
+}
+
+export async function replaceClubSectionDirectorDesignation(
+  clubId: number,
+  sectionId: number,
+  payload: ClubDirectorDesignationReplacePayload,
+) {
+  return apiRequest(`/clubs/${clubId}/sections/${sectionId}/director-designation`, {
+    method: "PATCH",
     body: payload,
   });
 }
@@ -434,6 +598,8 @@ function normalizeMember(
   return {
     assignment_id: typeof raw.assignment_id === "string" ? raw.assignment_id : undefined,
     user_id,
+    guide_major_eligible:
+      typeof raw.guide_major_eligible === "boolean" ? raw.guide_major_eligible : undefined,
     club_section_id:
       typeof raw.club_section_id === "number" ? raw.club_section_id : sectionId,
     name,
@@ -441,6 +607,7 @@ function normalizeMember(
       typeof raw.picture_url === "string"
         ? raw.picture_url
         : pickString(user, "user_image"),
+    age: pickNumber(raw, "age") ?? pickNumber(user, "age"),
     role:
       typeof raw.role === "string"
         ? raw.role

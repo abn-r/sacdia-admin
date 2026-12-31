@@ -1,76 +1,44 @@
 import Image from "next/image";
 import { useTranslations } from "next-intl";
+import { ACCESS_LOGO_SRC } from "@/components/auth/public-auth-parts";
 
 export function LoginBrandPanel() {
   const t = useTranslations("auth.login");
+  const tAccess = useTranslations("admin.access.login");
 
   return (
-    <aside className="relative hidden flex-col justify-between overflow-hidden bg-gradient-to-br from-primary via-primary to-primary/85 p-12 text-primary-foreground lg:flex">
-      <svg
-        width="700"
-        height="700"
-        viewBox="0 0 700 700"
-        className="pointer-events-none absolute -right-64 -top-48 opacity-[0.18]"
-        aria-hidden="true"
-      >
-        {[80, 160, 240, 320, 400].map((r) => (
-          <circle
-            key={r}
-            cx="350"
-            cy="350"
-            r={r}
-            stroke="currentColor"
-            strokeWidth="1"
-            fill="none"
-          />
-        ))}
-      </svg>
-
-      <svg
-        width="200"
-        height="200"
-        viewBox="0 0 200 200"
-        className="pointer-events-none absolute -bottom-16 -left-16 opacity-[0.14]"
-        aria-hidden="true"
-      >
-        <circle cx="100" cy="100" r="80" stroke="currentColor" strokeWidth="1" fill="none" />
-        <circle cx="100" cy="100" r="50" stroke="currentColor" strokeWidth="1" fill="none" />
-      </svg>
-
+    <aside className="relative hidden flex-col justify-between overflow-hidden border-r border-sidebar-border bg-sidebar p-12 text-foreground lg:flex">
       <div className="relative flex items-center gap-3">
-        <div className="grid size-10 place-items-center rounded-xl border border-white/30 bg-white/15 backdrop-blur-sm">
-          <Image
-            src="/svg/LogoSACDIA.svg"
-            alt="SACDIA"
-            width={24}
-            height={24}
-            style={{ filter: "brightness(0) invert(1)" }}
-            priority
-          />
-        </div>
+        <Image
+          src={ACCESS_LOGO_SRC}
+          alt="SACDIA"
+          width={44}
+          height={44}
+          className="size-11 rounded-[10px]"
+          priority
+        />
         <div className="leading-tight">
-          <div className="text-base font-bold tracking-tight">SACDIA</div>
-          <div className="font-mono text-[11px] uppercase tracking-[0.08em] opacity-75">
+          <div className="text-base font-semibold tracking-tight">SACDIA</div>
+          <div className="font-mono text-2xs text-muted-foreground">
             {t("brand_subtitle")}
           </div>
         </div>
       </div>
 
       <div className="relative max-w-[480px]">
-        <div className="mb-5 font-mono text-[11px] uppercase tracking-[0.14em] text-primary-foreground/75">
+        <div className="mb-5 font-mono text-2xs text-muted-foreground">
           {t("verse_reference")}
         </div>
-        <p className="text-4xl font-semibold leading-[1.18] tracking-tight">
+        <p className="text-4xl font-semibold leading-[1.18] tracking-tight text-balance">
           {t("verse_text")}
         </p>
-        <p className="mt-7 max-w-[420px] border-t border-white/20 pt-5 text-sm leading-relaxed text-primary-foreground/95">
-          {t("brand_description")}
+        <p className="mt-7 max-w-[420px] border-t border-border pt-5 text-sm leading-relaxed text-muted-foreground">
+          {tAccess("brandDescription")}
         </p>
       </div>
 
-      <div className="relative flex items-center justify-between font-mono text-[11px] uppercase tracking-[0.06em] opacity-70">
-        <span>{t("version_label")}</span>
-        <span>{t("region_label")}</span>
+      <div className="relative font-mono text-2xs text-muted-foreground">
+        {t("version_label")}
       </div>
     </aside>
   );

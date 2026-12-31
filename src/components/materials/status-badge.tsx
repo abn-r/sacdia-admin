@@ -1,18 +1,14 @@
-import { Badge } from "@/components/ui/badge";
+import { useTranslations } from "next-intl";
+import { Banknote, Check, Clock, Package, XCircle, type LucideIcon } from "lucide-react";
+import { StatusBadge as SystemStatusBadge, type StatusIntent } from "@/components/ui/status-badge";
 import type { MaterialEstado } from "@/lib/types/materials";
 
-const STATUS_CONFIG: Record<
-  MaterialEstado,
-  {
-    label: string;
-    variant: "secondary" | "warning" | "success" | "destructive" | "outline";
-  }
-> = {
-  en_revision: { label: "En revisión", variant: "secondary" },
-  aprobada: { label: "Aprobada", variant: "warning" },
-  pagada: { label: "Pagada", variant: "success" },
-  entregada: { label: "Entregada", variant: "success" },
-  cancelada: { label: "Cancelada", variant: "destructive" },
+const STATUS: Record<MaterialEstado, { intent: StatusIntent; icon: LucideIcon }> = {
+  en_revision: { intent: "warning", icon: Clock },
+  aprobada: { intent: "info", icon: Check },
+  pagada: { intent: "success", icon: Banknote },
+  entregada: { intent: "success", icon: Package },
+  cancelada: { intent: "neutral", icon: XCircle },
 };
 
 interface StatusBadgeProps {
@@ -20,15 +16,17 @@ interface StatusBadgeProps {
   className?: string;
 }
 
+/** The CURRENT state of a material order (never the list of states). */
 export function StatusBadge({ estado, className }: StatusBadgeProps) {
-  const config = STATUS_CONFIG[estado] ?? {
-    label: estado,
-    variant: "outline" as const,
-  };
+  const t = useTranslations("materials.order.states");
+  const status = STATUS[estado];
 
   return (
-    <Badge variant={config.variant} className={className}>
-      {config.label}
-    </Badge>
+    <SystemStatusBadge
+      intent={status?.intent ?? "neutral"}
+      icon={status?.icon ?? null}
+      label={status ? t(estado) : estado}
+      {...(className ? { className } : {})}
+    />
   );
 }

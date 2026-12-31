@@ -116,7 +116,7 @@ describe("buildTranslatableCreate()", () => {
     const result = buildTranslatableCreate(fd);
     expect(result.name).toBe("Alergia");
     expect(result.description).toBe("Reacción");
-    expect(result.active).toBe(true);
+    expect(result).not.toHaveProperty("active");
   });
 
   it("builds a payload with name + ideal for club-ideals override", () => {

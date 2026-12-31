@@ -1,6 +1,5 @@
 "use client";
 
-import { usePanelPath } from "@/lib/v2/panel-path-context";
 
 /**
  * EventTemplateListClient
@@ -19,14 +18,14 @@ import {
   Plus,
   Search,
   Pencil,
-  Trash2,
-  Loader2,
-  MoreHorizontal,
+  Power,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
+import { StatusBadge } from "@/components/ui/status-badge";
+import { flagStatusIntent } from "@/lib/status/flag-status";
 import {
   Select,
   SelectContent,
@@ -42,12 +41,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
+import { RowActions, RowActionsHead } from "@/components/shared/row-actions";
 import {
   AlertDialog,
   AlertDialogCancel,
@@ -77,7 +71,11 @@ interface EventTemplateListClientProps {
   canCreate: boolean;
   canEdit: boolean;
   canDelete: boolean;
+  /** Templates whose owner is the user's territory; the rest are read-only. */
+  writableIds: number[];
   deleteAction: FormAction;
+  /** Rendered right below the page header (e.g. a load error banner). */
+  banner?: React.ReactNode;
 }
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
@@ -119,12 +117,11 @@ function DeleteButton() {
   const t = useTranslations("camporeeEvents.templates");
   return (
     <Button
+      loading={pending}
       type="submit"
-      disabled={pending}
-      className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+      variant="destructive-solid"
     >
-      {pending && <Loader2 className="size-4 animate-spin" />}
-      {t("buttonDelete")}
+      {t("buttonDeactivate")}
     </Button>
   );
 }
@@ -137,11 +134,13 @@ export function EventTemplateListClient({
   canCreate,
   canEdit,
   canDelete,
+  writableIds,
   deleteAction,
+  banner = null,
 }: EventTemplateListClientProps) {
-  const { toPanelPath } = usePanelPath();
-
+  
   const t = useTranslations("camporeeEvents.templates");
+  const tNav = useTranslations("nav.sections");
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
@@ -226,16 +225,25 @@ export function EventTemplateListClient({
 
   return (
     <div className="space-y-6">
-      <PageHeader title={t("listTitle")} description={t("description")}>
+      <PageHeader
+        title={t("listTitle")}
+        description={t("description")}
+        breadcrumbs={[
+          { label: tNav("campamentos"), href: "/dashboard/campamentos" },
+          { label: t("listTitle") },
+        ]}
+      >
         {canCreate && (
           <Button asChild>
-            <Link prefetch={false} href={toPanelPath("/dashboard/camporees/event-templates/new")}>
+            <Link prefetch={false} href={"/dashboard/campamentos/plantillas/new"}>
               <Plus className="size-4" />
               {t("buttonCreate")}
             </Link>
           </Button>
         )}
       </PageHeader>
+
+      {banner}
 
       <div className="space-y-4">
         {/* Filter bar */}
@@ -312,7 +320,7 @@ export function EventTemplateListClient({
           >
             {canCreate && !hasActiveFilters && (
               <Button asChild>
-                <Link prefetch={false} href={toPanelPath("/dashboard/camporees/event-templates/new")}>
+                <Link prefetch={false} href={"/dashboard/campamentos/plantillas/new"}>
                   <Plus className="size-4" />
                   {t("buttonCreate")}
                 </Link>
@@ -321,20 +329,18 @@ export function EventTemplateListClient({
           </EmptyState>
         ) : (
           <>
-            <div className="overflow-x-auto rounded-md border">
+            <div className="overflow-hidden rounded-xl border border-transparent bg-card shadow-card">
               <Table>
                 <TableHeader>
                   <TableRow>
                     <TableHead>{t("colTitle")}</TableHead>
                     <TableHead>{t("colScope")}</TableHead>
-                    <TableHead>{t("colEventType")}</TableHead>
+                    <TableHead className="hidden xl:table-cell">{t("colEventType")}</TableHead>
                     <TableHead className="w-[100px]">{t("colMaxPoints")}</TableHead>
-                    <TableHead>{t("colParticipants")}</TableHead>
+                    <TableHead className="hidden xl:table-cell">{t("colParticipants")}</TableHead>
                     <TableHead>{t("colStatus")}</TableHead>
                     {(canEdit || canDelete) && (
-                      <TableHead className="sticky right-0 z-20 w-[100px] border-l bg-background">
-                        {t("colActions")}
-                      </TableHead>
+                      <RowActionsHead className="sticky right-0 z-20 border-l bg-card" />
                     )}
                   </TableRow>
                 </TableHeader>
@@ -350,89 +356,45 @@ export function EventTemplateListClient({
                         (item.event_type as AnyRecord)?.name ?? item.event_type_name,
                       ) ?? "—";
 
+                    const writable = itemId !== null && writableIds.includes(itemId);
+
                     return (
                       <TableRow key={rowKey}>
-                        <TableCell className="font-medium">{titleText}</TableCell>
+                        <TableCell className="max-w-[300px] whitespace-normal font-medium">{titleText}</TableCell>
                         <TableCell>
                           <Badge variant="outline" className="text-xs">
                             {scopeLabel(item.scope)}
                           </Badge>
                         </TableCell>
-                        <TableCell>{eventTypeName}</TableCell>
+                        <TableCell className="hidden xl:table-cell">{eventTypeName}</TableCell>
                         <TableCell>{String(item.max_points ?? "—")}</TableCell>
-                        <TableCell className="text-sm text-muted-foreground">
+                        <TableCell className="text-sm text-muted-foreground hidden xl:table-cell">
                           {participantsSummary(item)}
                         </TableCell>
                         <TableCell>
-                          <Badge
-                            variant={item.active !== false ? "soft-success" : "outline"}
-                            className="text-xs"
-                          >
-                            {item.active !== false ? t("statusActive") : t("statusInactive")}
-                          </Badge>
+                          <StatusBadge intent={flagStatusIntent(item.active !== false)} label={item.active !== false ? t("statusActive") : t("statusInactive")} size="sm" />
                         </TableCell>
                         {(canEdit || canDelete) && (
-                          <TableCell className="sticky right-0 z-10 border-l bg-background">
-                            <div className="hidden gap-1 md:flex">
-                              {canEdit && itemId && (
-                                <Button
-                                  variant="ghost"
-                                  size="icon"
-                                  className="size-8"
-                                  asChild
-                                  title={t("editActionTitle")}
-                                >
-                                  <Link prefetch={false}
-                                    href={`${toPanelPath(`/dashboard/camporees/event-templates/`)}${itemId}/edit`}
-                                  >
-                                    <Pencil className="size-3.5" />
-                                  </Link>
-                                </Button>
-                              )}
-                              {canDelete && (
-                                <Button
-                                  variant="ghost"
-                                  size="icon"
-                                  className="size-8 text-destructive hover:text-destructive"
-                                  disabled={!itemId}
-                                  onClick={() => setDeleteItem(item)}
-                                  title={t("deleteActionTitle")}
-                                >
-                                  <Trash2 className="size-3.5" />
-                                </Button>
-                              )}
-                            </div>
-                            <div className="md:hidden">
-                              <DropdownMenu>
-                                <DropdownMenuTrigger asChild>
-                                  <Button variant="ghost" size="icon" className="size-8">
-                                    <MoreHorizontal className="size-4" />
-                                  </Button>
-                                </DropdownMenuTrigger>
-                                <DropdownMenuContent align="end">
-                                  {canEdit && itemId && (
-                                    <DropdownMenuItem asChild>
-                                      <Link prefetch={false}
-                                        href={`${toPanelPath(`/dashboard/camporees/event-templates/`)}${itemId}/edit`}
-                                      >
-                                        <Pencil className="size-4" />
-                                        Editar
-                                      </Link>
-                                    </DropdownMenuItem>
-                                  )}
-                                  {canDelete && (
-                                    <DropdownMenuItem
-                                      disabled={!itemId}
-                                      variant="destructive"
-                                      onSelect={() => setDeleteItem(item)}
-                                    >
-                                      <Trash2 className="size-4" />
-                                      Eliminar
-                                    </DropdownMenuItem>
-                                  )}
-                                </DropdownMenuContent>
-                              </DropdownMenu>
-                            </div>
+                          <TableCell className="sticky right-0 z-10 border-l bg-card">
+                            {writable && <RowActions
+                              label={titleText}
+                              actions={[
+                                {
+                                  label: t("editActionTitle"),
+                                  icon: Pencil,
+                                  href: `/dashboard/campamentos/plantillas/${itemId}/edit`,
+                                  hidden: !(canEdit && itemId),
+                                },
+                                {
+                                  label: `${t("deactivateActionTitle")}…`,
+                                  icon: Power,
+                                  destructive: true,
+                                  onSelect: () => setDeleteItem(item),
+                                  hidden: !canDelete || item.active === false,
+                                  disabled: !itemId,
+                                },
+                              ]}
+                            />}
                           </TableCell>
                         )}
                       </TableRow>
@@ -463,9 +425,9 @@ export function EventTemplateListClient({
         >
           <AlertDialogContent>
             <AlertDialogHeader>
-              <AlertDialogTitle>{t("deleteConfirmTitle")}</AlertDialogTitle>
+              <AlertDialogTitle>{t("deactivateConfirmTitle")}</AlertDialogTitle>
               <AlertDialogDescription>
-                {t("deleteConfirmDesc", {
+                {t("deactivateConfirmDesc", {
                   name: toText(deleteItem.title) ?? "este template",
                 })}
               </AlertDialogDescription>

@@ -4,11 +4,12 @@ import { useState } from "react";
 import { ChevronDown, ChevronRight, BookOpen, FileText, ListChecks } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Badge } from "@/components/ui/badge";
+import { StatusBadge } from "@/components/ui/status-badge";
+import { flagStatusIntent } from "@/lib/status/flag-status";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import type { ClassModule, ClassSection } from "@/lib/api/classes";
-
-// ─── Section Node ─────────────────────────────────────────────────────────────
+import type { ClassHonorRelation } from "@/lib/api/class-honors";
 
 interface SectionNodeProps {
   section: ClassSection;
@@ -42,22 +43,19 @@ function SectionNode({ section }: SectionNodeProps) {
         )}
       </div>
       {section.active === false && (
-        <Badge variant="outline" className="shrink-0 text-xs">
-          {t("status_inactive")}
-        </Badge>
+        <StatusBadge intent={flagStatusIntent(false)} label={t("status_inactive")} size="sm" className="shrink-0" />
       )}
     </li>
   );
 }
 
-// ─── Module Node ──────────────────────────────────────────────────────────────
-
 interface ModuleNodeProps {
   mod: ClassModule;
+  honors: ClassHonorRelation[];
   defaultOpen?: boolean;
 }
 
-function ModuleNode({ mod, defaultOpen = false }: ModuleNodeProps) {
+function ModuleNode({ mod, honors, defaultOpen = false }: ModuleNodeProps) {
   const t = useTranslations("classes.tree");
   const [open, setOpen] = useState(defaultOpen);
   const sections = mod.sections ?? [];
@@ -71,8 +69,8 @@ function ModuleNode({ mod, defaultOpen = false }: ModuleNodeProps) {
         className="flex w-full items-center gap-3 px-4 py-3 text-left hover:bg-muted/30"
         onClick={() => setOpen((prev) => !prev)}
       >
-        <div className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-primary/10">
-          <BookOpen className="size-4 text-primary" />
+        <div className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-muted">
+          <BookOpen className="size-4 text-foreground" />
         </div>
         <div className="min-w-0 flex-1">
           <p className="truncate text-sm font-semibold">{title}</p>
@@ -92,6 +90,15 @@ function ModuleNode({ mod, defaultOpen = false }: ModuleNodeProps) {
 
       {open && (
         <div className="border-t border-border px-4 py-3">
+          {honors.length > 0 ? (
+            <div className="mb-3 flex flex-wrap gap-1.5">
+              {honors.map((relation) => (
+                <Badge key={relation.class_honor_id} variant="outline" className="text-xs">
+                  {relation.honor.name}
+                </Badge>
+              ))}
+            </div>
+          ) : null}
           {sections.length === 0 ? (
             <p className="text-sm text-muted-foreground">{t("no_sections")}</p>
           ) : (
@@ -107,13 +114,12 @@ function ModuleNode({ mod, defaultOpen = false }: ModuleNodeProps) {
   );
 }
 
-// ─── Tree Root ────────────────────────────────────────────────────────────────
-
 interface ClassModuleTreeProps {
   modules: ClassModule[];
+  honorRelations?: ClassHonorRelation[];
 }
 
-export function ClassModuleTree({ modules }: ClassModuleTreeProps) {
+export function ClassModuleTree({ modules, honorRelations = [] }: ClassModuleTreeProps) {
   const t = useTranslations("classes.tree");
   const [allOpen, setAllOpen] = useState(false);
   const [key, setKey] = useState(0);
@@ -124,11 +130,7 @@ export function ClassModuleTree({ modules }: ClassModuleTreeProps) {
   }
 
   if (modules.length === 0) {
-    return (
-      <p className="text-sm text-muted-foreground">
-        {t("no_modules")}
-      </p>
-    );
+    return <p className="text-sm text-muted-foreground">{t("no_modules")}</p>;
   }
 
   return (
@@ -146,6 +148,7 @@ export function ClassModuleTree({ modules }: ClassModuleTreeProps) {
           <ModuleNode
             key={mod.module_id}
             mod={mod}
+            honors={honorRelations.filter((relation) => relation.module_id === mod.module_id)}
             defaultOpen={allOpen || idx === 0}
           />
         ))}

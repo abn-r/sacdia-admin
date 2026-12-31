@@ -9,28 +9,14 @@
  */
 
 import { revalidatePath } from "next/cache";
-import { redirect } from "next/navigation";
 import { getActionErrorMessage } from "@/lib/api/action-error";
 import {
   CATALOG_LOCALES,
   type CatalogTranslation,
 } from "@/lib/types/catalog-translation";
 import { requireAdminUser } from "@/lib/auth/session";
-import { hasAnyPermission } from "@/lib/auth/permission-utils";
-import {
-  CATALOGS_CREATE,
-  CATALOGS_UPDATE,
-  CATALOGS_DELETE,
-  CLASSES_MANAGE,
-  CLASS_MODULES_MANAGE,
-  CLASS_SECTIONS_MANAGE,
-  FINANCE_CATEGORIES_MANAGE,
-  INVENTORY_CATEGORIES_MANAGE,
-  HONORS_CREATE,
-  HONORS_UPDATE,
-  HONORS_DELETE,
-  MASTER_HONORS_MANAGE,
-} from "@/lib/auth/permissions";
+import { canCapability } from "@/lib/auth/screen-catalog";
+import { extractCatalogConflict, type CatalogConflict } from "@/lib/catalogs/conflict";
 import {
   createAdminClass,
   updateAdminClass,
@@ -54,7 +40,6 @@ import {
   updateAdminMasterHonor,
   deleteAdminMasterHonor,
   recalculateMasterHonor,
-  type ClassRequirementTrack,
   type MasterHonorPayload,
   type MasterHonorRuleGroupPayload,
   type MasterHonorRuleOptionPayload,
@@ -62,19 +47,25 @@ import {
   type MasterHonorApplicabilityScope,
 } from "@/lib/api/phase-e-catalogs";
 import { parseClassConfigFormData } from "@/lib/classes/class-config";
+import { buildFinanceCategoryExtra } from "@/lib/phase-e-catalogs/finance-category-type";
 
 // ─── Shared types ──────────────────────────────────────────────────────────────
 
-export type PhaseEActionState = { error?: string };
+/**
+ * `success` lets the client close the dialog and confirm with a toast; the
+ * actions no longer redirect, so filters and pagination survive a save.
+ */
+export type PhaseEActionState = {
+  error?: string;
+  success?: boolean;
+  /** Set when the API refused a status change with an in-use guard (409), with the dependants count. */
+  conflict?: CatalogConflict;
+};
 
 // ─── Shared helpers ────────────────────────────────────────────────────────────
 
 function readString(formData: FormData, field: string): string {
   return String(formData.get(field) ?? "").trim();
-}
-
-function parseBool(formData: FormData, field: string): boolean {
-  return formData.get(field) === "on" || formData.get(field) === "true";
 }
 
 function parsePositiveInt(formData: FormData, field: string): number | null {
@@ -85,31 +76,16 @@ function parsePositiveInt(formData: FormData, field: string): number | null {
   return Math.floor(n);
 }
 
+function parseClubTypeId(formData: FormData): number | null {
+  return parsePositiveInt(formData, "club_type_id");
+}
+
 function parseIntField(raw: string, min = 0): number | null {
   const trimmed = raw.trim();
   if (!trimmed) return null;
   const n = Number(trimmed);
   if (!Number.isInteger(n) || n < min) return null;
   return n;
-}
-
-function parseOptionalInt(raw: string, min = 0): number | null {
-  return parseIntField(raw, min);
-}
-
-function parseOptionalIntField(formData: FormData, field: string, min = 0): number | null | undefined {
-  if (!formData.has(field)) return undefined;
-  return parseOptionalInt(readString(formData, field), min);
-}
-
-function parseRequirementTrackField(formData: FormData): ClassRequirementTrack | null | undefined {
-  if (!formData.has("requirement_track")) return undefined;
-  const raw = readString(formData, "requirement_track");
-  if (!raw) return undefined;
-  if (raw === "BASIC" || raw === "ADVANCED" || raw === "EXTRA") {
-    return raw;
-  }
-  return null;
 }
 
 function parseUnknownInt(value: unknown, min = 0): number | null {
@@ -339,12 +315,10 @@ function buildTranslatableCreate(formData: FormData, requireName = true) {
   const name = readString(formData, "name");
   if (requireName && !name) throw new Error("El nombre es obligatorio.");
   const description = readString(formData, "description") || undefined;
-  const active = formData.has("active") ? parseBool(formData, "active") : true;
   const translations = parseTranslations(formData);
   return {
     name,
     ...(description !== undefined ? { description } : {}),
-    active,
     ...(translations.length > 0 ? { translations } : {}),
   };
 }
@@ -355,7 +329,6 @@ function buildTranslatableUpdate(formData: FormData) {
   const description = readString(formData, "description");
   if (name) payload.name = name;
   payload.description = description || "";
-  if (formData.has("active")) payload.active = parseBool(formData, "active");
   const dirty = formData.get("translations_dirty");
   if (dirty === "1") payload.translations = parseTranslations(formData);
   return payload;
@@ -364,11 +337,9 @@ function buildTranslatableUpdate(formData: FormData) {
 function buildNameOnlyCreate(formData: FormData) {
   const name = readString(formData, "name");
   if (!name) throw new Error("El nombre es obligatorio.");
-  const active = formData.has("active") ? parseBool(formData, "active") : true;
   const translations = parseTranslations(formData);
   return {
     name,
-    active,
     ...(translations.length > 0 ? { translations } : {}),
   };
 }
@@ -377,100 +348,47 @@ function buildNameOnlyUpdate(formData: FormData) {
   const payload: Record<string, unknown> = {};
   const name = readString(formData, "name");
   if (name) payload.name = name;
-  if (formData.has("active")) payload.active = parseBool(formData, "active");
   const dirty = formData.get("translations_dirty");
   if (dirty === "1") payload.translations = parseTranslations(formData);
   return payload;
 }
 
-function buildClassPayload(formData: FormData, includeTranslations = true) {
-  const config = parseClassConfigFormData(formData);
-  if (!config.success) return { error: config.error };
-
-  const payload: Record<string, unknown> = {
-    ...(
-      includeTranslations ? buildTranslatableCreate(formData) : buildTranslatableUpdate(formData)
-    ),
-    ...config.data,
-    advanced_enabled: parseBool(formData, "advanced_enabled"),
-  };
-  return { payload };
-}
-
-function buildClassSectionPayload(formData: FormData, includeTranslations = false) {
-  const requirementTrack = parseRequirementTrackField(formData);
-  if (requirementTrack === null) {
-    return { error: "El tipo de track de requisitos no es válido." };
-  }
-  const moduleId = parseOptionalIntField(formData, "module_id");
-  const displayOrder = parseOptionalIntField(formData, "display_order");
-  const ownerDivisionId = parseOptionalIntField(formData, "owner_division_id");
-  const ownerUnionId = parseOptionalIntField(formData, "owner_union_id");
-  const ownerLocalFieldId = parseOptionalIntField(formData, "owner_local_field_id");
-  const availableFromYearId = parseOptionalIntField(formData, "available_from_year_id");
-  const availableUntilYearId = parseOptionalIntField(formData, "available_until_year_id");
-
-  const payload: Record<string, unknown> = {
-    ...(includeTranslations ? buildTranslatableCreate(formData) : buildTranslatableUpdate(formData)),
-    ...(moduleId === undefined ? {} : { module_id: moduleId }),
-    ...(requirementTrack ? { requirement_track: requirementTrack } : {}),
-    ...(formData.has("required_for_investiture")
-      ? { required_for_investiture: parseBool(formData, "required_for_investiture") }
-      : {}),
-    ...(displayOrder === undefined ? {} : { display_order: displayOrder }),
-    ...(ownerDivisionId === undefined ? {} : { owner_division_id: ownerDivisionId }),
-    ...(ownerUnionId === undefined ? {} : { owner_union_id: ownerUnionId }),
-    ...(ownerLocalFieldId === undefined
-      ? {}
-      : { owner_local_field_id: ownerLocalFieldId }),
-    ...(availableFromYearId === undefined
-      ? {}
-      : { available_from_year_id: availableFromYearId }),
-    ...(availableUntilYearId === undefined
-      ? {}
-      : { available_until_year_id: availableUntilYearId }),
-  };
-  return { payload };
-}
-
 // ─── Generic factory ───────────────────────────────────────────────────────────
-
-type CrudPermissions = {
-  create: string[];
-  update: string[];
-  delete: string[];
-};
 
 function makeActions(
   routePath: string,
-  permissions: CrudPermissions,
+  screenId: string,
   api: {
     create: (payload: Record<string, unknown>) => Promise<unknown>;
     update: (id: number, payload: Record<string, unknown>) => Promise<unknown>;
     delete: (id: number) => Promise<unknown>;
   },
   hasDescription = true,
+  buildExtra?: (formData: FormData, mode: "create" | "update") => Record<string, unknown>,
 ) {
   async function createAction(_: PhaseEActionState, formData: FormData): Promise<PhaseEActionState> {
     const user = await requireAdminUser();
-    if (!hasAnyPermission(user, permissions.create)) {
+    if (!canCapability(user, screenId, "create")) {
       return { error: "Sin permisos para crear." };
     }
     try {
       const payload = hasDescription
         ? buildTranslatableCreate(formData)
         : buildNameOnlyCreate(formData);
-      await api.create(payload as Record<string, unknown>);
+      await api.create({
+        ...(payload as Record<string, unknown>),
+        ...(buildExtra ? buildExtra(formData, "create") : {}),
+      });
     } catch (error) {
       return { error: getActionErrorMessage(error, "No se pudo crear el registro.", { endpointLabel: routePath }) };
     }
     revalidatePath(routePath);
-    redirect(routePath);
+    return { success: true };
   }
 
   async function updateAction(_: PhaseEActionState, formData: FormData): Promise<PhaseEActionState> {
     const user = await requireAdminUser();
-    if (!hasAnyPermission(user, permissions.update)) {
+    if (!canCapability(user, screenId, "update")) {
       return { error: "Sin permisos para editar." };
     }
     const id = parsePositiveInt(formData, "id");
@@ -479,72 +397,112 @@ function makeActions(
       const payload = hasDescription
         ? buildTranslatableUpdate(formData)
         : buildNameOnlyUpdate(formData);
-      await api.update(id, payload);
+      await api.update(id, {
+        ...payload,
+        ...(buildExtra ? buildExtra(formData, "update") : {}),
+      });
     } catch (error) {
       return { error: getActionErrorMessage(error, "No se pudo actualizar el registro.", { endpointLabel: `${routePath}/${id}` }) };
     }
     revalidatePath(routePath);
-    redirect(routePath);
+    return { success: true };
   }
 
   async function deleteAction(_: PhaseEActionState, formData: FormData): Promise<PhaseEActionState> {
     const user = await requireAdminUser();
-    if (!hasAnyPermission(user, permissions.delete)) {
-      return { error: "Sin permisos para eliminar." };
+    if (!canCapability(user, screenId, "delete")) {
+      return { error: "Sin permisos para desactivar." };
     }
     const id = parsePositiveInt(formData, "id");
-    if (!id) return { error: "No se pudo identificar el registro a eliminar." };
+    if (!id) return { error: "No se pudo identificar el registro a desactivar." };
     try {
       await api.delete(id);
     } catch (error) {
-      return { error: getActionErrorMessage(error, "No se pudo eliminar el registro.", { endpointLabel: `${routePath}/${id}` }) };
+      const conflict = extractCatalogConflict(error);
+      return {
+        error: getActionErrorMessage(error, "No se pudo desactivar el registro.", { endpointLabel: `${routePath}/${id}` }),
+        ...(conflict ? { conflict } : {}),
+      };
     }
     revalidatePath(routePath);
-    redirect(routePath);
+    return { success: true };
   }
 
-  return { createAction, updateAction, deleteAction };
+  /** Reactivation is `PATCH { active: true }`; the API only lets the delete capability change the status. */
+  async function reactivateAction(_: PhaseEActionState, formData: FormData): Promise<PhaseEActionState> {
+    const user = await requireAdminUser();
+    if (!canCapability(user, screenId, "delete")) {
+      return { error: "Sin permisos para reactivar." };
+    }
+    const id = parsePositiveInt(formData, "id");
+    if (!id) return { error: "No se pudo identificar el registro a reactivar." };
+    try {
+      await api.update(id, { active: true });
+    } catch (error) {
+      const conflict = extractCatalogConflict(error);
+      return {
+        error: getActionErrorMessage(error, "No se pudo reactivar el registro.", { endpointLabel: `${routePath}/${id}` }),
+        ...(conflict ? { conflict } : {}),
+      };
+    }
+    revalidatePath(routePath);
+    return { success: true };
+  }
+
+  return { createAction, updateAction, deleteAction, reactivateAction };
 }
 
 // ─── Classes ──────────────────────────────────────────────────────────────────
 
 export async function createClassAction(_: PhaseEActionState, formData: FormData): Promise<PhaseEActionState> {
   const user = await requireAdminUser();
-  if (!hasAnyPermission(user, [CLASSES_MANAGE, CATALOGS_CREATE])) {
+  if (!canCapability(user, "catalogs-classes", "create")) {
     return { error: "Sin permisos para crear." };
   }
-  const built = buildClassPayload(formData, true);
-  if ("error" in built) return { error: built.error };
+  const clubTypeId = parseClubTypeId(formData);
+  if (!clubTypeId) return { error: "El tipo de club es obligatorio." };
+  const config = parseClassConfigFormData(formData);
+  if (!config.success) return { error: config.error };
   try {
-    await createAdminClass(built.payload as Parameters<typeof createAdminClass>[0]);
+    await createAdminClass({
+      ...buildTranslatableCreate(formData),
+      ...config.data,
+      club_type_id: clubTypeId,
+    });
   } catch (error) {
     return { error: getActionErrorMessage(error, "No se pudo crear el registro.", { endpointLabel: "/admin/classes" }) };
   }
   revalidatePath("/dashboard/catalogs/classes");
-  redirect("/dashboard/catalogs/classes");
+  return { success: true };
 }
 
 export async function updateClassAction(_: PhaseEActionState, formData: FormData): Promise<PhaseEActionState> {
   const user = await requireAdminUser();
-  if (!hasAnyPermission(user, [CLASSES_MANAGE, CATALOGS_UPDATE])) {
+  if (!canCapability(user, "catalogs-classes", "update")) {
     return { error: "Sin permisos para editar." };
   }
   const id = parsePositiveInt(formData, "id");
   if (!id) return { error: "No se pudo identificar el registro a editar." };
-  const built = buildClassPayload(formData, false);
-  if ("error" in built) return { error: built.error };
+  const clubTypeId = parseClubTypeId(formData);
+  if (!clubTypeId) return { error: "El tipo de club es obligatorio." };
+  const config = parseClassConfigFormData(formData);
+  if (!config.success) return { error: config.error };
   try {
-    await updateAdminClass(id, built.payload as Parameters<typeof updateAdminClass>[1]);
+    await updateAdminClass(id, {
+      ...buildTranslatableUpdate(formData),
+      ...config.data,
+      club_type_id: clubTypeId,
+    });
   } catch (error) {
     return { error: getActionErrorMessage(error, "No se pudo actualizar el registro.", { endpointLabel: `/admin/classes/${id}` }) };
   }
   revalidatePath("/dashboard/catalogs/classes");
-  redirect("/dashboard/catalogs/classes");
+  return { success: true };
 }
 
 const classDeleteActions = makeActions(
   "/dashboard/catalogs/classes",
-  { create: [CLASSES_MANAGE, CATALOGS_CREATE], update: [CLASSES_MANAGE, CATALOGS_UPDATE], delete: [CLASSES_MANAGE, CATALOGS_DELETE] },
+  "catalogs-classes",
   {
     create: (p) => createAdminClass(p as Parameters<typeof createAdminClass>[0]),
     update: (id, p) => updateAdminClass(id, p),
@@ -554,12 +512,53 @@ const classDeleteActions = makeActions(
 );
 
 export const deleteClassAction = classDeleteActions.deleteAction;
+export const reactivateClassAction = classDeleteActions.reactivateAction;
 
 // ─── Class Modules ────────────────────────────────────────────────────────────
 
-const classModulesActions = makeActions(
+export async function createClassModuleAction(_: PhaseEActionState, formData: FormData): Promise<PhaseEActionState> {
+  const user = await requireAdminUser();
+  if (!canCapability(user, "catalogs-class-modules", "create")) {
+    return { error: "Sin permisos para crear." };
+  }
+  const classId = parsePositiveInt(formData, "class_id");
+  if (!classId) return { error: "La clase es obligatoria." };
+  try {
+    await createAdminClassModule({
+      ...buildTranslatableCreate(formData),
+      class_id: classId,
+    });
+  } catch (error) {
+    return { error: getActionErrorMessage(error, "No se pudo crear el registro.", { endpointLabel: "/admin/class-modules" }) };
+  }
+  revalidatePath("/dashboard/catalogs/class-modules");
+  return { success: true };
+}
+
+export async function updateClassModuleAction(_: PhaseEActionState, formData: FormData): Promise<PhaseEActionState> {
+  const user = await requireAdminUser();
+  if (!canCapability(user, "catalogs-class-modules", "update")) {
+    return { error: "Sin permisos para editar." };
+  }
+  const id = parsePositiveInt(formData, "id");
+  if (!id) return { error: "No se pudo identificar el registro a editar." };
+  const classId = parsePositiveInt(formData, "class_id");
+  if (!classId) return { error: "La clase es obligatoria." };
+  try {
+    await updateAdminClassModule(id, {
+      ...buildTranslatableUpdate(formData),
+      class_id: classId,
+    });
+  } catch (error) {
+    return { error: getActionErrorMessage(error, "No se pudo actualizar el registro.", { endpointLabel: `/admin/class-modules/${id}` }) };
+  }
+  revalidatePath("/dashboard/catalogs/class-modules");
+  return { success: true };
+}
+
+const classModuleDeleteActions = makeActions(
   "/dashboard/catalogs/class-modules",
-  { create: [CLASS_MODULES_MANAGE, CATALOGS_CREATE], update: [CLASS_MODULES_MANAGE, CATALOGS_UPDATE], delete: [CLASS_MODULES_MANAGE, CATALOGS_DELETE] },
+  "catalogs-class-modules",
   {
     create: (p) => createAdminClassModule(p as Parameters<typeof createAdminClassModule>[0]),
     update: (id, p) => updateAdminClassModule(id, p),
@@ -568,49 +567,54 @@ const classModulesActions = makeActions(
   true,
 );
 
-export const createClassModuleAction = classModulesActions.createAction;
-export const updateClassModuleAction = classModulesActions.updateAction;
-export const deleteClassModuleAction = classModulesActions.deleteAction;
+export const deleteClassModuleAction = classModuleDeleteActions.deleteAction;
+export const reactivateClassModuleAction = classModuleDeleteActions.reactivateAction;
 
 // ─── Class Sections ───────────────────────────────────────────────────────────
 
 export async function createClassSectionAction(_: PhaseEActionState, formData: FormData): Promise<PhaseEActionState> {
   const user = await requireAdminUser();
-  if (!hasAnyPermission(user, [CLASS_SECTIONS_MANAGE, CATALOGS_CREATE])) {
+  if (!canCapability(user, "catalogs-class-sections", "create")) {
     return { error: "Sin permisos para crear." };
   }
-  const built = buildClassSectionPayload(formData, true);
-  if ("error" in built) return { error: built.error };
+  const moduleId = parsePositiveInt(formData, "module_id");
+  if (!moduleId) return { error: "El módulo es obligatorio." };
   try {
-    await createAdminClassSection(built.payload as Parameters<typeof createAdminClassSection>[0]);
+    await createAdminClassSection({
+      ...buildTranslatableCreate(formData),
+      module_id: moduleId,
+    });
   } catch (error) {
     return { error: getActionErrorMessage(error, "No se pudo crear el registro.", { endpointLabel: "/admin/class-sections" }) };
   }
   revalidatePath("/dashboard/catalogs/class-sections");
-  redirect("/dashboard/catalogs/class-sections");
+  return { success: true };
 }
 
 export async function updateClassSectionAction(_: PhaseEActionState, formData: FormData): Promise<PhaseEActionState> {
   const user = await requireAdminUser();
-  if (!hasAnyPermission(user, [CLASS_SECTIONS_MANAGE, CATALOGS_UPDATE])) {
+  if (!canCapability(user, "catalogs-class-sections", "update")) {
     return { error: "Sin permisos para editar." };
   }
   const id = parsePositiveInt(formData, "id");
   if (!id) return { error: "No se pudo identificar el registro a editar." };
-  const built = buildClassSectionPayload(formData, false);
-  if ("error" in built) return { error: built.error };
+  const moduleId = parsePositiveInt(formData, "module_id");
+  if (!moduleId) return { error: "El módulo es obligatorio." };
   try {
-    await updateAdminClassSection(id, built.payload as Parameters<typeof updateAdminClassSection>[1]);
+    await updateAdminClassSection(id, {
+      ...buildTranslatableUpdate(formData),
+      module_id: moduleId,
+    });
   } catch (error) {
     return { error: getActionErrorMessage(error, "No se pudo actualizar el registro.", { endpointLabel: `/admin/class-sections/${id}` }) };
   }
   revalidatePath("/dashboard/catalogs/class-sections");
-  redirect("/dashboard/catalogs/class-sections");
+  return { success: true };
 }
 
-const classSectionsDeleteActions = makeActions(
+const classSectionDeleteActions = makeActions(
   "/dashboard/catalogs/class-sections",
-  { create: [CLASS_SECTIONS_MANAGE, CATALOGS_CREATE], update: [CLASS_SECTIONS_MANAGE, CATALOGS_UPDATE], delete: [CLASS_SECTIONS_MANAGE, CATALOGS_DELETE] },
+  "catalogs-class-sections",
   {
     create: (p) => createAdminClassSection(p as Parameters<typeof createAdminClassSection>[0]),
     update: (id, p) => updateAdminClassSection(id, p),
@@ -619,30 +623,33 @@ const classSectionsDeleteActions = makeActions(
   true,
 );
 
-export const deleteClassSectionAction = classSectionsDeleteActions.deleteAction;
+export const deleteClassSectionAction = classSectionDeleteActions.deleteAction;
+export const reactivateClassSectionAction = classSectionDeleteActions.reactivateAction;
 
 // ─── Finance Categories ───────────────────────────────────────────────────────
 
 const finCatActions = makeActions(
   "/dashboard/catalogs/finance-categories",
-  { create: [FINANCE_CATEGORIES_MANAGE, CATALOGS_CREATE], update: [FINANCE_CATEGORIES_MANAGE, CATALOGS_UPDATE], delete: [FINANCE_CATEGORIES_MANAGE, CATALOGS_DELETE] },
+  "catalogs-finance-categories",
   {
     create: (p) => createAdminFinanceCategory(p as Parameters<typeof createAdminFinanceCategory>[0]),
     update: (id, p) => updateAdminFinanceCategory(id, p),
     delete: (id) => deleteAdminFinanceCategory(id),
   },
-  false, // name only
+  false, // name only (+ mandatory `type`, see buildFinanceCategoryExtra)
+  buildFinanceCategoryExtra,
 );
 
 export const createFinanceCategoryAction = finCatActions.createAction;
 export const updateFinanceCategoryAction = finCatActions.updateAction;
 export const deleteFinanceCategoryAction = finCatActions.deleteAction;
+export const reactivateFinanceCategoryAction = finCatActions.reactivateAction;
 
 // ─── Inventory Categories ─────────────────────────────────────────────────────
 
 const invCatActions = makeActions(
   "/dashboard/catalogs/inventory-categories",
-  { create: [INVENTORY_CATEGORIES_MANAGE, CATALOGS_CREATE], update: [INVENTORY_CATEGORIES_MANAGE, CATALOGS_UPDATE], delete: [INVENTORY_CATEGORIES_MANAGE, CATALOGS_DELETE] },
+  "catalogs-inventory-categories",
   {
     create: (p) => createAdminInventoryCategory(p as Parameters<typeof createAdminInventoryCategory>[0]),
     update: (id, p) => updateAdminInventoryCategory(id, p),
@@ -654,12 +661,13 @@ const invCatActions = makeActions(
 export const createInventoryCategoryAction = invCatActions.createAction;
 export const updateInventoryCategoryAction = invCatActions.updateAction;
 export const deleteInventoryCategoryAction = invCatActions.deleteAction;
+export const reactivateInventoryCategoryAction = invCatActions.reactivateAction;
 
 // ─── Honors (catalog admin CRUD) ──────────────────────────────────────────────
 
 const honorsAdminActions = makeActions(
-  "/dashboard/catalogs/honors-catalog",
-  { create: [HONORS_CREATE, CATALOGS_CREATE], update: [HONORS_UPDATE, CATALOGS_UPDATE], delete: [HONORS_DELETE, CATALOGS_DELETE] },
+  "/dashboard/catalogs/honors",
+  "catalogs-honors",
   {
     create: (p) => createAdminHonorCatalog(p as Parameters<typeof createAdminHonorCatalog>[0]),
     update: (id, p) => updateAdminHonorCatalog(id, p),
@@ -671,6 +679,7 @@ const honorsAdminActions = makeActions(
 export const createHonorCatalogAction = honorsAdminActions.createAction;
 export const updateHonorCatalogAction = honorsAdminActions.updateAction;
 export const deleteHonorCatalogAction = honorsAdminActions.deleteAction;
+export const reactivateHonorCatalogAction = honorsAdminActions.reactivateAction;
 
 // ─── Master Honors ────────────────────────────────────────────────────────────
 
@@ -695,7 +704,7 @@ export async function createMasterHonorAction(
   formData: FormData,
 ): Promise<PhaseEActionState> {
   const user = await requireAdminUser();
-  if (!hasAnyPermission(user, [MASTER_HONORS_MANAGE, CATALOGS_CREATE])) {
+  if (!canCapability(user, "catalogs-master-honors", "create")) {
     return { error: "Sin permisos para crear." };
   }
 
@@ -711,7 +720,7 @@ export async function createMasterHonorAction(
   }
 
   revalidatePath("/dashboard/catalogs/master-honors");
-  redirect("/dashboard/catalogs/master-honors");
+  return { success: true };
 }
 
 export async function updateMasterHonorAction(
@@ -719,7 +728,7 @@ export async function updateMasterHonorAction(
   formData: FormData,
 ): Promise<PhaseEActionState> {
   const user = await requireAdminUser();
-  if (!hasAnyPermission(user, [MASTER_HONORS_MANAGE, CATALOGS_UPDATE])) {
+  if (!canCapability(user, "catalogs-master-honors", "update")) {
     return { error: "Sin permisos para editar." };
   }
 
@@ -738,7 +747,7 @@ export async function updateMasterHonorAction(
   }
 
   revalidatePath("/dashboard/catalogs/master-honors");
-  redirect("/dashboard/catalogs/master-honors");
+  return { success: true };
 }
 
 export async function deleteMasterHonorAction(
@@ -746,25 +755,55 @@ export async function deleteMasterHonorAction(
   formData: FormData,
 ): Promise<PhaseEActionState> {
   const user = await requireAdminUser();
-  if (!hasAnyPermission(user, [MASTER_HONORS_MANAGE, CATALOGS_DELETE])) {
-    return { error: "Sin permisos para eliminar." };
+  if (!canCapability(user, "catalogs-master-honors", "delete")) {
+    return { error: "Sin permisos para desactivar." };
   }
 
   const id = parsePositiveInt(formData, "id");
-  if (!id) return { error: "No se pudo identificar el registro a editar." };
+  if (!id) return { error: "No se pudo identificar el registro a desactivar." };
 
   try {
     await deleteAdminMasterHonor(id);
   } catch (error) {
+    const conflict = extractCatalogConflict(error);
     return {
-      error: getActionErrorMessage(error, "No se pudo eliminar el registro.", {
+      error: getActionErrorMessage(error, "No se pudo desactivar el registro.", {
         endpointLabel: `/admin/master-honors/${id}`,
       }),
+      ...(conflict ? { conflict } : {}),
     };
   }
 
   revalidatePath("/dashboard/catalogs/master-honors");
-  redirect("/dashboard/catalogs/master-honors");
+  return { success: true };
+}
+
+export async function reactivateMasterHonorAction(
+  _: PhaseEActionState,
+  formData: FormData,
+): Promise<PhaseEActionState> {
+  const user = await requireAdminUser();
+  if (!canCapability(user, "catalogs-master-honors", "delete")) {
+    return { error: "Sin permisos para reactivar." };
+  }
+
+  const id = parsePositiveInt(formData, "id");
+  if (!id) return { error: "No se pudo identificar el registro a reactivar." };
+
+  try {
+    await updateAdminMasterHonor(id, { active: true });
+  } catch (error) {
+    const conflict = extractCatalogConflict(error);
+    return {
+      error: getActionErrorMessage(error, "No se pudo reactivar el registro.", {
+        endpointLabel: `/admin/master-honors/${id}`,
+      }),
+      ...(conflict ? { conflict } : {}),
+    };
+  }
+
+  revalidatePath("/dashboard/catalogs/master-honors");
+  return { success: true };
 }
 
 export async function recalculateMasterHonorAction(
@@ -772,7 +811,8 @@ export async function recalculateMasterHonorAction(
   formData: FormData,
 ): Promise<PhaseEActionState> {
   const user = await requireAdminUser();
-  if (!hasAnyPermission(user, [MASTER_HONORS_MANAGE, CATALOGS_UPDATE])) {
+  // POST /admin/master-honors/:id/recalculate → honors:update
+  if (!canCapability(user, "catalogs-master-honors", "update")) {
     return { error: "Sin permisos para editar." };
   }
 

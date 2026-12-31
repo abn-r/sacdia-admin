@@ -1,5 +1,4 @@
 import type { AdminUserDetail } from "@/lib/api/admin-users";
-import type { ClubAssignmentSummary } from "./hero";
 import type { ContactEntry } from "./contacts-block";
 
 const BLOOD_LABELS: Record<string, string> = {
@@ -31,10 +30,18 @@ export function calculateAge(birthday: string | null | undefined): number | null
   return age >= 0 ? age : null;
 }
 
+function civilCalendarDate(dateStr: string): Date | null {
+  const civil = /^(\d{4})-(\d{2})-(\d{2})(?:T00:00:00(?:\.000)?Z)?$/.exec(dateStr);
+  if (!civil) return null;
+  return new Date(Number(civil[1]), Number(civil[2]) - 1, Number(civil[3]));
+}
+
 export function formatDateLong(dateStr: string | null | undefined, locale = "es-MX"): string {
   if (!dateStr) return "—";
   try {
-    return new Date(dateStr).toLocaleDateString(locale, {
+    const date = civilCalendarDate(dateStr) ?? new Date(dateStr);
+    if (Number.isNaN(date.getTime())) return "—";
+    return date.toLocaleDateString(locale, {
       day: "numeric",
       month: "long",
       year: "numeric",
@@ -134,6 +141,12 @@ function pickPresentString(...values: Array<string | null | undefined>): string 
     }
   }
   return null;
+}
+
+export interface ClubAssignmentSummary {
+  clubName: string | null;
+  sectionName: string | null;
+  roleName: string | null;
 }
 
 export function extractPrimaryAssignment(
@@ -268,36 +281,6 @@ export function extractEmergencyContacts(
     })
     .filter((v): v is ContactEntry => v !== null)
     .sort((a, b) => Number(b.primary) - Number(a.primary));
-}
-
-interface RawLegal {
-  name?: string | null;
-  paternal_last_name?: string | null;
-  maternal_last_name?: string | null;
-  phone?: string | null;
-  relationship_type_id?: number | string | null;
-  relationship_type?: { name?: string | null } | null;
-  relationship_types?: { name?: string | null } | null;
-}
-
-export function extractLegalRepresentative(
-  value: Record<string, unknown> | null | undefined,
-): { fullName: string; phone: string; relationship: string } | null {
-  if (!value) return null;
-  const v = value as RawLegal;
-  const fullName = [v.name, v.paternal_last_name, v.maternal_last_name]
-    .filter((p): p is string => typeof p === "string" && p.trim().length > 0)
-    .join(" ");
-  if (!fullName && !v.phone) return null;
-  const relationship =
-    v.relationship_type?.name ??
-    v.relationship_types?.name ??
-    "—";
-  return {
-    fullName: fullName || "—",
-    phone: v.phone ?? "—",
-    relationship,
-  };
 }
 
 export function extractRoleNames(user: AdminUserDetail): string[] {

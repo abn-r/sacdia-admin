@@ -1,217 +1,146 @@
-import { describe, it, expect } from "vitest";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import {
-  localeToBcp47,
+  formatCalendarDate,
+  formatCalendarDateRange,
   formatDate,
-  formatDateTime,
-  formatNumber,
-  formatCurrency,
-} from "./format-locale";
+  formatMxnAmount,
+  formatPercentValue,
+  formatQuantity,
+  formatTabularNumber,
+  formatTimestamp,
+  parseDecimalQuantity,
+  parseIsoDateParts,
+} from "@/lib/format-locale";
 
-// format-locale.ts exports pure Intl-based formatters plus React hook variants
-// and async server getters. Only the pure functions are tested here.
-// Hook variants (useFormatDate etc.) require React Testing Library + provider
-// setup; async server getters (getFormatDate etc.) require next-intl server
-// mocking — both are out of scope for this unit test suite.
+const numericDate: Intl.DateTimeFormatOptions = { day: "2-digit", month: "2-digit", year: "numeric" };
 
-// ---------------------------------------------------------------------------
-// localeToBcp47
-// ---------------------------------------------------------------------------
-
-describe("localeToBcp47()", () => {
-  it("maps 'es' to 'es-MX'", () => {
-    expect(localeToBcp47("es")).toBe("es-MX");
+describe("parseIsoDateParts", () => {
+  it("lee el prefijo YYYY-MM-DD aunque el valor traiga medianoche UTC", () => {
+    expect(parseIsoDateParts("2026-08-21")).toEqual({ year: 2026, month: 8, day: 21 });
+    expect(parseIsoDateParts("2026-08-21T00:00:00.000Z")).toEqual({
+      year: 2026,
+      month: 8,
+      day: 21,
+    });
   });
 
-  it("maps 'en' to 'en-US'", () => {
-    expect(localeToBcp47("en")).toBe("en-US");
-  });
-
-  it("maps 'fr' to 'fr-FR'", () => {
-    expect(localeToBcp47("fr")).toBe("fr-FR");
-  });
-
-  it("maps 'pt-BR' to 'pt-BR'", () => {
-    expect(localeToBcp47("pt-BR")).toBe("pt-BR");
-  });
-
-  it("falls back to 'es-MX' for an unrecognised locale", () => {
-    expect(localeToBcp47("xx")).toBe("es-MX");
-  });
-
-  it("falls back to 'es-MX' for an empty string", () => {
-    expect(localeToBcp47("")).toBe("es-MX");
+  it("rechaza valores vacíos", () => {
+    expect(parseIsoDateParts(null)).toBeNull();
+    expect(parseIsoDateParts("")).toBeNull();
+    expect(parseIsoDateParts("no-fecha")).toBeNull();
   });
 });
 
-// ---------------------------------------------------------------------------
-// formatDate
-// ---------------------------------------------------------------------------
-
-// Pin a specific UTC date so tests are timezone-agnostic.
-// 2024-06-15T12:00:00Z — Saturday June 15 2024 at noon UTC.
-const FIXED_DATE = new Date("2024-06-15T12:00:00Z");
-const FIXED_ISO = "2024-06-15T12:00:00Z";
-const FIXED_TIMESTAMP = FIXED_DATE.getTime();
-
-describe("formatDate()", () => {
-  it("accepts a Date object and formats it in es-MX locale", () => {
-    const result = formatDate(FIXED_DATE, "es");
-    // Should contain the year 2024
-    expect(result).toContain("2024");
-  });
-
-  it("accepts an ISO string and formats it in es-MX locale", () => {
-    const result = formatDate(FIXED_ISO, "es");
-    expect(result).toContain("2024");
-  });
-
-  it("accepts a numeric timestamp", () => {
-    const result = formatDate(FIXED_TIMESTAMP, "en");
-    expect(result).toContain("2024");
-  });
-
-  it("returns String(value) fallback for an invalid date string", () => {
-    const invalid = "not-a-date";
-    expect(formatDate(invalid, "es")).toBe(invalid);
-  });
-
-  it("formats with 'en' locale — result is an ASCII string (no NBSP issues)", () => {
-    const result = formatDate(FIXED_DATE, "en");
-    // en-US short month abbreviation contains only ASCII letters
-    expect(result).toMatch(/[A-Za-z]/);
-    expect(result).toContain("2024");
-  });
-
-  it("formats with 'fr' locale — result contains the year", () => {
-    const result = formatDate(FIXED_DATE, "fr");
-    expect(result).toContain("2024");
-  });
-
-  it("formats with 'pt-BR' locale — result contains the year", () => {
-    const result = formatDate(FIXED_DATE, "pt-BR");
-    expect(result).toContain("2024");
-  });
-
-  it("respects custom DateTimeFormatOptions", () => {
-    const result = formatDate(FIXED_DATE, "en", { year: "numeric" });
-    expect(result).toBe("2024");
-  });
-
-  it("falls back to es-MX for an unknown locale string", () => {
-    // Should not throw — unknown locale maps to es-MX via localeToBcp47
-    const result = formatDate(FIXED_DATE, "zz");
-    expect(result).toContain("2024");
+describe("formatCalendarDate", () => {
+  it("conserva el día de calendario en America/Mexico_City", () => {
+    expect(formatCalendarDate("2026-08-21", "es")).toBe("21 ago 2026");
+    expect(formatCalendarDate("2026-08-21T00:00:00.000Z", "es", "long")).toBe(
+      "21 de agosto de 2026",
+    );
+    expect(formatCalendarDate("2026-08-21", "es", "numeric")).toBe("21/08/2026");
   });
 });
 
-// ---------------------------------------------------------------------------
-// formatDateTime — delegates to formatDate with extra time options
-// ---------------------------------------------------------------------------
-
-describe("formatDateTime()", () => {
-  it("returns a string containing both date and time parts for 'es' locale", () => {
-    const result = formatDateTime(FIXED_DATE, "es");
-    expect(result).toContain("2024");
-    // Time portion: should contain at least one colon character
-    expect(result).toMatch(/:/);
+describe("formatDate", () => {
+  const originalTz = process.env.TZ;
+  beforeAll(() => {
+    process.env.TZ = "America/Mexico_City";
+  });
+  afterAll(() => {
+    process.env.TZ = originalTz;
   });
 
-  it("returns String(value) fallback for an invalid input", () => {
-    const invalid = "garbage";
-    expect(formatDateTime(invalid, "en")).toBe(invalid);
-  });
-});
-
-// ---------------------------------------------------------------------------
-// formatNumber
-// ---------------------------------------------------------------------------
-
-describe("formatNumber()", () => {
-  it("formats 1234 in 'es' locale (es-MX uses comma as thousands separator)", () => {
-    const result = formatNumber(1234, "es");
-    // es-MX: "1,234"
-    expect(result).toBe("1,234");
+  it("conserva el día de calendario de una fecha YYYY-MM-DD", () => {
+    expect(formatDate("2026-01-01", "es")).toBe("01 ene 2026");
   });
 
-  it("formats 1234567 in 'en' locale", () => {
-    const result = formatNumber(1234567, "en");
-    // en-US: "1,234,567"
-    expect(result).toBe("1,234,567");
+  it("conserva el día de calendario de una columna date serializada a medianoche UTC", () => {
+    expect(formatDate("2026-08-19T00:00:00.000Z", "es", numericDate)).toBe("19/08/2026");
   });
 
-  it("formats 0 correctly", () => {
-    expect(formatNumber(0, "es")).toBe("0");
-  });
-
-  it("formats negative numbers", () => {
-    const result = formatNumber(-42, "en");
-    expect(result).toContain("42");
-    expect(result).toContain("-");
-  });
-
-  it("respects custom NumberFormatOptions (maximumFractionDigits)", () => {
-    const result = formatNumber(3.14159, "en", { maximumFractionDigits: 2 });
-    expect(result).toBe("3.14");
-  });
-
-  it("formats 'fr' locale — uses NBSP or space as thousands separator", () => {
-    const result = formatNumber(1234, "fr");
-    // fr-FR uses NBSP (U+202F or U+00A0) or space — just verify the digits are present
-    expect(result.replace(/\s/g, "").replace(/ /g, "").replace(/ /g, "")).toContain("1234");
-  });
-
-  it("formats 'pt-BR' locale", () => {
-    const result = formatNumber(1234, "pt-BR");
-    // pt-BR uses period as thousands separator: "1.234"
-    expect(result).toContain("234");
+  it("muestra los instantes con hora en la zona local", () => {
+    expect(formatDate("2026-08-19T02:30:00.000Z", "es", numericDate)).toBe("18/08/2026");
   });
 });
 
-// ---------------------------------------------------------------------------
-// formatCurrency
-// ---------------------------------------------------------------------------
+describe("formatCalendarDateRange", () => {
+  it("separa rango y año", () => {
+    expect(formatCalendarDateRange("2026-08-21", "2026-08-23", "es")).toEqual({
+      range: "21 ago – 23 ago",
+      year: "2026",
+    });
+  });
+});
 
-describe("formatCurrency()", () => {
-  it("formats 100 MXN in 'es' locale — contains MX$ or $ symbol and amount", () => {
-    const result = formatCurrency(100, "es", "MXN");
-    // es-MX renders MXN as "MX$" or "$"
-    expect(result).toMatch(/\$|MX\$|MXN/);
-    expect(result).toContain("100");
+describe("formatTimestamp", () => {
+  it("formatea closed_at en America/Mexico_City con partes numéricas", () => {
+    expect(formatTimestamp("2026-08-19T20:58:24.000Z")).toBe("19/08/2026 14:58");
+  });
+});
+
+describe("formatTabularNumber", () => {
+  it("usa punto decimal ASCII sin agrupación", () => {
+    expect(formatTabularNumber(170)).toBe("170");
+    expect(formatTabularNumber(75.5)).toBe("75.5");
+    expect(formatTabularNumber(85)).toBe("85");
+  });
+});
+
+describe("formatMxnAmount", () => {
+  it("fija dos decimales ASCII", () => {
+    expect(formatMxnAmount(450)).toBe("$450.00");
+  });
+});
+
+describe("formatPercentValue", () => {
+  it("redondea a un decimal sin ruido de coma flotante", () => {
+    expect(formatPercentValue(28.749999999999996, "es")).toBe("28.7%");
+    expect(formatPercentValue(100, "es")).toBe("100%");
+    expect(formatPercentValue(0, "es")).toBe("0%");
   });
 
-  it("formats 100 USD in 'en' locale — contains $ symbol", () => {
-    const result = formatCurrency(100, "en", "USD");
-    expect(result).toContain("$");
-    expect(result).toContain("100");
+  it("usa el separador decimal del idioma", () => {
+    expect(formatPercentValue(28.75, "fr")).toBe("28,8%");
+    expect(formatPercentValue(28.7, "pt-BR")).toBe("28,7%");
   });
 
-  it("formats 100 EUR in 'fr' locale — contains € symbol", () => {
-    const result = formatCurrency(100, "fr", "EUR");
-    expect(result).toContain("€");
-    expect(result).toContain("100");
+  it("devuelve un guion para valores no finitos", () => {
+    expect(formatPercentValue(Number.NaN, "es")).toBe("—");
+  });
+});
+
+describe("parseDecimalQuantity", () => {
+  it("parses API decimal strings and numbers", () => {
+    expect(parseDecimalQuantity("2.000")).toBe(2);
+    expect(parseDecimalQuantity("0.500")).toBe(0.5);
+    expect(parseDecimalQuantity(6)).toBe(6);
   });
 
-  it("formats 100 BRL in 'pt-BR' locale — contains R$ symbol", () => {
-    const result = formatCurrency(100, "pt-BR", "BRL");
-    expect(result).toContain("R$");
-    expect(result).toContain("100");
+  it("returns null for empty or non numeric input", () => {
+    expect(parseDecimalQuantity("")).toBeNull();
+    expect(parseDecimalQuantity("  ")).toBeNull();
+    expect(parseDecimalQuantity("abc")).toBeNull();
+    expect(parseDecimalQuantity(null)).toBeNull();
+    expect(parseDecimalQuantity(undefined)).toBeNull();
+  });
+});
+
+describe("formatQuantity", () => {
+  it("drops trailing zeros of API decimals", () => {
+    expect(formatQuantity("2.000", "es")).toBe("2");
+    expect(formatQuantity("6.000", "es")).toBe("6");
+    expect(formatQuantity("0.000", "es")).toBe("0");
   });
 
-  it("defaults to MXN when currency argument is omitted", () => {
-    const withMXN = formatCurrency(50, "es", "MXN");
-    const withDefault = formatCurrency(50, "es");
-    expect(withDefault).toBe(withMXN);
+  it("keeps real fractions with the locale separator", () => {
+    expect(formatQuantity("2.500", "es")).toBe("2.5");
+    expect(formatQuantity("2.500", "en")).toBe("2.5");
+    expect(formatQuantity("2.500", "fr")).toBe("2,5");
+    expect(formatQuantity("0.125", "pt-BR")).toBe("0,125");
   });
 
-  it("formats zero correctly", () => {
-    const result = formatCurrency(0, "en", "USD");
-    expect(result).toContain("0");
-  });
-
-  it("formats negative amounts", () => {
-    const result = formatCurrency(-25, "en", "USD");
-    expect(result).toContain("25");
-    // Negative currency formatting includes a minus sign or parentheses
-    expect(result).toMatch(/-|\(/);
+  it("falls back to a dash when there is no number", () => {
+    expect(formatQuantity(null, "es")).toBe("—");
+    expect(formatQuantity("n/a", "es")).toBe("—");
   });
 });

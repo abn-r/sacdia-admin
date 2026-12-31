@@ -1,240 +1,380 @@
 "use client";
 
-import { usePanelPath } from "@/lib/v2/panel-path-context";
-
-import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, useTransition } from "react";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { Building2, Plus, Search, X } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardAction,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
-import {
-  InputGroup,
-  InputGroupAddon,
-  InputGroupInput,
-} from "@/components/ui/input-group";
-import { Kbd } from "@/components/ui/kbd";
-import {
-  Select,
-  SelectContent,
-  SelectGroup,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
-import { Separator } from "@/components/ui/separator";
-import { EmptyState } from "@/components/shared/empty-state";
-import { DataTablePagination } from "@/components/shared/data-table-pagination";
-import { ClubsCreateMenu } from "@/components/clubs/clubs-create-menu";
-import { ClubsTable } from "@/components/clubs/clubs-table";
-import { useClubsFilters } from "@/components/clubs/use-clubs-filters";
-import type { ClubListItem } from "@/lib/clubs/fetch-list";
-import { getClubListId } from "@/lib/clubs/fetch-list";
+import { Building2, ListChecks, Search } from "lucide-react";
 
-interface LocalFieldOption {
-  label: string;
-  value: number;
-}
+import { ClubSheet } from "@/components/clubs/list/club-sheet";
+import { ClubsTable } from "@/components/clubs/list/clubs-table";
+import { ListFilters } from "@/components/clubs/list/list-filters";
+import { ListHeader, type ListPlace } from "@/components/clubs/list/list-header";
+import { SignalTabs, type SignalTab } from "@/components/clubs/list/signal-tabs";
+import { useReportMonthName, type ListYears } from "@/components/clubs/list/step-chip";
+import { DataTablePagination } from "@/components/shared/data-table-pagination";
+import { DataTableShell } from "@/components/shared/data-table-shell";
+import { EmptyState } from "@/components/shared/empty-state";
+import { ErrorState } from "@/components/shared/error-state";
+import { Button } from "@/components/ui/button";
+import type { ErrorStateFromError } from "@/lib/api/error-state";
+import { CLUB_SIGNAL_KEYS, type ClubSignalKey } from "@/lib/api/clubs";
+import {
+  getClubListId,
+  type ClubListItem,
+  type ClubsListMeta,
+  type ClubsSignalsMeta,
+} from "@/lib/clubs/fetch-list";
+import type { ListActionAccess, ReadOnlyKind } from "@/lib/clubs/list-access";
+import { groupClubs, hasSignals } from "@/lib/clubs/list-rows";
+
+type NavigationMode = "push" | "replace";
 
 interface ClubsListClientProps {
   items: ClubListItem[];
-  meta: { page: number; limit: number; total: number; totalPages: number };
-  localFieldOptions: LocalFieldOption[];
-  canCreate: boolean;
+  meta: ClubsListMeta;
+  /** `null` when the API answered without usable signals: the card shows an error. */
+  signals: ClubsSignalsMeta | null;
+  /** Tab in view, as the server asked the API for it. */
+  signal?: ClubSignalKey;
+  /** Name of the place the list is about (the field, or the union). */
+  fieldName?: string | null;
+  /** The list counts only active clubs (the default). */
+  activeOnly?: boolean;
+  /** The server ignored a `localFieldId` or `districtId` outside the scope: take them out of the URL. */
+  staleFilters?: boolean;
   canEdit: boolean;
-  pendingCountsByClubId?: Record<number, number>;
+  create?: ListActionAccess;
+  bulkImport?: ListActionAccess;
+  readOnly?: ReadOnlyKind | null;
+  /** The list failed to load: header and filters stay, only the card changes. */
+  loadError?: ErrorStateFromError;
 }
 
-function useSearchShortcutLabel(): string {
-  const [shortcut, setShortcut] = useState("⌘K");
-
-  useEffect(() => {
-    const frameId = window.requestAnimationFrame(() => {
-      const isMac =
-        typeof navigator !== "undefined" &&
-        /Mac|iPhone|iPad|iPod/.test(navigator.platform);
-      setShortcut(isMac ? "⌘K" : "Ctrl+K");
-    });
-    return () => window.cancelAnimationFrame(frameId);
-  }, []);
-
-  return shortcut;
-}
+const PANEL_ID = "clubs-list-panel";
 
 export function ClubsListClient({
   items,
   meta,
-  localFieldOptions,
-  canCreate,
+  signals,
+  signal = "all",
+  fieldName = null,
+  activeOnly = true,
+  staleFilters = false,
   canEdit,
-  pendingCountsByClubId = {},
+  create = "hidden",
+  bulkImport = "hidden",
+  readOnly = null,
+  loadError,
 }: ClubsListClientProps) {
-  const { toPanelPath } = usePanelPath();
+  const t = useTranslations("clubs.list");
+  const router = useRouter();
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
+  const searchParamsString = searchParams.toString();
+  const [pending, startTransition] = useTransition();
+  const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const latestParamsRef = useRef(searchParamsString);
 
-  const t = useTranslations("clubs.pages.v2");
-  const tList = useTranslations("clubs.pages.list");
-  const shortcut = useSearchShortcutLabel();
-  const {
-    searchInput,
-    currentStatusFilter,
-    currentLocalField,
-    hasActiveFilters,
-    updateParam,
-    handleSearchInputChange,
-    clearFilters,
-  } = useClubsFilters();
+  const currentSearch =
+    searchParams.get("search") ?? searchParams.get("name") ?? searchParams.get("q") ?? "";
+  const currentDistrict = searchParams.get("districtId") ?? "all";
+  const currentField = searchParams.get("localFieldId") ?? "all";
+  const [searchInput, setSearchInput] = useState(currentSearch);
+
+  useEffect(() => {
+    latestParamsRef.current = searchParamsString;
+    if (debounceRef.current) {
+      clearTimeout(debounceRef.current);
+      debounceRef.current = null;
+    }
+  }, [searchParamsString]);
+
+  useEffect(
+    () => () => {
+      if (debounceRef.current) clearTimeout(debounceRef.current);
+    },
+    [],
+  );
+
+  useEffect(() => {
+    setSearchInput(currentSearch);
+  }, [currentSearch]);
+
+  useEffect(() => {
+    if (!staleFilters) return;
+    const params = new URLSearchParams(searchParamsString);
+    params.delete("localFieldId");
+    params.delete("districtId");
+    params.delete("page");
+    const qs = params.toString();
+    router.replace(qs ? `${pathname}?${qs}` : pathname, { scroll: false });
+  }, [staleFilters, searchParamsString, pathname, router]);
+
+  /** Writes the filters to the URL; any change puts the viewer back on page 1. */
+  const navigate = useCallback(
+    (changes: Record<string, string | null>, mode: NavigationMode = "push") => {
+      const params = new URLSearchParams(latestParamsRef.current);
+      for (const [key, value] of Object.entries(changes)) {
+        const normalized = value?.trim();
+        if (!normalized || normalized === "all") params.delete(key);
+        else params.set(key, normalized);
+      }
+      if ("search" in changes) {
+        params.delete("name");
+        params.delete("q");
+      }
+      params.delete("page");
+      const qs = params.toString();
+      const url = qs ? `${pathname}?${qs}` : pathname;
+      startTransition(() => {
+        if (mode === "replace") router.replace(url, { scroll: false });
+        else router.push(url, { scroll: false });
+      });
+    },
+    [pathname, router],
+  );
+
+  const onSearchChange = useCallback(
+    (value: string) => {
+      setSearchInput(value);
+      if (debounceRef.current) clearTimeout(debounceRef.current);
+      debounceRef.current = setTimeout(() => navigate({ search: value }, "replace"), 400);
+    },
+    [navigate],
+  );
+
+  const years: ListYears = {
+    currentYear: signals?.currentYear?.label ?? null,
+    nextYear: signals?.nextYear?.label ?? null,
+    reportMonth: signals?.reportMonth ?? null,
+  };
+  const monthName = useReportMonthName(years.reportMonth) ?? "";
+
+  const signalsFailed = Boolean(loadError) || !signals || !hasSignals(items);
+  const hasFilters = Boolean(
+    currentSearch || currentDistrict !== "all" || currentField !== "all",
+  );
+
+  // Tabs: «Sin director para {año}» only when the API knows the next year.
+  const tabs: SignalTab[] = signals
+    ? CLUB_SIGNAL_KEYS.filter(
+        (key) =>
+          (key !== "no_director_next_year" || signals.nextYear) &&
+          (key !== "late_report" || signals.reportsVisible),
+      ).map(
+        (key) => ({
+          value: key,
+          label: t(`tabs.${key}`, { year: years.nextYear ?? "" }),
+          count: signals.counts[key],
+        }),
+      )
+    : [];
+  const activeTab: ClubSignalKey = tabs.some((tab) => tab.value === signal) ? signal : "all";
+
+  const noClubsAtAll =
+    !signalsFailed && signals !== null && items.length === 0 && !hasFilters && signals.totals.clubs === 0;
+
+  const groups = activeTab === "all" && !signalsFailed ? groupClubs(items) : null;
+  const [readyOpen, setReadyOpen] = useState(false);
+
+  // The sheet walks the rows in view, in the order the list shows them.
+  const rowOrder = useMemo(() => {
+    const visible = groups
+      ? [...groups.needs, ...(readyOpen ? groups.ready : []), ...groups.inactive]
+      : items;
+    return visible.flatMap((club) => {
+      const id = getClubListId(club);
+      return id === null ? [] : [id];
+    });
+  }, [groups, items, readyOpen]);
+
+  const [selectedId, setSelectedId] = useState<number | null>(null);
+  const selectedClub =
+    selectedId === null ? null : (items.find((club) => getClubListId(club) === selectedId) ?? null);
+
+  const place: ListPlace | null =
+    !signalsFailed && signals
+      ? {
+          fieldName,
+          clubs: signals.totals.clubs,
+          clubsAreActive: activeOnly,
+          sections: signals.totals.sections,
+          members: signals.totals.members,
+        }
+      : null;
+
+  const clearFilters = () => navigate({ search: null, districtId: null, localFieldId: null }, "replace");
+
+  function renderEmpty() {
+    if (noClubsAtAll) {
+      const text = readOnly === "coordinator"
+        ? t("noClubs.coordinator")
+        : readOnly === "pastor"
+          ? t("noClubs.pastor")
+          : create === "locked" && fieldName
+            ? t("noClubs.field", { field: fieldName })
+            : t("noClubs.default");
+      return (
+        <EmptyState icon={Building2} title={t("noClubs.title")} description={text} />
+      );
+    }
+    if (activeTab !== "all") {
+      const base =
+        activeTab === "late_report" && !monthName
+          ? t("empty.late_report_nomonth")
+          : t(`empty.${activeTab}`, { year: years.nextYear ?? "", month: monthName });
+      return (
+        <EmptyState
+          variant="no-results"
+          icon={ListChecks}
+          title={base}
+          description={hasFilters ? t("empty.filtered") : t("empty.nothingPending")}
+        >
+          <Button type="button" variant="outline" onClick={() => navigate({ signal: null }, "replace")}>
+            {t("empty.seeAll")}
+          </Button>
+        </EmptyState>
+      );
+    }
+    return (
+      <EmptyState
+        variant="no-results"
+        icon={Search}
+        title={t("empty.all")}
+        description={t("empty.filtered")}
+      >
+        <Button type="button" variant="outline" onClick={clearFilters}>
+          {t("empty.clear")}
+        </Button>
+      </EmptyState>
+    );
+  }
+
+  function renderBody() {
+    if (loadError && loadError.kind !== "error") {
+      return (
+        <ErrorState
+          kind={loadError.kind}
+          {...(loadError.detail ? { detail: loadError.detail } : {})}
+          icon={Building2}
+          retry
+        />
+      );
+    }
+    if (signalsFailed) {
+      return (
+        <ErrorState
+          icon={Building2}
+          title={t("error.title")}
+          description={t("error.description")}
+          {...(loadError?.detail ? { detail: loadError.detail } : {})}
+          retry
+        />
+      );
+    }
+    if (items.length === 0) return <div className="p-4">{renderEmpty()}</div>;
+    return (
+      <ClubsTable
+        clubs={items}
+        groups={groups}
+        signal={activeTab}
+        years={years}
+        canEdit={canEdit}
+        readyOpen={readyOpen}
+        onToggleReady={() => setReadyOpen((open) => !open)}
+        onOpen={setSelectedId}
+      />
+    );
+  }
+
+  const cardCount =
+    signals && !signalsFailed && !noClubsAtAll
+      ? t(activeTab === "all" && activeOnly ? "card.countActive" : "card.count", {
+          count: signals.counts[activeTab],
+        })
+      : null;
 
   const safePage = Math.max(1, meta.page || 1);
   const safeLimit = Math.max(1, meta.limit || 20);
-  const safeTotalPages = Math.max(1, meta.totalPages || 1);
-
-  const activeOnPage = items.filter((club) => club.active !== false).length;
-  const pendingTotal = items.reduce((sum, club) => {
-    const clubId = getClubListId(club);
-    return sum + (clubId ? pendingCountsByClubId[clubId] ?? 0 : 0);
-  }, 0);
 
   return (
-    <Card>
-      <CardHeader className="border-b has-data-[slot=card-action]:grid-cols-1 md:has-data-[slot=card-action]:grid-cols-[1fr_auto]">
-        <CardTitle className="text-xl leading-none">{tList("title")}</CardTitle>
-        <CardDescription className="max-w-prose leading-snug">
-          {t("description")}
-        </CardDescription>
-        <CardAction className="col-start-1 row-start-auto flex w-full flex-wrap justify-start gap-2 justify-self-stretch md:col-start-2 md:row-span-2 md:row-start-1 md:w-auto md:flex-nowrap md:justify-end md:justify-self-end">
-          <InputGroup className="h-8 w-full md:w-72">
-            <InputGroupAddon align="inline-start">
-              <Search className="size-3.5" aria-hidden="true" />
-            </InputGroupAddon>
-            <InputGroupInput
-              id="clubs-search"
-              placeholder={t("searchPlaceholder")}
-              value={searchInput}
-              onChange={(event) => handleSearchInputChange(event.target.value)}
-              aria-label={tList("colName")}
-            />
-            <InputGroupAddon align="inline-end">
-              <Kbd className="h-4 text-[10px]">{shortcut}</Kbd>
-            </InputGroupAddon>
-          </InputGroup>
-          {canCreate ? <ClubsCreateMenu /> : null}
-        </CardAction>
-      </CardHeader>
+    <div className="space-y-6">
+      <ListHeader
+        finding={signalsFailed ? null : (signals?.finding ?? null)}
+        nextYear={years.nextYear}
+        place={place}
+        create={create}
+        bulkImport={bulkImport}
+        readOnly={readOnly}
+      />
 
-      <CardContent className="flex flex-col gap-4 px-0">
-        <div className="flex flex-wrap items-center justify-between gap-3 px-4">
-          <div className="flex flex-wrap items-center gap-3">
-            <Select
-              value={currentStatusFilter}
-              onValueChange={(value) => updateParam("active", value)}
-            >
-              <SelectTrigger size="sm" className="w-[180px]" id="clubs-status">
-                <span className="text-muted-foreground">{tList("colStatus")}:</span>
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent position="popper" align="start">
-                <SelectGroup>
-                  <SelectItem value="all">{t("statusAll")}</SelectItem>
-                  <SelectItem value="true">{tList("statusActive")}</SelectItem>
-                  <SelectItem value="false">{tList("statusInactive")}</SelectItem>
-                </SelectGroup>
-              </SelectContent>
-            </Select>
+      <div className="space-y-4">
+        {!signalsFailed && !noClubsAtAll ? (
+          <SignalTabs
+            tabs={tabs}
+            active={activeTab}
+            panelId={PANEL_ID}
+            ariaLabel={t("tabsLabel")}
+            onSelect={(value) => navigate({ signal: value === "all" ? null : value }, "replace")}
+          />
+        ) : null}
 
-            <Select
-              value={currentLocalField}
-              onValueChange={(value) => updateParam("localFieldId", value)}
-            >
-              <SelectTrigger size="sm" className="w-[220px]" id="clubs-local-field">
-                <span className="text-muted-foreground">{tList("colLocalField")}:</span>
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent position="popper" align="start">
-                <SelectGroup>
-                  <SelectItem value="all">{t("localFieldAll")}</SelectItem>
-                  {localFieldOptions.map((option) => (
-                    <SelectItem key={option.value} value={String(option.value)}>
-                      {option.label}
-                    </SelectItem>
-                  ))}
-                </SelectGroup>
-              </SelectContent>
-            </Select>
-          </div>
+        {noClubsAtAll ? null : (
+        <ListFilters
+          search={searchInput}
+          onSearchChange={onSearchChange}
+          district={currentDistrict}
+          districtOptions={signals?.districts ?? []}
+          onDistrictChange={(value) => navigate({ districtId: value })}
+          showField={(signals?.localFields.length ?? 0) >= 2}
+          field={currentField}
+          fieldOptions={signals?.localFields ?? []}
+          onFieldChange={(value) => navigate({ localFieldId: value, districtId: null })}
+        />
+        )}
 
-          {hasActiveFilters ? (
-            <Button
-              type="button"
-              variant="ghost"
-              size="sm"
-              className="h-8 gap-1.5 text-xs"
-              onClick={clearFilters}
-            >
-              <X className="size-3.5" aria-hidden="true" />
-              {tList("clearFilters")}
-            </Button>
-          ) : null}
-        </div>
+        <section
+          id={PANEL_ID}
+          role="tabpanel"
+          aria-labelledby={`clubs-tab-${activeTab}`}
+          aria-busy={pending}
+          className="space-y-4"
+        >
+          <DataTableShell
+            aria-labelledby="clubs-card-title"
+            className={pending ? "opacity-70 transition-opacity" : "transition-opacity"}
+          >
+            <div className="flex items-center justify-between gap-3 border-b px-5 py-4">
+              <h2 id="clubs-card-title" className="font-semibold text-base tracking-tight">
+                {t("card.title")}
+              </h2>
+              {cardCount ? (
+                <span className="text-muted-foreground text-sm tabular-nums">{cardCount}</span>
+              ) : null}
+            </div>
+            {renderBody()}
+          </DataTableShell>
 
-        <div className="flex flex-wrap items-center justify-between gap-3 px-4">
-          <p className="text-sm text-muted-foreground tabular-nums">
-            {tList("resultsSummary", {
-              total: meta.total,
-              active: activeOnPage,
-              pending: pendingTotal,
-            })}
-          </p>
-        </div>
-
-        {items.length === 0 ? (
-          <div className="px-4 pb-2">
-            <EmptyState
-              icon={hasActiveFilters ? Search : Building2}
-              title={hasActiveFilters ? t("emptyFilteredTitle") : tList("emptyTitle")}
-              description={
-                hasActiveFilters ? t("emptyFilteredDescription") : tList("emptyDescription")
-              }
-            >
-              {canCreate && !hasActiveFilters && (
-                <Button asChild size="sm">
-                  <Link prefetch={false} href={toPanelPath("/dashboard/clubs/new")}>
-                    <Plus className="size-4" />
-                    {tList("emptyCreateButton")}
-                  </Link>
-                </Button>
-              )}
-            </EmptyState>
-          </div>
-        ) : (
-          <>
-            <ClubsTable
-              embedded
-              items={items}
-              canCreate={canCreate}
-              canEdit={canEdit}
-              pendingCountsByClubId={pendingCountsByClubId}
+          {!signalsFailed && items.length > 0 ? (
+            <DataTablePagination
               page={safePage}
+              totalPages={Math.max(1, meta.totalPages || 1)}
+              total={meta.total}
               limit={safeLimit}
             />
-            <Separator />
-            <div className="px-4 pb-1">
-              <DataTablePagination
-                page={safePage}
-                totalPages={safeTotalPages}
-                total={meta.total}
-                limit={safeLimit}
-              />
-            </div>
-          </>
-        )}
-      </CardContent>
-    </Card>
+          ) : null}
+        </section>
+      </div>
+
+      <ClubSheet
+        club={selectedClub}
+        order={rowOrder}
+        years={years}
+        canAct={readOnly === null}
+        coordinatorView={readOnly === "coordinator"}
+        onSelect={setSelectedId}
+        onClose={() => setSelectedId(null)}
+      />
+    </div>
   );
 }
