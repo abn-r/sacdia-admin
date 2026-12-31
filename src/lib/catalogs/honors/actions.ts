@@ -80,7 +80,10 @@ async function parseFormData(formData: FormData) {
     club_type_id: readPositiveInt(formData, "club_type_id"),
     approval: readLevel(formData, "approval"),
     skill_level: readLevel(formData, "skill_level"),
-    master_honors_id: readOptionalInt(formData, "master_honors_id"),
+    // The API stores an explicit null, so only send it when the form has the field.
+    ...(formData.has("master_honors_id")
+      ? { master_honors_id: readOptionalInt(formData, "master_honors_id") }
+      : {}),
     year: year || undefined,
     translations: parseTranslations(formData),
   });
