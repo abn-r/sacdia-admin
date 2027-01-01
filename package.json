@@ -2,6 +2,7 @@
   "name": "sacdia-admin",
   "version": "0.1.0",
   "private": true,
+  "packageManager": "pnpm@10.29.3",
   "scripts": {
     "dev": "NODE_OPTIONS='--max-old-space-size=8192' next dev -p 3001",
     "build": "next build",
