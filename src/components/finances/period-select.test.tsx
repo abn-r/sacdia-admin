@@ -55,9 +55,15 @@ describe("PeriodState", () => {
   });
 
   it("open month: says when it closes by itself", () => {
-    render(wrap(<PeriodState {...base} period={{ year: 2026, month: 12 }} closed={false} canWriteClosed={false} canWrite />));
-    expect(screen.getByText("Mes abierto")).toBeInTheDocument();
-    expect(screen.getByText(/Se cierra solo el 1 ene 2027/)).toBeInTheDocument();
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date(2026, 11, 10));
+    try {
+      render(wrap(<PeriodState {...base} period={{ year: 2026, month: 12 }} closed={false} canWriteClosed={false} canWrite />));
+      expect(screen.getByText("Mes abierto")).toBeInTheDocument();
+      expect(screen.getByText(/Se cierra solo el 1 ene 2027/)).toBeInTheDocument();
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it("renders nothing while the state of a month is unknown", () => {

@@ -41,8 +41,9 @@ export default defineRailway((ctx) => {
     start: "node_modules/.bin/next start",
     // Tiny handler outside the proxy matcher and the root layout.
     healthcheck: "/api/health",
+    // `deploy.region` is accepted but Railway ignores it on services.
+    regions: { [REGION]: 1 },
     deploy: {
-      region: REGION,
       // Outside production the panel sleeps when idle and wakes on the next
       // request, so QA does not pay for it around the clock.
       sleepApplication: !production,
