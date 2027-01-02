@@ -1229,7 +1229,7 @@
       "reset": {
         "requirementsLabel": "Exigences du mot de passe",
         "requirements": {
-          "length": "Au moins 12 caractères",
+          "length": "Au moins 8 caractères",
           "case": "Une majuscule et une minuscule",
           "number": "Un chiffre",
           "special": "Un symbole, par exemple - ! ? @"
@@ -3608,8 +3608,8 @@
           "field": "Nouveau mot de passe",
           "generate": "Générer",
           "copy": "Copier le mot de passe",
-          "hint": "12 caractères minimum, avec une majuscule, une minuscule, un chiffre et un symbole (par exemple - ! ? @). Transmettez-le par un canal sûr.",
-          "tooShort": "Saisissez au moins 12 caractères, ou utilisez Générer.",
+          "hint": "8 caractères minimum, avec une majuscule, une minuscule, un chiffre et un symbole (par exemple - ! ? @). Transmettez-le par un canal sûr.",
+          "tooShort": "Saisissez au moins 8 caractères, ou utilisez Générer.",
           "tooLong": "Le mot de passe ne peut pas dépasser 128 caractères.",
           "weak": "Incluez une majuscule, une minuscule, un chiffre et un symbole (par exemple - ! ? @).",
           "cancel": "Annuler",
@@ -6862,7 +6862,7 @@
       "description": "Saisissez un nouveau mot de passe pour votre compte SACDIA. Utilisez-le ensuite pour vous connecter à l'application.",
       "password_label": "Nouveau mot de passe",
       "confirm_label": "Confirmer le mot de passe",
-      "policy_hint": "Au moins 12 caractères, avec une majuscule, une minuscule, un chiffre et un symbole (par exemple - ! ? @).",
+      "policy_hint": "Au moins 8 caractères, avec une majuscule, une minuscule, un chiffre et un symbole (par exemple - ! ? @).",
       "show_password": "Afficher le mot de passe",
       "hide_password": "Masquer le mot de passe",
       "submit_idle": "Enregistrer le mot de passe",
@@ -6873,7 +6873,7 @@
       "invalid_body": "Le lien a expiré, a déjà été utilisé ou est incomplet. Demandez-en un nouveau depuis « Mot de passe oublié ? » dans l'application.",
       "policy": {
         "required": "Saisissez un mot de passe.",
-        "min_length": "Le mot de passe doit contenir au moins 12 caractères.",
+        "min_length": "Le mot de passe doit contenir au moins 8 caractères.",
         "max_length": "Le mot de passe ne peut pas dépasser 128 caractères.",
         "uppercase": "Le mot de passe doit contenir au moins une majuscule.",
         "lowercase": "Le mot de passe doit contenir au moins une minuscule.",

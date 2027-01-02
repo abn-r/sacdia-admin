@@ -26,7 +26,7 @@ function form(values: Record<string, string>) {
 describe("checkNewPassword (mirror of the backend policy)", () => {
   it.each([
     ["", "required"],
-    ["Ab1!short", "min_length"],
+    ["Ab1!sho", "min_length"],
     ["A" + "a1!".repeat(43), "max_length"],
     ["sacdia2026!ok", "uppercase"],
     ["SACDIA2026!OK", "lowercase"],

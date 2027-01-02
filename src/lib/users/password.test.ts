@@ -48,8 +48,9 @@ describe("validateNewPassword", () => {
   });
 
   it("rejects short and long values first", () => {
+    expect(validateNewPassword("Abcdef1!")).toBeNull();
     expect(validateNewPassword("Ab1!")).toBe("tooShort");
-    expect(validateNewPassword("Abcdefgh1!x")).toBe("tooShort");
+    expect(validateNewPassword("Abcde1!")).toBe("tooShort");
     expect(validateNewPassword(`Aa1!${"x".repeat(NEW_PASSWORD_MAX_LENGTH)}`)).toBe("tooLong");
   });
 

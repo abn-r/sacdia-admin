@@ -1229,7 +1229,7 @@
       "reset": {
         "requirementsLabel": "Password requirements",
         "requirements": {
-          "length": "At least 12 characters",
+          "length": "At least 8 characters",
           "case": "One uppercase and one lowercase letter",
           "number": "One number",
           "special": "A symbol, for example - ! ? @"
@@ -3608,8 +3608,8 @@
           "field": "New password",
           "generate": "Generate",
           "copy": "Copy password",
-          "hint": "At least 12 characters, with an uppercase letter, a lowercase letter, a number and a symbol (for example - ! ? @). Share it through a secure channel.",
-          "tooShort": "Type at least 12 characters, or use Generate.",
+          "hint": "At least 8 characters, with an uppercase letter, a lowercase letter, a number and a symbol (for example - ! ? @). Share it through a secure channel.",
+          "tooShort": "Type at least 8 characters, or use Generate.",
           "tooLong": "The password cannot exceed 128 characters.",
           "weak": "Include an uppercase letter, a lowercase letter, a number and a symbol (for example - ! ? @).",
           "cancel": "Cancel",
@@ -6862,7 +6862,7 @@
       "description": "Enter a new password for your SACDIA account. Then use it to sign in to the app.",
       "password_label": "New password",
       "confirm_label": "Confirm password",
-      "policy_hint": "At least 12 characters, with an uppercase letter, a lowercase letter, a number and a symbol (for example - ! ? @).",
+      "policy_hint": "At least 8 characters, with an uppercase letter, a lowercase letter, a number and a symbol (for example - ! ? @).",
       "show_password": "Show password",
       "hide_password": "Hide password",
       "submit_idle": "Save password",
@@ -6873,7 +6873,7 @@
       "invalid_body": "The link expired, was already used or is incomplete. Request a new one from \"Forgot your password?\" in the app.",
       "policy": {
         "required": "Enter a password.",
-        "min_length": "The password must be at least 12 characters long.",
+        "min_length": "The password must be at least 8 characters long.",
         "max_length": "The password can't be longer than 128 characters.",
         "uppercase": "The password must include at least one uppercase letter.",
         "lowercase": "The password must include at least one lowercase letter.",
