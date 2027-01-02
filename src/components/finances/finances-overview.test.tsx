@@ -273,23 +273,35 @@ describe("FinancesOverview", () => {
   });
 
   it("offers ONE combined period selector instead of Año + Mes", async () => {
-    renderOverview();
-    await screen.findByText("Club Orión");
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date("2026-12-10T12:00:00Z"));
+    try {
+      renderOverview();
+      await screen.findByText("Club Orión");
 
-    const select = screen.getByLabelText("Periodo") as HTMLSelectElement;
-    expect(select.value).toBe("2026");
-    expect(select.options[0].text).toBe("2026 · año completo");
-    expect(screen.queryByLabelText("Año")).not.toBeInTheDocument();
-    expect(screen.queryByLabelText("Mes")).not.toBeInTheDocument();
+      const select = screen.getByLabelText("Periodo") as HTMLSelectElement;
+      expect(select.value).toBe("2026");
+      expect(select.options[0].text).toBe("2026 · año completo");
+      expect(screen.queryByLabelText("Año")).not.toBeInTheDocument();
+      expect(screen.queryByLabelText("Mes")).not.toBeInTheDocument();
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it("shows how many months are closed in the year view and the auto-close note", async () => {
-    renderOverview();
-    await screen.findByText("Club Orión");
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date("2026-12-10T12:00:00Z"));
+    try {
+      renderOverview();
+      await screen.findByText("Club Orión");
 
-    expect(screen.getByText(/3 meses cerrados · .* abierto/)).toBeInTheDocument();
-    expect(screen.getByText(/El día 25 se avisa/)).toBeInTheDocument();
-    expect(screen.getByText(/a medianoche \(hora del centro de México\)/)).toBeInTheDocument();
+      expect(screen.getByText(/3 meses cerrados · .* abierto/)).toBeInTheDocument();
+      expect(screen.getByText(/El día 25 se avisa/)).toBeInTheDocument();
+      expect(screen.getByText(/a medianoche \(hora del centro de México\)/)).toBeInTheDocument();
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it("sends local field, year and month filters and resets to page 1", async () => {

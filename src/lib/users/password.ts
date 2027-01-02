@@ -1,9 +1,9 @@
 /**
  * New-password rule of the backend (`IsNewPassword`, `auth/password-policy.ts`):
- * 12 to 128 characters with a lowercase letter, an uppercase letter, a digit
+ * 8 to 128 characters with a lowercase letter, an uppercase letter, a digit
  * and a symbol. `AdminSetPasswordDto` uses it for the admin override.
  */
-export const NEW_PASSWORD_MIN_LENGTH = 12;
+export const NEW_PASSWORD_MIN_LENGTH = 8;
 export const NEW_PASSWORD_MAX_LENGTH = 128;
 export const PASSWORD_SYMBOLS = "@$!%*?&";
 

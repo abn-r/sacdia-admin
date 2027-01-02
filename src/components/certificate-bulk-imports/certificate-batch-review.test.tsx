@@ -139,6 +139,9 @@ function renderReview(
 const card = (name: string) => within(screen.getByRole("article", { name }));
 
 beforeEach(() => {
+  // Dates of the current year are shown without the year.
+  vi.useFakeTimers({ toFake: ["Date"] });
+  vi.setSystemTime(new Date("2026-12-15T18:00:00Z"));
   access.approve = true;
   access.reject = true;
   mockDownload.mockImplementation(async (_batch: string, fileId: string) => ({
@@ -151,6 +154,7 @@ beforeEach(() => {
 });
 
 afterEach(() => {
+  vi.useRealTimers();
   cleanup();
   vi.clearAllMocks();
 });

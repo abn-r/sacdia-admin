@@ -7,15 +7,11 @@ import {
   shouldOptimizeImage,
 } from "./optimizable-image";
 
-const PUB = "https://pub-c8aa231ae66c46ff96fc5e811994d9d2.r2.dev";
+const PUB = "https://cdn.sacdia.com";
 
 describe("shouldOptimizeImage", () => {
-  it("optimizes public R2 images", () => {
-    expect(shouldOptimizeImage(`${PUB}/honors/aventureros/abc.png`)).toBe(true);
-  });
-
   it("optimizes catalog images served by the CDN domain", () => {
-    expect(shouldOptimizeImage("https://cdn.sacdia.com/honors/abc.png")).toBe(true);
+    expect(shouldOptimizeImage(`${PUB}/honors/aventureros/abc.png`)).toBe(true);
   });
 
   it("optimizes same-origin static assets", () => {
@@ -29,7 +25,8 @@ describe("shouldOptimizeImage", () => {
     ["svg (remote)", `${PUB}/icons/x.svg`],
     ["svg (local)", "/brand/iasd-symbol.svg"],
     ["unknown host", "https://example.com/a.png"],
-    ["plain http", "http://pub-c8aa231ae66c46ff96fc5e811994d9d2.r2.dev/a.png"],
+    ["closed r2.dev host", "https://pub-0000.r2.dev/honors/abc.png"],
+    ["plain http", "http://cdn.sacdia.com/a.png"],
     ["protocol-relative", "//example.com/a.png"],
     ["garbage", "not a url"],
     [
