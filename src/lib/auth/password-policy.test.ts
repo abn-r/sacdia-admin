@@ -14,7 +14,7 @@ describe("passwordRequirements", () => {
     expect(met("Hola")).toEqual({ length: false, case: true, number: false, special: false });
     expect(met("hola1")).toMatchObject({ case: false, number: true });
     expect(met("hola!")).toMatchObject({ special: true });
-    expect(met("abcdefghijkl")).toMatchObject({ length: true, case: false });
+    expect(met("abcdefgh")).toMatchObject({ length: true, case: false });
   });
 
   it("counts any symbol as special, the hyphen included", () => {
@@ -33,6 +33,11 @@ describe("passwordRequirements", () => {
     const valid = "Sacdia2026!ok";
     expect(passwordRequirements(valid).every((r) => r.met)).toBe(true);
     expect(checkNewPassword(valid)).toBeNull();
+  });
+
+  it("accepts 8 characters and rejects 7", () => {
+    expect(checkNewPassword("Abcdef1!")).toBeNull();
+    expect(checkNewPassword("Abcde1!")).toBe("min_length");
   });
 
   it("does not count a password over the maximum length", () => {

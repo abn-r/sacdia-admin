@@ -1229,7 +1229,7 @@
       "reset": {
         "requirementsLabel": "Requisitos da senha",
         "requirements": {
-          "length": "Pelo menos 12 caracteres",
+          "length": "Pelo menos 8 caracteres",
           "case": "Uma maiúscula e uma minúscula",
           "number": "Um número",
           "special": "Um símbolo, por exemplo - ! ? @"
@@ -3608,8 +3608,8 @@
           "field": "Senha nova",
           "generate": "Gerar",
           "copy": "Copiar senha",
-          "hint": "Mínimo de 12 caracteres, com uma maiúscula, uma minúscula, um número e um símbolo (por exemplo - ! ? @). Compartilhe por um meio seguro.",
-          "tooShort": "Digite pelo menos 12 caracteres ou use Gerar.",
+          "hint": "Mínimo de 8 caracteres, com uma maiúscula, uma minúscula, um número e um símbolo (por exemplo - ! ? @). Compartilhe por um meio seguro.",
+          "tooShort": "Digite pelo menos 8 caracteres ou use Gerar.",
           "tooLong": "A senha não pode passar de 128 caracteres.",
           "weak": "Inclua uma maiúscula, uma minúscula, um número e um símbolo (por exemplo - ! ? @).",
           "cancel": "Cancelar",
@@ -6862,7 +6862,7 @@
       "description": "Digite uma nova senha para sua conta SACDIA. Depois use-a para entrar no app.",
       "password_label": "Nova senha",
       "confirm_label": "Confirmar senha",
-      "policy_hint": "No mínimo 12 caracteres, com letra maiúscula, minúscula, número e um símbolo (por exemplo - ! ? @).",
+      "policy_hint": "No mínimo 8 caracteres, com letra maiúscula, minúscula, número e um símbolo (por exemplo - ! ? @).",
       "show_password": "Mostrar senha",
       "hide_password": "Ocultar senha",
       "submit_idle": "Salvar senha",
@@ -6873,7 +6873,7 @@
       "invalid_body": "O link expirou, já foi usado ou está incompleto. Peça um novo em \"Esqueceu sua senha?\" no app.",
       "policy": {
         "required": "Digite uma senha.",
-        "min_length": "A senha deve ter pelo menos 12 caracteres.",
+        "min_length": "A senha deve ter pelo menos 8 caracteres.",
         "max_length": "A senha não pode ter mais de 128 caracteres.",
         "uppercase": "A senha deve incluir pelo menos uma letra maiúscula.",
         "lowercase": "A senha deve incluir pelo menos uma letra minúscula.",

@@ -3,7 +3,7 @@
  * (sacdia-backend/src/auth/password-policy.ts) so the form never sends a
  * password the API rejects.
  */
-export const NEW_PASSWORD_MIN_LENGTH = 12;
+export const NEW_PASSWORD_MIN_LENGTH = 8;
 export const NEW_PASSWORD_MAX_LENGTH = 128;
 /** Special: anything that is not a letter, combining mark, number or whitespace. */
 export const NEW_PASSWORD_SPECIAL = /[^\p{L}\p{M}\p{N}\s]/u;
